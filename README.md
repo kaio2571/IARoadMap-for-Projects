@@ -112,3 +112,16 @@ Foi adicionada a proposta de ingestão integral do conjunto elegível de arquivo
 - [Benchmark Full Context vs. Retrieval](experiments/full-context-benchmark.md)
 
 **Decisão de pesquisa:** manter ingestão integral e recuperação seletiva como estratégias complementares. Nenhuma será declarada superior antes de testes controlados.
+
+## Ponte universal navegador–repositório — 2026-11-28
+
+Nova linha de pesquisa: conectar IAs usadas no navegador a repositórios locais por uma extensão e um agente local independente de fornecedor. A extensão é um adaptador; o agente local mantém autoridade sobre filesystem, Git, snapshots e permissões. Compatibilidade é por plataforma/adaptador testado — não existe promessa de conexão universal automática.
+
+- [Pesquisa comparativa de pontes e ferramentas](research/browser-ai-bridge-comparison.md)
+- [Arquitetura Browser–Repository Bridge](architecture/browser-repository-bridge.md)
+- [Roadmap de validação e MVP](roadmap/browser-repository-bridge.md)
+- [ADR-0002 — direção da ponte](decisions/ADR-0002-browser-repository-bridge.md)
+
+Direção preliminar: WXT/TypeScript para extensão; agente local em Rust como candidato; Native Messaging e loopback autenticado em avaliação; MCP como adaptador opcional. O primeiro protótipo será somente leitura. Escrita, shell e operações destrutivas permanecem fora do MVP até gates de segurança e validação.
+
+A FCI permanece uma estratégia complementar: pacote integral quando cabe no orçamento real, Deep Inspection quando não cabe e atualizações incrementais para mudanças posteriores. Nenhuma estratégia substitui a fonte original nem promete compreensão perfeita.
