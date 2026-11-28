@@ -1,7 +1,8 @@
 """Linux sandbox capability probe and fail-closed policy-plan compiler.
 
-This module probes host capabilities and compiles a plan only. It does not
-execute bubblewrap or claim that the resulting plan has been enforced.
+The probe tests bubblewrap itself rather than assuming that a separate
+unshare binary has equivalent AppArmor/seccomp policy. The plan compiler does
+not execute the sandbox or attest external controls.
 """
 from __future__ import annotations
 
@@ -13,7 +14,7 @@ from pathlib import Path
 import platform
 import shutil
 import subprocess
-from typing import Sequence
+from typing import Callable, Sequence
 
 
 @dataclass(frozen=True)
@@ -69,15 +70,50 @@ def _run_probe(argv: Sequence[str], timeout: float = 2.0) -> tuple[int, str]:
 def _landlock_abi() -> int | None:
     if platform.system() != "Linux":
         return None
-    # landlock_create_ruleset syscall number is 444 on supported Linux ABIs.
     libc = ctypes.CDLL(None, use_errno=True)
-    result = libc.syscall(444, ctypes.c_void_p(), 0, 1)  # VERSION query
+    result = libc.syscall(444, ctypes.c_void_p(), 0, 1)
     if result < 0:
         error = ctypes.get_errno()
         if error in (errno.ENOSYS, errno.EOPNOTSUPP, errno.EINVAL, errno.EPERM):
             return None
         return None
     return int(result)
+
+
+def _current_cgroup_v2_path(proc_cgroup: Path = Path("/proc/self/cgroup")) -> Path | None:
+    try:
+        for line in proc_cgroup.read_text(encoding="utf-8").splitlines():
+            hierarchy, controllers, relative = line.split(":", 2)
+            if hierarchy == "0" and controllers == "":
+                relative_path = Path(relative.lstrip("/"))
+                if ".." in relative_path.parts:
+                    return None
+                return Path("/sys/fs/cgroup") / relative_path
+    except (OSError, ValueError):
+        return None
+    return None
+
+
+def _probe_cgroup_v2(
+    *,
+    cgroup_root: Path = Path("/sys/fs/cgroup"),
+    proc_cgroup: Path = Path("/proc/self/cgroup"),
+    access: Callable[[str, int], bool] = os.access,
+) -> tuple[bool, bool]:
+    mounted = (cgroup_root / "cgroup.controllers").is_file()
+    if not mounted:
+        return False, False
+    current = _current_cgroup_v2_path(proc_cgroup)
+    if current is None:
+        return True, False
+    try:
+        current.relative_to(cgroup_root)
+    except ValueError:
+        return True, False
+    # Delegation is commonly provided on a user/service subtree, not the
+    # cgroup v2 mount root. W_OK|X_OK tests the effective access there.
+    writable = current.is_dir() and access(str(current), os.W_OK | os.X_OK)
+    return True, writable
 
 
 def probe_linux_capabilities() -> SandboxCapabilities:
@@ -91,37 +127,36 @@ def probe_linux_capabilities() -> SandboxCapabilities:
         )
     bwrap = shutil.which("bwrap")
     version = None
+    userns = False
+    netns = False
     if bwrap:
         code, output = _run_probe((bwrap, "--version"))
         if code == 0:
             version = output
+            # Probe the exact executable and its effective policy (including
+            # distro AppArmor restrictions), not the separate unshare tool.
+            userns = _run_probe((bwrap, "--unshare-user", "--ro-bind", "/", "/", "--", "true"))[0] == 0
+            netns = _run_probe((
+                bwrap, "--unshare-user", "--unshare-net",
+                "--ro-bind", "/", "/", "--", "true",
+            ))[0] == 0
         else:
             errors.append("bubblewrap version probe failed")
     else:
         errors.append("bubblewrap not found")
-
-    unshare = shutil.which("unshare")
-    userns = False
-    netns = False
-    if unshare:
-        userns = _run_probe((unshare, "--user", "--map-root-user", "--", "true"))[0] == 0
-        netns = _run_probe((unshare, "--user", "--map-root-user", "--net", "--", "true"))[0] == 0
-    else:
-        errors.append("unshare utility not found")
     if not userns:
-        errors.append("unprivileged user namespace probe failed")
+        errors.append("bubblewrap user namespace probe failed")
     if not netns:
-        errors.append("user+network namespace probe failed")
+        errors.append("bubblewrap user+network namespace probe failed")
 
     seccomp = Path("/proc/sys/kernel/seccomp/actions_avail").is_file()
-    cgroup_mount = Path("/sys/fs/cgroup/cgroup.controllers").is_file()
-    cgroup_writable = cgroup_mount and os.access("/sys/fs/cgroup", os.W_OK)
     if not seccomp:
         errors.append("seccomp actions_avail unavailable")
+    cgroup_mount, cgroup_writable = _probe_cgroup_v2()
     if not cgroup_mount:
         errors.append("cgroup v2 controllers file unavailable")
     if not cgroup_writable:
-        errors.append("cgroup v2 root is not writable by this process")
+        errors.append("current cgroup v2 subtree is not writable/delegated")
     landlock = _landlock_abi()
     if landlock is None:
         errors.append("Landlock ABI probe unavailable")
@@ -144,9 +179,9 @@ def compile_bwrap_plan(capabilities: SandboxCapabilities,
     if not capabilities.bwrap_path or not capabilities.bwrap_version:
         missing.append("bubblewrap")
     if not capabilities.user_namespace_probe:
-        missing.append("user namespace")
+        missing.append("bubblewrap user namespace")
     if not capabilities.network_namespace_probe:
-        missing.append("network namespace")
+        missing.append("bubblewrap network namespace")
     if capabilities.landlock_abi is None or capabilities.landlock_abi < 1:
         missing.append("Landlock ABI >= 1")
     if not capabilities.seccomp_available:
@@ -181,10 +216,8 @@ def compile_bwrap_plan(capabilities: SandboxCapabilities,
         "--chdir", "/workspace/source", "--clearenv",
         "--setenv", "PATH", "/usr/bin:/bin",
         "--setenv", "HOME", "/workspace/output",
+        "--unshare-net", "--", *profile.command_argv,
     ))
-    if not profile.network_enabled:
-        argv.append("--unshare-net")
-    argv.extend(("--", *profile.command_argv))
     return SandboxPlan(
         backend="bubblewrap",
         profile_id=profile.profile_id,
