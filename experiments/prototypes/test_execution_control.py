@@ -1,10 +1,11 @@
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 
 from execution_control import (
     CommunicationGate, CompletionGate, ExecutionLedger, ExecutionState,
-    GateDecision, Message, MessageClass, record_state,
+    ExecutionStateMachine, GateDecision, Message, MessageClass,
 )
 
 
@@ -12,8 +13,8 @@ class LedgerTests(unittest.TestCase):
     def test_append_verify_and_round_trip(self):
         with tempfile.TemporaryDirectory() as d:
             ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
-            record_state(ledger, ExecutionState.RECEIVED)
-            record_state(ledger, ExecutionState.INSPECTING, {"commit": "abc"})
+            ledger.append("STATE", {"state": "RECEIVED"})
+            ledger.append("STATE", {"state": "INSPECTING"})
             self.assertTrue(ledger.verify())
             self.assertEqual(len(ledger.events()), 2)
 
@@ -21,7 +22,6 @@ class LedgerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
             ledger.append("NOTE", {"x": 1})
-            import sqlite3
             db = sqlite3.connect(ledger.path)
             with self.assertRaises(sqlite3.IntegrityError):
                 db.execute("UPDATE events SET event_type='tampered'")
@@ -57,6 +57,48 @@ class CommunicationGateTests(unittest.TestCase):
     def test_requires_real_human_dependency(self):
         msg = Message(MessageClass.HUMAN_INTERVENTION, "[INTERVENÇÃO HUMANA]", "Preciso de algo.")
         self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
+
+
+class StateMachineTests(unittest.TestCase):
+    def test_happy_path_and_ledger(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
+            machine = ExecutionStateMachine(ledger)
+            for state in [ExecutionState.RECEIVED, ExecutionState.INSPECTING,
+                          ExecutionState.PLANNING, ExecutionState.DESIGNING,
+                          ExecutionState.PROTOTYPING, ExecutionState.AUDITING,
+                          ExecutionState.CRITIQUING, ExecutionState.INTEGRATING,
+                          ExecutionState.VERIFYING]:
+                machine.transition(state)
+            self.assertEqual(machine.state, ExecutionState.VERIFYING)
+            self.assertTrue(ledger.verify())
+
+    def test_rejects_skipped_state(self):
+        with tempfile.TemporaryDirectory() as d:
+            machine = ExecutionStateMachine(ExecutionLedger(Path(d) / "ledger.sqlite"))
+            with self.assertRaises(ValueError):
+                machine.transition(ExecutionState.DESIGNING)
+
+    def test_human_block_and_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            machine = ExecutionStateMachine(ExecutionLedger(Path(d) / "ledger.sqlite"))
+            machine.transition(ExecutionState.RECEIVED)
+            machine.transition(ExecutionState.INSPECTING)
+            machine.transition(ExecutionState.BLOCKED_HUMAN, {"reason": "credential"})
+            machine.resume({"resolved": True})
+            self.assertEqual(machine.state, ExecutionState.INSPECTING)
+
+    def test_completed_state_is_terminal(self):
+        with tempfile.TemporaryDirectory() as d:
+            machine = ExecutionStateMachine(ExecutionLedger(Path(d) / "ledger.sqlite"))
+            for state in [ExecutionState.RECEIVED, ExecutionState.INSPECTING,
+                          ExecutionState.PLANNING, ExecutionState.DESIGNING,
+                          ExecutionState.PROTOTYPING, ExecutionState.AUDITING,
+                          ExecutionState.CRITIQUING, ExecutionState.INTEGRATING,
+                          ExecutionState.VERIFYING, ExecutionState.COMPLETED]:
+                machine.transition(state)
+            with self.assertRaises(ValueError):
+                machine.transition(ExecutionState.INSPECTING)
 
 
 class CompletionGateTests(unittest.TestCase):
