@@ -70,3 +70,12 @@ Concluir a auditoria de código dos projetos prioritários, registrar versões/c
 - [ABC-Bench](https://github.com/OpenMOSS/ABC-Bench)
 - [CompactionBench / APEC](https://www.microsoft.com/en-us/research/wp-content/uploads/2026/10/CompactionBench_preprint.pdf)
 - [Survey de agentes de programação, 2026](https://link.springer.com/article/10.1007/s41019-026-00371-9)
+
+
+## Pesquisas adicionais incorporadas
+
+- [ACE — Agentic Context Engineering](https://arxiv.org/abs/2510.04618): contexto evolutivo com geração, reflexão e curadoria.
+- [MemoryAgentBench (ICLR 2026)](https://proceedings.iclr.cc/paper_files/paper/2026/hash/fd1eff9dd295df50a41f2521942fa31d-Abstract.html): recuperação, aprendizado, entendimento de longo prazo e esquecimento seletivo.
+- [STALE](https://arxiv.org/abs/2605.06527): detecção de memórias obsoletas e conflitos implícitos.
+- [Agent Retrieval Bench](https://arxiv.org/abs/2607.24882): avaliação de recuperação de contexto em repositórios reais.
+- [CORE-Bench](https://arxiv.org/abs/2606.11864): recuperação de código em nível de tarefa e repositório.
