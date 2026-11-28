@@ -45,8 +45,9 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 - [x] Criar Communication Gate e Completion Gate independentes do modelo.
 - [x] Criar testes unitários iniciais para supressão, classificação e bloqueio de conclusão.
 - [x] Cobrir transições inválidas, retomada após bloqueio e adulteração do ledger após remoção de trigger.
-- [x] Validar os testes no GitHub Actions: 36 testes aprovados no commit 3139f09302e97fa2ff75ff27352cebf49048ae70.
-- [ ] Ampliar testes adversariais (concorrência, crash recovery, entradas malformadas e falsos positivos/negativos).
+- [x] Validar os testes no GitHub Actions: 38 testes aprovados no commit 0e1a008916242adc18637e7cd4e7135bb06744c8 ([execução CI](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136)).
+- [x] Testar append concorrente e reabertura do ledger após encerramento.
+- [ ] Ampliar testes adversariais (crash injection durante commit, entradas malformadas, falsos positivos/negativos e recuperação automática de estado).
 - [ ] Integrar métricas ao Loop Guard e ao runtime quando este existir.
 - [ ] Evoluir evidências para registros verificáveis/assinados e validar transições de estado.
 
