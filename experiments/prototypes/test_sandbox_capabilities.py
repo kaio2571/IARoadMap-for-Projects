@@ -68,6 +68,8 @@ class SandboxPlanTests(unittest.TestCase):
             self.assertIn("--unshare-net", plan.argv)
             self.assertIn("/workspace/source", plan.argv)
             self.assertIn("/workspace/output", plan.argv)
+            self.assertIn("landlock", plan.external_controls_required)
+            self.assertNotIn("landlock", plan.bwrap_controls)
 
     def test_rejects_nested_source_and_output(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -86,6 +88,18 @@ class SandboxPlanTests(unittest.TestCase):
             source.mkdir(); output.mkdir()
             profile = SandboxProfile("unit", str(source), str(output), ("python3", "-V"))
             with self.assertRaises(ValueError):
+                compile_bwrap_plan(all_capabilities(), profile)
+
+    def test_network_enabled_profile_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, output = root / "source", root / "output"
+            source.mkdir(); output.mkdir()
+            profile = SandboxProfile(
+                "network", str(source), str(output), ("/usr/bin/python3", "-V"),
+                network_enabled=True,
+            )
+            with self.assertRaises(SandboxUnavailable):
                 compile_bwrap_plan(all_capabilities(), profile)
 
 
