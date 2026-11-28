@@ -165,6 +165,66 @@ Não será usado como base de segurança nem como dependência direta. Copiar co
 
 Os arquivos de teste foram localizados no snapshot, e `package.json` define `npm test` agregando Node e Python. Não executamos os testes; portanto o status correto é **testes existentes, resultado não verificado nesta auditoria**.
 
+## Auditoria estática do PierCode — snapshot master
+
+Data: 2026-11-28  
+Repositório: https://github.com/Sirhap/PierCode  
+Branch auditada: `master`  
+Commit auditado: `be3e27e3bfaf609732ac47a6a24ba4fab1089c12`  
+Versão declarada na documentação: 3.0.0; o binário Go usa versão interna própria.  
+Natureza: inspeção estática parcial de arquivos-fonte remotos. Não houve build, execução, fuzzing, pentest ou validação no navegador.
+
+### Licença — bloqueio para reutilização comercial
+
+O GitHub API classifica o repositório como `NOASSERTION`/Other. O arquivo `LICENSE` encontrado declara uma licença própria "PierCode Research & Learning License", limita o uso a aprendizagem/pesquisa pessoal/educacional e proíbe uso comercial sem autorização escrita prévia do titular.
+
+Decisão: **não copiar, adaptar nem incorporar código PierCode ao produto** sem autorização escrita/licença compatível. Podemos estudar conceitos e comportamentos observáveis, sem reproduzir expressão protegida. Isso é um bloqueio de licenciamento, independentemente da qualidade técnica.
+
+### Achados positivos observados
+
+1. O servidor Go faz bind em `127.0.0.1` por padrão (main.go e Server.Run).
+2. Gera token aleatório de 32 bytes; o token pode ser persistido em `~/.piercode/token` com diretório 0700 e arquivo 0600. O middleware protege rotas exceto `/health` e `/auth`; para WebSocket, token é aceito por query.
+3. `SafePath` exige caminho relativo e resolve symlinks existentes, incluindo pais de arquivos que ainda serão criados; compara a localização real com a raiz usando separação de componentes.
+4. `SafeAbsPath` valida caminhos absolutos contra raízes explicitamente autorizadas.
+5. O servidor suporta modo de permissão default, auto e unrestricted; o default limita caminhos ao workspace e diretórios adicionais.
+6. Há testes de sandbox, ferramentas, snapshots, browser e fluxos E2E no repositório.
+7. Há uma separação de ferramentas e metadados, incluindo `ReadOnly`, e várias ações de browser requerem aprovação documentada.
+8. O código documenta explicitamente que blacklist de comandos não é sandbox de sistema operacional.
+
+### Riscos e limitações identificados
+
+1. **Shell habilitado por padrão:** `cmd/server/main.go` define `--allow-shell=true`; o próprio startup avisa que a IA pode executar qualquer comando shell e que a blacklist é apenas proteção básica. `exec_cmd.go` executa `sh -c`/ `cmd /C`. A flag `--no-shell` desativa o recurso, mas depender de configuração do operador não satisfaz nosso MVP.
+2. **Modo unrestricted existe:** `--permission-mode unrestricted` remove a restrição de caminhos no resolvedor. Deve ser considerado recurso de alto risco, nunca um default ou parte do MVP.
+3. **A raiz não é um sandbox de SO:** processos executam sob a identidade do usuário; o README e o código reconhecem que restrições são lógicas. Não há, nos arquivos examinados, prova de isolamento por namespaces, seccomp, Landlock, AppArmor, container ou equivalente.
+4. **Leitura pode truncar:** `read_file.go` limita linhas (padrão 2000), bytes e tamanho de linha; devolve indicação de truncamento e offset. É um comportamento explícito e útil para UX, mas não atende à garantia FCI de cobertura integral sem um protocolo de paginação/recibos e hashes.
+5. **Risco TOCTOU residual a testar:** `SafePath` resolve symlinks e depois ferramentas abrem/criam o caminho por chamadas separadas. Um atacante local que consiga alterar symlinks concorrente pode tentar mudar o alvo entre validação e uso. Não afirmamos exploração confirmada; exigir testes adversariais e APIs baseadas em descritores/handles para operações sensíveis.
+6. **Permissões da extensão amplas:** o Manifest V3 solicita `debugger`, `cookies`, `downloads`, `tabs`, `scripting`, `declarativeNetRequest`, `offscreen` e múltiplas host permissions. Isso é explicado pelas capacidades de browser, mas excede muito o que precisamos para ler um repositório local. Nosso adaptador inicial deve pedir o mínimo possível.
+7. **Token na URL:** o token aparece em uma URL de autorização e pode ser enviado como query no WebSocket. Embora o serviço seja loopback, query strings podem aparecer em logs/histórico/diagnóstico. Preferir header ou handshake com nonce e troca por sessão curta, sem credencial persistente na URL.
+8. **Browser automation é uma superfície de alto risco:** cookies, storage, evaluate, uploads, downloads e controle de tabs ampliam a superfície. Não precisamos disso para o objetivo inicial de integração IA↔repositório; separar browser control do MVP.
+9. **Snapshot/undo não é backup transacional completo:** o código de snapshot ignora falhas de leitura em alguns caminhos e diretórios não são copiados byte a byte. A funcionalidade é útil, mas não deve ser tratada como garantia de recuperação integral.
+10. **Extensão Chromium-centric:** o manifest examinado é MV3 e solicita permissões específicas do Chrome, incluindo `debugger`; não presumir compatibilidade Firefox sem build e testes próprios.
+
+### Decisão após auditoria
+
+PierCode contém padrões arquiteturais úteis para estudo:
+- autenticação local com token aleatório;
+- validação de caminhos com resolução de symlinks;
+- ferramenta registry;
+- separação de workspace e diretórios adicionais;
+- browser automation com snapshot/ref;
+- gestão de tarefas e resultados.
+
+Porém:
+- não reutilizar código devido à licença não comercial;
+- não copiar a abordagem de shell habilitado por padrão;
+- não tratar a sandbox de caminho como isolamento de processo;
+- não trazer permissões extensas de browser ao MVP;
+- adotar leitura integral FCI por protocolo próprio, com manifest/hash/ranges, em vez de truncamento simples.
+
+### Estado dos testes
+
+Foram encontrados testes unitários e scripts E2E no snapshot, mas não foram executados. Status: **testes existentes; resultados não verificados nesta auditoria**.
+
 ## Tecnologias da plataforma
 
 ### WXT
