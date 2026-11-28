@@ -81,6 +81,6 @@ Não misturar resultados de diferentes modelos ou snapshots sem estratificação
 
 O protótipo em experiments/prototypes implementa uma parte restrita dos casos LOOP-001 a LOOP-007 e uma primeira versão de acompanhamento de progresso.
 
-Resultado local: 16 testes unitários aprovados em Python, usando apenas a biblioteca padrão. O módulo de testes foi publicado no repositório. A execução local valida a implementação experimental; a execução de CI no GitHub ainda precisa ser confirmada.
+Resultado local: 17 testes unitários aprovados em Python, usando apenas a biblioteca padrão. O módulo de testes foi publicado no repositório. A execução local valida a implementação experimental; a execução de CI no GitHub ainda precisa ser confirmada.
 
 Limite: esses testes verificam o algoritmo isolado, não sua eficácia em trajetórias reais de agentes. A próxima avaliação deve usar logs reais e medir falsos positivos/falsos negativos.
