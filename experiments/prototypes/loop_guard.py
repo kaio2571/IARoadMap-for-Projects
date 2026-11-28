@@ -28,7 +28,7 @@ TRANSIENT_ERROR_CLASSES = frozenset({
 
 
 def _digest(value: Any) -> str:
-    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -47,6 +47,14 @@ class Action:
     target: str
     pre_state_hash: str
 
+    def __post_init__(self) -> None:
+        for name in ("tool", "operation", "target", "pre_state_hash"):
+            if not getattr(self, name).strip():
+                raise ValueError(f"{name} must be non-empty")
+        if not isinstance(self.arguments, dict):
+            raise TypeError("arguments must be a JSON object")
+        _digest(self.arguments)
+
     @property
     def signature(self) -> str:
         return _digest({
@@ -63,6 +71,10 @@ class Outcome:
     exit_code: int
     error_class: str = ""
     diagnostic: str = ""
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.exit_code, int):
+            raise TypeError("exit_code must be an integer")
 
     @property
     def succeeded(self) -> bool:
