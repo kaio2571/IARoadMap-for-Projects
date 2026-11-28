@@ -39,3 +39,8 @@ From this directory:
 6. Persist state transactionally and test crash recovery.
 
 Do not use this prototype as a production safety boundary.
+
+
+## Identificadores de progresso
+
+IDs passados ao tracker devem identificar eventos únicos. Para requisitos que possam ser reabertos e satisfeitos novamente, use um identificador de transição versionado, por exemplo REQ-12@transition-2, e não apenas o ID estável do requisito.
