@@ -123,7 +123,7 @@ Validação CI do Constrained Test Runner: [execução 46200526853](https://gith
 - `sandbox_capabilities.py` — consulta bubblewrap, user namespace, Landlock ABI, seccomp, cgroup v2 e network namespace; compila um plano bwrap offline somente se os requisitos estiverem disponíveis.
 - `test_sandbox_capabilities.py` — testa fail-closed quando capacidades obrigatórias faltam, separação source/output e rejeição de perfis com rede.
 
-**Limite importante:** o módulo só detecta capacidades e compila argumentos; não executa o plano nem prova que os controles estão ativos. Landlock, seccomp e cgroup v2 aparecem como controles externos obrigatórios, não como controles aplicados pelo argv do bubblewrap. A política com rede está explicitamente bloqueada nesta versão. A detecção de cgroup delegado ainda é conservadora e precisa de teste em hosts reais.
+**Limite importante:** o módulo só detecta capacidades e compila argumentos; não executa o plano nem prova que os controles estão ativos. Landlock, seccomp e cgroup v2 aparecem como controles externos obrigatórios, não como controles aplicados pelo argv do bubblewrap. A política com rede está explicitamente bloqueada nesta versão. O plano carrega `execution_state=PLAN_ONLY_NOT_EXECUTABLE`: não pode ser entregue a executor enquanto Landlock, seccomp e cgroup v2 não forem aplicados e verificados. A detecção de cgroup delegado ainda é conservadora e precisa de teste em hosts reais.
 
 Validação CI do sandbox capability probe: [execução 46200730922](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200730922), 67 testes aprovados no commit e4033ea096d42c874fbe00b516284d8618879151.
 
@@ -153,4 +153,4 @@ Validação CI do sandbox capability probe: [execução 46200730922](https://git
 - Cada critério precisa referenciar pelo menos um ID de recibo declarado.
 - Limite residual: a associação semântica entre um critério e os recibos ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção. O gate reduz autodeclaração de resultados, mas não constitui atestação independente do runner.
 
-A suíte CI no commit `ebe054ccdabdd30eea32868427a9fc7133551f2c` executou 81 testes com sucesso: [execução 46201642650](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201642650).
+A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
