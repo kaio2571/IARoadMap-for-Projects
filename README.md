@@ -103,7 +103,7 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 - [Testes do Execution Control](experiments/prototypes/test_execution_control.py) — casos iniciais de ledger, comunicação e critérios de conclusão.
 - [Auditoria e limitações](experiments/prototypes/README.md#execution-control-prototype) — limitações de imutabilidade, heurística lexical e proveniência das evidências.
 
-Validação local: 31 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 14 novos testes do Execution Control. A CI remota ainda precisa ser confirmada; o protótipo não está integrado ao runtime de produção.
+Validação local: 36 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. A CI remota ainda precisa ser confirmada; o protótipo não está integrado ao runtime de produção.
 
 ## Primeiro protótipo experimental
 
