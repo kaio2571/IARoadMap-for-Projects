@@ -68,6 +68,16 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 - Rust é candidato para agente local, sujeito a spike.
 - MCP é adaptador opcional; não é o núcleo nem sinônimo de WebSocket.
 
+
+### Pesquisa de isolamento Linux
+
+- [x] Comparar bubblewrap, Landlock e systemd a partir das documentações primárias.
+- [x] Registrar ADR-0004 com proposta em camadas e comportamento fail-closed.
+- [ ] Implementar capability probe e compilador de política sem executar workload.
+- [ ] Validar controles efetivos e testes negativos em ambiente Linux declarado.
+
+A proposta é preliminar: bubblewrap como construtor de namespaces/filesystem view, Landlock e seccomp como defesa em profundidade, cgroups v2/systemd para recursos e ciclo de vida. Nenhum componente foi testado quanto a escape neste repositório.
+
 ## Fases
 
 ### Fase 0 — Baseline e integridade documental
