@@ -2,7 +2,7 @@
 
 > Pesquisa e desenvolvimento de uma arquitetura confiável para sistemas de engenharia de software assistida por modelos.
 
-**Status:** pesquisa exploratória consolidada; arquitetura inicial proposta; implementação ainda não iniciada.  
+**Status:** pesquisa exploratória consolidada; arquitetura inicial proposta; primeiro protótipo determinístico implementado e testado localmente.  
 **Idioma principal:** português.  
 **Repositório:** público.  
 **Licença:** ainda não definida — não presumir permissões de reutilização de código de terceiros.
@@ -85,6 +85,8 @@ Concluir a auditoria de código dos projetos prioritários, registrar versões/c
 - [Notas de campo do Reddit](research/reddit-field-notes-2026-11-28.md) — hipóteses qualitativas sobre memória sob demanda, autoridade, contexto estrutural e continuidade.
 - [Política de verdade e recuperação](architecture/retrieval-policy.md) — hierarquia de fontes por domínio, recuperação em duas fases e proteção contra ancoragem em memória obsoleta.
 - [Matriz inicial de testes](experiments/initial-test-matrix.md) — cenários de memória, retrieval, loops, retomada e integridade de entrega.
+- [Protótipo Loop Guard](experiments/prototypes/README.md) — execução, escopo e limitações do primeiro protótipo.
+- [CI do protótipo](.github/workflows/prototype-tests.yml) — execução automática dos testes em push e pull request.
 
 ### Nova conclusão de pesquisa
 
