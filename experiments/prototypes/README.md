@@ -95,3 +95,22 @@ Não integrar ainda ao executor real. Testes locais atuais: 19 casos do Executio
 - O recibo de teste autentica uma observação declarada; não prova, isoladamente, que o comando foi executado em sandbox. O runner precisa emitir o recibo somente após execução real, com isolamento, timeout, ambiente controlado e captura íntegra dos resultados.
 
 Não conectar ainda ao Completion Gate de produção. A próxima integração deve aceitar somente recibos verificados por uma autoridade separada, não flags ou conjuntos arbitrários enviados pelo executor.
+
+
+## Constrained Test Runner prototype
+
+- `constrained_test_runner.py` — executor experimental de perfis fixos, sem shell, com diretório de trabalho fixo, ambiente reduzido, limites POSIX de CPU/memória/arquivos, timeout com encerramento do grupo de processos, captura de saída limitada durante streaming e digest do workspace antes/depois.
+- `test_constrained_test_runner.py` — testes de allowlist, configuração de perfil, execução controlada, timeout, mutação do workspace e limite de stdout/stderr.
+
+### Auditoria de segurança
+
+Este componente **não é um sandbox** e não deve ser chamado de Trusted Runner ainda:
+- Não restringe acesso ao filesystem nem rede.
+- O processo executado continua com a identidade/permissões do usuário.
+- RLIMIT limita recursos, mas não fornece isolamento de sistema operacional.
+- Digest antes/depois detecta muitas alterações persistentes, mas não prova ausência de mutações transitórias nem impede TOCTOU.
+- O protótipo ainda não emite recibos assinados; não possui autoridade de assinatura.
+- Os perfis são definidos pelo código chamador. Produção deve carregar catálogo imutável e assinado, nunca argumentos arbitrários do modelo.
+- Captura de saída é limitada durante leitura, evitando acumular stdout/stderr sem limite na memória.
+
+Próxima alternativa: executar em sandbox de SO com política explícita de filesystem/rede/processos (por exemplo, namespace/cgroup/seccomp ou serviço isolado), depois medir escapes, limites e comportamento de timeout. Não conectar a Evidence Authority até existir uma identidade de runner atestável e separação de privilégios.
