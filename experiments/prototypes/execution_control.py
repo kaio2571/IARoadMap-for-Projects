@@ -1,10 +1,11 @@
 """Experimental execution ledger and deterministic communication/completion gates.
 
-This is a local prototype, not a production security boundary. SQLite events are
-hash-chained and protected against ordinary UPDATE/DELETE through triggers.
+Prototype only: SQLite triggers and a hash chain are tamper-evident safeguards,
+not strong immutability against a process that controls the database file.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 import hashlib
@@ -73,8 +74,16 @@ class ExecutionLedger:
         db.execute("PRAGMA synchronous=FULL")
         return db
 
+    @contextmanager
+    def _connection(self):
+        db = self._connect()
+        try:
+            yield db
+        finally:
+            db.close()
+
     def _initialize(self) -> None:
-        with self._connect() as db:
+        with self._connection() as db:
             db.execute("""CREATE TABLE IF NOT EXISTS events (
                 seq INTEGER PRIMARY KEY AUTOINCREMENT,
                 timestamp_ns INTEGER NOT NULL,
@@ -96,7 +105,7 @@ class ExecutionLedger:
         if not event_type.strip() or not isinstance(payload, dict):
             raise ValueError("event_type and object payload are required")
         encoded = self._canonical(payload)
-        with self._connect() as db:
+        with self._connection() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute("SELECT seq,event_hash FROM events ORDER BY seq DESC LIMIT 1").fetchone()
             prev_hash = row["event_hash"] if row else "0" * 64
@@ -112,7 +121,7 @@ class ExecutionLedger:
 
     def verify(self) -> bool:
         previous = "0" * 64
-        with self._connect() as db:
+        with self._connection() as db:
             rows = db.execute("SELECT * FROM events ORDER BY seq").fetchall()
         for row in rows:
             body = {"timestamp_ns": row["timestamp_ns"], "event_type": row["event_type"], "payload": json.loads(row["payload"]), "prev_hash": row["prev_hash"]}
@@ -123,13 +132,13 @@ class ExecutionLedger:
         return True
 
     def events(self) -> list[dict[str, Any]]:
-        with self._connect() as db:
+        with self._connection() as db:
             rows = db.execute("SELECT seq,timestamp_ns,event_type,payload,prev_hash,event_hash FROM events ORDER BY seq").fetchall()
         return [{**dict(row), "payload": json.loads(row["payload"])} for row in rows]
 
 
 class CommunicationGate:
-    """Suppresses nonessential updates and rejects class/body mismatches."""
+    """Initial deterministic filter; lexical checks are not semantic proof."""
     CONCLUSION_TERMS = ("concluído", "concluída", "finalizado", "finalizada", "resolvido", "resolvida", "entrega realizada")
 
     def evaluate(self, message: Message, *, next_action_available: bool) -> GateResult:
@@ -176,5 +185,60 @@ class CompletionGate:
         return GateResult(GateDecision.ALLOW, "Todos os gates de conclusão foram satisfeitos.")
 
 
+class ExecutionStateMachine:
+    """Validates lifecycle transitions and records each accepted transition."""
+    TRANSITIONS = {
+        ExecutionState.RECEIVED: {ExecutionState.INSPECTING},
+        ExecutionState.INSPECTING: {ExecutionState.PLANNING},
+        ExecutionState.PLANNING: {ExecutionState.RESEARCHING, ExecutionState.DESIGNING},
+        ExecutionState.RESEARCHING: {ExecutionState.DESIGNING},
+        ExecutionState.DESIGNING: {ExecutionState.PROTOTYPING},
+        ExecutionState.PROTOTYPING: {ExecutionState.AUDITING},
+        ExecutionState.AUDITING: {ExecutionState.CRITIQUING},
+        ExecutionState.CRITIQUING: {ExecutionState.INTEGRATING, ExecutionState.PROTOTYPING},
+        ExecutionState.INTEGRATING: {ExecutionState.VERIFYING, ExecutionState.AUDITING},
+        ExecutionState.VERIFYING: {ExecutionState.COMPLETED, ExecutionState.PROTOTYPING, ExecutionState.AUDITING},
+        ExecutionState.BLOCKED_HUMAN: set(),
+        ExecutionState.COMPLETED: set(),
+    }
+
+    def __init__(self, ledger: ExecutionLedger):
+        self.ledger = ledger
+        self.state: ExecutionState | None = None
+        self._resume_state: ExecutionState | None = None
+
+    def transition(self, target: ExecutionState, evidence: dict[str, Any] | None = None) -> int:
+        if target == ExecutionState.BLOCKED_HUMAN:
+            if self.state is None or self.state in {ExecutionState.COMPLETED, ExecutionState.BLOCKED_HUMAN}:
+                raise ValueError("cannot enter human-blocked state from current state")
+            self._resume_state = self.state
+        elif self.state is None:
+            if target != ExecutionState.RECEIVED:
+                raise ValueError("first state must be RECEIVED")
+        elif target not in self.TRANSITIONS[self.state]:
+            raise ValueError(f"invalid transition: {self.state.value} -> {target.value}")
+        seq = self.ledger.append("STATE_TRANSITION", {
+            "from": self.state.value if self.state else None,
+            "to": target.value,
+            "evidence": evidence or {},
+        })
+        self.state = target
+        return seq
+
+    def resume(self, evidence: dict[str, Any] | None = None) -> int:
+        if self.state != ExecutionState.BLOCKED_HUMAN or self._resume_state is None:
+            raise ValueError("execution is not waiting for human intervention")
+        target = self._resume_state
+        seq = self.ledger.append("STATE_TRANSITION", {
+            "from": ExecutionState.BLOCKED_HUMAN.value,
+            "to": target.value,
+            "evidence": evidence or {},
+        })
+        self.state = target
+        self._resume_state = None
+        return seq
+
+
 def record_state(ledger: ExecutionLedger, state: ExecutionState, evidence: dict[str, Any] | None = None) -> int:
+    """Low-level event helper; prefer ExecutionStateMachine for validated transitions."""
     return ledger.append("STATE_TRANSITION", {"state": state.value, "evidence": evidence or {}})
