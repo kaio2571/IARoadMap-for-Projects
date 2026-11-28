@@ -1,5 +1,6 @@
 import sqlite3
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
@@ -39,6 +40,32 @@ class LedgerTests(unittest.TestCase):
             db.commit()
             db.close()
             self.assertFalse(ledger.verify())
+
+    def test_reopen_preserves_verified_history(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "ledger.sqlite"
+            ExecutionLedger(path).append("NOTE", {"persisted": True})
+            reopened = ExecutionLedger(path)
+            self.assertTrue(reopened.verify())
+            self.assertEqual(reopened.events()[0]["payload"], {"persisted": True})
+
+    def test_concurrent_appends_preserve_hash_chain(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
+            errors = []
+            def append_item(index):
+                try:
+                    ledger.append("CONCURRENT", {"index": index})
+                except Exception as exc:
+                    errors.append(exc)
+            threads = [threading.Thread(target=append_item, args=(i,)) for i in range(8)]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+            self.assertEqual(errors, [])
+            self.assertEqual(len(ledger.events()), 8)
+            self.assertTrue(ledger.verify())
 
 
 class CommunicationGateTests(unittest.TestCase):
