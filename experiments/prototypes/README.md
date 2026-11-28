@@ -116,3 +116,11 @@ Este componente **não é um sandbox** e não deve ser chamado de Trusted Runner
 Próxima alternativa: executar em sandbox de SO com política explícita de filesystem/rede/processos (por exemplo, namespace/cgroup/seccomp ou serviço isolado), depois medir escapes, limites e comportamento de timeout. Não conectar a Evidence Authority até existir uma identidade de runner atestável e separação de privilégios.
 
 Validação CI do Constrained Test Runner: [execução 46200526853](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200526853), 59 testes aprovados no commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff.
+
+
+## Sandbox capability probe and policy-plan compiler
+
+- `sandbox_capabilities.py` — consulta bubblewrap, user namespace, Landlock ABI, seccomp, cgroup v2 e network namespace; compila um plano bwrap offline somente se os requisitos estiverem disponíveis.
+- `test_sandbox_capabilities.py` — testa fail-closed quando capacidades obrigatórias faltam, separação source/output e rejeição de perfis com rede.
+
+**Limite importante:** o módulo só detecta capacidades e compila argumentos; não executa o plano nem prova que os controles estão ativos. Landlock, seccomp e cgroup v2 aparecem como controles externos obrigatórios, não como controles aplicados pelo argv do bubblewrap. A política com rede está explicitamente bloqueada nesta versão. A detecção de cgroup delegado ainda é conservadora e precisa de teste em hosts reais.
