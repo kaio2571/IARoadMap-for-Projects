@@ -44,3 +44,30 @@ Do not use this prototype as a production safety boundary.
 ## Identificadores de progresso
 
 IDs passados ao tracker devem identificar eventos únicos. Para requisitos que possam ser reabertos e satisfeitos novamente, use um identificador de transição versionado, por exemplo REQ-12@transition-2, e não apenas o ID estável do requisito.
+
+
+## Execution control prototype
+
+- `execution_control.py` — protótipo de Execution Ledger SQLite com cadeia SHA-256, estados tipados, Communication Gate e Completion Gate.
+- `test_execution_control.py` — testes para integridade do ledger, supressão de mensagens redundantes, classificação, bloqueio de conclusão prematura e exigência de auditoria.
+
+Execução conjunta:
+
+    python -m unittest -v
+
+O ledger usa transações SQLite, `synchronous=FULL`, encadeamento de hashes e triggers que rejeitam UPDATE/DELETE comuns. Isso fornece detecção de alteração e resistência a modificações acidentais, mas **não é imutabilidade forte**: um processo com acesso ao arquivo pode remover triggers, substituir o banco ou reescrever toda a cadeia. Produção exigirá separação de privilégios, checkpoints externos assinados ou armazenamento remoto/WORM.
+
+O Communication Gate é deliberadamente conservador e inicial. Sua detecção lexical de linguagem conclusiva pode gerar falsos positivos/negativos em português; não deve ser considerada validador semântico. A direção de produção é validar uma estrutura tipada de mensagem e estado, usando regras lexicais apenas como defesa adicional.
+
+O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e ações pendentes fornecidos pelo runtime. Ele não verifica sozinho se um teste foi realmente executado nem se um artefato é correto: esses fatos precisam vir de provedores de evidência confiáveis, com IDs, hashes, comandos e resultados.
+
+### Auditoria inicial e alternativas
+
+| Componente | Resultado observado | Limitação | Próxima alternativa a avaliar |
+|---|---|---|---|
+| Execution Ledger | Append transacional e cadeia de hashes funcionam nos testes | Triggers podem ser removidos por quem controla o DB | Assinatura/checkpoint externo e controle de acesso por processo |
+| Communication Gate | Suprime confirmação redundante e andamento sem marco | Heurística lexical não entende negação, citação ou contexto | Contrato estruturado + classificador semântico como sinal não autoritativo |
+| Completion Gate | Bloqueia critério/teste/artefato pendente, bloqueio humano, ação pendente e ausência de auditoria | Confia nos IDs e conjuntos recebidos | Evidências assinadas/atreladas a execução e snapshot |
+| Máquina de estados | Enum limita estados inválidos | Transições ainda não são validadas por grafo | State machine com tabela explícita de transições permitidas |
+
+Não integrar ainda ao executor real. Primeiro ampliar testes adversariais, verificar CI remota e definir contratos de evidência.
