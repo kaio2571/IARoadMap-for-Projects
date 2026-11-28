@@ -97,6 +97,14 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 - [Comparação arquitetural](research/architecture-comparison.md) — mecanismos e trade-offs entre OpenHands, Aider, mini-SWE-agent, Spec Kit, LangGraph, ACE e benchmarks de memória/recuperação.
 - [Contratos do núcleo](architecture/core-contracts.md) — interfaces independentes de linguagem, invariantes, eventos e erros normalizados.
 
+## Protótipo de controle de execução
+
+- [Execution Control](experiments/prototypes/execution_control.py) — Execution Ledger SQLite com cadeia de hashes, estados tipados, Communication Gate e Completion Gate.
+- [Testes do Execution Control](experiments/prototypes/test_execution_control.py) — casos iniciais de ledger, comunicação e critérios de conclusão.
+- [Auditoria e limitações](experiments/prototypes/README.md#execution-control-prototype) — limitações de imutabilidade, heurística lexical e proveniência das evidências.
+
+Validação local: 31 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 14 novos testes do Execution Control. A CI remota ainda precisa ser confirmada; o protótipo não está integrado ao runtime de produção.
+
 ## Primeiro protótipo experimental
 
 - [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
