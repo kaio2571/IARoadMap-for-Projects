@@ -47,6 +47,7 @@ class SandboxPlan:
     argv: tuple[str, ...]
     bwrap_controls: tuple[str, ...]
     external_controls_required: tuple[str, ...]
+    execution_state: str
     source_snapshot: str
     scratch_directory: str
 
@@ -231,6 +232,7 @@ def compile_bwrap_plan(capabilities: SandboxCapabilities,
             "readonly-source", "writable-output-only",
         ),
         external_controls_required=("landlock", "seccomp", "cgroup-v2"),
+        execution_state="PLAN_ONLY_NOT_EXECUTABLE",
         source_snapshot=str(source), scratch_directory=str(scratch),
     )
 
