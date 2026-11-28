@@ -45,7 +45,8 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 - [x] Criar Communication Gate e Completion Gate independentes do modelo.
 - [x] Criar testes unitários iniciais para supressão, classificação e bloqueio de conclusão.
 - [x] Cobrir transições inválidas, retomada após bloqueio e adulteração do ledger após remoção de trigger.
-- [ ] Validar os testes no GitHub Actions e ampliar testes adversariais (concorrência, crash recovery, entradas malformadas e falsos positivos/negativos).
+- [x] Validar os testes no GitHub Actions: 36 testes aprovados no commit 3139f09302e97fa2ff75ff27352cebf49048ae70.
+- [ ] Ampliar testes adversariais (concorrência, crash recovery, entradas malformadas e falsos positivos/negativos).
 - [ ] Integrar métricas ao Loop Guard e ao runtime quando este existir.
 - [ ] Evoluir evidências para registros verificáveis/assinados e validar transições de estado.
 
