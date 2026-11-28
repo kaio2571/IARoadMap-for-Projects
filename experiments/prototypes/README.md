@@ -71,3 +71,27 @@ O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e
 | Máquina de estados | Transições permitidas são verificadas e registradas; bloqueio humano pode ser retomado | Estado em memória; retomada após crash ainda não reconstrói automaticamente a máquina | Recuperar estado do ledger e validar concorrência/retomada |
 
 Não integrar ainda ao executor real. Testes locais atuais: 19 casos do Execution Control; conjunto total de 36 testes incluindo Loop Guard. Inclui adulteração após remoção deliberada de trigger, que é detectada pela cadeia de hashes. Concorrência de append e reabertura após encerramento foram testadas. Ainda ampliar entradas malformadas, crash injection durante commit, falsos positivos/negativos e recuperação automática do estado da máquina após reinício. CI remota confirmada no GitHub Actions: execução [46199995136](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136), commit 0e1a008916242adc18637e7cd4e7135bb06744c8, 38 testes aprovados.
+
+
+## Evidence Authority prototype
+
+- `evidence_authority.py` — emissão/verificação de recibos HMAC-SHA256 vinculados a snapshot para artefatos e observações de execução de testes.
+- `test_evidence_authority.py` — valida assinatura, alteração de artefato, path traversal, exit code, snapshot divergente, chave diferente e evidências obrigatórias.
+
+### Contrato experimental
+
+1. Recibo de artefato registra path relativo, SHA-256 e tamanho; a verificação recalcula o hash do arquivo atual dentro do root autorizado.
+2. Recibo de teste registra argv, exit code, hashes de stdout/stderr, timestamps, duração e identidade declarada do runner.
+3. Todo recibo é vinculado a um `snapshot_id` e autenticado com HMAC-SHA256.
+4. O verificador rejeita assinatura inválida, snapshot divergente, teste com exit code diferente de zero, artefato alterado e recibos obrigatórios ausentes.
+5. O Completion Evidence Check exige todos os IDs de testes e artefatos declarados.
+
+### Limitações e fronteiras de confiança
+
+- O protótipo **não executa testes**. Recebe uma `TestObservation` que deve ser produzida por um runner confiável. Não transformar entrada arbitrária do modelo em observação assinada.
+- HMAC comprova posse da chave, não identidade física do processo nem integridade do runner. O protótipo mantém a chave em memória; produção requer processo isolado, segredo protegido, rotação e/ou assinatura assimétrica com chave privada inacessível ao executor.
+- O recibo de artefato usa resolução de caminho e leitura comuns em Python. Isso reduz traversal simples, mas não resolve TOCTOU contra filesystem hostil; produção precisa de APIs baseadas em handle e política de symlink/mount point.
+- Snapshot ID é um identificador fornecido pelo chamador; produção precisa vinculá-lo a manifesto imutável e digest verificável.
+- O recibo de teste autentica uma observação declarada; não prova, isoladamente, que o comando foi executado em sandbox. O runner precisa emitir o recibo somente após execução real, com isolamento, timeout, ambiente controlado e captura íntegra dos resultados.
+
+Não conectar ainda ao Completion Gate de produção. A próxima integração deve aceitar somente recibos verificados por uma autoridade separada, não flags ou conjuntos arbitrários enviados pelo executor.
