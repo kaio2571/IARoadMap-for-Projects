@@ -103,3 +103,12 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 - [Testes do protótipo](experiments/prototypes/test_loop_guard.py) — testes unitários reproduzíveis.
 
 Resultado local: 17 testes aprovados. Isso valida apenas o comportamento unitário coberto; não demonstra ainda que o detector identifique todos os loops sem falsos positivos em agentes reais. O protótipo não é runtime de produção e não executa ferramentas.
+
+## Full Context Ingestion
+
+Foi adicionada a proposta de ingestão integral do conjunto elegível de arquivos, sem resumo prévio e sem dependência de RAG. A especificação distingue pacote simultâneo de leitura integral sequencial e exige manifesto, hashes, controle de exclusões, segurança e medição real de tokens.
+
+- [Especificação Full Context Ingestion](architecture/full-context-ingestion.md)
+- [Benchmark Full Context vs. Retrieval](experiments/full-context-benchmark.md)
+
+**Decisão de pesquisa:** manter ingestão integral e recuperação seletiva como estratégias complementares. Nenhuma será declarada superior antes de testes controlados.
