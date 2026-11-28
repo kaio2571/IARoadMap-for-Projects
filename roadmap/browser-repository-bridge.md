@@ -52,7 +52,7 @@ Status: em consolidação.
 Gate: documentos não podem contradizer as fontes de verdade nem declarar capacidades não testadas.
 
 ### Fase 1 — Auditoria de referências
-Status: em andamento — Agent360 recebeu auditoria estática parcial; PierCode e Web MCP Bridge ainda pendentes.
+Status: em andamento — Agent360 e Web MCP Bridge receberam auditorias estáticas parciais; PierCode pendente.
 1. Auditar código do Web MCP Bridge:
    - handshake e validação Origin/Host;
    - autenticação, CSRF e DNS rebinding;
@@ -70,11 +70,12 @@ Status: em andamento — Agent360 recebeu auditoria estática parcial; PierCode 
    - extensão e adaptadores de plataforma;
    - licença e dependências.
 3. Agent360 permanece referência secundária para loop e UI. A inspeção estática de `main.py` confirmou bypass de root para caminhos absolutos, comparação textual insegura de prefixo, shell livre via `shell=True`, exemplo de bind em 0.0.0.0 e CORS/PNA wildcard. Não reutilizar filesystem, shell ou configuração de rede/autorização.
-4. Registrar commits, versões, licenças e evidências, sem copiar código ainda. O audit parcial Agent360 está registrado em `research/browser-ai-bridge-comparison.md`.
+4. Registrar commits, versões, licenças e evidências, sem copiar código ainda. As auditorias estáticas parciais de Agent360 e Web MCP Bridge estão registradas em `research/browser-ai-bridge-comparison.md`.
 
 Gate: revisão de segurança e licença suficiente para decidir quais padrões podem ser reutilizados.
 
 ### Fase 2 — Contratos e threat model
+Status: aguardando conclusão da auditoria de PierCode e fechamento da matriz de riscos.
 - Definir schema de mensagens versionado.
 - Definir identidade da sessão e autorização por capacidade.
 - Definir lifecycle de request, cancelamento, timeout e idempotência.
