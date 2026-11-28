@@ -125,3 +125,10 @@ Nova linha de pesquisa: conectar IAs usadas no navegador a repositórios locais 
 Direção preliminar: WXT/TypeScript para extensão; agente local em Rust como candidato; Native Messaging e loopback autenticado em avaliação; MCP como adaptador opcional. O primeiro protótipo será somente leitura. Escrita, shell e operações destrutivas permanecem fora do MVP até gates de segurança e validação.
 
 A FCI permanece uma estratégia complementar: pacote integral quando cabe no orçamento real, Deep Inspection quando não cabe e atualizações incrementais para mudanças posteriores. Nenhuma estratégia substitui a fonte original nem promete compreensão perfeita.
+
+### Segurança e auditoria da ponte — 2026-11-28
+
+- [Threat Model Browser–Repository Bridge](architecture/threat-model-browser-repository-bridge.md) — ativos, fronteiras de confiança, 16 ameaças, controles e gates do MVP.
+- [ADR-0003 — segurança por capacidade e MVP somente leitura](decisions/ADR-0003-readonly-security-gate.md) — decisão de não habilitar escrita, shell ou browser automation no primeiro executável.
+
+Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e Agent360 em [pesquisa comparativa](research/browser-ai-bridge-comparison.md). PierCode possui licença própria que proíbe uso comercial sem autorização escrita; seu código não será reutilizado. Nenhum dos três projetos foi executado ou submetido a pentest nesta etapa.
