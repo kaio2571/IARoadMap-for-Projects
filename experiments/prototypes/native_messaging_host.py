@@ -80,10 +80,14 @@ def load_config(path: Path) -> dict:
 def _git_value(root: Path, *args: str) -> str | None:
     try:
         result = subprocess.run(
-            ["git", "-C", str(root), *args],
+            ["git", "-C", str(root), "-c", "core.fsmonitor=false",
+             "-c", "core.hooksPath=/dev/null", *args],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL, check=False, timeout=2,
-            shell=False, env={"PATH": os.defpath, "LANG": "C"},
+            shell=False, env={
+                "PATH": os.defpath, "LANG": "C", "GIT_CONFIG_NOSYSTEM": "1",
+                "GIT_CONFIG_GLOBAL": os.devnull, "GIT_OPTIONAL_LOCKS": "0",
+            },
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
