@@ -109,7 +109,7 @@ class RequestPolicyTests(unittest.TestCase):
 
     def test_rejects_non_object_json(self):
         with self.assertRaises(host.BridgeError) as caught:
-            host.handle_request(b"[]", caller_origin=self.config["allowed_origins"][0],
+            host.handle_request(b"[]", caller_identity=self.config["allowed_origins"][0],
                                 config=self.config)
         self.assertEqual(caught.exception.code, "INVALID_ENVELOPE")
 
