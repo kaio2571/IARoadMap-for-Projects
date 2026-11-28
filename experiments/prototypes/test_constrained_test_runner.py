@@ -76,5 +76,33 @@ class ConstrainedRunnerTests(unittest.TestCase):
             ConstrainedTestRunner("/path/that/does/not/exist", runner_id="ci")
 
 
+    def test_output_is_bounded_during_capture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile = CommandProfile(
+                "large-output",
+                (sys.executable, "-c", "import sys; sys.stdout.write('x' * 200000); sys.stderr.write('y' * 200000)"),
+                max_output_bytes=4096,
+            )
+            runner = ConstrainedTestRunner(
+                directory, runner_id="ci", profiles={"large-output": profile}
+            )
+            result = runner.run("large-output")
+            self.assertEqual(len(result.stdout), 4096)
+            self.assertEqual(len(result.stderr), 4096)
+            self.assertTrue(result.stdout_truncated)
+            self.assertTrue(result.stderr_truncated)
+
+    def test_successful_runner_observation_contains_snapshot_digest(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "input.txt").write_text("stable", encoding="utf-8")
+            profile = CommandProfile("noop", (sys.executable, "-c", "pass"))
+            runner = ConstrainedTestRunner(
+                directory, runner_id="ci", profiles={"noop": profile}
+            )
+            result = runner.run("noop")
+            self.assertEqual(len(result.workspace_digest), 64)
+            self.assertEqual(result.exit_code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()
