@@ -132,3 +132,5 @@ A FCI permanece uma estratégia complementar: pacote integral quando cabe no or�
 - [ADR-0003 — segurança por capacidade e MVP somente leitura](decisions/ADR-0003-readonly-security-gate.md) — decisão de não habilitar escrita, shell ou browser automation no primeiro executável.
 
 Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e Agent360 em [pesquisa comparativa](research/browser-ai-bridge-comparison.md). PierCode possui licença própria que proíbe uso comercial sem autorização escrita; seu código não será reutilizado. Nenhum dos três projetos foi executado ou submetido a pentest nesta etapa.
+
+- [Bridge Protocol v0](architecture/bridge-protocol-v0.md) — envelope tipado, operações read-only, sessão, nonce, proveniência, limites e testes de contrato.
