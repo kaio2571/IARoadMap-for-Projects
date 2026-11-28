@@ -79,3 +79,15 @@ Concluir a auditoria de código dos projetos prioritários, registrar versões/c
 - [STALE](https://arxiv.org/abs/2605.06527): detecção de memórias obsoletas e conflitos implícitos.
 - [Agent Retrieval Bench](https://arxiv.org/abs/2607.24882): avaliação de recuperação de contexto em repositórios reais.
 - [CORE-Bench](https://arxiv.org/abs/2606.11864): recuperação de código em nível de tarefa e repositório.
+
+## Novos artefatos de aprofundamento — 2026-11-28
+
+- [Notas de campo do Reddit](research/reddit-field-notes-2026-11-28.md) — hipóteses qualitativas sobre memória sob demanda, autoridade, contexto estrutural e continuidade.
+- [Política de verdade e recuperação](architecture/retrieval-policy.md) — hierarquia de fontes por domínio, recuperação em duas fases e proteção contra ancoragem em memória obsoleta.
+- [Matriz inicial de testes](experiments/initial-test-matrix.md) — cenários de memória, retrieval, loops, retomada e integridade de entrega.
+
+### Nova conclusão de pesquisa
+
+A memória histórica deve orientar a investigação, não substituir a inspeção do estado atual do repositório. Para tarefas de código, o runtime deve primeiro verificar checkout, branch, arquivos e dependências; só então recuperar episódios e decisões históricas relevantes. Registros de memória também não podem conceder autoridade para operações de alto risco.
+
+A recuperação será híbrida e específica à tarefa: lexical, estrutural, grafo e semântica são mecanismos complementares. A arquitetura deve conseguir abster-se quando não houver evidência suficiente.
