@@ -139,12 +139,16 @@ class ExecutionLedger:
 
 class CommunicationGate:
     """Initial deterministic filter; lexical checks are not semantic proof."""
-    CONCLUSION_TERMS = ("concluído", "concluída", "finalizado", "finalizada", "resolvido", "resolvida", "entrega realizada")
+    CONCLUSION_TERMS = ("concluído", "concluída", "finalizado", "finalizada", "resolvido", "resolvida", "entrega realizada", "finalizei", "finalizamos", "foi entregue", "está pronto", "está pronta")
 
     def evaluate(self, message: Message, *, next_action_available: bool) -> GateResult:
         expected_prefix = f"[{message.kind.value}]"
-        if not message.title.strip().startswith(expected_prefix):
+        title = message.title.strip()
+        if not title.startswith(expected_prefix):
             return GateResult(GateDecision.REJECT, "Título não corresponde à classe declarada.")
+        other_prefixes = [f"[{kind.value}]" for kind in MessageClass if kind != message.kind]
+        if any(prefix in title for prefix in other_prefixes):
+            return GateResult(GateDecision.REJECT, "Título contém classes de mensagem conflitantes.")
         body = message.body.casefold()
         if message.kind == MessageClass.PROGRESS:
             if any(term in body for term in self.CONCLUSION_TERMS):
@@ -166,15 +170,34 @@ class CommunicationGate:
 
 
 class CompletionGate:
+    """Completion gate that verifies signed test/artifact receipts itself."""
+
     REQUIRED_STATES = {ExecutionState.VERIFYING}
 
-    def evaluate(self, *, state: ExecutionState, required_criteria: set[str], satisfied_criteria: set[str], required_artifacts: set[str], verified_artifacts: set[str], required_tests: set[str], passed_tests: set[str], human_blockers: set[str], pending_safe_actions: set[str], audit_recorded: bool) -> GateResult:
+    def evaluate(
+        self,
+        *,
+        state: ExecutionState,
+        required_criteria: set[str],
+        criterion_evidence: dict[str, set[str]],
+        required_artifacts: set[str],
+        required_tests: set[str],
+        evidence_receipts: list[Any],
+        evidence_authority: Any,
+        expected_snapshot_id: str,
+        artifact_root: str | Path,
+        human_blockers: set[str],
+        pending_safe_actions: set[str],
+        audit_recorded: bool,
+    ) -> GateResult:
         if state not in self.REQUIRED_STATES:
             return GateResult(GateDecision.REJECT, "Estado de execução não permite conclusão.")
+        declared_receipts = required_artifacts | required_tests
+        referenced_receipts = set().union(*criterion_evidence.values()) if criterion_evidence else set()
         checks = [
-            (required_criteria <= satisfied_criteria, "Critérios de aceitação pendentes."),
-            (required_artifacts <= verified_artifacts, "Artefatos obrigatórios ausentes ou não verificados."),
-            (required_tests <= passed_tests, "Testes obrigatórios não aprovados."),
+            (required_criteria <= criterion_evidence.keys(), "Critérios sem evidência vinculada."),
+            (all(criterion_evidence.get(item) for item in required_criteria), "Critérios sem evidência vinculada."),
+            (referenced_receipts <= declared_receipts, "Critério referencia recibo não declarado."),
             (not human_blockers, "Há bloqueios humanos não resolvidos."),
             (not pending_safe_actions, "Ainda existem ações seguras e autorizadas pendentes."),
             (audit_recorded, "Auditoria final não registrada."),
@@ -182,7 +205,19 @@ class CompletionGate:
         for passed, reason in checks:
             if not passed:
                 return GateResult(GateDecision.REJECT, reason)
-        return GateResult(GateDecision.ALLOW, "Todos os gates de conclusão foram satisfeitos.")
+        try:
+            evidence_check = evidence_authority.verify_completion_evidence(
+                evidence_receipts,
+                expected_snapshot_id=expected_snapshot_id,
+                required_test_ids=required_tests,
+                required_artifact_ids=required_artifacts,
+                artifact_root=artifact_root,
+            )
+        except (AttributeError, OSError, TypeError, ValueError) as exc:
+            return GateResult(GateDecision.REJECT, f"Falha ao verificar recibos: {type(exc).__name__}.")
+        if not evidence_check.valid:
+            return GateResult(GateDecision.REJECT, f"Evidência não verificada: {evidence_check.reason}.")
+        return GateResult(GateDecision.ALLOW, "Critérios vinculados e todos os recibos assinados verificados.")
 
 
 class ExecutionStateMachine:
