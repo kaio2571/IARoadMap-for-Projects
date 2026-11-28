@@ -78,7 +78,7 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 - [ ] Implementar Landlock, seccomp e cgroup supervisor; o plano atual apenas os declara como controles externos obrigatórios.
 - [ ] Validar controles efetivos e testes negativos em ambiente Linux declarado.
 
-A proposta é preliminar: bubblewrap como construtor de namespaces/filesystem view, Landlock e seccomp como defesa em profundidade, cgroups v2/systemd para recursos e ciclo de vida. Nenhum componente foi testado quanto a escape neste repositório.
+A proposta é preliminar: bubblewrap como construtor de namespaces/filesystem view, Landlock e seccomp como defesa em profundidade, cgroups v2/systemd para recursos e ciclo de vida. O plano gerado é marcado `PLAN_ONLY_NOT_EXECUTABLE`; controles externos ainda não são aplicados. Nenhum componente foi testado quanto a escape neste repositório.
 
 ## Fases
 
@@ -244,7 +244,7 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 - **Communication Gate:** rejeita títulos com classes conflitantes e amplia testes lexicais. Continua heurístico, não semântico.
 - **Completion Gate:** remove a aceitação de `verified_artifacts`/`passed_tests` autodeclarados. Agora verifica recibos assinados de teste/artefato, snapshot e hash atual, além de exigir vínculo critério→IDs de recibos. A associação semântica ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção.
 
-A suíte CI no commit `ebe054ccdabdd30eea32868427a9fc7133551f2c` executou 81 testes com sucesso: [execução 46201642650](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201642650).
+A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
 
 ## Próxima ação automática
 
