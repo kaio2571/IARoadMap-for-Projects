@@ -49,7 +49,9 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 - [x] Testar append concorrente e reabertura do ledger após encerramento.
 - [ ] Ampliar testes adversariais (crash injection durante commit, entradas malformadas, falsos positivos/negativos e recuperação automática de estado).
 - [ ] Integrar métricas ao Loop Guard e ao runtime quando este existir.
-- [ ] Evoluir evidências para registros verificáveis/assinados e validar transições de estado.
+- [x] Implementar protótipo de runner com perfis fixos, sem shell, limites POSIX, timeout e captura de saída limitada.
+- [ ] Validar sandbox de SO, restrição de filesystem/rede e identidade de runner; o protótipo atual não é sandbox nem emite recibos assinados.
+- [ ] Integrar runner isolado à Evidence Authority somente após atestação e separação de privilégios.
 
 ## Estado confirmado em 2026-11-28
 
@@ -223,4 +225,4 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 ## Próxima ação automática
 
-Evidence Authority implementada como protótipo e validada na CI (49 testes aprovados no commit 2bdd1fb3b8fc62026064631459d586cdf6bfc911). Próximos gates: definir identidade e isolamento do runner confiável, vincular snapshot_id a manifesto imutável e substituir HMAC em memória por uma autoridade de assinatura separada. Depois, integrar recibos verificados ao Completion Gate e só então iniciar o spike read-only da ponte, condicionado aos gates de segurança e contrato.
+Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX e timeout, mas ainda não fornece isolamento de filesystem/rede nem atestação. Próximos gates: sandbox de SO, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
