@@ -65,14 +65,16 @@ class RequestPolicyTests(unittest.TestCase):
         self.temp.cleanup()
 
     def invoke(self, *, origin=None, request=None, git_value=None):
-        return host.handle_request(
-            json.dumps(self.request if request is None else request).encode(),
-            caller_origin=origin or self.config["allowed_origins"][0],
-            config=self.config,
-            git_value=git_value or (lambda _root, *args: {
+        if git_value is None:
+            git_value = lambda _root, *args: {
                 ("rev-parse", "--verify", "HEAD"): "abc123",
                 ("status", "--porcelain=v1", "--untracked-files=no"): "",
-            }.get(args),
+            }.get(args)
+        return host.handle_request(
+            json.dumps(self.request if request is None else request).encode(),
+            caller_identity=origin or self.config["allowed_origins"][0],
+            config=self.config,
+            git_value=git_value,
         )
 
     def test_allows_only_configured_extension_origin(self):
