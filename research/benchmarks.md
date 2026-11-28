@@ -87,3 +87,42 @@ Criar um conjunto progressivo:
 - Nível 10: tarefa longa com orçamento limitado e bloqueios reais.
 
 A conclusão só pode ser declarada após critérios de aceitação e verificações independentes.
+
+
+## Benchmarks de memória e recuperação adicionados após aprofundamento
+
+### MemoryAgentBench (ICLR 2026)
+https://proceedings.iclr.cc/paper_files/paper/2026/hash/fd1eff9dd295df50a41f2521942fa31d-Abstract.html
+
+Avalia quatro capacidades: recuperação precisa, aprendizado durante a execução, compreensão de longo prazo e esquecimento seletivo. Conclusão útil para o projeto: memória não pode ser avaliada apenas por recall de fatos; precisa ser avaliada por atualização e esquecimento correto.
+
+### STALE
+https://arxiv.org/abs/2605.06527
+
+Estuda quando agentes reconhecem que memórias antigas deixaram de ser válidas, incluindo conflitos implícitos. Isso justifica testar memória obsoleta, não apenas busca de informação correta.
+
+### Agent Retrieval Bench
+https://arxiv.org/abs/2607.24882
+
+427 amostras, 25 repositórios, quatro tarefas positivas de recuperação e controles sem resposta/contra-factuais. A comparação reportada não encontra uma única família de recuperação vencedora em todas as métricas: embeddings, busca lexical e RepoMap apresentam vantagens diferentes conforme a tarefa e o orçamento.
+
+### CORE-Bench
+https://arxiv.org/abs/2606.11864
+
+Avalia recuperação de código em três níveis: entendimento de código, localização de edições a partir de issues e recuperação de contexto mais amplo. Reforça que busca de código para agentes é mais complexa que correspondência query-snippet.
+
+### ACE — Agentic Context Engineering (ICLR 2026)
+https://arxiv.org/abs/2510.04618
+
+Trata o contexto como playbook evolutivo atualizado por geração, reflexão e curadoria. O trabalho alerta para brevity bias e context collapse em reescritas sucessivas. Os ganhos reportados (+10,6% em benchmarks de agentes e +8,6% em finanças) pertencem aos experimentos do paper, não são garantia para engenharia de software.
+
+## Consequência para o benchmark próprio
+
+Adicionar testes explícitos para:
+- recuperação de arquivo necessário versus arquivo semanticamente parecido, mas incorreto;
+- abstenção quando nenhum arquivo é relevante;
+- memória correta que se torna obsoleta;
+- atualização de conhecimento com conflito implícito;
+- esquecimento seletivo de instruções substituídas;
+- aprendizado incremental sem reescrever e degradar todo o playbook;
+- recuperação lexical, estrutural, por grafo e semântica sob o mesmo orçamento.
