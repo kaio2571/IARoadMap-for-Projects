@@ -1,7 +1,9 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import sandbox_capabilities as probe
 from sandbox_capabilities import (
     SandboxCapabilities, SandboxProfile, SandboxUnavailable,
     compile_bwrap_plan,
@@ -17,6 +19,83 @@ def all_capabilities(**overrides):
     )
     values.update(overrides)
     return SandboxCapabilities(**values)
+
+
+class CgroupProbeTests(unittest.TestCase):
+    def test_resolves_current_process_subtree_not_mount_root(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "cg"
+            leaf = root / "user.slice" / "user-1000.slice" / "session.scope"
+            leaf.mkdir(parents=True)
+            (root / "cgroup.controllers").write_text("cpu memory pids")
+            proc = Path(directory) / "self.cgroup"
+            proc.write_text("0::/user.slice/user-1000.slice/session.scope\n")
+            mounted, writable = probe._probe_cgroup_v2(
+                cgroup_root=root, proc_cgroup=proc,
+                access=lambda path, mode: Path(path) == leaf,
+            )
+            self.assertTrue(mounted)
+            self.assertTrue(writable)
+
+    def test_root_writable_does_not_override_non_delegated_leaf(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "cg"
+            leaf = root / "user.slice" / "user-1000.slice"
+            leaf.mkdir(parents=True)
+            (root / "cgroup.controllers").write_text("cpu memory")
+            proc = Path(directory) / "self.cgroup"
+            proc.write_text("0::/user.slice/user-1000.slice\n")
+            mounted, writable = probe._probe_cgroup_v2(
+                cgroup_root=root, proc_cgroup=proc,
+                access=lambda path, mode: Path(path) == root,
+            )
+            self.assertTrue(mounted)
+            self.assertFalse(writable)
+
+    def test_rejects_parent_traversal_in_cgroup_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "cg"
+            root.mkdir()
+            (root / "cgroup.controllers").write_text("cpu")
+            proc = Path(directory) / "self.cgroup"
+            proc.write_text("0::/../../outside\n")
+            mounted, writable = probe._probe_cgroup_v2(
+                cgroup_root=root, proc_cgroup=proc,
+                access=lambda path, mode: True,
+            )
+            self.assertTrue(mounted)
+            self.assertFalse(writable)
+
+
+class HostProbeTests(unittest.TestCase):
+    def test_probe_uses_bwrap_for_user_and_network_namespace_checks(self):
+        with patch.object(probe.platform, "system", return_value="Linux"), \
+             patch.object(probe.shutil, "which", return_value="/usr/bin/bwrap"), \
+             patch.object(probe, "_run_probe", side_effect=[
+                 (0, "bubblewrap 0.10"), (0, ""), (0, ""),
+             ]) as run, \
+             patch.object(probe, "_probe_cgroup_v2", return_value=(True, True)), \
+             patch.object(probe, "_landlock_abi", return_value=7), \
+             patch.object(Path, "is_file", return_value=True):
+            result = probe.probe_linux_capabilities()
+        self.assertTrue(result.user_namespace_probe)
+        self.assertTrue(result.network_namespace_probe)
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(run.call_args_list[1].args[0][0], "/usr/bin/bwrap")
+        self.assertIn("--unshare-user", run.call_args_list[1].args[0])
+        self.assertIn("--unshare-net", run.call_args_list[2].args[0])
+
+    def test_missing_bwrap_skips_namespace_probes(self):
+        with patch.object(probe.platform, "system", return_value="Linux"), \
+             patch.object(probe.shutil, "which", return_value=None), \
+             patch.object(probe, "_run_probe") as run, \
+             patch.object(probe, "_probe_cgroup_v2", return_value=(True, True)), \
+             patch.object(probe, "_landlock_abi", return_value=7), \
+             patch.object(Path, "is_file", return_value=True):
+            result = probe.probe_linux_capabilities()
+        self.assertFalse(result.user_namespace_probe)
+        self.assertFalse(result.network_namespace_probe)
+        run.assert_not_called()
 
 
 class SandboxPlanTests(unittest.TestCase):
