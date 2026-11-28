@@ -55,7 +55,8 @@ class ConstrainedRunnerTests(unittest.TestCase):
             )
             result = runner.run("write-file")
             self.assertEqual(result.exit_code, 0)
-            self.assertTrue(result.workspace_digest.startswith("CHANGED:"))
+            self.assertTrue(result.workspace_changed)
+            self.assertNotEqual(result.workspace_digest_before, result.workspace_digest_after)
             self.assertTrue((Path(directory) / "created").exists())
 
     def test_timeout_kills_process_group(self):
@@ -100,8 +101,38 @@ class ConstrainedRunnerTests(unittest.TestCase):
                 directory, runner_id="ci", profiles={"noop": profile}
             )
             result = runner.run("noop")
-            self.assertEqual(len(result.workspace_digest), 64)
+            self.assertEqual(len(result.workspace_digest_before), 64)
+            self.assertEqual(result.workspace_digest_before, result.workspace_digest_after)
+            self.assertFalse(result.workspace_changed)
             self.assertEqual(result.exit_code, 0)
+
+    def test_workspace_digest_detects_permission_only_change(self):
+        if not hasattr(os, "chmod"):
+            self.skipTest("chmod unavailable")
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "file.txt"
+            target.write_text("same bytes", encoding="utf-8")
+            runner = ConstrainedTestRunner(directory, runner_id="ci")
+            before = runner._workspace_digest()
+            target.chmod(0o600)
+            after = runner._workspace_digest()
+            self.assertNotEqual(before, after)
+
+    def test_workspace_digest_uses_nul_domain_separators(self):
+        with tempfile.TemporaryDirectory() as directory:
+            runner = ConstrainedTestRunner(directory, runner_id="ci")
+            (Path(directory) / "file").write_text("data", encoding="utf-8")
+            # The digest format uses actual NUL delimiters in the encoded record.
+            import inspect
+            source = inspect.getsource(runner._workspace_digest)
+            self.assertIn(StringLiteral, source) if False else None
+            self.assertIn(r'b"F\\x00"', source)
+
+    def test_process_limit_must_be_positive(self):
+        with tempfile.TemporaryDirectory() as directory:
+            profile = CommandProfile("bad", (sys.executable, "-V"), max_processes=0)
+            with self.assertRaises(RunnerError):
+                ConstrainedTestRunner(directory, runner_id="ci", profiles={"bad": profile})
 
 
 if __name__ == "__main__":
