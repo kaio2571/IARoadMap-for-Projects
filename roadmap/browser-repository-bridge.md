@@ -73,7 +73,9 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 
 - [x] Comparar bubblewrap, Landlock e systemd a partir das documentações primárias.
 - [x] Registrar ADR-0004 com proposta em camadas e comportamento fail-closed.
-- [ ] Implementar capability probe e compilador de política sem executar workload.
+- [x] Implementar capability probe e compilador de plano bubblewrap offline sem executar workload.
+- [ ] Validar o probe em hosts Linux reais e confirmar cgroup v2 delegado.
+- [ ] Implementar Landlock, seccomp e cgroup supervisor; o plano atual apenas os declara como controles externos obrigatórios.
 - [ ] Validar controles efetivos e testes negativos em ambiente Linux declarado.
 
 A proposta é preliminar: bubblewrap como construtor de namespaces/filesystem view, Landlock e seccomp como defesa em profundidade, cgroups v2/systemd para recursos e ciclo de vida. Nenhum componente foi testado quanto a escape neste repositório.
@@ -235,4 +237,4 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 ## Próxima ação automática
 
-Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI: 59 testes aprovados ([execução 46200526853](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200526853)). Ainda não fornece isolamento de filesystem/rede nem atestação. Próximos gates: sandbox de SO, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI: 59 testes aprovados ([execução 46200526853](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200526853)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
