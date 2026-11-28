@@ -149,6 +149,7 @@ class SandboxPlanTests(unittest.TestCase):
             self.assertIn("/workspace/output", plan.argv)
             self.assertIn("landlock", plan.external_controls_required)
             self.assertNotIn("landlock", plan.bwrap_controls)
+            self.assertEqual(plan.execution_state, "PLAN_ONLY_NOT_EXECUTABLE")
 
     def test_rejects_nested_source_and_output(self):
         with tempfile.TemporaryDirectory() as directory:
