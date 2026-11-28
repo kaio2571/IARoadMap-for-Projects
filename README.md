@@ -91,3 +91,6 @@ Concluir a auditoria de código dos projetos prioritários, registrar versões/c
 A memória histórica deve orientar a investigação, não substituir a inspeção do estado atual do repositório. Para tarefas de código, o runtime deve primeiro verificar checkout, branch, arquivos e dependências; só então recuperar episódios e decisões históricas relevantes. Registros de memória também não podem conceder autoridade para operações de alto risco.
 
 A recuperação será híbrida e específica à tarefa: lexical, estrutural, grafo e semântica são mecanismos complementares. A arquitetura deve conseguir abster-se quando não houver evidência suficiente.
+
+- [Comparação arquitetural](research/architecture-comparison.md) — mecanismos e trade-offs entre OpenHands, Aider, mini-SWE-agent, Spec Kit, LangGraph, ACE e benchmarks de memória/recuperação.
+- [Contratos do núcleo](architecture/core-contracts.md) — interfaces independentes de linguagem, invariantes, eventos e erros normalizados.
