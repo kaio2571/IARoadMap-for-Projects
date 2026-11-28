@@ -80,7 +80,10 @@ def _landlock_abi() -> int | None:
     return int(result)
 
 
-def _current_cgroup_v2_path(proc_cgroup: Path = Path("/proc/self/cgroup")) -> Path | None:
+def _current_cgroup_v2_path(
+    proc_cgroup: Path = Path("/proc/self/cgroup"),
+    cgroup_root: Path = Path("/sys/fs/cgroup"),
+) -> Path | None:
     try:
         for line in proc_cgroup.read_text(encoding="utf-8").splitlines():
             hierarchy, controllers, relative = line.split(":", 2)
@@ -88,7 +91,7 @@ def _current_cgroup_v2_path(proc_cgroup: Path = Path("/proc/self/cgroup")) -> Pa
                 relative_path = Path(relative.lstrip("/"))
                 if ".." in relative_path.parts:
                     return None
-                return Path("/sys/fs/cgroup") / relative_path
+                return cgroup_root / relative_path
     except (OSError, ValueError):
         return None
     return None
@@ -103,7 +106,7 @@ def _probe_cgroup_v2(
     mounted = (cgroup_root / "cgroup.controllers").is_file()
     if not mounted:
         return False, False
-    current = _current_cgroup_v2_path(proc_cgroup)
+    current = _current_cgroup_v2_path(proc_cgroup, cgroup_root)
     if current is None:
         return True, False
     try:
