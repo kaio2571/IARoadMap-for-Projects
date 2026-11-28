@@ -84,7 +84,11 @@ Status: concluída como triagem estática parcial dos três projetos; nenhum foi
 Gate: revisão de segurança e licença suficiente para decidir quais padrões podem ser reutilizados.
 
 ### Fase 2 — Contratos e threat model
-Status: próxima etapa ativa.
+Status: especificação inicial publicada; precisa passar por revisão adversarial e testes de contrato.
+- [x] Definir ativos, fronteiras de confiança e matriz inicial T01–T16.
+- [x] Definir envelope de request/response e operações read-only v0.
+- [x] Definir sessão, nonce, capacidades, proveniência e erros normalizados.
+- [ ] Revisar limites numéricos com benchmark de payload e carga.
 - Definir schema de mensagens versionado.
 - Definir identidade da sessão e autorização por capacidade.
 - Definir lifecycle de request, cancelamento, timeout e idempotência.
