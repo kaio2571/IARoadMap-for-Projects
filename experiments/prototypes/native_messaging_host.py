@@ -116,9 +116,11 @@ def project_status(config: dict, *, git_value: Callable[..., str | None] = _git_
     }
 
 
-def handle_request(raw: bytes, *, caller_origin: str, config: dict,
+def handle_request(raw: bytes, *, caller_identity: str, config: dict,
                    git_value: Callable[..., str | None] = _git_value) -> dict:
-    if caller_origin not in config["allowed_origins"]:
+    # Chrome supplies chrome-extension://<id>; Firefox supplies the add-on ID.
+    allowed = set(config.get("allowed_origins", [])) | set(config.get("allowed_extensions", []))
+    if caller_identity not in allowed:
         raise BridgeError("ORIGIN_NOT_ALLOWED", "caller extension is not authorized")
     try:
         request = json.loads(raw.decode("utf-8"))
@@ -158,15 +160,20 @@ def main(argv: list[str] | None = None, stdin: BinaryIO | None = None,
     argv = sys.argv[1:] if argv is None else argv
     stdin = sys.stdin.buffer if stdin is None else stdin
     stdout = sys.stdout.buffer if stdout is None else stdout
-    caller_origin = argv[0] if argv else ""
+    # Chrome: argv[0] is the extension origin. Firefox: argv[1] is the add-on ID;
+    # argv[0] is the native manifest path. Match only explicitly configured IDs.
+    caller_identity = argv[1] if len(argv) > 1 else (argv[0] if argv else "")
     try:
         config = load_config(_config_path())
+        allowed = set(config.get("allowed_origins", [])) | set(config.get("allowed_extensions", []))
+        if caller_identity not in allowed:
+            raise BridgeError("ORIGIN_NOT_ALLOWED", "caller extension is not authorized")
         while True:
             raw = read_frame(stdin)
             if raw is None:
                 return 0
             try:
-                response = handle_request(raw, caller_origin=caller_origin, config=config)
+                response = handle_request(raw, caller_identity=caller_identity, config=config)
             except BridgeError as exc:
                 response = {
                     "protocol": PROTOCOL, "kind": "response", "request_id": None,
