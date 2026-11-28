@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 jobs:
-  loop-guard-tests:
+  prototype-suite:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
