@@ -98,27 +98,26 @@ class AttemptRecord:
 
 
 class LoopGuard:
-    """Detect identical failures on an unchanged relevant workspace state."""
+    """Detect repeated failures for the same action on an unchanged relevant state."""
 
     def __init__(self, transient_retry_limit: int = 1) -> None:
         if transient_retry_limit < 0:
             raise ValueError("transient_retry_limit must be >= 0")
         self.transient_retry_limit = transient_retry_limit
-        self._counts: dict[tuple[str, str], int] = {}
-        self._transient_counts: dict[tuple[str, str], int] = {}
+        self._counts: dict[str, int] = {}
+        self._transient_counts: dict[str, int] = {}
         self.history: list[AttemptRecord] = []
 
     def evaluate(self, action: Action, outcome: Outcome) -> Decision:
         if outcome.succeeded:
             # A successful execution closes the prior failure streak for this
             # exact action/state. Historical records remain available.
-            for key in [key for key in self._counts if key[0] == action.signature]:
-                self._counts.pop(key, None)
-                self._transient_counts.pop(key, None)
+            self._counts.pop(action.signature, None)
+            self._transient_counts.pop(action.signature, None)
             self.history.append(AttemptRecord(action.signature, "", "", Decision.ALLOW.value))
             return Decision.ALLOW
 
-        key = (action.signature, outcome.failure_signature)
+        key = action.signature
         previous = self._counts.get(key, 0)
         error_class = outcome.error_class.strip().upper()
 
@@ -147,12 +146,12 @@ class LoopGuard:
         return {
             "transient_retry_limit": self.transient_retry_limit,
             "counts": [
-                {"action": a, "failure": f, "count": count}
-                for (a, f), count in sorted(self._counts.items())
+                {"action": action, "count": count}
+                for action, count in sorted(self._counts.items())
             ],
             "transient_counts": [
-                {"action": a, "failure": f, "count": count}
-                for (a, f), count in sorted(self._transient_counts.items())
+                {"action": action, "count": count}
+                for action, count in sorted(self._transient_counts.items())
             ],
             "history": [asdict(record) for record in self.history],
         }
@@ -161,9 +160,9 @@ class LoopGuard:
     def from_state(cls, state: dict[str, Any]) -> "LoopGuard":
         guard = cls(transient_retry_limit=int(state["transient_retry_limit"]))
         for row in state.get("counts", []):
-            guard._counts[(row["action"], row["failure"])] = int(row["count"])
+            guard._counts[row["action"]] = int(row["count"])
         for row in state.get("transient_counts", []):
-            guard._transient_counts[(row["action"], row["failure"])] = int(row["count"])
+            guard._transient_counts[row["action"]] = int(row["count"])
         guard.history = [AttemptRecord(**row) for row in state.get("history", [])]
         return guard
 
