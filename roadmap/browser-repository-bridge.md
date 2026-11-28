@@ -40,10 +40,12 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 
 ### Trabalho transversal pendente
 - [x] Definir enums iniciais para classes de mensagem e estados.
+- [x] Implementar máquina de estados com transições permitidas, estado terminal e bloqueio/retomada humana.
 - [x] Criar protótipo SQLite de Execution Ledger com cadeia SHA-256 e triggers contra UPDATE/DELETE comuns.
 - [x] Criar Communication Gate e Completion Gate independentes do modelo.
 - [x] Criar testes unitários iniciais para supressão, classificação e bloqueio de conclusão.
-- [ ] Validar os testes no GitHub Actions e ampliar testes adversariais.
+- [x] Cobrir transições inválidas, retomada após bloqueio e adulteração do ledger após remoção de trigger.
+- [ ] Validar os testes no GitHub Actions e ampliar testes adversariais (concorrência, crash recovery, entradas malformadas e falsos positivos/negativos).
 - [ ] Integrar métricas ao Loop Guard e ao runtime quando este existir.
 - [ ] Evoluir evidências para registros verificáveis/assinados e validar transições de estado.
 
