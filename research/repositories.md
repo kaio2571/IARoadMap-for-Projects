@@ -15,13 +15,15 @@ Data de levantamento: 2026-11-28. Esta é uma triagem arquitetural, não uma aud
 - URL: https://github.com/Aider-AI/aider
 - Evidência observada na documentação pública: mapeamento do repositório, edição de arquivos, integração Git e fluxo Architect/Editor.
 - Padrões a estudar: indexação estrutural, seleção de contexto por símbolos/arquivos, alterações rastreáveis e validação do diff.
-- Auditoria pendente: versão, licença, estratégias de repo-map, recuperação de contexto, tratamento de conflitos e limites de edição.
+- Licença: Apache-2.0 (arquivo LICENSE.txt verificado em 2026-11-28).
+- Auditoria pendente: versão, estratégias de repo-map, recuperação de contexto, tratamento de conflitos e limites de edição.
 
 ### SWE-agent
 - URL: https://github.com/SWE-agent/SWE-agent
-- Evidência observada: agente de engenharia de software avaliado em tarefas reais de repositório; existe também a implementação minimalista.
+- **Atualização importante:** o README atual informa que o desenvolvimento principal migrou para [mini-SWE-agent](https://github.com/SWE-agent/mini-SWE-agent), que substituiu o SWE-agent original e é a recomendação atual dos mantenedores.
+- Licença do repositório SWE-agent: MIT (arquivo LICENSE verificado em 2026-11-28).
 - Padrões a estudar: interface de ferramentas, ambiente de execução, observações compactas, avaliação reproduzível e relação entre ações e testes.
-- Auditoria pendente: versão, licença, configuração do ambiente, limites de trajetória, política de retry e resultados comparáveis.
+- Próxima leitura prioritária: mini-SWE-agent, não apenas o repositório legado. Auditar versão, licença, configuração do ambiente, limites de trajetória, política de retry e resultados comparáveis.
 
 ### GitHub Spec Kit
 - URL: https://github.com/github/spec-kit
@@ -36,7 +38,8 @@ Data de levantamento: 2026-11-28. Esta é uma triagem arquitetural, não uma aud
 - Documento: https://github.com/botiverse/pi-coding-agent/blob/main/docs/sessions.md
 - Evidência observada: sessões JSONL organizadas em árvore; continuar, retomar, criar sessão nova, fazer fork e resumir ramos.
 - Padrões a estudar: histórico ramificado, recuperação de caminhos alternativos e descarte de trajetórias malsucedidas sem apagar a proveniência.
-- Atenção: verificar se este é o repositório canônico e confirmar versão/autor antes de adotar.
+- Licença: não foi localizado arquivo LICENSE, LICENSE.txt, LICENSE.md ou COPYING na raiz consultada. Não reutilizar código até esclarecer os direitos de uso.
+- Atenção: confirmar se este é o repositório canônico e confirmar versão/autor antes de adotar.
 
 ### RubLo/agent-harness
 - URL: https://github.com/RubLo/agent-harness
