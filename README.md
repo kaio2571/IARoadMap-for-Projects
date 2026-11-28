@@ -113,6 +113,14 @@ Validação local: 49 testes aprovados em uma execução conjunta dos protótipo
 
 O protótipo verifica recibos; não executa testes nem prova que o runner foi isolado. A chave HMAC em memória é experimental e não constitui separação de privilégios.
 
+## Constrained Test Runner prototype
+
+- [Runner experimental](experiments/prototypes/constrained_test_runner.py) — perfis de comando fixos, sem shell, limites de recursos, timeout, captura de saída limitada e digest do workspace.
+- [Testes do runner](experiments/prototypes/test_constrained_test_runner.py) — allowlist, timeout, mutação e limites de saída.
+- [Auditoria de segurança](experiments/prototypes/README.md#constrained-test-runner-prototype).
+
+**Limite:** ainda não é sandbox, não impede acesso à rede/filesystem e não assina recibos. Não executar código de repositório não confiável em host sensível.
+
 ## Primeiro protótipo experimental
 
 - [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
