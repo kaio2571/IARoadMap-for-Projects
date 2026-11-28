@@ -1,0 +1,72 @@
+# IA Roadmap for Projects
+
+> Pesquisa e desenvolvimento de uma arquitetura confiável para sistemas de engenharia de software assistida por modelos.
+
+**Status:** pesquisa exploratória consolidada; arquitetura inicial proposta; implementação ainda não iniciada.  
+**Idioma principal:** português.  
+**Repositório:** público.  
+**Licença:** ainda não definida — não presumir permissões de reutilização de código de terceiros.
+
+## Objetivo
+
+Investigar, especificar e validar mecanismos que permitam a um sistema baseado em modelos compreender, criar, modificar, testar e manter programas de forma consistente ao longo de tarefas e sessões prolongadas.
+
+O foco não é prometer geração perfeita. O foco é maximizar confiabilidade observável por meio de contexto seletivo, memória verificável, planejamento, execução controlada, testes independentes e critérios explícitos de conclusão.
+
+## Princípios
+
+1. **Progresso verificável:** uma etapa só é considerada avanço quando produz evidência, artefato validado ou redução mensurável de incerteza.
+2. **Contexto seletivo:** recuperar o menor conjunto suficiente de informações relevantes, não despejar o repositório inteiro no contexto.
+3. **Memória com proveniência:** registrar fonte, data, estado, confiança e validade; memória não é autoridade de execução.
+4. **Controle determinístico:** regras críticas devem ser aplicadas por código, hooks, políticas e gates, não apenas por instruções em linguagem natural.
+5. **Prevenção de estagnação:** detectar repetição sem progresso e exigir mudança de estratégia.
+6. **Continuidade real:** preservar comportamento já aceito e revalidá-lo após mudanças.
+7. **Verificação independente:** não aceitar a autodeclaração do executor como prova de conclusão.
+8. **Entrega consolidada:** produzir uma entrega completa, com escopo, arquivos, testes, limitações e evidências.
+9. **Segurança e reversibilidade:** isolar execução, limitar permissões e preservar checkpoints.
+10. **Adaptação baseada em experimentos:** nenhuma técnica será adotada como universal sem avaliação comparativa.
+
+## Estrutura
+
+- `research/repositories.md` — repositórios e mecanismos a investigar.
+- `research/discussions.md` — evidências e hipóteses extraídas de discussões comunitárias.
+- `research/benchmarks.md` — benchmarks e metodologia de avaliação.
+- `architecture/initial-architecture.md` — arquitetura inicial proposta.
+- `decisions/ADR-0001-research-direction.md` — decisão inicial e premissas.
+
+## Estado atual
+
+A pesquisa inicial identificou quatro famílias de mecanismos complementares:
+
+- **Harness e execução:** OpenHands, SWE-agent.
+- **Compreensão e edição de repositórios:** Aider.
+- **Especificação e decomposição:** GitHub Spec Kit.
+- **Estado, memória e continuidade:** Pi coding agent, OpenHands event model e pesquisas de long-horizon software engineering.
+
+Também foram identificadas pesquisas recentes que demonstram que benchmarks de issue isolada não são suficientes para medir manutenção contínua, e que manter o histórico de conversa não resolve por si só a degradação ao trabalhar sobre alterações anteriores do próprio agente.
+
+## Limites e rigor
+
+- Resultados do Reddit são evidência qualitativa, não prova experimental.
+- Estrelas do GitHub não equivalem a qualidade arquitetural.
+- Licenças, versões, atividade, dependências e segurança devem ser auditadas antes de reutilização.
+- Números de benchmarks só serão comparados quando tarefas, modelos, orçamento e protocolos forem compatíveis.
+- Não declarar "qualquer programa perfeitamente"; medir taxa de sucesso, regressões, custo, recuperação e conformidade.
+
+## Próxima etapa técnica
+
+Concluir a auditoria de código dos projetos prioritários, registrar versões/commits e licenças, depois definir um benchmark próprio com tarefas reproduzíveis e testes de regressão. A implementação começa somente após os contratos arquiteturais e critérios de aceitação estarem definidos.
+
+## Referências de partida
+
+- [OpenHands Software Agent SDK](https://github.com/OpenHands/software-agent-sdk)
+- [Aider](https://github.com/Aider-AI/aider)
+- [SWE-agent](https://github.com/SWE-agent/SWE-agent)
+- [GitHub Spec Kit](https://github.com/github/spec-kit)
+- [Pi coding agent — sessões em árvore](https://github.com/botiverse/pi-coding-agent/blob/main/docs/sessions.md)
+- [Harness Engineering: análise de onze sistemas](https://arxiv.org/abs/2609.00006)
+- [Long-Horizon Software Engineering Agents survey](https://longhorizonswe.github.io/)
+- [RoadmapBench](https://arxiv.org/abs/2605.15846)
+- [ABC-Bench](https://github.com/OpenMOSS/ABC-Bench)
+- [CompactionBench / APEC](https://www.microsoft.com/en-us/research/wp-content/uploads/2026/10/CompactionBench_preprint.pdf)
+- [Survey de agentes de programação, 2026](https://link.springer.com/article/10.1007/s41019-026-00371-9)
