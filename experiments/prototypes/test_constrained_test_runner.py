@@ -125,7 +125,7 @@ class ConstrainedRunnerTests(unittest.TestCase):
             # The digest format uses actual NUL delimiters in the encoded record.
             import inspect
             source = inspect.getsource(runner._workspace_digest)
-            self.assertIn(r'b"F\\x00"', source)
+            self.assertIn(r'b"F\x00"', source)
 
     def test_process_limit_must_be_positive(self):
         with tempfile.TemporaryDirectory() as directory:
