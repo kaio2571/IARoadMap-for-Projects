@@ -126,3 +126,31 @@ Validação CI do Constrained Test Runner: [execução 46200526853](https://gith
 **Limite importante:** o módulo só detecta capacidades e compila argumentos; não executa o plano nem prova que os controles estão ativos. Landlock, seccomp e cgroup v2 aparecem como controles externos obrigatórios, não como controles aplicados pelo argv do bubblewrap. A política com rede está explicitamente bloqueada nesta versão. A detecção de cgroup delegado ainda é conservadora e precisa de teste em hosts reais.
 
 Validação CI do sandbox capability probe: [execução 46200730922](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200730922), 67 testes aprovados no commit e4033ea096d42c874fbe00b516284d8618879151.
+
+
+## Revisões adversariais — probe, runner e gates
+
+### Sandbox capability probe
+- O probe agora chama bubblewrap diretamente para testar user namespace e network namespace, evitando inferir sua política a partir de `unshare`.
+- A verificação de cgroup v2 resolve o caminho do processo em `/proc/self/cgroup` e verifica permissões no subtree atual, não na raiz do mount.
+- Foram adicionados testes com mocks para o probe de host e testes isolados para caminho cgroup delegado, caminho inválido e ausência de bubblewrap.
+- Limitação: a checagem `os.access(W_OK|X_OK)` é um indicador conservador de acesso ao diretório atual, não prova completa de que o processo pode criar e administrar um subtree cgroup filho. A confirmação final exige operação real supervisionada no host e leitura de control files.
+
+### Runner
+- O campo de digest agora separa `workspace_digest_before`, `workspace_digest_after` e `workspace_changed`; não codifica mudança numa string especial.
+- Registros do digest usam separadores NUL reais, tipo, modo/permissões e tamanho, além do hash do conteúdo.
+- `RLIMIT_NPROC` é aplicado quando disponível. `RLIMIT_AS` limita espaço de endereçamento virtual, não RSS.
+- `killpg` não encerra descendentes que escapem da sessão via `setsid()`; cgroup supervision continua obrigatório para o runner confiável.
+
+### Communication Gate
+- Rejeita títulos que misturam classes de mensagem.
+- A lista lexical de linguagem conclusiva foi ampliada e ganhou testes.
+- Continua sendo heurística textual, não análise semântica: paráfrases, negação e contexto ainda podem gerar falsos positivos/negativos.
+
+### Completion Gate
+- A API antiga que aceitava conjuntos autodeclarados `verified_artifacts` e `passed_tests` foi substituída.
+- Agora recebe recibos de teste/artefato, autoridade verificadora, snapshot esperado e diretório de artefatos; verifica assinatura, exit code, snapshot e hash atual do artefato dentro do próprio gate.
+- Cada critério precisa referenciar pelo menos um ID de recibo declarado.
+- Limite residual: a associação semântica entre um critério e os recibos ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção. O gate reduz autodeclaração de resultados, mas não constitui atestação independente do runner.
+
+A suíte CI no commit `ebe054ccdabdd30eea32868427a9fc7133551f2c` executou 81 testes com sucesso: [execução 46201642650](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201642650).
