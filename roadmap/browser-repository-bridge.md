@@ -223,4 +223,4 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 ## Próxima ação automática
 
-Continuar a implementação da norma transversal: revisar o protótipo de Execution Control, ampliar testes adversariais (incluindo adulteração do ledger, transições inválidas e falsos positivos/negativos do gate), confirmar CI remota e só então integrar o controle ao runtime. O spike read-only da ponte permanece condicionado aos gates de segurança e contrato.
+Avançar a Evidence Authority: validar os recibos, definir identidade e isolamento do runner confiável, vincular snapshot_id a manifesto imutável e substituir HMAC em memória por uma autoridade de assinatura separada. Depois, integrar recibos verificados ao Completion Gate e só então iniciar o spike read-only da ponte, condicionado aos gates de segurança e contrato.
