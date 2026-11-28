@@ -223,4 +223,4 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 ## Próxima ação automática
 
-Avançar a Evidence Authority: validar os recibos, definir identidade e isolamento do runner confiável, vincular snapshot_id a manifesto imutável e substituir HMAC em memória por uma autoridade de assinatura separada. Depois, integrar recibos verificados ao Completion Gate e só então iniciar o spike read-only da ponte, condicionado aos gates de segurança e contrato.
+Evidence Authority implementada como protótipo e validada na CI (49 testes aprovados no commit 2bdd1fb3b8fc62026064631459d586cdf6bfc911). Próximos gates: definir identidade e isolamento do runner confiável, vincular snapshot_id a manifesto imutável e substituir HMAC em memória por uma autoridade de assinatura separada. Depois, integrar recibos verificados ao Completion Gate e só então iniciar o spike read-only da ponte, condicionado aos gates de segurança e contrato.
