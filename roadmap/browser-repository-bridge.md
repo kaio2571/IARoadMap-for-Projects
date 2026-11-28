@@ -73,7 +73,7 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 
 - [x] Comparar bubblewrap, Landlock e systemd a partir das documentações primárias.
 - [x] Registrar ADR-0004 com proposta em camadas e comportamento fail-closed.
-- [x] Implementar capability probe e compilador de plano bubblewrap offline sem executar workload.
+- [x] Implementar capability probe e compilador de plano bubblewrap offline sem executar workload (67 testes aprovados na [CI](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200730922)).
 - [ ] Validar o probe em hosts Linux reais e confirmar cgroup v2 delegado.
 - [ ] Implementar Landlock, seccomp e cgroup supervisor; o plano atual apenas os declara como controles externos obrigatórios.
 - [ ] Validar controles efetivos e testes negativos em ambiente Linux declarado.
