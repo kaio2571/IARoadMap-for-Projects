@@ -128,6 +128,13 @@ A suíte de protótipos (59 testes) também foi aprovada após a inclusão do Co
 - [Comparação de backends de sandbox](research/linux-sandbox-backends.md) — bubblewrap, Landlock, systemd, seccomp e cgroups v2.
 - [ADR-0004 — backend Linux em camadas](decisions/ADR-0004-linux-sandbox-backend.md) — decisão preliminar e gates de aceitação.
 
+## Sandbox capability probe
+
+- [Probe e compilador de plano](experiments/prototypes/sandbox_capabilities.py) — detecção de capacidades Linux e geração de plano bubblewrap offline.
+- [Testes](experiments/prototypes/test_sandbox_capabilities.py) — falha fechada, capacidades ausentes e política de rede desabilitada.
+
+O módulo não executa sandbox nem comprova controles efetivos. Landlock, seccomp e cgroup v2 ainda dependem de integração externa.
+
 ## Primeiro protótipo experimental
 
 - [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
