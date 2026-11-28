@@ -113,6 +113,15 @@ Foi adicionada a proposta de ingestão integral do conjunto elegível de arquivo
 
 **Decisão de pesquisa:** manter ingestão integral e recuperação seletiva como estratégias complementares. Nenhuma será declarada superior antes de testes controlados.
 
+## Norma transversal de execução autônoma — 2026-11-28
+
+Foi especificada uma norma para reduzir mensagens intermediárias desnecessárias, manter a execução autônoma enquanto houver ações seguras e autorizadas, impedir conclusões prematuras e exigir evidências antes de encerrar tarefas.
+
+- [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md)
+- [Roadmap de validação e MVP](roadmap/browser-repository-bridge.md) — seção de integração da norma e trabalho transversal pendente.
+
+**Estado:** norma documentada; ainda não implementada como mecanismo determinístico no runtime. Permanecem pendentes o Execution Ledger, o Communication Gate, o Completion Gate e os testes adversariais.
+
 ## Ponte universal navegador–repositório — 2026-11-28
 
 Nova linha de pesquisa: conectar IAs usadas no navegador a repositórios locais por uma extensão e um agente local independente de fornecedor. A extensão é um adaptador; o agente local mantém autoridade sobre filesystem, Git, snapshots e permissões. Compatibilidade é por plataforma/adaptador testado — não existe promessa de conexão universal automática.
