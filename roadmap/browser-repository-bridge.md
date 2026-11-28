@@ -225,4 +225,4 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 ## Próxima ação automática
 
-Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX e timeout, mas ainda não fornece isolamento de filesystem/rede nem atestação. Próximos gates: sandbox de SO, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI: 59 testes aprovados ([execução 46200526853](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200526853)). Ainda não fornece isolamento de filesystem/rede nem atestação. Próximos gates: sandbox de SO, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
