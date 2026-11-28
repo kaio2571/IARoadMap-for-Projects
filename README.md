@@ -94,3 +94,10 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 
 - [Comparação arquitetural](research/architecture-comparison.md) — mecanismos e trade-offs entre OpenHands, Aider, mini-SWE-agent, Spec Kit, LangGraph, ACE e benchmarks de memória/recuperação.
 - [Contratos do núcleo](architecture/core-contracts.md) — interfaces independentes de linguagem, invariantes, eventos e erros normalizados.
+
+## Primeiro protótipo experimental
+
+- [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
+- [Testes do protótipo](experiments/prototypes/test_loop_guard.py) — testes unitários reproduzíveis.
+
+Resultado local: 14 testes aprovados. Isso valida apenas o comportamento unitário coberto; não demonstra ainda que o detector identifique todos os loops sem falsos positivos em agentes reais. O protótipo não é runtime de produção e não executa ferramentas.
