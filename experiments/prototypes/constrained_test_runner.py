@@ -1,13 +1,12 @@
 """Constrained test-runner prototype (NOT a security sandbox).
 
-The runner accepts only named, fixed command profiles. It never invokes a shell,
-uses a fixed workspace root, applies POSIX resource limits, bounds captured
-output, enforces a timeout, and kills the process group on timeout.
+Only named, fixed command profiles are accepted. The runner uses no shell,
+pins cwd, sanitizes environment, applies POSIX resource limits, bounds output
+while streaming, enforces a timeout, and kills the process group on timeout.
 
-IMPORTANT: resource limits and argv allowlisting do not isolate filesystem or
-network access. Do not execute untrusted repository code on a sensitive host.
-This prototype does not sign receipts; Evidence Authority remains a separate
-component and must not accept model-authored observations as trusted.
+Resource limits and argv allowlisting do NOT isolate filesystem or network
+access. Never run untrusted repository code on a sensitive host. This
+prototype does not sign receipts.
 """
 from __future__ import annotations
 
@@ -15,6 +14,7 @@ from dataclasses import dataclass
 import hashlib
 import os
 from pathlib import Path
+import selectors
 import signal
 import subprocess
 import sys
@@ -55,16 +55,13 @@ class RunnerError(RuntimeError):
 
 def _resource_limits(cpu_seconds: int, address_space_bytes: int):
     def apply():
-        try:
-            import resource
-            resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 1))
-            resource.setrlimit(resource.RLIMIT_AS, (address_space_bytes, address_space_bytes))
-            resource.setrlimit(resource.RLIMIT_FSIZE, (64 * 1024 * 1024, 64 * 1024 * 1024))
-            resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
-            if hasattr(resource, "RLIMIT_CORE"):
-                resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
-        except (ImportError, OSError, ValueError) as exc:
-            raise RuntimeError(f"could not apply resource limits: {exc}") from exc
+        import resource
+        resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 1))
+        resource.setrlimit(resource.RLIMIT_AS, (address_space_bytes, address_space_bytes))
+        resource.setrlimit(resource.RLIMIT_FSIZE, (64 * 1024 * 1024, 64 * 1024 * 1024))
+        resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+        if hasattr(resource, "RLIMIT_CORE"):
+            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return apply
 
 
@@ -100,23 +97,18 @@ class ConstrainedTestRunner:
         for path in sorted(self.workspace.rglob("*")):
             relative = path.relative_to(self.workspace).as_posix()
             if path.is_symlink():
-                digest.update(b"L\0" + relative.encode("utf-8") + b"\0")
+                digest.update(b"L\\0" + relative.encode("utf-8") + b"\\0")
                 digest.update(os.readlink(path).encode("utf-8", "surrogateescape"))
             elif path.is_file():
-                digest.update(b"F\0" + relative.encode("utf-8") + b"\0")
+                digest.update(b"F\\0" + relative.encode("utf-8") + b"\\0")
                 file_hash = hashlib.sha256()
                 with path.open("rb") as stream:
                     while chunk := stream.read(1024 * 1024):
                         file_hash.update(chunk)
                 digest.update(file_hash.digest())
             elif path.is_dir():
-                digest.update(b"D\0" + relative.encode("utf-8") + b"\0")
+                digest.update(b"D\\0" + relative.encode("utf-8") + b"\\0")
         return digest.hexdigest()
-
-    @staticmethod
-    def _bounded_read(stream, limit: int) -> tuple[bytes, bool]:
-        data = stream.read(limit + 1)
-        return data[:limit], len(data) > limit
 
     def run(self, profile_id: str) -> RunnerObservation:
         if os.name != "posix":
@@ -135,49 +127,60 @@ class ConstrainedTestRunner:
             "PYTHONDONTWRITEBYTECODE": "1",
         }
         process = subprocess.Popen(
-            list(profile.argv),
-            cwd=self.workspace,
-            env=env,
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            shell=False,
-            close_fds=True,
-            start_new_session=True,
+            list(profile.argv), cwd=self.workspace, env=env,
+            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+            shell=False, close_fds=True, start_new_session=True,
             preexec_fn=_resource_limits(profile.cpu_seconds, profile.address_space_bytes),
         )
+        selector = selectors.DefaultSelector()
+        streams = {
+            process.stdout: [bytearray(), False],
+            process.stderr: [bytearray(), False],
+        }
+        for stream in streams:
+            os.set_blocking(stream.fileno(), False)
+            selector.register(stream, selectors.EVENT_READ)
+        deadline = time.monotonic() + profile.timeout_seconds
         timed_out = False
-        try:
-            stdout, stderr = process.communicate(timeout=profile.timeout_seconds)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            try:
-                os.killpg(process.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            stdout, stderr = process.communicate()
+
+        while selector.get_map():
+            remaining = deadline - time.monotonic()
+            if remaining <= 0 and process.poll() is None:
+                timed_out = True
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                deadline = time.monotonic() + 2
+            events = selector.select(timeout=max(0.0, min(0.1, remaining)) if not timed_out else 0.05)
+            for key, _ in events:
+                stream = key.fileobj
+                chunk = os.read(stream.fileno(), 65536)
+                if not chunk:
+                    selector.unregister(stream)
+                    stream.close()
+                    continue
+                buffer, truncated = streams[stream]
+                room = max(0, profile.max_output_bytes - len(buffer))
+                if room:
+                    buffer.extend(chunk[:room])
+                if len(chunk) > room:
+                    streams[stream][1] = True
+            if timed_out and time.monotonic() >= deadline:
+                for key in list(selector.get_map().values()):
+                    stream = key.fileobj
+                    selector.unregister(stream)
+                    stream.close()
+        process.wait()
         finished = time.time_ns()
-        output_limit = profile.max_output_bytes
-        stdout_truncated = len(stdout) > output_limit
-        stderr_truncated = len(stderr) > output_limit
-        stdout = stdout[:output_limit]
-        stderr = stderr[:output_limit]
         after = self._workspace_digest()
-        exit_code = process.returncode if process.returncode is not None else -signal.SIGKILL
-        if timed_out:
-            exit_code = 124
+        exit_code = 124 if timed_out else int(process.returncode)
         return RunnerObservation(
-            profile_id=profile.profile_id,
-            argv=profile.argv,
-            exit_code=exit_code,
-            stdout=stdout,
-            stderr=stderr,
-            stdout_truncated=stdout_truncated,
-            stderr_truncated=stderr_truncated,
-            started_ns=started,
-            finished_ns=finished,
-            duration_ns=finished - started,
+            profile_id=profile.profile_id, argv=profile.argv, exit_code=exit_code,
+            stdout=bytes(streams[process.stdout][0]), stderr=bytes(streams[process.stderr][0]),
+            stdout_truncated=streams[process.stdout][1],
+            stderr_truncated=streams[process.stderr][1],
+            started_ns=started, finished_ns=finished, duration_ns=finished - started,
             workspace_digest=before if before == after else f"CHANGED:{before}:{after}",
-            runner_id=self.runner_id,
-            timed_out=timed_out,
+            runner_id=self.runner_id, timed_out=timed_out,
         )
