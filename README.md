@@ -123,6 +123,11 @@ O protótipo verifica recibos; não executa testes nem prova que o runner foi is
 
 A suíte de protótipos (59 testes) também foi aprovada após a inclusão do Constrained Test Runner: [GitHub Actions](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200526853).
 
+## Pesquisa e decisão de sandbox Linux
+
+- [Comparação de backends de sandbox](research/linux-sandbox-backends.md) — bubblewrap, Landlock, systemd, seccomp e cgroups v2.
+- [ADR-0004 — backend Linux em camadas](decisions/ADR-0004-linux-sandbox-backend.md) — decisão preliminar e gates de aceitação.
+
 ## Primeiro protótipo experimental
 
 - [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
