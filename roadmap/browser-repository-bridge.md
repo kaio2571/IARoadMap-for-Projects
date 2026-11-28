@@ -23,6 +23,28 @@ Fluxo obrigatório:
 
 Não afirmar conclusão sem artefato e evidência. Não substituir inspeção atual por memória. Não enfraquecer componente validado para acelerar expansão. Não criar duplicatas quando uma fonte canônica pode ser estendida.
 
+## Norma transversal de execução e comunicação
+
+A execução deste roadmap também obedece a [Norma de Execução Autônoma, Evidência e Comunicação](../architecture/autonomous-execution-and-communication-standard.md).
+
+Requisitos incorporados:
+- decidir antes de cada mensagem se ela é necessária; se houver próxima ação segura e autorizada, continuar sem interromper o usuário;
+- classificar o título de toda mensagem externa como [EXECUÇÃO DO USUÁRIO], [ANDAMENTO], [INTERVENÇÃO HUMANA] ou [CONCLUSÃO FINAL];
+- não permitir linguagem de conclusão em mensagens de andamento;
+- exigir marco verificável para atualizações intermediárias;
+- usar pipeline de inspeção, planejamento, inventário e pesquisa por partes, arquitetura, protótipo, auditoria, autocrítica, comparação de alternativas, integração e verificação final;
+- impedir conclusão por autodeclaração: critérios, artefatos, testes e auditoria devem estar registrados;
+- solicitar intervenção humana somente diante de dependência humana real.
+
+A norma é uma especificação, não uma capacidade já implementada. Sua aplicação automatizada depende dos gates de execução, ledger, validador de comunicação e testes previstos no próprio documento.
+
+### Trabalho transversal pendente
+- [ ] Definir schema/enums para classes de mensagem e estados.
+- [ ] Projetar Execution Ledger append-only.
+- [ ] Especificar Communication Gate e Completion Gate independentes do modelo.
+- [ ] Criar testes de contrato e testes adversariais para falsa conclusão e interrupções evitáveis.
+- [ ] Integrar métricas ao Loop Guard e ao runtime quando este existir.
+
 ## Estado confirmado em 2026-11-28
 
 - Pesquisa geral de engenharia assistida por modelos documentada.
