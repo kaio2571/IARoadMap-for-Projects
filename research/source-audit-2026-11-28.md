@@ -7,6 +7,7 @@ Esta auditoria confirma metadados e documentos diretamente nos repositórios con
 | OpenHands/software-agent-sdk | main | MIT | SDK modular; eventos, workspaces, ferramentas, conversas, condensadores e segurança. |
 | Aider-AI/aider | main | Apache-2.0 em LICENSE.txt | README documenta repo-map, suporte a muitas linguagens e integração Git. |
 | SWE-agent/SWE-agent | main | MIT | README atual diz que mini-SWE-agent substituiu o projeto original e concentra o desenvolvimento. |
+| SWE-agent/mini-swe-agent | main | Não localizada na raiz | README consultado descreve v2, loop minimalista e múltiplos ambientes; licença ainda precisa ser localizada. |
 | github/spec-kit | main | MIT | Toolkit de processos, templates e resultados documentados para agentes de programação. |
 | botiverse/pi-coding-agent | main | Não localizada na raiz | Documento de sessões descreve armazenamento JSONL em árvore, retomada e branching. Não copiar código até resolver licença. |
 | RubLo/agent-harness | main | Não localizada na raiz | Repositório pequeno; estudar padrões, não assumir maturidade. |
