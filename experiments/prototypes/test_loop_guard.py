@@ -16,6 +16,12 @@ class LoopGuardTests(unittest.TestCase):
         self.assertEqual(guard.evaluate(self.action, self.failure), Decision.ALLOW)
         self.assertEqual(guard.evaluate(self.action, self.failure), Decision.REQUIRE_STRATEGY_CHANGE)
 
+    def test_changed_diagnostic_does_not_evade_same_action_guard(self):
+        guard = LoopGuard()
+        self.assertEqual(guard.evaluate(self.action, self.failure), Decision.ALLOW)
+        changed_diagnostic = Outcome(101, "TEST_FAILURE", "test failed: expected 3, got 1")
+        self.assertEqual(guard.evaluate(self.action, changed_diagnostic), Decision.REQUIRE_STRATEGY_CHANGE)
+
     def test_same_command_after_relevant_state_change_is_a_new_attempt(self):
         guard = LoopGuard()
         self.assertEqual(guard.evaluate(self.action, self.failure), Decision.ALLOW)
