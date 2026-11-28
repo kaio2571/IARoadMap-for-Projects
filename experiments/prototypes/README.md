@@ -48,7 +48,7 @@ IDs passados ao tracker devem identificar eventos únicos. Para requisitos que p
 
 ## Execution control prototype
 
-- `execution_control.py` — protótipo de Execution Ledger SQLite com cadeia SHA-256, estados tipados, Communication Gate e Completion Gate.
+- `execution_control.py` — protótipo de Execution Ledger SQLite com cadeia SHA-256, máquina de estados com transições validadas, Communication Gate e Completion Gate.
 - `test_execution_control.py` — testes para integridade do ledger, supressão de mensagens redundantes, classificação, bloqueio de conclusão prematura e exigência de auditoria.
 
 Execução conjunta:
@@ -68,6 +68,6 @@ O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e
 | Execution Ledger | Append transacional e cadeia de hashes funcionam nos testes | Triggers podem ser removidos por quem controla o DB | Assinatura/checkpoint externo e controle de acesso por processo |
 | Communication Gate | Suprime confirmação redundante e andamento sem marco | Heurística lexical não entende negação, citação ou contexto | Contrato estruturado + classificador semântico como sinal não autoritativo |
 | Completion Gate | Bloqueia critério/teste/artefato pendente, bloqueio humano, ação pendente e ausência de auditoria | Confia nos IDs e conjuntos recebidos | Evidências assinadas/atreladas a execução e snapshot |
-| Máquina de estados | Enum limita estados inválidos | Transições ainda não são validadas por grafo | State machine com tabela explícita de transições permitidas |
+| Máquina de estados | Transições permitidas são verificadas e registradas; bloqueio humano pode ser retomado | Estado em memória; retomada após crash ainda não reconstrói automaticamente a máquina | Recuperar estado do ledger e validar concorrência/retomada |
 
-Não integrar ainda ao executor real. Primeiro ampliar testes adversariais, verificar CI remota e definir contratos de evidência.
+Não integrar ainda ao executor real. Testes locais atuais: 19 casos do Execution Control; conjunto total de 36 testes incluindo Loop Guard. Inclui adulteração após remoção deliberada de trigger, que é detectada pela cadeia de hashes. Ainda ampliar testes concorrentes, crash recovery, entradas malformadas e falsos positivos/negativos. CI remota permanece não confirmada.
