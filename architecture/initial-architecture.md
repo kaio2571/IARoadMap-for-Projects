@@ -183,3 +183,12 @@ Uma tarefa só está concluída quando:
 6. limitações restantes estão declaradas.
 
 "Perfeito" não é critério operacional. Conformidade mensurável e risco residual documentado são.
+
+
+## Atualização após pesquisas de recuperação e memória (2026-11-28)
+
+A arquitetura de recuperação deve ser híbrida e avaliada por tarefa. Agent Retrieval Bench reporta que lexical, RepoMap e embeddings vencem em métricas diferentes; portanto, não declarar embeddings ou AST como solução universal. O sistema deve suportar ranking híbrido, orçamento explícito e abstenção quando a evidência não sustentar recuperação.
+
+A memória evolutiva pode estudar o padrão ACE (Generator → Reflector → Curator), mas atualizações precisam ser incrementais, rastreáveis e sujeitas a testes. Não reescrever a base inteira a cada sessão. Cada aprendizado candidato deve guardar trajetória/evidência de origem, escopo, confiança e possibilidade de reversão.
+
+MemoryAgentBench e STALE indicam que a avaliação precisa incluir atualização de fatos, detecção de memória obsoleta, conflitos implícitos e esquecimento seletivo. Recuperar um fato antigo corretamente não significa que ele ainda seja válido.
