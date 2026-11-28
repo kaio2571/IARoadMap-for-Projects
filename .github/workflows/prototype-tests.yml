@@ -1,0 +1,29 @@
+name: Prototype tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "experiments/prototypes/**"
+      - ".github/workflows/prototype-tests.yml"
+  pull_request:
+    paths:
+      - "experiments/prototypes/**"
+      - ".github/workflows/prototype-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  loop-guard-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        working-directory: experiments/prototypes
+        run: python -m unittest -v
