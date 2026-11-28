@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Repository Bridge</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; width: 320px; margin: 0; padding: 16px; color: #202124; }
+    h1 { font-size: 16px; margin: 0 0 12px; }
+    button { width: 100%; padding: 9px; cursor: pointer; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+    #state { margin-top: 10px; color: #555; }
+  </style>
+</head>
+<body>
+  <h1>Browser–Repository Bridge</h1>
+  <button id="inspect" type="button">Consultar projeto local</button>
+  <p id="state" role="status">Desconectado</p>
+  <pre id="details"></pre>
+  <script src="popup.js"></script>
+</body>
+</html>

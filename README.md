@@ -2,7 +2,7 @@
 
 > Pesquisa e desenvolvimento de uma arquitetura confiável para sistemas de engenharia de software assistida por modelos.
 
-**Status:** pesquisa exploratória consolidada; arquitetura inicial proposta; primeiro protótipo determinístico implementado e testado localmente.  
+**Status:** arquitetura Browser–Repository Bridge especificada; spike read-only de Native Messaging e extensão Firefox em desenvolvimento na PR #1; integração com interfaces de IA ainda não implementada.  
 **Idioma principal:** português.  
 **Repositório:** público.  
 **Licença:** ainda não definida — não presumir permissões de reutilização de código de terceiros.
@@ -55,7 +55,12 @@ Também foram identificadas pesquisas recentes que demonstram que benchmarks de 
 
 ## Próxima etapa técnica
 
-Concluir a auditoria de código dos projetos prioritários, registrar versões/commits e licenças, depois definir um benchmark próprio com tarefas reproduzíveis e testes de regressão. A implementação começa somente após os contratos arquiteturais e critérios de aceitação estarem definidos.
+Validar a conexão real entre a extensão Firefox e o host Native Messaging em Linux. Em seguida, completar sessão/autorização e implementar manifesto e leitura read-only. A integração DOM com ChatGPT será investigada separadamente; Native Messaging não fornece tool calling nativo à página web.
+
+- [Arquitetura Browser–Repository Bridge](architecture/browser-repository-bridge.md)
+- [Protocolo v0](architecture/bridge-protocol-v0.md)
+- [Spike da extensão Firefox](experiments/browser-extension/README.md)
+- [Roadmap da ponte](roadmap/browser-repository-bridge.md)
 
 ## Referências de partida
 

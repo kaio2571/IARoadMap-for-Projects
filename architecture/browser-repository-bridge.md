@@ -1,6 +1,6 @@
 # Arquitetura: Browser–Repository Bridge
 
-Status: proposta arquitetural v0.1; ainda não implementada.  
+Status: proposta arquitetural v0.1; spike Firefox/Native Messaging read-only em desenvolvimento na PR #1. Agente completo, manifesto e adaptadores de IA ainda não implementados.  
 Escopo: conectar interfaces de IA no navegador a um repositório local, mantendo o núcleo independente de fornecedor.
 
 ## 1. Objetivo
