@@ -1,0 +1,184 @@
+# Roadmap — Browser–Repository Bridge
+
+Data: 2026-11-28  
+Status geral: pesquisa e especificação em consolidação; nenhum código de extensão/agente implementado neste repositório.
+
+## Objetivo final
+
+Conectar diferentes IAs a um repositório local em tempo real por meio de adaptadores, mantendo o núcleo local independente de fornecedor e preservando integridade, segurança, proveniência e capacidade de retomada.
+
+## Regra de continuidade e integridade
+
+Continuar automaticamente enquanto a próxima etapa puder ser executada com os recursos disponíveis. Interromper somente quando depender de ação exclusivamente humana, decisão subjetiva/artística, permissão/credencial inacessível, risco irreversível sem cobertura ou limitação técnica real.
+
+Fluxo obrigatório:
+1. inspecionar estado real;
+2. formular plano e critérios;
+3. executar a menor alteração útil;
+4. testar;
+5. corrigir em até duas rodadas por problema;
+6. avançar;
+7. consolidar evidências e documentação;
+8. repetir.
+
+Não afirmar conclusão sem artefato e evidência. Não substituir inspeção atual por memória. Não enfraquecer componente validado para acelerar expansão. Não criar duplicatas quando uma fonte canônica pode ser estendida.
+
+## Estado confirmado em 2026-11-28
+
+- Pesquisa geral de engenharia assistida por modelos documentada.
+- Arquitetura inicial e contratos lógicos documentados.
+- Política de verdade e recuperação documentada.
+- Loop Guard experimental documentado; 17 testes locais são reportados no README, sem validação remota de CI afirmada.
+- FCI documentado como proposta; ainda não implementado.
+- Benchmark FCI vs Retrieval é protocolo proposto; ainda sem resultados.
+- Pesquisa inicial sobre pontes browser-local concluída em documentação pública.
+- Arquitetura Browser–Repository Bridge v0.1 criada; ainda não implementada.
+- Comparação de PierCode, Web MCP Bridge e Agent360 é triagem documental, não auditoria de código ou segurança.
+- WXT é candidato preferido para extensão, não decisão irreversível.
+- Rust é candidato para agente local, sujeito a spike.
+- MCP é adaptador opcional; não é o núcleo nem sinônimo de WebSocket.
+
+## Fases
+
+### Fase 0 — Baseline e integridade documental
+Status: em consolidação.
+- [x] Reabrir README, arquitetura inicial, contratos, política de recuperação, FCI e benchmark.
+- [x] Identificar divergência entre contexto seletivo como default e FCI como opção; manter estratégias complementares.
+- [x] Registrar pesquisa específica sobre browser-to-local.
+- [x] Corrigir promessa de universalidade: suporte é por adaptador e versão.
+- [x] Separar protocolo de domínio, transporte e integração de interface.
+- [ ] Revisar índice/links e registrar commit-base final.
+
+Gate: documentos não podem contradizer as fontes de verdade nem declarar capacidades não testadas.
+
+### Fase 1 — Auditoria de referências
+Status: próxima.
+1. Auditar código do Web MCP Bridge:
+   - handshake e validação Origin/Host;
+   - autenticação, CSRF e DNS rebinding;
+   - parser e injeção de mensagens;
+   - aprovação, armazenamento de permissões e logs;
+   - tratamento de prompt injection;
+   - testes, cobertura e falhas conhecidas;
+   - licença por arquivo/componente.
+2. Auditar PierCode:
+   - resolução de caminhos e sandbox;
+   - token por sessão;
+   - validação de comandos;
+   - execução de shell;
+   - isolamento e limites;
+   - extensão e adaptadores de plataforma;
+   - licença e dependências.
+3. Agent360 permanece referência secundária para loop e UI; seu README declara shell sem allowlist, portanto não é baseline de segurança.
+4. Registrar commits, versões, licenças e evidências, sem copiar código ainda.
+
+Gate: revisão de segurança e licença suficiente para decidir quais padrões podem ser reutilizados.
+
+### Fase 2 — Contratos e threat model
+- Definir schema de mensagens versionado.
+- Definir identidade da sessão e autorização por capacidade.
+- Definir lifecycle de request, cancelamento, timeout e idempotência.
+- Definir limites de payload e paginação.
+- Definir matriz de ameaças: página hostil, prompt injection, DNS rebinding, CSRF, symlink escape, path traversal, race condition, replay, extensão comprometida, agente local exposto.
+- Especificar teste para cada mitigação.
+
+Gate: todos os riscos críticos têm mitigação e teste verificável.
+
+### Fase 3 — Spike read-only
+- Extensão mínima WXT/TypeScript.
+- Agente local mínimo (Rust candidato).
+- Native Messaging e/ou loopback autenticado, comparados por testes.
+- Handshake e seleção explícita do repositório.
+- Ferramentas C0: status e manifesto.
+- Ferramentas C1: leitura de arquivo, range e busca.
+- Hash, snapshot_id, provenance e limites.
+- Testes de Firefox e Chromium.
+
+Gate: nenhuma escrita, shell ou execução arbitrária; testes de segurança e contrato aprovados.
+
+### Fase 4 — Estado em tempo real
+- Watcher de filesystem.
+- Eventos com debounce/coalescing.
+- Hash/reconciliação após evento.
+- Cursor changes_since.
+- Detecção de overflow e rescan completo.
+- Git HEAD/index/diff como sinais independentes.
+- Testes de eventos perdidos, arquivos renomeados, escrita concorrente e grandes árvores.
+
+Gate: nenhuma mudança silenciosa; snapshot e eventos reconciliáveis.
+
+### Fase 5 — FCI e contexto incremental
+- Manifesto de todos arquivos elegíveis.
+- Full Context Mode com budget real.
+- Deep Inspection com checkpoint e cobertura por bytes.
+- Leitura incremental baseada em snapshot.
+- Proteção contra segredos e arquivos binários.
+- Testes de truncamento, encoding, symlinks, race conditions e integridade.
+
+Gate: cobertura e hashes reproduzíveis; nenhum truncamento/omissão silenciosos.
+
+### Fase 6 — Adaptadores de IA
+Prioridade:
+1. primeira interface web selecionada pelo teste de viabilidade;
+2. segunda interface independente para testar abstração;
+3. MCP para clientes nativos compatíveis;
+4. APIs oficiais onde autorizadas.
+
+Cada adaptador precisa de:
+- identificação de plataforma;
+- estado de geração;
+- descoberta de chamada;
+- apresentação de resultado;
+- teste de contrato;
+- monitoramento de quebra;
+- fallback seguro.
+
+Gate: não declarar "universal"; matriz pública de suporte com status testado/experimental/incompatível.
+
+### Fase 7 — Escrita controlada
+- Proposta de patch.
+- Preview/diff.
+- Checkpoint antes da mutação.
+- Aprovação por operação.
+- Aplicação atômica quando possível.
+- Verificação de hash e testes de regressão.
+- Rollback documentado.
+
+Gate: escrita só é habilitada depois dos gates de segurança, integridade e teste.
+
+### Fase 8 — Execução controlada
+- Catálogo de comandos predefinidos.
+- Sandbox e limites de recursos.
+- Timeout e cancelamento.
+- Logs e evidências.
+- Proibição de shell genérico por padrão.
+- Aprovação explícita para operações de maior risco.
+
+Gate: isolamento validado; nenhuma execução arbitrária por prompt.
+
+### Fase 9 — Benchmark e maturidade
+Comparar:
+- integração por prompt/DOM;
+- MCP;
+- API oficial;
+- Native Messaging;
+- WebSocket loopback;
+- diferentes browsers;
+- diferentes tamanhos de repositório.
+
+Métricas:
+- taxa de sucesso de conexão;
+- estabilidade por versão da plataforma;
+- latência de chamada;
+- perda/duplicação de eventos;
+- integridade de leitura;
+- segurança e falsos positivos;
+- custo de manutenção de adaptadores;
+- sucesso de tarefa e regressões;
+- recuperação após interrupção.
+
+Gate final: só promover para estável quando houver resultados reproduzíveis, documentação, testes, limitações e política de atualização.
+
+## Próxima ação automática
+
+Começar pela auditoria de código e licença de Web MCP Bridge e PierCode. Não iniciar o spike de execução enquanto o threat model e os contratos de leitura não estiverem suficientemente definidos.
