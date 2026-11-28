@@ -1,0 +1,98 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from execution_control import (
+    CommunicationGate, CompletionGate, ExecutionLedger, ExecutionState,
+    GateDecision, Message, MessageClass, record_state,
+)
+
+
+class LedgerTests(unittest.TestCase):
+    def test_append_verify_and_round_trip(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
+            record_state(ledger, ExecutionState.RECEIVED)
+            record_state(ledger, ExecutionState.INSPECTING, {"commit": "abc"})
+            self.assertTrue(ledger.verify())
+            self.assertEqual(len(ledger.events()), 2)
+
+    def test_update_and_delete_are_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
+            ledger.append("NOTE", {"x": 1})
+            import sqlite3
+            db = sqlite3.connect(ledger.path)
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("UPDATE events SET event_type='tampered'")
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("DELETE FROM events")
+            db.close()
+
+
+class CommunicationGateTests(unittest.TestCase):
+    def setUp(self):
+        self.gate = CommunicationGate()
+
+    def test_suppresses_redundant_execution_ack(self):
+        msg = Message(MessageClass.USER_EXECUTION, "[EXECUÇÃO DO USUÁRIO]", "Vou começar.")
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_suppresses_progress_without_milestone(self):
+        msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "Estou analisando.", new_information=True)
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_allows_verified_progress_without_conclusion(self):
+        msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "O contrato foi revisado; agora vou criar testes.", True, False, True)
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.ALLOW)
+
+    def test_rejects_conclusion_language_in_progress(self):
+        msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "A tarefa foi concluída.", True, False, True)
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
+
+    def test_rejects_wrong_title_class(self):
+        msg = Message(MessageClass.PROGRESS, "Atualização", "marco", True, False, True)
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
+
+    def test_requires_real_human_dependency(self):
+        msg = Message(MessageClass.HUMAN_INTERVENTION, "[INTERVENÇÃO HUMANA]", "Preciso de algo.")
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
+
+
+class CompletionGateTests(unittest.TestCase):
+    def setUp(self):
+        self.gate = CompletionGate()
+        self.valid = dict(
+            state=ExecutionState.VERIFYING,
+            required_criteria={"C1"}, satisfied_criteria={"C1"},
+            required_artifacts={"A1"}, verified_artifacts={"A1"},
+            required_tests={"T1"}, passed_tests={"T1"},
+            human_blockers=set(), pending_safe_actions=set(), audit_recorded=True,
+        )
+
+    def test_all_gates_allow_completion(self):
+        self.assertEqual(self.gate.evaluate(**self.valid).decision, GateDecision.ALLOW)
+
+    def test_pending_criterion_blocks_completion(self):
+        args = {**self.valid, "satisfied_criteria": set()}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_unrun_test_blocks_completion(self):
+        args = {**self.valid, "passed_tests": set()}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_pending_safe_action_blocks_completion(self):
+        args = {**self.valid, "pending_safe_actions": {"inspect-next-file"}}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_audit_required(self):
+        args = {**self.valid, "audit_recorded": False}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_wrong_state_blocks_completion(self):
+        args = {**self.valid, "state": ExecutionState.PROTOTYPING}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+
+if __name__ == "__main__":
+    unittest.main()
