@@ -2,7 +2,10 @@
 
 Only named, fixed command profiles are accepted. The runner uses no shell,
 pins cwd, sanitizes environment, applies POSIX resource limits, bounds output
-while streaming, enforces a timeout, and kills the process group on timeout.
+while streaming, enforces a timeout, and kills the process group on timeout. RLIMIT_AS bounds
+virtual address space, not resident set size (RSS); RLIMIT_NPROC is an
+additional per-user process limit where supported. A descendant that calls
+setsid() may escape killpg; cgroup-based process supervision is still required.
 
 Resource limits and argv allowlisting do NOT isolate filesystem or network
 access. Never run untrusted repository code on a sensitive host. This
@@ -30,6 +33,7 @@ class CommandProfile:
     cpu_seconds: int = 120
     address_space_bytes: int = 2 * 1024 * 1024 * 1024
     max_output_bytes: int = 2 * 1024 * 1024
+    max_processes: int = 128
 
 
 @dataclass(frozen=True)
@@ -44,7 +48,9 @@ class RunnerObservation:
     started_ns: int
     finished_ns: int
     duration_ns: int
-    workspace_digest: str
+    workspace_digest_before: str
+    workspace_digest_after: str
+    workspace_changed: bool
     runner_id: str
     timed_out: bool
 
@@ -53,13 +59,15 @@ class RunnerError(RuntimeError):
     pass
 
 
-def _resource_limits(cpu_seconds: int, address_space_bytes: int):
+def _resource_limits(cpu_seconds: int, address_space_bytes: int, max_processes: int):
     def apply():
         import resource
         resource.setrlimit(resource.RLIMIT_CPU, (cpu_seconds, cpu_seconds + 1))
         resource.setrlimit(resource.RLIMIT_AS, (address_space_bytes, address_space_bytes))
         resource.setrlimit(resource.RLIMIT_FSIZE, (64 * 1024 * 1024, 64 * 1024 * 1024))
         resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+        if hasattr(resource, "RLIMIT_NPROC"):
+            resource.setrlimit(resource.RLIMIT_NPROC, (max_processes, max_processes))
         if hasattr(resource, "RLIMIT_CORE"):
             resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     return apply
@@ -91,23 +99,31 @@ class ConstrainedTestRunner:
                 raise RunnerError("address-space limit is too small")
             if profile.max_output_bytes < 1024:
                 raise RunnerError("output cap must be at least 1024 bytes")
+            if profile.max_processes < 1:
+                raise RunnerError("max_processes must be positive")
 
     def _workspace_digest(self) -> str:
         digest = hashlib.sha256()
         for path in sorted(self.workspace.rglob("*")):
-            relative = path.relative_to(self.workspace).as_posix()
+            relative = path.relative_to(self.workspace).as_posix().encode("utf-8", "surrogateescape")
+            metadata = path.lstat()
+            mode = metadata.st_mode
             if path.is_symlink():
-                digest.update(b"L\\0" + relative.encode("utf-8") + b"\\0")
+                digest.update(b"L\x00" + relative + b"\x00")
+                digest.update(mode.to_bytes(8, "big", signed=False))
                 digest.update(os.readlink(path).encode("utf-8", "surrogateescape"))
             elif path.is_file():
-                digest.update(b"F\\0" + relative.encode("utf-8") + b"\\0")
+                digest.update(b"F\x00" + relative + b"\x00")
+                digest.update(mode.to_bytes(8, "big", signed=False))
+                digest.update(metadata.st_size.to_bytes(8, "big", signed=False))
                 file_hash = hashlib.sha256()
                 with path.open("rb") as stream:
                     while chunk := stream.read(1024 * 1024):
                         file_hash.update(chunk)
                 digest.update(file_hash.digest())
             elif path.is_dir():
-                digest.update(b"D\\0" + relative.encode("utf-8") + b"\\0")
+                digest.update(b"D\x00" + relative + b"\x00")
+                digest.update(mode.to_bytes(8, "big", signed=False))
         return digest.hexdigest()
 
     def run(self, profile_id: str) -> RunnerObservation:
@@ -130,7 +146,7 @@ class ConstrainedTestRunner:
             list(profile.argv), cwd=self.workspace, env=env,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             shell=False, close_fds=True, start_new_session=True,
-            preexec_fn=_resource_limits(profile.cpu_seconds, profile.address_space_bytes),
+            preexec_fn=_resource_limits(profile.cpu_seconds, profile.address_space_bytes, profile.max_processes),
         )
         selector = selectors.DefaultSelector()
         streams = {
@@ -181,6 +197,7 @@ class ConstrainedTestRunner:
             stdout_truncated=streams[process.stdout][1],
             stderr_truncated=streams[process.stderr][1],
             started_ns=started, finished_ns=finished, duration_ns=finished - started,
-            workspace_digest=before if before == after else f"CHANGED:{before}:{after}",
+            workspace_digest_before=before, workspace_digest_after=after,
+            workspace_changed=before != after,
             runner_id=self.runner_id, timed_out=timed_out,
         )
