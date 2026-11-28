@@ -44,7 +44,8 @@ class SandboxPlan:
     backend: str
     profile_id: str
     argv: tuple[str, ...]
-    expected_controls: tuple[str, ...]
+    bwrap_controls: tuple[str, ...]
+    external_controls_required: tuple[str, ...]
     source_snapshot: str
     scratch_directory: str
 
@@ -137,13 +138,14 @@ def compile_bwrap_plan(capabilities: SandboxCapabilities,
                        profile: SandboxProfile) -> SandboxPlan:
     if capabilities.platform != "Linux":
         raise SandboxUnavailable("Linux backend is unavailable on this platform")
+    if profile.network_enabled:
+        raise SandboxUnavailable("network-enabled profiles are not implemented; fail closed")
     missing = []
     if not capabilities.bwrap_path or not capabilities.bwrap_version:
         missing.append("bubblewrap")
     if not capabilities.user_namespace_probe:
         missing.append("user namespace")
-    if not capabilities.network_namespace_probe and not profile.network_enabled:
-        # The isolated offline profile requires the ability to create a net namespace.
+    if not capabilities.network_namespace_probe:
         missing.append("network namespace")
     if capabilities.landlock_abi is None or capabilities.landlock_abi < 1:
         missing.append("Landlock ABI >= 1")
@@ -187,12 +189,12 @@ def compile_bwrap_plan(capabilities: SandboxCapabilities,
         backend="bubblewrap",
         profile_id=profile.profile_id,
         argv=tuple(argv),
-        expected_controls=(
+        bwrap_controls=(
             "user-namespace", "mount-namespace", "pid-namespace",
             "ipc-namespace", "uts-namespace", "network-namespace",
-            "readonly-source", "writable-output-only", "landlock",
-            "seccomp", "cgroup-v2",
+            "readonly-source", "writable-output-only",
         ),
+        external_controls_required=("landlock", "seccomp", "cgroup-v2"),
         source_snapshot=str(source), scratch_directory=str(scratch),
     )
 
