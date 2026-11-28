@@ -102,4 +102,4 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 - [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
 - [Testes do protótipo](experiments/prototypes/test_loop_guard.py) — testes unitários reproduzíveis.
 
-Resultado local: 14 testes aprovados. Isso valida apenas o comportamento unitário coberto; não demonstra ainda que o detector identifique todos os loops sem falsos positivos em agentes reais. O protótipo não é runtime de produção e não executa ferramentas.
+Resultado local: 16 testes aprovados. Isso valida apenas o comportamento unitário coberto; não demonstra ainda que o detector identifique todos os loops sem falsos positivos em agentes reais. O protótipo não é runtime de produção e não executa ferramentas.
