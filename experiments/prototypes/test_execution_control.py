@@ -98,6 +98,28 @@ class CommunicationGateTests(unittest.TestCase):
         msg = Message(MessageClass.HUMAN_INTERVENTION, "[INTERVENÇÃO HUMANA]", "Preciso de algo.")
         self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
 
+    def test_rejects_conflicting_class_in_title(self):
+        msg = Message(
+            MessageClass.PROGRESS,
+            "[ANDAMENTO] [CONCLUSÃO FINAL]",
+            "Marco validado; próxima etapa em execução.",
+            True, False, True,
+        )
+        self.assertEqual(
+            self.gate.evaluate(msg, next_action_available=False).decision,
+            GateDecision.REJECT,
+        )
+
+    def test_rejects_unlisted_conclusion_phrase_in_progress(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]",
+            "Finalizei a implementação.", True, False, True,
+        )
+        self.assertEqual(
+            self.gate.evaluate(msg, next_action_available=False).decision,
+            GateDecision.REJECT,
+        )
+
 
 class StateMachineTests(unittest.TestCase):
     def test_happy_path_and_ledger(self):
