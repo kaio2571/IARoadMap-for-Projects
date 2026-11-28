@@ -103,7 +103,7 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 - [Testes do Execution Control](experiments/prototypes/test_execution_control.py) — casos iniciais de ledger, comunicação e critérios de conclusão.
 - [Auditoria e limitações](experiments/prototypes/README.md#execution-control-prototype) — limitações de imutabilidade, heurística lexical e proveniência das evidências.
 
-Validação local: 59 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. CI remota confirmada: [GitHub Actions executou os 59 testes com sucesso](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136) no commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff. O protótipo não está integrado ao runtime de produção.
+Validação local: 67 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. CI remota confirmada: [GitHub Actions executou os 59 testes com sucesso](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136) no commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff. O protótipo não está integrado ao runtime de produção.
 
 ## Evidence Authority prototype
 
@@ -134,6 +134,8 @@ A suíte de protótipos (59 testes) também foi aprovada após a inclusão do Co
 - [Testes](experiments/prototypes/test_sandbox_capabilities.py) — falha fechada, capacidades ausentes e política de rede desabilitada.
 
 O módulo não executa sandbox nem comprova controles efetivos. Landlock, seccomp e cgroup v2 ainda dependem de integração externa.
+
+A suíte com o Sandbox Capability Probe também passou na CI: [67 testes aprovados](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200730922).
 
 ## Primeiro protótipo experimental
 
