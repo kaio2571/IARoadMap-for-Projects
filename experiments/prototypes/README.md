@@ -70,7 +70,7 @@ O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e
 | Completion Gate | Bloqueia critério/teste/artefato pendente, bloqueio humano, ação pendente e ausência de auditoria | Confia nos IDs e conjuntos recebidos | Evidências assinadas/atreladas a execução e snapshot |
 | Máquina de estados | Transições permitidas são verificadas e registradas; bloqueio humano pode ser retomado | Estado em memória; retomada após crash ainda não reconstrói automaticamente a máquina | Recuperar estado do ledger e validar concorrência/retomada |
 
-Não integrar ainda ao executor real. Testes locais atuais: 19 casos do Execution Control; 11 casos da Evidence Authority; conjunto total de 59 testes incluindo Loop Guard e Constrained Test Runner. Inclui adulteração após remoção deliberada de trigger, que é detectada pela cadeia de hashes. Concorrência de append e reabertura após encerramento foram testadas. Ainda ampliar entradas malformadas, crash injection durante commit, falsos positivos/negativos e recuperação automática do estado da máquina após reinício. CI remota confirmada no GitHub Actions: execução [46199995136](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136), commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff, 59 testes aprovados.
+Não integrar ainda ao executor real. Testes locais atuais: 19 casos do Execution Control; 11 casos da Evidence Authority; conjunto total de 67 testes incluindo Loop Guard, Constrained Test Runner e Sandbox Capability Probe. Inclui adulteração após remoção deliberada de trigger, que é detectada pela cadeia de hashes. Concorrência de append e reabertura após encerramento foram testadas. Ainda ampliar entradas malformadas, crash injection durante commit, falsos positivos/negativos e recuperação automática do estado da máquina após reinício. CI remota confirmada no GitHub Actions: execução [46199995136](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136), commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff, 59 testes aprovados.
 
 
 ## Evidence Authority prototype
@@ -124,3 +124,5 @@ Validação CI do Constrained Test Runner: [execução 46200526853](https://gith
 - `test_sandbox_capabilities.py` — testa fail-closed quando capacidades obrigatórias faltam, separação source/output e rejeição de perfis com rede.
 
 **Limite importante:** o módulo só detecta capacidades e compila argumentos; não executa o plano nem prova que os controles estão ativos. Landlock, seccomp e cgroup v2 aparecem como controles externos obrigatórios, não como controles aplicados pelo argv do bubblewrap. A política com rede está explicitamente bloqueada nesta versão. A detecção de cgroup delegado ainda é conservadora e precisa de teste em hosts reais.
+
+Validação CI do sandbox capability probe: [execução 46200730922](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200730922), 67 testes aprovados no commit e4033ea096d42c874fbe00b516284d8618879151.
