@@ -1,7 +1,7 @@
 # Roadmap — Browser–Repository Bridge
 
 Data: 2026-11-28  
-Status geral: pesquisa e especificação em consolidação; nenhum código de extensão/agente implementado neste repositório.
+Status geral: pesquisa e especificação em consolidação; spike Firefox/Native Messaging read-only em desenvolvimento na PR #1. Não há ainda integração com ChatGPT web.
 
 ## Objetivo final
 
