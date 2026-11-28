@@ -137,6 +137,10 @@ O módulo não executa sandbox nem comprova controles efetivos. Landlock, seccom
 
 A suíte com o Sandbox Capability Probe também passou na CI: [67 testes aprovados](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200730922).
 
+## Revisão de integridade dos gates
+
+O Completion Gate agora verifica recibos assinados de testes e artefatos, vinculados ao snapshot, em vez de aceitar apenas conjuntos de IDs autodeclarados. A associação critério→recibo ainda depende do chamador e a chave HMAC permanece experimental. O Communication Gate ganhou rejeição de classes conflitantes e mais testes lexicais, mas continua heurístico.
+
 ## Primeiro protótipo experimental
 
 - [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
