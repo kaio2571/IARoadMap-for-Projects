@@ -1,9 +1,11 @@
 import sqlite3
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 
+from evidence_authority import EvidenceAuthority, TestObservation
 from execution_control import (
     CommunicationGate, CompletionGate, ExecutionLedger, ExecutionState,
     ExecutionStateMachine, GateDecision, Message, MessageClass,
@@ -141,25 +143,79 @@ class StateMachineTests(unittest.TestCase):
 
 class CompletionGateTests(unittest.TestCase):
     def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.root = Path(self.tempdir.name)
+        self.artifact_root = self.root / "artifacts"
+        self.artifact_root.mkdir()
+        self.artifact_path = self.artifact_root / "result.txt"
+        self.artifact_path.write_text("validated artifact", encoding="utf-8")
+        self.snapshot = "snapshot-sha256:abc123"
+        self.authority = EvidenceAuthority(b"e" * 32)
+        self.artifact_receipt = self.authority.issue_artifact_receipt(
+            self.artifact_root, "result.txt", self.snapshot
+        )
+        now = time.time_ns()
+        self.test_receipt = self.authority.issue_test_receipt(
+            TestObservation(
+                ("/usr/bin/python3", "-m", "unittest"), 0,
+                b"Ran tests: OK", b"", now, now + 100, "isolated-runner",
+            ),
+            self.snapshot,
+        )
         self.gate = CompletionGate()
         self.valid = dict(
             state=ExecutionState.VERIFYING,
-            required_criteria={"C1"}, satisfied_criteria={"C1"},
-            required_artifacts={"A1"}, verified_artifacts={"A1"},
-            required_tests={"T1"}, passed_tests={"T1"},
+            required_criteria={"C1"},
+            criterion_evidence={"C1": {self.artifact_receipt.evidence_id, self.test_receipt.evidence_id}},
+            required_artifacts={self.artifact_receipt.evidence_id},
+            required_tests={self.test_receipt.evidence_id},
+            evidence_receipts=[self.artifact_receipt, self.test_receipt],
+            evidence_authority=self.authority,
+            expected_snapshot_id=self.snapshot,
+            artifact_root=self.artifact_root,
             human_blockers=set(), pending_safe_actions=set(), audit_recorded=True,
         )
 
-    def test_all_gates_allow_completion(self):
+    def tearDown(self):
+        self.tempdir.cleanup()
+
+    def test_all_gates_allow_completion_with_verified_receipts(self):
         self.assertEqual(self.gate.evaluate(**self.valid).decision, GateDecision.ALLOW)
 
     def test_pending_criterion_blocks_completion(self):
-        args = {**self.valid, "satisfied_criteria": set()}
+        args = {**self.valid, "criterion_evidence": {}}
         self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
 
-    def test_unrun_test_blocks_completion(self):
-        args = {**self.valid, "passed_tests": set()}
+    def test_failed_test_receipt_blocks_completion(self):
+        now = time.time_ns()
+        failed = self.authority.issue_test_receipt(
+            TestObservation(("/usr/bin/python3", "-m", "unittest"), 1, b"FAIL", b"trace", now, now + 1, "runner"),
+            self.snapshot,
+        )
+        args = {
+            **self.valid,
+            "required_tests": {failed.evidence_id},
+            "evidence_receipts": [self.artifact_receipt, failed],
+            "criterion_evidence": {"C1": {self.artifact_receipt.evidence_id, failed.evidence_id}},
+        }
         self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_tampered_receipt_blocks_completion(self):
+        from dataclasses import replace
+        forged = replace(
+            self.test_receipt,
+            payload={**self.test_receipt.payload, "exit_code": 0, "runner_id": "forged"},
+        )
+        args = {**self.valid, "evidence_receipts": [self.artifact_receipt, forged]}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_snapshot_mismatch_blocks_completion(self):
+        args = {**self.valid, "expected_snapshot_id": "different-snapshot"}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_modified_artifact_blocks_completion(self):
+        self.artifact_path.write_text("modified", encoding="utf-8")
+        self.assertEqual(self.gate.evaluate(**self.valid).decision, GateDecision.REJECT)
 
     def test_pending_safe_action_blocks_completion(self):
         args = {**self.valid, "pending_safe_actions": {"inspect-next-file"}}
@@ -171,6 +227,10 @@ class CompletionGateTests(unittest.TestCase):
 
     def test_wrong_state_blocks_completion(self):
         args = {**self.valid, "state": ExecutionState.PROTOTYPING}
+        self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
+
+    def test_criterion_cannot_reference_undeclared_receipt(self):
+        args = {**self.valid, "criterion_evidence": {"C1": {"unverified-id"}}}
         self.assertEqual(self.gate.evaluate(**args).decision, GateDecision.REJECT)
 
 
