@@ -18,7 +18,13 @@ Data de levantamento: 2026-11-28. Esta é uma triagem arquitetural, não uma aud
 - Licença: Apache-2.0 (arquivo LICENSE.txt verificado em 2026-11-28).
 - Auditoria pendente: versão, estratégias de repo-map, recuperação de contexto, tratamento de conflitos e limites de edição.
 
-### SWE-agent
+### mini-SWE-agent (prioridade para estudo prático)
+- URL: https://github.com/SWE-agent/mini-swe-agent
+- Evidência observada: README atual descreve a versão v2, uma arquitetura deliberadamente minimalista, ambiente local ou isolado e suporte a vários provedores/modelos. O README do SWE-agent original diz explicitamente que mini-SWE-agent o substituiu e é a recomendação atual dos mantenedores.
+- Padrões a estudar: loop mínimo, bash como interface, ambiente substituível, simplicidade auditável e benchmark.
+- Licença: arquivo LICENSE não localizado na raiz consultada; esclarecer antes de reutilizar código.
+
+### SWE-agent (referência histórica e comparativa)
 - URL: https://github.com/SWE-agent/SWE-agent
 - **Atualização importante:** o README atual informa que o desenvolvimento principal migrou para [mini-SWE-agent](https://github.com/SWE-agent/mini-SWE-agent), que substituiu o SWE-agent original e é a recomendação atual dos mantenedores.
 - Licença do repositório SWE-agent: MIT (arquivo LICENSE verificado em 2026-11-28).
