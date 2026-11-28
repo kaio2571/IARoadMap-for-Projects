@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Read-only Native Messaging spike for Browser–Repository Bridge.
 
 This is a transport/vertical-slice prototype, not a production agent.
