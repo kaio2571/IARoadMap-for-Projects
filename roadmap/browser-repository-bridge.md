@@ -246,6 +246,25 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
 
-## Próxima ação automática
+## Prioridade de execução — ponte browser-local
 
-Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte completa: 81 testes aprovados ([execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+A prioridade foi corrigida para validar primeiro a conexão que constitui o produto central. O sandbox permanece como infraestrutura de segurança para execução futura e não bloqueia o MVP read-only.
+
+- [x] Criar branch `spike/native-messaging-readonly` e PR draft #1.
+- [x] Implementar host Native Messaging experimental com framing JSON/UTF-8 e comprimento uint32 em byte order nativo.
+- [x] Restringir o host a identidade explicitamente permitida e à operação `project.status`.
+- [x] Criar extensão Firefox MV3 mínima com popup e background adapter.
+- [x] Criar instalador local do host e configuração de projeto explicitamente selecionado.
+- [x] Adicionar testes automatizados para framing, limites, identidade Firefox, operação read-only, configuração e instalador.
+- [ ] Executar handshake real no Firefox do host Linux e registrar versões, logs e resultado.
+- [ ] Completar sessão, nonce, capability e replay protection conforme `bridge-protocol-v0.md`.
+- [ ] Implementar manifesto determinístico com cobertura explícita e hashes.
+- [ ] Implementar leitura segura de arquivos/ranges e busca.
+- [ ] Validar Chromium com manifesto Native Messaging específico.
+- [ ] Pesquisar e prototipar adaptador de plataforma para ChatGPT web; não confundir Native Messaging com tool calling nativo.
+
+CI do spike: 94 testes aprovados no commit `100d97dbaa4cd117b5795a226b205fa87187f525` ([execução 46202490488](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46202490488)). A alteração posterior que desabilita Git fsmonitor/hooks ainda aguarda CI.
+
+## Infraestrutura de execução segura — trilha paralela, não bloqueante
+
+Evidence Authority e Constrained Test Runner continuam protótipos. O runner não isola filesystem/rede nem fornece atestação. O capability probe e o compilador bubblewrap não executam sandbox e não provam controles efetivos. Landlock, seccomp e cgroup supervisor permanecem pendentes. Nenhuma execução de workload deve ser habilitada antes da aplicação e verificação desses controles.
