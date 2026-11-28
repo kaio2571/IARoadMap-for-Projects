@@ -76,3 +76,11 @@ Executar pelo menos:
 - B6: cada configuração com verificador independente.
 
 Não misturar resultados de diferentes modelos ou snapshots sem estratificação.
+
+## Execução do primeiro protótipo
+
+O protótipo em experiments/prototypes implementa uma parte restrita dos casos LOOP-001 a LOOP-007 e uma primeira versão de acompanhamento de progresso.
+
+Resultado local: 14 testes unitários aprovados em Python, usando apenas a biblioteca padrão. O conteúdo publicado foi comparado por Git blob SHA com os arquivos executados localmente.
+
+Limite: esses testes verificam o algoritmo isolado, não sua eficácia em trajetórias reais de agentes. A próxima avaliação deve usar logs reais e medir falsos positivos/falsos negativos.
