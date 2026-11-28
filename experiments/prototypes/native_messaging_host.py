@@ -64,11 +64,13 @@ def load_config(path: Path) -> dict:
         raise BridgeError("CONFIG_UNAVAILABLE", "local bridge configuration is unavailable") from exc
     if not isinstance(config, dict):
         raise BridgeError("INVALID_CONFIG", "configuration must be an object")
-    origins = config.get("allowed_origins")
+    origins = config.get("allowed_origins", [])
+    extensions = config.get("allowed_extensions", [])
     root = config.get("project_root")
-    if (not isinstance(origins, list) or not origins
-            or any(not isinstance(item, str) or not item for item in origins)):
-        raise BridgeError("INVALID_CONFIG", "allowed_origins must be a non-empty string list")
+    if (not isinstance(origins, list) or not isinstance(extensions, list)
+            or any(not isinstance(item, str) or not item for item in origins + extensions)
+            or not (origins or extensions)):
+        raise BridgeError("INVALID_CONFIG", "an explicit allowed origin or extension ID is required")
     if not isinstance(root, str) or not root:
         raise BridgeError("INVALID_CONFIG", "project_root must be a non-empty string")
     return config
@@ -160,13 +162,14 @@ def main(argv: list[str] | None = None, stdin: BinaryIO | None = None,
     argv = sys.argv[1:] if argv is None else argv
     stdin = sys.stdin.buffer if stdin is None else stdin
     stdout = sys.stdout.buffer if stdout is None else stdout
-    # Chrome: argv[0] is the extension origin. Firefox: argv[1] is the add-on ID;
-    # argv[0] is the native manifest path. Match only explicitly configured IDs.
-    caller_identity = argv[1] if len(argv) > 1 else (argv[0] if argv else "")
+    # Chrome passes an origin (plus a Windows parent-window argument); Firefox
+    # passes the manifest path followed by the add-on ID. Find only an exact
+    # configured identity rather than relying on browser-specific argument order.
     try:
         config = load_config(_config_path())
         allowed = set(config.get("allowed_origins", [])) | set(config.get("allowed_extensions", []))
-        if caller_identity not in allowed:
+        caller_identity = next((arg for arg in argv if arg in allowed), "")
+        if not caller_identity:
             raise BridgeError("ORIGIN_NOT_ALLOWED", "caller extension is not authorized")
         while True:
             raw = read_frame(stdin)
