@@ -103,7 +103,7 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 - [Testes do Execution Control](experiments/prototypes/test_execution_control.py) — casos iniciais de ledger, comunicação e critérios de conclusão.
 - [Auditoria e limitações](experiments/prototypes/README.md#execution-control-prototype) — limitações de imutabilidade, heurística lexical e proveniência das evidências.
 
-Validação local: 49 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. CI remota confirmada: [GitHub Actions executou os 49 testes com sucesso](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136) no commit 2bdd1fb3b8fc62026064631459d586cdf6bfc911. O protótipo não está integrado ao runtime de produção.
+Validação local: 59 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. CI remota confirmada: [GitHub Actions executou os 59 testes com sucesso](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136) no commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff. O protótipo não está integrado ao runtime de produção.
 
 ## Evidence Authority prototype
 
@@ -120,6 +120,8 @@ O protótipo verifica recibos; não executa testes nem prova que o runner foi is
 - [Auditoria de segurança](experiments/prototypes/README.md#constrained-test-runner-prototype).
 
 **Limite:** ainda não é sandbox, não impede acesso à rede/filesystem e não assina recibos. Não executar código de repositório não confiável em host sensível.
+
+A suíte de protótipos (59 testes) também foi aprovada após a inclusão do Constrained Test Runner: [GitHub Actions](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200526853).
 
 ## Primeiro protótipo experimental
 
