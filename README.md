@@ -105,6 +105,14 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 
 Validação local: 38 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. CI remota confirmada: [GitHub Actions executou os 38 testes com sucesso](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136) no commit 0e1a008916242adc18637e7cd4e7135bb06744c8. O protótipo não está integrado ao runtime de produção.
 
+## Evidence Authority prototype
+
+- [Evidence Authority](experiments/prototypes/evidence_authority.py) — recibos HMAC vinculados a snapshot para artefatos e observações de testes.
+- [Testes da Evidence Authority](experiments/prototypes/test_evidence_authority.py) — integridade, assinatura, snapshot, path confinement e gates de evidência.
+- [Contrato e limitações](experiments/prototypes/README.md#evidence-authority-prototype) — fronteiras de confiança e requisitos para produção.
+
+O protótipo verifica recibos; não executa testes nem prova que o runner foi isolado. A chave HMAC em memória é experimental e não constitui separação de privilégios.
+
 ## Primeiro protótipo experimental
 
 - [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
