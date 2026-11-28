@@ -39,11 +39,13 @@ Requisitos incorporados:
 A norma é uma especificação, não uma capacidade já implementada. Sua aplicação automatizada depende dos gates de execução, ledger, validador de comunicação e testes previstos no próprio documento.
 
 ### Trabalho transversal pendente
-- [ ] Definir schema/enums para classes de mensagem e estados.
-- [ ] Projetar Execution Ledger append-only.
-- [ ] Especificar Communication Gate e Completion Gate independentes do modelo.
-- [ ] Criar testes de contrato e testes adversariais para falsa conclusão e interrupções evitáveis.
+- [x] Definir enums iniciais para classes de mensagem e estados.
+- [x] Criar protótipo SQLite de Execution Ledger com cadeia SHA-256 e triggers contra UPDATE/DELETE comuns.
+- [x] Criar Communication Gate e Completion Gate independentes do modelo.
+- [x] Criar testes unitários iniciais para supressão, classificação e bloqueio de conclusão.
+- [ ] Validar os testes no GitHub Actions e ampliar testes adversariais.
 - [ ] Integrar métricas ao Loop Guard e ao runtime quando este existir.
+- [ ] Evoluir evidências para registros verificáveis/assinados e validar transições de estado.
 
 ## Estado confirmado em 2026-11-28
 
@@ -217,4 +219,4 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 ## Próxima ação automática
 
-Começar pela auditoria de código e licença de Web MCP Bridge e PierCode. Não iniciar o spike de execução enquanto o threat model e os contratos de leitura não estiverem suficientemente definidos.
+Continuar a implementação da norma transversal: revisar o protótipo de Execution Control, ampliar testes adversariais (incluindo adulteração do ledger, transições inválidas e falsos positivos/negativos do gate), confirmar CI remota e só então integrar o controle ao runtime. O spike read-only da ponte permanece condicionado aos gates de segurança e contrato.
