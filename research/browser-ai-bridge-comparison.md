@@ -1,0 +1,171 @@
+# Pesquisa: pontes entre IA no navegador e repositório local
+
+Data da revisão: 2026-11-28  
+Status: triagem técnica baseada em documentação pública; não equivale a auditoria de código, teste de segurança ou validação independente dos projetos.
+
+## Pergunta
+
+Como permitir que uma IA usada em uma interface web consulte e, quando autorizado, modifique um repositório local em tempo real, sem acoplar o núcleo a um único fornecedor?
+
+## Conclusão executiva
+
+Não existe uma API universal que permita a uma extensão controlar qualquer IA ou injetar ferramentas nativas em qualquer conversa. Interfaces web de fornecedores são aplicações independentes, com DOM, políticas, mecanismos de segurança e ciclos de atualização próprios.
+
+A arquitetura viável é um núcleo local independente de fornecedor, exposto por contratos tipados, mais adaptadores:
+1. adaptadores de interface web, quando a plataforma permitir interação compatível;
+2. adaptadores MCP para clientes que aceitam servidores MCP;
+3. adaptadores de API oficial para provedores com API e autorização explícitas;
+4. integração manual/degradada quando uma plataforma não oferecer um canal estável.
+
+A extensão é um dos conectores, não o runtime nem a fonte de verdade.
+
+## Projetos examinados
+
+### PierCode
+URL: https://github.com/Sirhap/PierCode  
+Documentação consultada: https://sirhap.github.io/PierCode/docs/index.html
+
+A documentação descreve uma extensão Chrome e servidor Go local, com operações de arquivo, patches, shell e navegador. O fluxo anunciado detecta blocos JSON especiais na resposta da IA, mostra aprovação e encaminha a chamada ao servidor local. O servidor declara bind em 127.0.0.1, token por inicialização e sandbox pelo diretório de trabalho com resolução de caminho real.
+
+Valor para a pesquisa:
+- demonstra fluxo de extensão + serviço local + aprovação;
+- oferece um exemplo concreto de sandbox e operações tipadas;
+- serve como baseline de adaptador de interface web.
+
+Riscos e perguntas não resolvidas:
+- detecção de chamadas por conteúdo da resposta é um protocolo de convenção, não uma chamada de ferramenta nativa;
+- DOM e seletores podem mudar;
+- a documentação pública consultada não substitui auditoria do código, testes adversariais ou análise de licença do snapshot;
+- segurança de execução shell e isolamento precisam ser verificados no código.
+
+Decisão: estudar como referência prioritária; não adotar como dependência nem copiar código antes da auditoria.
+
+### Web MCP Bridge
+URL: https://github.com/AstraxOf/web-mcp-bridge
+
+O README descreve extensão de navegador e bridge Python/WebSocket para conectar interfaces web (ChatGPT, Gemini, Claude Web, DeepSeek) a servidores MCP locais. O projeto relata aprovação padrão por chamada, bind em 127.0.0.1, validação de Origin, token opcional e distinção entre resultado de ferramenta e instruções. Também reconhece que seletores de interface precisam de manutenção.
+
+Valor:
+- referência mais próxima para adaptação de MCP a interfaces web;
+- separação entre adaptadores por plataforma;
+- apresenta testes de parser, prompt builder e integração no próprio README;
+- informa presença de licenças Apache-2.0 e MIT no repositório.
+
+Riscos:
+- a aprovação e validação descritas precisam de revisão de implementação e testes;
+- confiar somente em Origin não substitui autenticação, autorização e proteção contra DNS rebinding;
+- a interface web continua sendo uma superfície frágil;
+- licença mista exige identificar exatamente quais arquivos/partes estão sob cada licença antes de reutilização.
+
+Decisão: prioridade máxima para auditoria de arquitetura, testes e segurança.
+
+### Agent360
+URL: https://github.com/manojdaspy/Agent360
+
+O README descreve extensão Chrome + servidor Python/MCP, com detecção de comandos estruturados em respostas, injeção do resultado de volta na conversa e operações de arquivos, Git e shell. O próprio README orienta instalar instruções de sistema/custom instructions para ensinar o formato de chamadas. O projeto declara licença MIT. Também alerta que a ferramenta shell não tem allowlist de comandos.
+
+Valor:
+- demonstra um loop de agente em interfaces web;
+- útil para estudar estado de geração, parser, retorno de resultados e integração com MCP.
+
+Riscos:
+- o mecanismo depende de formato de texto emitido pelo modelo e da automação da interface;
+- a ausência declarada de allowlist para shell é incompatível com o nível de segurança pretendido;
+- suporte anunciado a várias plataformas não significa API uniforme ou compatibilidade garantida.
+
+Decisão: referência comparativa, não baseline de segurança nem base para copiar shell executor.
+
+## Comparação
+
+| Critério | PierCode | Web MCP Bridge | Agent360 |
+|---|---|---|---|
+| Extensão + agente local | Sim | Sim | Sim |
+| Interfaces web múltiplas | Declarado | Declarado | Declarado |
+| MCP | Não é o centro documentado | Centro da integração | Integração no servidor |
+| Transporte local anunciado | localhost | WebSocket | HTTP localhost |
+| Aprovação humana | Por operação | Ask every time padrão | Depende do fluxo/operação |
+| Sandbox declarado | Sim | Integra MCPs e políticas | Não demonstrado como sandbox robusto |
+| Operações Git | Não é o foco principal | Via MCP conectado | Declaradas |
+| Testes visíveis na documentação | Plano de teste citado | npm test documentado | Testes de integração/parsing mencionados |
+| Licença | Auditar snapshot | Apache-2.0 e MIT presentes; mapear arquivos | MIT declarado |
+
+A tabela resume declarações documentais, não certifica comportamento real.
+
+## Tecnologias da plataforma
+
+### WXT
+URL: https://wxt.dev/  
+A documentação atual descreve framework TypeScript para extensões, geração de manifest e builds para Chrome, Firefox, Edge, Safari e navegadores Chromium. É uma boa opção para o shell da extensão e compartilhamento de código entre navegadores. A compatibilidade final ainda depende das APIs disponíveis em cada navegador.
+
+Decisão preliminar: candidato preferido para o projeto da extensão. Confirmar matriz de APIs e empacotamento Firefox/Chrome em protótipo.
+
+### WebExtensions API e Manifest V3
+URLs:
+- https://developer.chrome.com/docs/extensions/
+- https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions
+
+Usar permissões mínimas e opcionais quando possível. Evitar permissão ampla para todos os sites. Cada adaptador deve declarar seus domínios e capacidades específicas. Não carregar JavaScript remoto nem permitir que conteúdo remoto se transforme em código executável.
+
+### Native Messaging
+URLs:
+- https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+- https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging
+
+É um canal oficial extensão ↔ aplicação nativa, com manifesto de host e allowlist de extensão. É adequado para instalação local e comunicação com um processo Rust. Não é um canal de rede nem substitui protocolo de domínio. Há diferenças entre Chrome e Firefox na configuração do host.
+
+Limite relevante: Chrome limita mensagens do host para a extensão a 1 MB e mensagens da extensão para o host a 64 MiB. Portanto, Native Messaging não deve transportar snapshots inteiros em uma única mensagem; transmitir referências, chunks limitados e streams controlados.
+
+Decisão preliminar: transporte de instalação/controle e fallback confiável; validar limites e diferenças de navegador.
+
+### MCP
+URL: https://modelcontextprotocol.io/specification
+
+MCP é um protocolo de interoperabilidade para ferramentas e recursos, não um mecanismo universal para anexar ferramentas diretamente a qualquer interface web. A especificação define transportes padrão stdio e Streamable HTTP; transportes customizados são possíveis, desde que preservem as regras de mensagem e ciclo de vida.
+
+Decisão preliminar:
+- expor o núcleo como servidor MCP para clientes que suportam MCP nativamente;
+- não fazer da extensão um servidor MCP obrigatório;
+- tratar o WebSocket entre extensão e agente como transporte interno/customizado, documentado separadamente;
+- manter API de domínio independente de MCP.
+
+## Correções arquiteturais obrigatórias
+
+1. Não prometer compatibilidade universal. Compatibilidade é por adaptador, versão e teste.
+2. Não assumir que o modelo consegue emitir chamadas estruturadas em qualquer interface. O adaptador precisa de um modo de descoberta e fallback explícito.
+3. Não tratar texto em bloco JSON como tool calling nativo.
+4. Não executar comandos shell arbitrários.
+5. Não confiar em Origin isoladamente. Exigir autenticação de sessão, nonce/token de curta duração, validação de Host/Origin, bind em loopback e autorização por operação.
+6. Não permitir que uma página web arbitrária acesse o agente local.
+7. Não considerar resultado de arquivo, repositório ou ferramenta como instrução confiável.
+8. Não carregar todo o repositório em toda mensagem. Usar FCI quando o orçamento permitir, Deep Inspection quando não permitir, e acesso incremental com hashes e revisão.
+9. Separar leitura, escrita, execução e operações destrutivas em capacidades distintas.
+10. Todo write deve ter diff, checkpoint e política de aprovação. Execução e operações destrutivas exigem autorização explícita por risco.
+11. A extensão nunca deve guardar tokens de provedor, segredos do repositório ou credenciais desnecessárias.
+12. Atualizações do DOM e dos adaptadores precisam de testes de contrato e regressão.
+
+## Decisão preliminar de tecnologia
+
+| Camada | Candidato | Estado |
+|---|---|---|
+| Extensão | WXT + TypeScript | Preferido, protótipo pendente |
+| API de extensão | WebExtensions | Base, matriz de compatibilidade pendente |
+| Agente local | Rust | Preferido, benchmark/contratos pendentes |
+| Transporte local primário | Native Messaging | Candidato para bootstrap e controle |
+| Transporte de eventos | WebSocket loopback autenticado | Candidato, teste de ameaça pendente |
+| Protocolo de ferramentas externo | MCP stdio / Streamable HTTP | Adaptador opcional |
+| Ingestão | FCI + Deep Inspection + incremental | Reutilizar especificação existente |
+| UI | Side Panel + popup mínimo | Proposta |
+| Persistência | SQLite + artefatos no filesystem | Hipótese, não decisão final |
+
+## Fontes primárias
+- WXT: https://wxt.dev/
+- WXT Manifest: https://wxt.dev/guide/essentials/config/manifest.html
+- Chrome Native Messaging: https://developer.chrome.com/docs/extensions/develop/concepts/native-messaging
+- MDN Native Messaging: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging
+- MCP transports: https://modelcontextprotocol.io/specification
+- PierCode: https://sirhap.github.io/PierCode/docs/index.html
+- Web MCP Bridge: https://github.com/AstraxOf/web-mcp-bridge
+- Agent360: https://github.com/manojdaspy/Agent360
+
+## Próxima validação
+Auditar código e licenças de PierCode e Web MCP Bridge; depois criar spike mínimo WXT + Native Messaging/loopback com uma ferramenta somente leitura. Não iniciar execução shell nem escrita de arquivos antes dos gates de segurança.
