@@ -12,7 +12,7 @@ From this directory:
 
 - Canonical action signatures based on tool, operation, structured arguments, target and relevant pre-state hash.
 - Failure signatures based on exit code, normalized error class and conservatively normalized diagnostic text.
-- A repeated identical failure on the same relevant state requires a strategy change.
+- A repeated failed action on the same relevant state requires a strategy change, even if the diagnostic wording changes.
 - A small allowlist permits one retry for selected transient error classes.
 - A successful action clears the active failure streak for that action while retaining historical records.
 - State export/import permits checkpoint round trips.
@@ -22,7 +22,7 @@ From this directory:
 
 - The caller must supply a trustworthy relevant-state hash. A poor hash can create false positives or false negatives.
 - The transient error allowlist is illustrative and must be calibrated per tool/environment.
-- The prototype does not detect semantic loops that use different commands but make no progress.
+- The prototype does not detect semantic loops that use different commands but make no progress. It does detect a repeated failed action on the same state even when its diagnostic text changes.
 - The no-progress threshold is configurable and has no production default.
 - It does not persist to SQLite or survive process loss unless the caller stores export_state().
 - It does not authorize, sandbox or execute actions.
