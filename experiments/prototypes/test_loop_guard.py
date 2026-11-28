@@ -88,9 +88,17 @@ class LoopGuardTests(unittest.TestCase):
 
     def test_progress_tracker_state_round_trip(self):
         tracker = NoProgressTracker(replan_threshold=2)
-        tracker.observe(ProgressObservation(newly_satisfied_requirement_ids=("REQ-1",)))
+        tracker.observe(ProgressObservation(newly_satisfied_requirement_ids=("REQ-1@transition-1",)))
         restored = NoProgressTracker.from_state(tracker.export_state())
-        self.assertFalse(restored.observe(ProgressObservation(newly_satisfied_requirement_ids=("REQ-1",))))
+        self.assertFalse(restored.observe(ProgressObservation(newly_satisfied_requirement_ids=("REQ-1@transition-1",))))
+
+    def test_action_rejects_non_json_arguments(self):
+        with self.assertRaises(TypeError):
+            Action("tool", "op", {"bad": object()}, "target", "state")
+
+    def test_action_rejects_non_finite_json_number(self):
+        with self.assertRaises(ValueError):
+            Action("tool", "op", {"bad": float("nan")}, "target", "state")
 
 
 if __name__ == "__main__":
