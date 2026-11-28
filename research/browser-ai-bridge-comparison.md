@@ -117,6 +117,54 @@ Correções exigidas para nossa arquitetura:
 
 Referência do código: https://github.com/manojdaspy/Agent360/blob/main/main.py
 
+## Auditoria estática do Web MCP Bridge — snapshot main
+
+Data: 2026-11-28  
+Repositório: https://github.com/AstraxOf/web-mcp-bridge  
+Commit auditado: `416ad4e50c0c689601291fd0a27438832bfe22f8`  
+Versão declarada no código/package: 1.8.0.  
+Arquivos examinados: `server/mcp_ws_bridge.py`, `background/background.js`, `background/ws_client.js`, `content_scripts/core_bridge.js`, `shared/constants.js`, `manifest.json`, testes Python, `install_service.py`, `SECURITY.md`, licenças e `package.json`.  
+Natureza: inspeção estática parcial do código remoto. Não houve execução local, pentest, fuzzing, auditoria de dependências ou validação em browser real.
+
+### Achados positivos observados no código
+
+1. O WebSocket do bridge usa `127.0.0.1` por padrão e o servidor de controle também faz bind em `127.0.0.1`.
+2. O handler rejeita Origin que não comece com `chrome-extension://` ou `moz-extension://`; o controle também verifica Origin e Host local quando estes cabeçalhos estão presentes.
+3. O token por servidor é opcional e comparado com `hmac.compare_digest`.
+4. O subprocesso MCP é iniciado com `create_subprocess_exec` e argumentos separados, não com `shell=True` no caminho principal de spawn.
+5. A extensão tem permissões `allow`, `ask`, `deny`; `ask` é o padrão documentado em `shared/constants.js`. A chamada `ask` abre aprovação por operação em `core_bridge.js`; somente uma escolha explícita "always" muda o servidor para `allow`.
+6. A chamada de ferramenta é encaminhada ao servidor selecionado; a extensão mantém IDs/repetições e descarta resultados obsoletos em certos estados.
+7. Há testes de parser, catálogo, background, envio, bridge, controle e launcher; `package.json` agrega os comandos de teste. A existência desses testes não significa que foram executados nesta auditoria.
+8. A licença raiz é Apache-2.0, existe `LICENSE-MIT`, e `NOTICE` declara dual licensing MIT ou Apache-2.0. O package declara `(MIT OR Apache-2.0)`. Confirmar cabeçalhos e licenças de dependências/arquivos antes de copiar qualquer código.
+
+### Riscos e limitações identificados
+
+1. **Origin ausente é aceito:** `_origin_allowed` retorna true quando Origin é None; o comentário explica compatibilidade com CLI. Isso amplia o conjunto de clientes aceitos além de extensões. É aceitável apenas sob bind loopback e ameaça local bem definida; não é autenticação.
+2. **Origin por prefixo, não identidade de extensão:** valida o esquema `chrome-extension://` ou `moz-extension://`, mas não fixa IDs de extensão confiáveis. Qualquer extensão instalada com capacidade de abrir conexão local pode potencialmente alcançar o endpoint, dependendo de permissões e políticas do browser. Recomendação: allowlist de IDs de extensão do build distribuído, além do esquema.
+3. **Token opcional:** `_token_ok` aceita tudo quando não há token configurado. Para nosso produto, sessão autenticada de curta duração deve ser obrigatória, não opt-in.
+4. **Host do WebSocket configurável:** `load_config` lê `entry.get("host", "127.0.0.1")` sem validação explícita de loopback no trecho examinado; o supervisor passa esse valor ao listener. O default é seguro, mas a configuração pode ampliar a exposição. Nosso MVP deve rejeitar qualquer bind não-loopback por construção.
+5. **Subprocesso executa configuração confiável:** o bridge executa o comando configurado em `servers.json`. Isso é esperado num bridge genérico, mas significa que a segurança depende de quem controla o arquivo de configuração e dos servidores MCP instalados. Nosso núcleo deve usar um catálogo próprio de capacidades e não executar comandos recebidos do chat.
+6. **Controle sem autenticação criptográfica própria:** o servidor de controle depende de bind loopback, Origin e Host; não há token obrigatório observado no fluxo de `/servers`, `/config`, `/reload` e `/shutdown`. Para nosso projeto, exigir sessão/nonce em cada chamada mutável e autenticação também em leitura sensível.
+7. **Aprovação por MCP pode ser ampla:** a opção `allow` é persistente por servidor, não granular por ferramenta ou classe de risco. Nosso Policy Gate deve autorizar por capacidade, ferramenta, projeto e classe de risco, com concessões limitadas e revogáveis.
+8. **Prompt protocol baseado em texto/DOM:** a extensão detecta `mcp_call` na resposta e insere resultados no chat. É uma integração útil, mas não é tool calling nativo e depende da estabilidade do DOM, do parser e do mecanismo de envio. Deve ser um adaptador substituível e falhar fechado.
+9. **Sem isolamento do servidor MCP garantido pelo bridge:** o subprocesso herda o ambiente do usuário com sobreposição de variáveis e roda sob a identidade/permissões do usuário; não foi observado sandbox de sistema operacional no `_spawn`. Nosso agente deve separar o broker de leitura do executor e começar sem subprocessos externos.
+10. **Limites e contenção:** o bridge define tamanho máximo de mensagem de 32 MiB e timeout/controle em alguns caminhos, mas isso não substitui quotas por sessão, limitação de processos, CPU/memória, rate limit e controle de concorrência. Não concluir resistência a DoS sem testes.
+
+### Decisão após auditoria
+
+Web MCP Bridge é a referência mais próxima para estudar:
+- adaptadores por plataforma;
+- fluxo de aprovação;
+- reconexão e entrega;
+- separação extensão/bridge;
+- testes de parser e transporte.
+
+Não será usado como base de segurança nem como dependência direta. Copiar componentes exigiria mapeamento arquivo a arquivo da licença, revisão de dependências e reescrita dos controles de sessão, identidade, política e execução.
+
+### Estado dos testes
+
+Os arquivos de teste foram localizados no snapshot, e `package.json` define `npm test` agregando Node e Python. Não executamos os testes; portanto o status correto é **testes existentes, resultado não verificado nesta auditoria**.
+
 ## Tecnologias da plataforma
 
 ### WXT
