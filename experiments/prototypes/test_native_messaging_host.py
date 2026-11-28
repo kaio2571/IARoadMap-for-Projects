@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 import native_messaging_host as host
 
@@ -108,6 +109,17 @@ class RequestPolicyTests(unittest.TestCase):
         result = self.invoke(git_value=lambda _root, *args: None)
         self.assertEqual(result["result"]["dirty_state"], "unknown")
         self.assertIsNone(result["result"]["git_head"])
+
+    def test_git_probe_disables_repo_fsmonitor_and_hooks(self):
+        with patch.object(host.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            run.return_value.stdout = b"abc123"
+            host._git_value(self.root, "rev-parse", "--verify", "HEAD")
+        argv = run.call_args.args[0]
+        self.assertIn("core.fsmonitor=false", argv)
+        self.assertIn("core.hooksPath=/dev/null", argv)
+        self.assertFalse(run.call_args.kwargs["shell"])
+        self.assertEqual(run.call_args.kwargs["env"]["GIT_CONFIG_NOSYSTEM"], "1")
 
     def test_rejects_non_object_json(self):
         with self.assertRaises(host.BridgeError) as caught:
