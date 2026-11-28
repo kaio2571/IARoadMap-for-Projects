@@ -29,6 +29,17 @@ class LedgerTests(unittest.TestCase):
                 db.execute("DELETE FROM events")
             db.close()
 
+    def test_hash_chain_detects_tampering_after_trigger_removal(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
+            ledger.append("NOTE", {"x": 1})
+            db = sqlite3.connect(ledger.path)
+            db.execute("DROP TRIGGER events_no_update")
+            db.execute("UPDATE events SET payload='{}'")
+            db.commit()
+            db.close()
+            self.assertFalse(ledger.verify())
+
 
 class CommunicationGateTests(unittest.TestCase):
     def setUp(self):
