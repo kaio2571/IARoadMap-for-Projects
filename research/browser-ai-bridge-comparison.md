@@ -91,6 +91,32 @@ Decisão: referência comparativa, não baseline de segurança nem base para cop
 
 A tabela resume declarações documentais, não certifica comportamento real.
 
+## Auditoria estática inicial adicional — Agent360
+
+Em 2026-11-28, o arquivo `main.py` do branch `main` foi lido pelo conector GitHub. Esta é uma inspeção estática parcial do snapshot consultado, não uma execução dinâmica nem pentest.
+
+Achados concretos no código consultado:
+
+1. **Escape do diretório raiz por caminho absoluto:** `_safe()` retorna `p.resolve()` diretamente quando o argumento é absoluto (linhas 148–150 no snapshot consultado). Assim, a proteção do root não se aplica a caminhos absolutos.
+2. **Validação de prefixo de caminho insegura:** para caminhos relativos, usa `str(target).startswith(str(root))` (linhas 151–154). Comparação textual de prefixo não equivale a verificação de ancestralidade; diretórios irmãos com prefixo comum podem passar. A proteção também precisa considerar symlinks e TOCTOU.
+3. **Execução arbitrária de shell:** `_run()` usa `subprocess.run(cmd, shell=True, ...)` (linhas 158–165); a ferramenta MCP `shell` aceita comando de texto livre (a partir da linha 797).
+4. **Servidor exposto por padrão no exemplo de inicialização:** o cabeçalho do arquivo recomenda `uvicorn main:app --host 0.0.0.0 --port 8000 --reload`.
+5. **CORS amplo e PNA permissivo:** o app adiciona `CORSMiddleware(allow_origins=["*"], allow_methods=["GET","POST","OPTIONS"], allow_headers=["*"])` e middleware que responde preflight com allow-origin/headers/methods em wildcard e `access-control-allow-private-network: true` (linhas 65–91 e 1181–1189). Isso aumenta a superfície de ataque; não é mitigado pelo fato de um token ser opcional em alguns endpoints.
+6. **Operação destrutiva:** há ferramenta de exclusão de arquivo e instrução de usar shell para remover diretórios (linhas 773–792).
+
+Implicação: Agent360 **não é uma referência aceitável de segurança para o nosso agente local**. Pode continuar sendo estudado para UI, fluxo de chamadas e estado da extensão, mas não reutilizar seu mecanismo de filesystem, CORS, shell ou autorização sem redesenho independente.
+
+Correções exigidas para nossa arquitetura:
+- aceitar apenas caminhos relativos ao root autorizado nas ferramentas do MVP;
+- resolver e validar ancestralidade por componentes/canonical path, não `startswith`;
+- bloquear symlink escape e reduzir TOCTOU com operações seguras;
+- não expor serviço em 0.0.0.0;
+- negar por padrão origens desconhecidas e não emitir permissões PNA wildcard;
+- autenticar todas as operações sensíveis, não apenas endpoints isolados;
+- não disponibilizar shell ou delete no MVP.
+
+Referência do código: https://github.com/manojdaspy/Agent360/blob/main/main.py
+
 ## Tecnologias da plataforma
 
 ### WXT
