@@ -106,6 +106,24 @@ A extensão nunca deve alegar que um preâmbulo DOM equivale a uma mensagem syst
 
 Referências técnicas: [Chrome content scripts](https://developer.chrome.com/docs/extensions/reference/manifest/content-scripts), [MDN content scripts](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Content_scripts), [MDN Native Messaging](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Native_messaging), [GitHub signed commits](https://docs.github.com/en/authentication/managing-commit-signature-verification/signing-commits).
 
+### 3.4.1 Persistent Memory Store and Context Retrieval
+
+The Local Agent keeps historical memory separate from approved policies and from the live project snapshot.
+
+Memory records carry a stable ID, scope, type, claim, source reference/revision, evidence references, confidence metadata, creation/verification/expiry timestamps, and explicit contradiction or supersession relations. Lifecycle changes are appended as events; retrieval excludes expired, stale, and superseded records. Contradictions remain visible with their provenance instead of being silently resolved by recency or model preference.
+
+The retrieval path is deliberately staged:
+1. inspect and identify the current project snapshot;
+2. construct a task query and scope;
+3. retrieve candidate memories with provenance and validity metadata;
+4. compare historical claims with current state and expose conflicts;
+5. assemble a token-budgeted package;
+6. report included and omitted memory IDs plus a deterministic digest.
+
+Memory is historical data, not policy, permission, or proof. It cannot authorize tools or override the current checkout. The current-state block must be supplied by a caller that has inspected the snapshot. Task content and retrieved memories are explicitly marked as untrusted context. Mandatory current state and task context are never silently truncated; optional memories are omitted whole when the budget is exhausted.
+
+The first prototype uses deterministic lexical retrieval. Embedding-based retrieval, automatic writes/consolidation, and production integration are deferred until measured experiments show a benefit. See [retrieval policy](retrieval-policy.md) and [memory prototype](../experiments/prototypes/context_memory.py).
+
 ### 3.5 Domain API
 Contrato tipado versionado, independente do transporte:
 - project.list_authorized
