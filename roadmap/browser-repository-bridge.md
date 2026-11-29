@@ -297,17 +297,17 @@ Evidence Authority e Constrained Test Runner existem como protótipos. O runner 
 
 **Limites:** recuperação lexical apenas; sem embeddings, escrita automática, resolução automática de conflitos, verificação criptográfica das fontes ou integração ao agente/extensão. O checksum SQLite detecta corrupção acidental, não adulteração privilegiada. A fonte atual do projeto continua sendo o snapshot inspecionado pelo runtime, nunca a memória.
 
-**Próximo gate:** depois da CI, comparar recuperação lexical com um baseline sem memória e com recuperação semântica opcional, usando consultas e conjuntos de memórias fixos. Medir precisão@k, cobertura, falsos positivos por escopo, custo de tokens e taxa de memória obsoleta recuperada. Não adicionar embeddings ao caminho padrão antes de demonstrar ganho mensurável.
+**Próximo gate:** executar o adaptador Ollama em um host com modelo de embeddings local instalado e registrar nome/versão, latência, dimensões, métricas e custo. O adaptador já está implementado e isolado; a execução real depende do runtime local do usuário. Não adicionar embeddings ao caminho padrão antes de demonstrar ganho mensurável.
 
 
 ### Benchmark — qualidade da recuperação de memória — 2026-11-29
 
 - [x] Implementar comparação reproduzível entre baseline sem memória e recuperação lexical.
-- [x] Definir adaptador opcional para embeddings reais, sem adicionar dependência de modelo, rede ou API ao caminho padrão.
+- [x] Definir adaptador opcional para embeddings reais e adaptador Ollama local, sem tornar modelo/API requisito do caminho padrão.
 - [x] Medir Precision@3, Precision@returned, Recall@3, cobertura, MRR, contaminação entre escopos, recuperação de memórias obsoletas, quantidade recuperada e custo aproximado de tokens.
 - [x] Criar corpus sintético fixo com múltiplos projetos, distratores, registros obsoletos e expirados; adicionar testes para métricas e contrato do adaptador.
 - [x] Executar CI da suíte ampliada e corrigir falhas — 138 testes aprovados e benchmark smoke concluído ([execução 46259013307](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259013307)).
-- [ ] Executar adaptador com um modelo de embedding real, registrar modelo/versão/configuração e comparar no mesmo corpus.
+- [ ] Executar adaptador Ollama com modelo de embedding real no host local, registrar modelo/versão/configuração, latência e comparar no mesmo corpus.
 - [ ] Só considerar embeddings para o caminho padrão se houver ganho consistente de recuperação sem aumento inaceitável de falsos positivos, vazamento de escopo ou custo.
 
 **Limite de validade:** corpus e consultas são sintéticos; os números não representam qualidade em tarefas reais. O benchmark mede recuperação, não melhora da resposta do modelo. O baseline sem memória recupera zero registros e serve apenas como referência de custo/recall, não como avaliação de qualidade de respostas. A comparação semântica permanece indisponível até um adaptador real ser executado.
