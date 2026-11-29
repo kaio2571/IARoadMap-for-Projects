@@ -45,4 +45,4 @@ O validador verifica schemas Draft 2020-12, formatos, IDs únicos, referências 
 
 ## Estado atual
 
-O catálogo está vazio de propósito. A taxonomia e os contratos foram definidos antes de inventar respostas de domínio. A inclusão das primeiras entradas reais depende de escolher e revisar o conjunto inicial de conhecimento.
+O catálogo contém cinco templates-base em status `draft`, usados para exercitar schema, proveniência e hashes. Eles não são conteúdo aprovado para uso padrão. A inclusão das primeiras entradas reais depende de escolher e revisar o domínio inicial.
