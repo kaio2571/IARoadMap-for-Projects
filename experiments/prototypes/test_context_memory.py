@@ -59,6 +59,16 @@ class SQLiteMemoryStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(MemoryError, "created_at is required"):
             self.store.append(record("no-time", "Claim", created_at=""))
 
+    def test_stopwords_do_not_create_false_memory_matches(self):
+        self.store.append(record("m1", "Browser adapter selection."))
+        self.store.append(record("m2", "Lifecycle events and provenance records."))
+        self.assertEqual(
+            self.store.query("and the", scope="project:browser"),
+            (),
+        )
+        found = self.store.query("browser and the", scope="project:browser")
+        self.assertEqual([item.record.memory_id for item in found], ["m1"])
+
     def test_retrieval_is_lexical_and_scope_limited(self):
         self.store.append(record("a", "Browser adapter detects platform turn state."))
         self.store.append(record("b", "SQLite stores persistent project memory."))
