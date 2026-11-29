@@ -158,8 +158,8 @@ class CommunicationGate:
         if message.kind == MessageClass.PROGRESS:
             if any(term in body for term in self.CONCLUSION_TERMS):
                 return GateResult(GateDecision.REJECT, "Mensagem de andamento contém linguagem de conclusão.")
-            if not message.stage_id or not message.stage_id.strip():
-                return GateResult(GateDecision.SUPPRESS, "Etapa não identificada.")
+            if not isinstance(message.stage_id, str) or not message.stage_id.strip():
+                return GateResult(GateDecision.SUPPRESS, "Etapa não identificada ou malformada.")
             if not message.stage_complete:
                 return GateResult(GateDecision.SUPPRESS, "A etapa ainda não foi declarada concluída.")
             criteria = message.acceptance_criteria
@@ -168,12 +168,12 @@ class CommunicationGate:
             if any(not isinstance(key, str) or not key.strip() or value is not True
                    for key, value in criteria.items()):
                 return GateResult(GateDecision.SUPPRESS, "Há critérios de aceitação não satisfeitos.")
-            if not message.evidence_refs or any(
+            if not isinstance(message.evidence_refs, (tuple, list)) or not message.evidence_refs or any(
                 not isinstance(ref, str) or not ref.strip() for ref in message.evidence_refs
             ):
-                return GateResult(GateDecision.SUPPRESS, "Evidências verificáveis não vinculadas.")
-            if not message.next_action or not message.next_action.strip():
-                return GateResult(GateDecision.SUPPRESS, "Próxima ação não especificada.")
+                return GateResult(GateDecision.SUPPRESS, "Referências de evidência ausentes ou malformadas.")
+            if not isinstance(message.next_action, str) or not message.next_action.strip():
+                return GateResult(GateDecision.SUPPRESS, "Próxima ação ausente ou malformada.")
             if not message.new_information:
                 return GateResult(GateDecision.SUPPRESS, "A mensagem não acrescenta informação útil.")
             return GateResult(
