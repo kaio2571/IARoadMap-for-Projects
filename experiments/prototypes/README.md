@@ -166,3 +166,20 @@ Validação CI do sandbox capability probe: [execução 46200730922](https://git
 - Limite residual: a associação semântica entre um critério e os recibos ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção. O gate reduz autodeclaração de resultados, mas não constitui atestação independente do runner.
 
 A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
+
+
+## Persistent context memory prototype
+
+- `context_memory.py` — SQLite memory records with scope, kind, claim, source reference/revision, evidence references, confidence, verification/expiry timestamps, and explicit contradiction/supersession relations.
+- `test_context_memory.py` — tests for idempotent writes, restart persistence, scope-aware lexical retrieval, expiry, stale records, supersession, conflict visibility, checksums, budget enforcement, and deterministic context digests.
+- `SQLiteMemoryStore` stores records separately from append-only lifecycle events. A repeated `memory_id` with identical content is idempotent; reuse with different content is rejected.
+- `MemoryContextAssembler` keeps caller-verified current state and the user task separate from historical memory. Memories are explicitly rendered as untrusted data, never policy or permissions. Mandatory context exceeding budget fails closed; optional memories are omitted whole, never silently truncated.
+- Retrieval is intentionally lexical and deterministic in this first experiment. Embeddings, semantic ranking, automatic memory writing, and model-driven consolidation are not included.
+
+### Boundaries and limitations
+
+- The caller must verify the current snapshot before passing `current_state`; the memory layer does not inspect a repository or establish truth.
+- SQLite checksums detect accidental payload corruption, not a privileged attacker who can rewrite both payload and checksum.
+- The prototype does not authenticate source references, cryptographically verify evidence, or grant authority. Confidence is metadata, not proof.
+- Contradictions are surfaced with provenance; the store does not decide which claim is true.
+- This is an isolated prototype, not yet integrated into the browser bridge or Policy Engine.
