@@ -164,7 +164,7 @@ Foi especificada uma norma para reduzir mensagens intermediárias desnecessária
 - [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md) — refinamento v1.1: andamento somente após conclusão verificável da etapa, critérios satisfeitos, evidências vinculadas e próxima ação explícita.
 - [Roadmap de validação e MVP](roadmap/browser-repository-bridge.md) — seção de integração da norma e trabalho transversal pendente.
 
-**Estado:** norma documentada; ainda não implementada como mecanismo determinístico no runtime. Permanecem pendentes o Execution Ledger, o Communication Gate, o Completion Gate e os testes adversariais.
+**Estado:** norma documentada; Execution Ledger, Communication Gate e Completion Gate existem como protótipos. O contrato estrito de andamento foi adicionado ao Communication Gate e validado por CI no PR #2. A integração ao runtime/emissor, validação de evidências no fluxo, auditoria semântica e enforcement de produção permanecem pendentes.
 
 ## Ponte universal navegador–repositório — 2026-11-28
 
