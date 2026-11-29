@@ -195,3 +195,16 @@ Protótipo inicial: [Policy Engine](experiments/prototypes/policy_engine.py) e [
 Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e Agent360 em [pesquisa comparativa](research/browser-ai-bridge-comparison.md). PierCode possui licença própria que proíbe uso comercial sem autorização escrita; seu código não será reutilizado. Nenhum dos três projetos foi executado ou submetido a pentest nesta etapa.
 
 - [Bridge Protocol v0](architecture/bridge-protocol-v0.md) — envelope tipado, operações read-only, sessão, nonce, proveniência, limites e testes de contrato.
+
+
+### Memória contextual persistente — 2026-11-29
+
+Foi criado um protótipo independente para testar o ciclo mínimo de memória externa:
+- [Context Memory Engine](experiments/prototypes/context_memory.py) e [testes](experiments/prototypes/test_context_memory.py).
+- Registros SQLite com escopo, tipo, conteúdo, proveniência, revisão de origem, evidências, confiança e validade temporal.
+- Eventos append-only para obsolescência e supersessão; contradições são expostas, não resolvidas por suposição.
+- Recuperação lexical determinística e montagem de contexto com orçamento estrito.
+- Estado atual verificado pelo chamador, tarefa do usuário e memórias históricas permanecem em blocos distintos. Memória é dado não confiável, não política nem permissão.
+- O protótipo não usa embeddings, não escreve memórias automaticamente e ainda não está integrado à extensão ou ao agente local. Checksum SQLite detecta corrupção acidental, não adulteração por processo privilegiado.
+
+A implementação é experimental; a validação automatizada desta revisão está pendente da CI da PR #2.
