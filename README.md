@@ -105,7 +105,7 @@ Documentos de referência histórica:
 
 ## Estado de implementação
 
-A nova direção está documentada na branch de proposta. A Fase 0 documental foi registrada e os primeiros contratos JSON do Knowledge Repository foram criados. O catálogo está intencionalmente vazio: ainda não há entradas de domínio aprovadas. Um validador JSON Schema/semântico e testes iniciais foram adicionados, aguardando execução confirmatória. Prompt Engine e extensão ainda não foram implementados. Não declarar o MVP concluído antes dos gates do roadmap.
+A nova direção está documentada na branch de proposta. A Fase 0 documental foi registrada e os primeiros contratos JSON do Knowledge Repository foram criados. O catálogo está intencionalmente vazio: ainda não há entradas de domínio aprovadas. Um validador JSON Schema/semântico foi adicionado. Oito testes passaram em reprodução local isolada com jsonschema 4.26.0; a execução em CI e a versão fixada 4.23.0 ainda aguardam confirmação. Prompt Engine e extensão ainda não foram implementados. Não declarar o MVP concluído antes dos gates do roadmap.
 
 - [Knowledge Repository](knowledge/README.md)
 - [Catálogo inicial](knowledge/catalog.json)
