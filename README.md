@@ -212,7 +212,7 @@ A implementação é experimental; a CI da PR #2 executou 132 testes com sucesso
 
 ### Benchmark de recuperação contextual — 2026-11-29
 
-Foi adicionado [benchmark reproduzível](experiments/prototypes/benchmark_memory_retrieval.py) com baseline sem memória, recuperação lexical e interface opcional para embeddings reais. No corpus sintético de nove consultas, a recuperação lexical mediu Recall@3 de 0,9444, MRR de 1,0, Precision@returned de 0,8889, zero contaminação de escopo e zero recuperação obsoleta. A suíte de CI executou 138 testes e o benchmark smoke com sucesso ([execução 46259013307](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259013307)).
+Foi adicionado [benchmark reproduzível](experiments/prototypes/benchmark_memory_retrieval.py) com baseline sem memória, recuperação lexical e interface opcional para embeddings reais. No corpus sintético de nove consultas, a recuperação lexical mediu Recall@3 de 0,9444, MRR de 1,0, Precision@returned de 0,8889, zero contaminação de escopo e zero recuperação obsoleta. A suíte de CI executou 143 testes e o benchmark smoke com sucesso, incluindo testes do adaptador Ollama local ([execução 46259140560](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259140560)).
 
 Os resultados são preliminares: corpus sintético, sem avaliação de respostas do modelo e sem adaptador semântico real. Embeddings continuam opcionais até comparação controlada demonstrar benefício mensurável.
 
