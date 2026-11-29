@@ -105,14 +105,12 @@ class CommunicationGateTests(unittest.TestCase):
             evidence_refs=(self.progress_receipt.evidence_id,),
             next_action="Integrar o contrato ao CommunicationGate.",
         )
-        self.assertEqual(
-            self.gate.evaluate(
-                msg, next_action_available=True,
-                evidence_receipts=[self.progress_receipt],
-                expected_snapshot_id=self.snapshot,
-            ).decision,
-            GateDecision.ALLOW,
+        result = self.gate.evaluate(
+            msg, next_action_available=True,
+            evidence_receipts=[self.progress_receipt],
+            expected_snapshot_id=self.snapshot,
         )
+        self.assertEqual(result.decision, GateDecision.ALLOW, result.reason)
 
     def test_progress_rejects_missing_signed_receipt(self):
         msg = Message(
@@ -260,7 +258,7 @@ class CommunicationGateTests(unittest.TestCase):
                 evidence_receipts=[self.progress_receipt],
                 expected_snapshot_id=self.snapshot,
             )
-            self.assertEqual(result.decision, GateDecision.ALLOW)
+            self.assertEqual(result.decision, GateDecision.ALLOW, result.reason)
             events = ledger.events()
             self.assertEqual(len(events), 1)
             self.assertEqual(events[0]["event_type"], "COMMUNICATION_GATE_DECISION")
