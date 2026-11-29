@@ -149,8 +149,15 @@ class CommunicationGate:
     """
     CONCLUSION_TERMS = ("concluído", "concluída", "finalizado", "finalizada", "resolvido", "resolvida", "entrega realizada", "finalizei", "finalizamos", "foi entregue", "está pronto", "está pronta")
 
-    def __init__(self, ledger: ExecutionLedger | None = None):
+    def __init__(
+        self,
+        ledger: ExecutionLedger | None = None,
+        evidence_authority: Any = None,
+        artifact_root: str | Path | None = None,
+    ):
         self.ledger = ledger
+        self.evidence_authority = evidence_authority
+        self.artifact_root = artifact_root
 
     def _result(self, message: Message, decision: GateDecision, reason: str) -> GateResult:
         result = GateResult(decision, reason)
@@ -180,7 +187,14 @@ class CommunicationGate:
             return GateResult(GateDecision.REJECT, "Falha ao registrar decisão do CommunicationGate; emissão bloqueada.")
         return result
 
-    def evaluate(self, message: Message, *, next_action_available: bool) -> GateResult:
+    def evaluate(
+        self,
+        message: Message,
+        *,
+        next_action_available: bool,
+        evidence_receipts: tuple[Any, ...] | list[Any] = (),
+        expected_snapshot_id: str | None = None,
+    ) -> GateResult:
         if not isinstance(message.kind, MessageClass):
             return self._result(message, GateDecision.REJECT, "Classe de mensagem inválida.")
         if not isinstance(message.title, str):
@@ -216,10 +230,26 @@ class CommunicationGate:
                 return self._result(message, GateDecision.SUPPRESS, "Próxima ação ausente ou malformada.")
             if message.new_information is not True:
                 return self._result(message, GateDecision.SUPPRESS, "A mensagem não acrescenta informação útil.")
+            if self.evidence_authority is None or not isinstance(expected_snapshot_id, str) or not expected_snapshot_id:
+                return self._result(message, GateDecision.SUPPRESS, "Autoridade de evidência e snapshot esperado são obrigatórios.")
+            try:
+                evidence_check = self.evidence_authority.verify_progress_evidence(
+                    evidence_receipts,
+                    required_ids=set(message.evidence_refs),
+                    expected_snapshot_id=expected_snapshot_id,
+                    artifact_root=self.artifact_root,
+                )
+            except (AttributeError, OSError, TypeError, ValueError):
+                return self._result(message, GateDecision.SUPPRESS, "Falha ao verificar evidências vinculadas.")
+            if not evidence_check.valid:
+                return self._result(
+                    message, GateDecision.SUPPRESS,
+                    f"Evidência não verificada: {evidence_check.reason}.",
+                )
             return self._result(
                 message,
                 GateDecision.ALLOW,
-                "Etapa concluída, critérios satisfeitos, evidências vinculadas e próxima ação especificada.",
+                "Etapa concluída, critérios satisfeitos, evidências assinadas verificadas no snapshot e próxima ação especificada.",
             )
         if message.kind == MessageClass.HUMAN_INTERVENTION:
             if message.human_action_required is not True:
