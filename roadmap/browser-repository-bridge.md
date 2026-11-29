@@ -293,7 +293,7 @@ Evidence Authority e Constrained Test Runner existem como protótipos. O runner 
 - [x] Separar estado atual verificado pelo chamador, tarefa não confiável e memórias históricas não normativas.
 - [x] Falhar fechado quando o contexto obrigatório exceder o orçamento; omitir memórias opcionais integralmente, sem truncamento silencioso.
 - [x] Adicionar testes de persistência, idempotência, colisão de identidade, escopo, validade, supersessão, contradição, integridade e orçamento.
-- [x] Confirmar a suíte na CI desta revisão e corrigir falhas antes de promover o protótipo — 132 testes aprovados no commit `a252f65e27b6744d09890be73b4ed7eb6c21f56d` ([execução 46257121605](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257121605)).
+- [x] Confirmar a suíte na CI desta revisão e corrigir falhas antes de promover o protótipo — 132 testes aprovados no HEAD `276a5c402abb48489a059baec235c93b7a731995` ([execução 46257176632](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257176632)).
 
 **Limites:** recuperação lexical apenas; sem embeddings, escrita automática, resolução automática de conflitos, verificação criptográfica das fontes ou integração ao agente/extensão. O checksum SQLite detecta corrupção acidental, não adulteração privilegiada. A fonte atual do projeto continua sendo o snapshot inspecionado pelo runtime, nunca a memória.
 
