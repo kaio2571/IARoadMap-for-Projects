@@ -48,6 +48,7 @@ Pendências de implementação:
 - [ ] Exigir descrição estruturada do que foi feito e do próximo passo.
 - [ ] Registrar no ledger mensagens rejeitadas e retorno automático à execução.
 - [x] Criar testes negativos para etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente e campos malformados; manter os testes lexicais existentes.
+- [x] Testar ausência de recibo, divergência de snapshot e ausência de EvidenceAuthority no gate de andamento.
 - [ ] Ampliar testes semânticos/adversariais para linguagem de conclusão implícita, negação, citação e paráfrases.
 - [ ] Validar falsos positivos/negativos do detector semântico; o filtro lexical atual não é prova suficiente.
 - [ ] Integrar o contrato ao emissor de mensagens e executar piloto antes de declarar enforcement.
