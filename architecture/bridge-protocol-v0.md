@@ -31,6 +31,7 @@ Campos obrigatórios:
 Campos opcionais:
 - `snapshot_id`: obrigatório para operações que dependem de snapshot anterior; opcional para status/manifest novo.
 - `deadline_ms`: limite de tempo solicitado pelo cliente, sempre limitado pelo agente.
+- `policy_bundle_id` e `policy_digest`: obrigatórios em operações que dependam de contexto/política ativa; o agente rejeita revisão obsoleta ou digest divergente.
 
 Exemplo ilustrativo:
 
@@ -62,7 +63,8 @@ Campos:
 - result ou error;
 - provenance;
 - limits;
-- warnings.
+- warnings;
+- policy_bundle_id e policy_digest quando a operação depender de política ativa.
 
 Erro normalizado:
 - code;
@@ -90,6 +92,14 @@ Códigos mínimos:
 - STATE_CONFLICT
 - IO_ERROR
 - INTERNAL_ERROR
+- POLICY_BUNDLE_UNTRUSTED
+- POLICY_SIGNATURE_INVALID
+- POLICY_DIGEST_MISMATCH
+- POLICY_ROLLBACK_DETECTED
+- POLICY_CONFLICT
+- POLICY_CONTEXT_INCOMPLETE
+- POLICY_REVISION_STALE
+- CONTEXT_PACKET_EXPIRED
 
 ## 4. Operações v0
 
