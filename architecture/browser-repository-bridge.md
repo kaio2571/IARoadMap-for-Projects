@@ -299,12 +299,13 @@ Não registrar conteúdo secreto por padrão.
 
 ## 12. Próxima etapa
 
-Especificar e prototipar o manifesto de políticas, verificador de confiança e Prompt Assembler no agente local. Em seguida, spike read-only com:
-- extensão WXT mínima;
-- agente local;
-- handshake autenticado;
-- seleção explícita de repositório;
-- repo.status e repo.manifest;
-- testes de origem, symlink escape, sessão expirada e payload excessivo.
+A especificação e o primeiro protótipo de Policy Core/Prompt Assembler existem. A próxima implementação deve fechar as dependências reais, nesta ordem:
+
+1. adaptador Git que leia blobs do commit imutável e verifique assinatura contra uma trust store local;
+2. armazenamento durável e atômico de revisão anti-rollback e cache last-known-good, com permissões locais;
+3. extensão mínima com Native Messaging no background/service worker e handshake autenticado;
+4. primeiro Platform Adapter testado, que solicite context.prepare e registre delivery receipt sem afirmar prioridade system quando usar USER_PREAMBLE;
+5. teste end-to-end em uma plataforma declarada, medindo injeção por turno, atualização de política, falha de entrega e retomada após reinício;
+6. somente então integrar repo.status, repo.manifest e repo.read no fluxo conversacional read-only.
 
 Não implementar escrita, shell ou execução arbitrária antes de aprovar os resultados de segurança.
