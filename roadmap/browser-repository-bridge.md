@@ -48,6 +48,10 @@ Pendências de implementação:
 - [ ] Exigir descrição estruturada do que foi feito e do próximo passo.
 - [ ] Registrar no ledger mensagens rejeitadas e retorno automático à execução.
 - [x] Criar testes negativos para etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente e campos malformados; manter os testes lexicais existentes.
+- [x] Exigir no protótipo EvidenceAuthority, recibos HMAC válidos, teste bem-sucedido/artefato íntegro e snapshot esperado antes de permitir [ANDAMENTO].
+- [x] Registrar decisões ALLOW/SUPPRESS/REJECT no ledger append-only quando configurado; falhar fechado se a gravação falhar.
+- [ ] Separar a chave de assinatura do executor e integrar a autoridade por processo isolado/atestado.
+- [ ] Conectar o controlador ao resultado do gate para retomar automaticamente a execução após SUPPRESS/REJECT.
 - [x] Testar ausência de recibo, divergência de snapshot e ausência de EvidenceAuthority no gate de andamento.
 - [ ] Ampliar testes semânticos/adversariais para linguagem de conclusão implícita, negação, citação e paráfrases.
 - [ ] Validar falsos positivos/negativos do detector semântico; o filtro lexical atual não é prova suficiente.
@@ -256,11 +260,11 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 - **Probe:** agora testa bubblewrap diretamente para user/network namespaces e resolve o cgroup do processo via `/proc/self/cgroup`, verificando o subtree atual. Testes com mocks cobrem probe de host e caminhos cgroup. `os.access(W_OK|X_OK)` é apenas um indicador de acesso, não prova completa de delegação para criar/gerenciar sub-cgroups.
 - **Runner:** digest antes/depois agora usa campos tipados; inclui separadores NUL reais, tipo, permissões e tamanho. Adiciona `RLIMIT_NPROC` quando disponível. `RLIMIT_AS` limita espaço virtual, não RSS. `killpg` não alcança descendentes que escapem via `setsid()`; cgroups continuam necessários.
-- **Communication Gate:** rejeita títulos com classes conflitantes e amplia testes lexicais. Continua heurístico, não semântico.
+- **Communication Gate:** valida contrato estruturado de etapa, critérios, recibos assinados e snapshot; registra decisões no ledger quando configurado. A detecção de linguagem conclusiva continua heurística, não semântica.
 - **Completion Gate:** remove a aceitação de `verified_artifacts`/`passed_tests` autodeclarados. Agora verifica recibos assinados de teste/artefato, snapshot e hash atual, além de exigir vínculo critério→IDs de recibos. A associação semântica ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção.
 
 A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
 
 ## Próxima ação automática
 
-Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte completa: 81 testes aprovados ([execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte do PR #2: 96 testes aprovados ([execução 46217223720](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46217223720)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
