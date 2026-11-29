@@ -154,7 +154,7 @@ Aprovação é vinculada a operação, projeto, snapshot e diff. "Permitir sempr
 ## 11. Gate de segurança para o MVP
 
 O MVP só passa se:
-1. T01–T16 tiverem testes automatizados ou justificativa formal de inaplicabilidade.
+1. T01–T21 tiverem testes automatizados ou justificativa formal de inaplicabilidade.
 2. Nenhuma escrita ou execução estiver exposta.
 3. Caminhos absolutos, traversal e symlink escape forem rejeitados.
 4. Sessões expiradas e replay forem rejeitados.
