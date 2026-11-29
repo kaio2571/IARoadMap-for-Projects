@@ -281,3 +281,20 @@ A suíte CI anterior no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` execut
 ## Próxima ação automática
 
 Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte do PR #2: 117 testes aprovados ([execução 46217843209](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46217843209)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+
+
+### Spike — memória contextual externa e montagem de contexto — 2026-11-29
+
+**Objetivo:** provar o ciclo mínimo de registrar, persistir, recuperar e inserir memória histórica num pacote contextual, sem confundi-la com políticas aprovadas ou estado atual.
+
+- [x] Implementar `SQLiteMemoryStore` com registros tipados, escopo, proveniência, evidências, confiança e validade temporal.
+- [x] Implementar eventos append-only para supersessão e obsolescência; preservar contradições como informação explícita.
+- [x] Implementar recuperação lexical determinística por escopo e montagem de contexto limitada por estimador de tokens.
+- [x] Separar estado atual verificado pelo chamador, tarefa não confiável e memórias históricas não normativas.
+- [x] Falhar fechado quando o contexto obrigatório exceder o orçamento; omitir memórias opcionais integralmente, sem truncamento silencioso.
+- [x] Adicionar testes de persistência, idempotência, colisão de identidade, escopo, validade, supersessão, contradição, integridade e orçamento.
+- [ ] Confirmar a suíte na CI desta revisão e corrigir falhas antes de promover o protótipo.
+
+**Limites:** recuperação lexical apenas; sem embeddings, escrita automática, resolução automática de conflitos, verificação criptográfica das fontes ou integração ao agente/extensão. O checksum SQLite detecta corrupção acidental, não adulteração privilegiada. A fonte atual do projeto continua sendo o snapshot inspecionado pelo runtime, nunca a memória.
+
+**Próximo gate:** depois da CI, comparar recuperação lexical com um baseline sem memória e com recuperação semântica opcional, usando consultas e conjuntos de memórias fixos. Medir precisão@k, cobertura, falsos positivos por escopo, custo de tokens e taxa de memória obsoleta recuperada. Não adicionar embeddings ao caminho padrão antes de demonstrar ganho mensurável.
