@@ -61,7 +61,7 @@ Quando recebe um `ExecutionLedger`, o Communication Gate registra cada decisão 
 
 O Communication Gate exige agora, para [ANDAMENTO], um contrato estruturado: identificador da etapa, etapa declarada concluída, critérios de aceitação não vazios e todos satisfeitos, referências de evidência e próxima ação. O antigo campo `verified_milestone` é mantido apenas por compatibilidade e não autoriza a mensagem. Testes negativos cobrem etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente tipos malformados nos campos estruturados, valores booleanos não estritos e corpo vazio.
 
-A validação de linguagem conclusiva continua lexical e pode gerar falsos positivos/negativos em português; não é validador semântico. O gate também não prova, por si só, que referências de evidência são autênticas: o runtime precisa resolver e verificar cada referência contra fontes confiáveis.
+A validação de linguagem conclusiva continua lexical e pode gerar falsos positivos/negativos em português; não é validador semântico. O gate agora exige uma EvidenceAuthority configurada, recibos assinados e snapshot esperado; a autoridade revalida recibos de teste bem-sucedidos e artefatos no root autorizado. A chave HMAC ainda é experimental e mantida em memória, portanto não representa autoridade isolada de produção.
 
 O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e ações pendentes fornecidos pelo runtime. Ele não verifica sozinho se um teste foi realmente executado nem se um artefato é correto: esses fatos precisam vir de provedores de evidência confiáveis, com IDs, hashes, comandos e resultados.
 
