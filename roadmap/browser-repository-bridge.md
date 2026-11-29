@@ -38,7 +38,20 @@ Requisitos incorporados:
 
 A norma é uma especificação, não uma capacidade já implementada. Sua aplicação automatizada depende dos gates de execução, ledger, validador de comunicação e testes previstos no próprio documento.
 
-### Trabalho transversal pendente
+### Refinamento do gate de comunicação — 2026-11-28
+
+A norma v1.1 diferencia marco observado, etapa concluída e tarefa concluída. Uma atualização [ANDAMENTO] exige etapa concluída, critérios satisfeitos, evidências vinculadas e próxima ação explícita. Marco parcial não autoriza emissão. A conclusão global permanece exclusiva do Completion Gate.
+
+Pendências de implementação:
+- [ ] Estender o schema de mensagem com stage_id, stage_complete, acceptance_criteria, evidence_refs e next_action.
+- [ ] Alterar CommunicationGate para bloquear andamento sem etapa formalmente concluída e sem evidências vinculadas.
+- [ ] Exigir descrição estruturada do que foi feito e do próximo passo.
+- [ ] Registrar no ledger mensagens rejeitadas e retorno automático à execução.
+- [ ] Criar testes negativos para marcos parciais, critérios incompletos, evidência ausente, próxima ação ausente e linguagem de conclusão implícita.
+- [ ] Validar falsos positivos/negativos do detector semântico; o filtro lexical atual não é prova suficiente.
+- [ ] Integrar o contrato ao emissor de mensagens e executar piloto antes de declarar enforcement.
+
+## Trabalho transversal pendente
 - [x] Definir enums iniciais para classes de mensagem e estados.
 - [x] Implementar máquina de estados com transições permitidas, estado terminal e bloqueio/retomada humana.
 - [x] Criar protótipo SQLite de Execution Ledger com cadeia SHA-256 e triggers contra UPDATE/DELETE comuns.
