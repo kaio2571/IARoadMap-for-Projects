@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+import tempfile
 import unittest
+from pathlib import Path
 
-from policy_engine import PolicyEngine, PolicyEngineError, PromptAssembler, RepositoryUnavailable
+from policy_engine import PolicyEngine, PolicyEngineError, PromptAssembler, RepositoryUnavailable, SQLitePolicyStateStore
 
 
 class FakeRepository:
@@ -145,6 +147,62 @@ class PolicyEngineTests(unittest.TestCase):
         repo.blobs["policy-manifest.json"] = json.dumps(manifest).encode()
         with self.assertRaisesRegex(PolicyEngineError, "invalid repository path"):
             self.make_engine(repo).load_active_bundle()
+
+    def test_persists_bundle_and_anti_rollback_state_across_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store_path = Path(directory) / "policy-state.sqlite"
+            repo, _ = build_repo(revision=2)
+            engine = self.make_engine(repo)
+            engine.state_store = SQLitePolicyStateStore(store_path)
+            first = engine.load_active_bundle()
+            self.assertFalse(first.cached)
+
+            offline_repo, _ = build_repo(revision=1)
+            offline_repo.resolve_ref = lambda ref: (_ for _ in ()).throw(RepositoryUnavailable("offline"))
+            restarted = PolicyEngine(
+                offline_repo, approved_ref="refs/heads/policy-approved",
+                manifest_path="policy-manifest.json", trusted_signers={"trusted-key"},
+                state_store=SQLitePolicyStateStore(store_path),
+            )
+            cached = restarted.load_active_bundle(allow_cached_on_unavailable=True)
+            self.assertTrue(cached.cached)
+            self.assertEqual(cached.revision, 2)
+            self.assertEqual(cached.policy_digest, first.policy_digest)
+
+    def test_persistent_state_rejects_rollback_after_restart(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store = SQLitePolicyStateStore(Path(directory) / "policy-state.sqlite")
+            repo, _ = build_repo(revision=3)
+            engine = PolicyEngine(
+                repo, approved_ref="refs/heads/policy-approved",
+                manifest_path="policy-manifest.json", trusted_signers={"trusted-key"},
+                state_store=store,
+            )
+            engine.load_active_bundle()
+            older_repo, _ = build_repo(revision=2, commit="b" * 40)
+            older = PolicyEngine(
+                older_repo, approved_ref="refs/heads/policy-approved",
+                manifest_path="policy-manifest.json", trusted_signers={"trusted-key"},
+                state_store=SQLitePolicyStateStore(Path(directory) / "policy-state.sqlite"),
+            )
+            with self.assertRaisesRegex(PolicyEngineError, "rollback"):
+                older.load_active_bundle()
+
+    def test_persistent_cache_checksum_detects_corruption(self):
+        with tempfile.TemporaryDirectory() as directory:
+            store_path = Path(directory) / "policy-state.sqlite"
+            repo, _ = build_repo()
+            engine = PolicyEngine(
+                repo, approved_ref="refs/heads/policy-approved",
+                manifest_path="policy-manifest.json", trusted_signers={"trusted-key"},
+                state_store=SQLitePolicyStateStore(store_path),
+            )
+            engine.load_active_bundle()
+            import sqlite3
+            with sqlite3.connect(store_path) as db:
+                db.execute("UPDATE policy_state SET bundle_json = 'tampered'")
+            with self.assertRaisesRegex(PolicyEngineError, "checksum mismatch"):
+                SQLitePolicyStateStore(store_path).load()
 
     def test_rejects_policy_rollback(self):
         repo, _ = build_repo(revision=3)
