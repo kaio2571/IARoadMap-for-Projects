@@ -360,6 +360,8 @@ Adaptador externo que mapeia operações do protocolo para tools/resources MCP. 
 
 ## 12. Decisões pendentes
 
+- adaptador Git real para ler blobs do commit e verificar assinaturas contra trust store local;
+- armazenamento durável e atômico de revisão anti-rollback/cache last-known-good;
 - mecanismo exato de pareamento e autenticação Native Messaging;
 - serialização binária/texto para chunks;
 - comportamento de cancelamento entre transportes;
