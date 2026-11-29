@@ -85,7 +85,7 @@ _STOPWORDS = frozenset({
 def _terms(text: str) -> set[str]:
     return {
         part.casefold()
-        for part in re.findall(r"[^\\W_]+", text, flags=re.UNICODE)
+        for part in re.findall(r"[^\W_]+", text, flags=re.UNICODE)
         if len(part) > 1 and part.casefold() not in _STOPWORDS
     }
 
