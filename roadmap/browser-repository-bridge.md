@@ -58,11 +58,13 @@ Pendências de implementação:
 
 ### Próxima integração — Policy Core e Prompt Assembler
 
-- [ ] Definir manifesto versionado de políticas, escopos, precedência e supersessão.
-- [ ] Definir trust store local e verificação de commit/assinatura/digest; não confiar apenas no nome da branch.
+- [x] Especificar manifesto versionado de políticas, escopos, precedência e supersessão nos documentos de arquitetura.
+- [x] Especificar trust store local e verificação de commit/assinatura/digest; não confiar apenas no nome da branch.
 - [ ] Prototipar sincronização atômica, cache last-known-good, detecção de rollback e operação offline.
-- [ ] Implementar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
-- [ ] Implementar receipt de entrega com modo SYSTEM_CHANNEL/USER_PREAMBLE/MANUAL/UNSUPPORTED.
+- [x] Especificar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
+- [ ] Prototipar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
+- [x] Especificar receipt de entrega com modo SYSTEM_CHANNEL/USER_PREAMBLE/MANUAL/UNSUPPORTED.
+- [ ] Prototipar receipt de entrega e validar cada adaptador real.
 - [ ] Testar prompt injection em arquivos não listados, política adulterada, rollback, conflito, budget insuficiente e tentativa de autoprovação pelo modelo.
 
 ## Trabalho transversal pendente
