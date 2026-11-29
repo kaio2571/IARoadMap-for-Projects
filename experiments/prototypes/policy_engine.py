@@ -5,7 +5,7 @@ and verifying that commit's signature. This module never trusts a mutable worktr
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 import json
 import re
@@ -15,6 +15,10 @@ from pathlib import PurePosixPath
 
 class PolicyEngineError(ValueError):
     pass
+
+
+class RepositoryUnavailable(ConnectionError):
+    """Transient repository/network unavailability; distinct from integrity failure."""
 
 
 class RepositoryReader(Protocol):
@@ -43,6 +47,7 @@ class PolicyBundle:
     manifest_digest: str
     policy_digest: str
     policies: tuple[PolicyRecord, ...]
+    cached: bool = False
 
 
 @dataclass(frozen=True)
@@ -96,7 +101,15 @@ class PolicyEngine:
     def _sha256(data: bytes) -> str:
         return hashlib.sha256(data).hexdigest()
 
-    def load_active_bundle(self) -> PolicyBundle:
+    def load_active_bundle(self, *, allow_cached_on_unavailable: bool = False) -> PolicyBundle:
+        try:
+            return self._load_active_bundle()
+        except RepositoryUnavailable:
+            if allow_cached_on_unavailable and self.last_good_bundle is not None:
+                return replace(self.last_good_bundle, cached=True)
+            raise
+
+    def _load_active_bundle(self) -> PolicyBundle:
         commit = self.repository.resolve_ref(self.approved_ref)
         if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
             raise PolicyEngineError("approved ref did not resolve to an immutable commit")
@@ -222,6 +235,7 @@ class PromptAssembler:
             f"revision: {bundle.revision}",
             f"source_commit: {bundle.source_commit}",
             f"policy_digest: {bundle.policy_digest}",
+            f"source_state: {'cached-last-known-good' if bundle.cached else 'fresh-verified'}",
         ]
         for policy in policies:
             scopes = ", ".join(policy.scope)
