@@ -104,10 +104,24 @@ class SQLiteMemoryStoreTests(unittest.TestCase):
         by_id = {item.record.memory_id: item for item in found}
         self.assertEqual(by_id["m1"].disputed_by, ("m2",))
 
+    def test_memory_and_event_tables_reject_updates_and_deletes(self):
+        self.store.append(record("m1", "Browser memory is append-only."))
+        import sqlite3
+        with sqlite3.connect(self.path) as db:
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("UPDATE memories SET payload_json = 'tampered' WHERE memory_id = 'm1'")
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("DELETE FROM memories WHERE memory_id = 'm1'")
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("UPDATE memory_events SET details_json = '{}' WHERE event_id = 'missing'")
+            with self.assertRaises(sqlite3.IntegrityError):
+                db.execute("DELETE FROM memory_events WHERE event_id = 'missing'")
+
     def test_checksum_detects_record_tampering(self):
         self.store.append(record("m1", "Browser memory integrity."))
         import sqlite3
         with sqlite3.connect(self.path) as db:
+            db.execute("DROP TRIGGER memories_no_update")
             db.execute("UPDATE memories SET payload_json = ? WHERE memory_id = ?",
                        ('{"memory_id":"m1"}', "m1"))
         with self.assertRaisesRegex(MemoryError, "checksum mismatch"):
