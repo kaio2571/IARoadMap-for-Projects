@@ -185,7 +185,7 @@ A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 tes
 - This is an isolated prototype, not yet integrated into the browser bridge or Policy Engine.
 
 
-A suíte ampliada executou **138 testes aprovados** e o benchmark smoke rodou com sucesso no GitHub Actions ([execução 46259013307](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259013307)), usando o HEAD de código `d054cfe895753b994188bd2ec60b97b6a8258ad1`. A validação cobre Python 3.12 no runner Ubuntu; não equivale a integração no browser nem a validação de produção.
+A suíte ampliada executou **143 testes aprovados** e o benchmark smoke rodou com sucesso no GitHub Actions ([execução 46259140560](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259140560)), incluindo testes do adaptador Ollama local. A validação cobre Python 3.12 no runner Ubuntu; não equivale a integração no browser nem a validação de produção.
 
 
 ## Memory retrieval benchmark
