@@ -82,9 +82,62 @@ class CommunicationGateTests(unittest.TestCase):
         msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "Estou analisando.", new_information=True)
         self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
 
-    def test_allows_verified_progress_without_conclusion(self):
-        msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "O contrato foi revisado; agora vou criar testes.", True, False, True)
+    def test_allows_progress_only_with_completed_stage_and_evidence(self):
+        msg = Message(
+            MessageClass.PROGRESS,
+            "[ANDAMENTO]",
+            "A revisão do contrato passou pelos critérios definidos; agora vou integrar o gate.",
+            verified_milestone=True,
+            new_information=True,
+            stage_id="contract-review",
+            stage_complete=True,
+            acceptance_criteria={"all_sections_reviewed": True, "invariants_preserved": True},
+            evidence_refs=("commit:abc123", "test:contract-review"),
+            next_action="Integrar o contrato ao CommunicationGate.",
+        )
         self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.ALLOW)
+
+    def test_legacy_milestone_flag_is_not_sufficient(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Um marco foi observado.",
+            verified_milestone=True, new_information=True,
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_progress_requires_completed_stage(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "A análise parcial identificou um risco.",
+            new_information=True, stage_id="analysis", stage_complete=False,
+            acceptance_criteria={"reviewed": True}, evidence_refs=("report:1",),
+            next_action="Continuar a análise.",
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_progress_requires_all_acceptance_criteria(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "A etapa foi revisada.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True, "approved": False},
+            evidence_refs=("report:1",), next_action="Executar testes.",
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_progress_requires_evidence_references(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "A etapa foi revisada.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True},
+            next_action="Executar testes.",
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_progress_requires_next_action(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "A etapa foi revisada.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True}, evidence_refs=("report:1",),
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
 
     def test_rejects_conclusion_language_in_progress(self):
         msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "A tarefa foi concluída.", True, False, True)
