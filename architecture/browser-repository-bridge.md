@@ -302,7 +302,7 @@ Não registrar conteúdo secreto por padrão.
 A especificação e o primeiro protótipo de Policy Core/Prompt Assembler existem. A próxima implementação deve fechar as dependências reais, nesta ordem:
 
 1. adaptador Git que leia blobs do commit imutável e verifique assinatura contra uma trust store local;
-2. armazenamento durável e atômico de revisão anti-rollback e cache last-known-good, com permissões locais;
+2. integrar o SQLitePolicyStateStore ao agente real, endurecendo permissões do diretório e separando trust store de processos não confiáveis;
 3. extensão mínima com Native Messaging no background/service worker e handshake autenticado;
 4. primeiro Platform Adapter testado, que solicite context.prepare e registre delivery receipt sem afirmar prioridade system quando usar USER_PREAMBLE;
 5. teste end-to-end em uma plataforma declarada, medindo injeção por turno, atualização de política, falha de entrega e retomada após reinício;
