@@ -79,7 +79,7 @@ Não integrar ainda ao executor real. A suíte do repositório executou 96 teste
 
 ## Persistent Policy Engine prototype
 
-- policy_engine.py: lê um manifesto de um commit imutável por meio de um adaptador RepositoryReader, exige signatário presente na trust store, valida revisão monotônica e confere SHA-256 de cada política ativa.
+- policy_engine.py: resolve a ref aprovada para um commit imutável, lê manifesto e políticas desse mesmo commit por meio de RepositoryReader, exige signatário presente na trust store, valida revisão monotônica e confere SHA-256 de cada política ativa.
 - PromptAssembler: inclui regras obrigatórias primeiro, seleciona políticas opcionais por escopo, calcula orçamento por estimador fornecido pelo adaptador e falha fechado se o contexto obrigatório exceder o orçamento ou se o modo de entrega for UNSUPPORTED.
 - O cache last-known-good pode ser usado apenas diante de RepositoryUnavailable transitório; falhas de assinatura/integridade nunca fazem fallback silencioso.
 
