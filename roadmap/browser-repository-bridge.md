@@ -306,7 +306,7 @@ Evidence Authority e Constrained Test Runner existem como protótipos. O runner 
 - [x] Definir adaptador opcional para embeddings reais e adaptador Ollama local, sem tornar modelo/API requisito do caminho padrão.
 - [x] Medir Precision@3, Precision@returned, Recall@3, cobertura, MRR, contaminação entre escopos, recuperação de memórias obsoletas, quantidade recuperada e custo aproximado de tokens.
 - [x] Criar corpus sintético fixo com múltiplos projetos, distratores, registros obsoletos e expirados; adicionar testes para métricas e contrato do adaptador.
-- [x] Executar CI da suíte ampliada e corrigir falhas — 138 testes aprovados e benchmark smoke concluído ([execução 46259013307](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259013307)).
+- [x] Executar CI da suíte ampliada e corrigir falhas — 143 testes aprovados e benchmark smoke concluído, incluindo testes do adaptador Ollama ([execução 46259140560](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259140560)).
 - [ ] Executar adaptador Ollama com modelo de embedding real no host local, registrar modelo/versão/configuração, latência e comparar no mesmo corpus.
 - [ ] Só considerar embeddings para o caminho padrão se houver ganho consistente de recuperação sem aumento inaceitável de falsos positivos, vazamento de escopo ou custo.
 
