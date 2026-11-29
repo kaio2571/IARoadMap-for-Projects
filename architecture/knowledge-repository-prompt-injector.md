@@ -361,7 +361,11 @@ A segunda plataforma deve validar a independência dos adaptadores, não apenas 
 - GitHub — boas práticas e requisições condicionais: https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api
 - GitHub Pages — configuração da origem de publicação: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
 
-## 15. Decisões pendentes
+## 15. Pesquisa de distribuição
+
+- [Comparação de opções de distribuição do catálogo](../research/knowledge-distribution-options.md) — raw content fixado por commit, GitHub REST, GitHub Pages e bundle embutido.
+
+## 16. Decisões pendentes
 
 - Qual plataforma será o primeiro alvo real.
 - Se o catálogo será publicado via GitHub Pages, raw content fixado por commit ou endpoint estático.
