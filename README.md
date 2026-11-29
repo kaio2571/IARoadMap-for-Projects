@@ -110,6 +110,7 @@ A nova direção está documentada na branch de proposta. A Fase 0 documental fo
 - [Knowledge Repository](knowledge/README.md)
 - [Catálogo inicial](knowledge/catalog.json)
 - [Schemas](knowledge/schemas/)
+- [Pesquisa de distribuição do catálogo](research/knowledge-distribution-options.md)
 
 ## Licença
 
