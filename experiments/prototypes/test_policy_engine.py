@@ -117,6 +117,37 @@ class PolicyEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(PolicyEngineError, "traversal-free"):
             self.make_engine(repo).load_active_bundle()
 
+    def test_uses_last_good_bundle_only_for_transient_unavailability(self):
+        repo, _ = build_repo()
+        engine = self.make_engine(repo)
+        first = engine.load_active_bundle()
+        self.assertFalse(first.cached)
+
+        def unavailable(ref):
+            raise RepositoryUnavailable("offline")
+
+        repo.resolve_ref = unavailable
+        cached = engine.load_active_bundle(allow_cached_on_unavailable=True)
+        self.assertTrue(cached.cached)
+        self.assertEqual(cached.source_commit, first.source_commit)
+        with self.assertRaises(RepositoryUnavailable):
+            engine.load_active_bundle()
+
+    def test_does_not_fallback_to_cache_on_integrity_failure(self):
+        repo, _ = build_repo()
+        engine = self.make_engine(repo)
+        engine.load_active_bundle()
+        repo.verify_commit = lambda commit: "untrusted-key"
+        with self.assertRaisesRegex(PolicyEngineError, "not trusted"):
+            engine.load_active_bundle(allow_cached_on_unavailable=True)
+
+    def test_rejects_windows_and_empty_policy_paths(self):
+        repo, manifest = build_repo()
+        manifest["policies"][0]["path"] = "C:\\\\outside.md"
+        repo.blobs["policy-manifest.json"] = json.dumps(manifest).encode()
+        with self.assertRaisesRegex(PolicyEngineError, "invalid repository path"):
+            self.make_engine(repo).load_active_bundle()
+
     def test_rejects_policy_rollback(self):
         repo, _ = build_repo(revision=3)
         engine = self.make_engine(repo, revision=4, prior_commit="c" * 40)
