@@ -161,7 +161,7 @@ Foi adicionada a proposta de ingestão integral do conjunto elegível de arquivo
 
 Foi especificada uma norma para reduzir mensagens intermediárias desnecessárias, manter a execução autônoma enquanto houver ações seguras e autorizadas, impedir conclusões prematuras e exigir evidências antes de encerrar tarefas.
 
-- [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md)
+- [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md) — refinamento v1.1: andamento somente após conclusão verificável da etapa, critérios satisfeitos, evidências vinculadas e próxima ação explícita.
 - [Roadmap de validação e MVP](roadmap/browser-repository-bridge.md) — seção de integração da norma e trabalho transversal pendente.
 
 **Estado:** norma documentada; ainda não implementada como mecanismo determinístico no runtime. Permanecem pendentes o Execution Ledger, o Communication Gate, o Completion Gate e os testes adversariais.
