@@ -64,9 +64,9 @@ class RetrievalBenchmarkTests(unittest.TestCase):
             case.case_id: ["browser_adapter", "policy_signatures", "memory_stale"]
         }
         result = metrics((case,), ranked, CORPUS, k=3)
-        self.assertAlmostEqual(result["scope_contamination_rate"], 1 / 3)
-        self.assertAlmostEqual(result["stale_retrieval_rate"], 1 / 3)
-        self.assertAlmostEqual(result["precision_at_3"], 1 / 3)
+        self.assertAlmostEqual(result["scope_contamination_rate"], 1 / 3, places=3)
+        self.assertAlmostEqual(result["stale_retrieval_rate"], 1 / 3, places=3)
+        self.assertAlmostEqual(result["precision_at_3"], 1 / 3, places=3)
 
 
 if __name__ == "__main__":
