@@ -109,7 +109,11 @@ class PolicyEngine:
             manifest = json.loads(manifest_bytes)
         except (UnicodeDecodeError, json.JSONDecodeError, TypeError) as exc:
             raise PolicyEngineError("policy manifest is invalid JSON") from exc
-        if not isinstance(manifest, dict) or manifest.get("schema_version") != 1:
+        if (
+            not isinstance(manifest, dict)
+            or isinstance(manifest.get("schema_version"), bool)
+            or manifest.get("schema_version") != 1
+        ):
             raise PolicyEngineError("unsupported policy manifest schema")
 
         bundle_id = manifest.get("bundle_id")
@@ -202,6 +206,15 @@ class PromptAssembler:
     def __init__(self, token_estimator: Callable[[str], int]):
         self.token_estimator = token_estimator
 
+    def _estimate(self, content: str) -> int:
+        try:
+            value = self.token_estimator(content)
+        except Exception as exc:
+            raise PolicyEngineError("token estimation failed") from exc
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise PolicyEngineError("token estimator returned an invalid count")
+        return value
+
     def _render(self, bundle: PolicyBundle, policies: tuple[PolicyRecord, ...], task_context: str) -> str:
         sections = [
             "[TRUSTED LOCAL POLICY CONTEXT]",
@@ -238,7 +251,7 @@ class PromptAssembler:
             raise PolicyEngineError("task_context and scope must be valid strings")
         if isinstance(token_budget, bool) or not isinstance(token_budget, int) or token_budget < 1:
             raise PolicyEngineError("token_budget must be a positive integer")
-        if delivery_mode not in self.DELIVERY_MODES:
+        if not isinstance(delivery_mode, str) or delivery_mode not in self.DELIVERY_MODES:
             raise PolicyEngineError("unsupported delivery mode")
 
         required = tuple(policy for policy in bundle.policies if policy.required)
@@ -252,12 +265,7 @@ class PromptAssembler:
         )
         required_ids = tuple(policy.policy_id for policy in required)
         base = self._render(bundle, required, task_context)
-        try:
-            base_tokens = self.token_estimator(base)
-        except Exception as exc:
-            raise PolicyEngineError("token estimation failed") from exc
-        if isinstance(base_tokens, bool) or not isinstance(base_tokens, int) or base_tokens < 0:
-            raise PolicyEngineError("token estimator returned an invalid count")
+        base_tokens = self._estimate(base)
         if base_tokens > token_budget:
             return ContextPacket(
                 complete=False, content="", bundle_id=bundle.bundle_id,
@@ -276,9 +284,7 @@ class PromptAssembler:
         for policy in optional:
             candidate = tuple(included + [policy])
             candidate_content = self._render(bundle, candidate, task_context)
-            candidate_tokens = self.token_estimator(candidate_content)
-            if isinstance(candidate_tokens, bool) or not isinstance(candidate_tokens, int) or candidate_tokens < 0:
-                raise PolicyEngineError("token estimator returned an invalid count")
+            candidate_tokens = self._estimate(candidate_content)
             if candidate_tokens <= token_budget:
                 included.append(policy)
                 current_content = candidate_content
@@ -286,7 +292,19 @@ class PromptAssembler:
             else:
                 omitted.append(policy.policy_id)
 
-        context_digest = self._sha256(current_content.encode("utf-8"))
+        if delivery_mode == "UNSUPPORTED":
+            return ContextPacket(
+                complete=False, content="", bundle_id=bundle.bundle_id,
+                revision=bundle.revision, source_commit=bundle.source_commit,
+                policy_digest=bundle.policy_digest, context_digest="",
+                required_policy_ids=required_ids,
+                included_policy_ids=tuple(policy.policy_id for policy in included),
+                excluded_policy_ids=tuple(sorted(set(omitted))),
+                estimated_tokens=current_tokens, delivery_mode=delivery_mode,
+                reason="DELIVERY_UNSUPPORTED",
+            )
+
+        context_digest = hashlib.sha256(current_content.encode("utf-8")).hexdigest()
         return ContextPacket(
             complete=True, content=current_content, bundle_id=bundle.bundle_id,
             revision=bundle.revision, source_commit=bundle.source_commit,
