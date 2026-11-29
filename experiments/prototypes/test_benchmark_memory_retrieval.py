@@ -73,6 +73,8 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         self.assertAlmostEqual(result["scope_contamination_rate"], 1 / 3, places=3)
         self.assertAlmostEqual(result["stale_retrieval_rate"], 1 / 3, places=3)
         self.assertAlmostEqual(result["precision_at_3"], 1 / 3, places=3)
+        self.assertAlmostEqual(result["precision_at_returned"], 1 / 3, places=3)
+        self.assertEqual(result["query_coverage"], 1.0)
 
 
 if __name__ == "__main__":
