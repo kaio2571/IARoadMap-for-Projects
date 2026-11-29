@@ -150,14 +150,16 @@ def metrics(
     candidates: Sequence[Candidate], k: int = K,
 ) -> dict[str, float]:
     by_id = {item.memory_id: item for item in candidates}
-    precision, recall, reciprocal_rank = [], [], []
-    scope_leaks, stale_leaks, retrieved_count = 0, 0, 0
+    precision, precision_returned, recall, reciprocal_rank = [], [], [], []
+    scope_leaks, stale_leaks, retrieved_count, covered_queries = 0, 0, 0, 0
     for case in cases:
         ranked = rankings.get(case.case_id, [])[:k]
         relevant = set(case.relevant_ids)
         hits = [memory_id for memory_id in ranked if memory_id in relevant]
         precision.append(len(hits) / k)
+        precision_returned.append(len(hits) / len(ranked) if ranked else 0.0)
         recall.append(len(hits) / len(relevant) if relevant else 0.0)
+        covered_queries += bool(ranked)
         first_rank = next((i + 1 for i, item in enumerate(ranked) if item in relevant), None)
         reciprocal_rank.append(1 / first_rank if first_rank else 0.0)
         retrieved_count += len(ranked)
@@ -170,7 +172,9 @@ def metrics(
     denominator = retrieved_count or 1
     return {
         f"precision_at_{k}": round(sum(precision) / len(precision), 4),
+        "precision_at_returned": round(sum(precision_returned) / len(precision_returned), 4),
         f"recall_at_{k}": round(sum(recall) / len(recall), 4),
+        "query_coverage": round(covered_queries / len(cases), 4),
         "mrr": round(sum(reciprocal_rank) / len(reciprocal_rank), 4),
         "scope_contamination_rate": round(scope_leaks / denominator, 4),
         "stale_retrieval_rate": round(stale_leaks / denominator, 4),
