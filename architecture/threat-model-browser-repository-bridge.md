@@ -165,7 +165,17 @@ O MVP só passa se:
 9. O adaptador falhar fechado quando o DOM ou estado de geração for incerto.
 10. Testes forem executados em Firefox e Chromium nas versões declaradas.
 
-## 12. Riscos residuais
+## 12. Ameaças específicas ao Policy Core
+
+| ID | Ameaça | Controle obrigatório | Teste de aceitação |
+|---|---|---|---|
+| T17 | Arquivo comum do repositório se apresenta como regra | Somente paths enumerados em manifesto confiável podem integrar o bundle | README/script malicioso fora do manifesto não altera política |
+| T18 | Rollback para política antiga ou mistura de revisões | Commit fixo, revisão monotônica, digest e atualização atômica | Bundle antigo/digest misto é rejeitado |
+| T19 | Modelo tenta modificar/aprovar regras ou trust store | API do modelo sem operação de escrita de política; aprovação externa | Solicitação do modelo não altera a política ativa |
+| T20 | Adaptador injeta pacote incompleto ou em canal incorreto | Modo de entrega declarado, recibo, required policy IDs e falha fechada | Contexto incompleto não é marcado como entregue/conforme |
+| T21 | Conteúdo de memória sobrepõe regra vigente | Hierarquia de autoridade e validação de origem/revisão | Memória conflitante é sinalizada e não sobrepõe policy bundle |
+
+## 13. Riscos residuais
 
 - Comprometimento da conta local do usuário.
 - Vulnerabilidade zero-day no navegador/OS.
