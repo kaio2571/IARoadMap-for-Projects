@@ -59,7 +59,7 @@ O ledger usa transações SQLite, `synchronous=FULL`, encadeamento de hashes e t
 
 Quando recebe um `ExecutionLedger`, o Communication Gate registra cada decisão (ALLOW/SUPPRESS/REJECT) como evento append-only. O registro guarda hashes do título/corpo e metadados estruturais, não o texto integral da mensagem. Se a gravação falhar, o gate falha fechado e rejeita a emissão. Esse registro é opcional no protótipo e ainda não implementa retomada automática do ciclo.
 
-O Communication Gate exige agora, para [ANDAMENTO], um contrato estruturado: identificador da etapa, etapa declarada concluída, critérios de aceitação não vazios e todos satisfeitos, referências de evidência e próxima ação. O antigo campo `verified_milestone` é mantido apenas por compatibilidade e não autoriza a mensagem. Testes negativos cobrem etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente tipos malformados nos campos estruturados, valores booleanos não estritos e corpo vazio.
+O Communication Gate exige agora, para [ANDAMENTO], um contrato estruturado: identificador da etapa, etapa declarada concluída, critérios de aceitação não vazios e todos satisfeitos, referências de evidência e próxima ação. O antigo campo `verified_milestone` é mantido apenas por compatibilidade e não autoriza a mensagem. Testes negativos cobrem etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente, campos malformados, valores booleanos não estritos e corpo vazio.
 
 A validação de linguagem conclusiva continua lexical e pode gerar falsos positivos/negativos em português; não é validador semântico. O gate agora exige uma EvidenceAuthority configurada, recibos assinados e snapshot esperado; a autoridade revalida recibos de teste bem-sucedidos e artefatos no root autorizado. A chave HMAC ainda é experimental e mantida em memória, portanto não representa autoridade isolada de produção.
 
@@ -70,7 +70,7 @@ O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e
 | Componente | Resultado observado | Limitação | Próxima alternativa a avaliar |
 |---|---|---|---|
 | Execution Ledger | Append transacional e cadeia de hashes funcionam nos testes | Triggers podem ser removidos por quem controla o DB | Assinatura/checkpoint externo e controle de acesso por processo |
-| Communication Gate | Suprime confirmação redundante e andamento sem marco | Heurística lexical não entende negação, citação ou contexto | Contrato estruturado + classificador semântico como sinal não autoritativo |
+| Communication Gate | Exige etapa, critérios, recibos assinados e snapshot; registra decisões no ledger quando configurado | A análise de linguagem conclusiva ainda é lexical; chave HMAC experimental | Avaliação semântica/adversarial e autoridade de assinatura isolada |
 | Completion Gate | Bloqueia critério/teste/artefato pendente, bloqueio humano, ação pendente e ausência de auditoria | Confia nos IDs e conjuntos recebidos | Evidências assinadas/atreladas a execução e snapshot |
 | Máquina de estados | Transições permitidas são verificadas e registradas; bloqueio humano pode ser retomado | Estado em memória; retomada após crash ainda não reconstrói automaticamente a máquina | Recuperar estado do ledger e validar concorrência/retomada |
 
