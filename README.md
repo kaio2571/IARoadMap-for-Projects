@@ -207,4 +207,4 @@ Foi criado um protótipo independente para testar o ciclo mínimo de memória ex
 - Estado atual verificado pelo chamador, tarefa do usuário e memórias históricas permanecem em blocos distintos. Memória é dado não confiável, não política nem permissão.
 - O protótipo não usa embeddings, não escreve memórias automaticamente e ainda não está integrado à extensão ou ao agente local. Checksum SQLite detecta corrupção acidental, não adulteração por processo privilegiado.
 
-A implementação é experimental; a CI da PR #2 executou 132 testes com sucesso no commit `a252f65e27b6744d09890be73b4ed7eb6c21f56d` ([execução 46257121605](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257121605)).
+A implementação é experimental; a CI da PR #2 executou 132 testes com sucesso no HEAD `276a5c402abb48489a059baec235c93b7a731995` ([execução 46257176632](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257176632)).
