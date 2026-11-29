@@ -73,8 +73,21 @@ def _parse_time(value: str | None, field: str) -> None:
         raise MemoryError(f"{field} must include a timezone")
 
 
+_STOPWORDS = frozenset({
+    "a", "as", "ao", "aos", "com", "da", "das", "de", "do", "dos", "e",
+    "em", "na", "nas", "no", "nos", "o", "os", "ou", "para", "por",
+    "um", "uma", "uns", "umas", "the", "and", "or", "of", "to", "in",
+    "on", "for", "from", "with", "by", "as", "is", "are", "be", "an",
+    "this", "that", "these", "those",
+})
+
+
 def _terms(text: str) -> set[str]:
-    return {part.casefold() for part in re.findall(r"[^\W_]+", text, flags=re.UNICODE) if len(part) > 1}
+    return {
+        part.casefold()
+        for part in re.findall(r"[^\\W_]+", text, flags=re.UNICODE)
+        if len(part) > 1 and part.casefold() not in _STOPWORDS
+    }
 
 
 class SQLiteMemoryStore:
