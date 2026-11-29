@@ -186,6 +186,23 @@ class PromptAssemblerTests(unittest.TestCase):
         second = self.assembler.assemble(self.bundle, **args)
         self.assertEqual(first.context_digest, second.context_digest)
 
+    def test_unsupported_delivery_mode_fails_closed(self):
+        packet = self.assembler.assemble(
+            self.bundle, task_context="Task", scope="project:bridge",
+            token_budget=10000, delivery_mode="UNSUPPORTED",
+        )
+        self.assertFalse(packet.complete)
+        self.assertEqual(packet.content, "")
+        self.assertEqual(packet.reason, "DELIVERY_UNSUPPORTED")
+
+    def test_token_estimator_failure_is_normalized(self):
+        assembler = PromptAssembler(token_estimator=lambda value: (_ for _ in ()).throw(RuntimeError("bad tokenizer")))
+        with self.assertRaisesRegex(PolicyEngineError, "token estimation failed"):
+            assembler.assemble(
+                self.bundle, task_context="Task", scope="project:bridge",
+                token_budget=10000, delivery_mode="SYSTEM_CHANNEL",
+            )
+
     def test_rejects_unknown_delivery_mode(self):
         with self.assertRaisesRegex(PolicyEngineError, "delivery mode"):
             self.assembler.assemble(
