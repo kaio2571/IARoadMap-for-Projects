@@ -31,6 +31,18 @@ Esta pasta é a fonte canônica das entradas de conhecimento publicáveis.
 9. O commit SHA do snapshot é obtido externamente pelo loader; não deve ser gravado dentro do próprio catalog.json.
 10. Não publicar dados pessoais, segredos, credenciais ou conteúdo sem autorização.
 
+## Validação
+
+Instalar a dependência e executar:
+
+```bash
+python -m pip install -r knowledge/requirements.txt
+python knowledge/validate.py
+python -m unittest discover -s knowledge/tests -v
+```
+
+O validador verifica schemas Draft 2020-12, formatos, IDs únicos, referências de fontes, confinamento de caminhos, existência de arquivos e SHA-256 do conteúdo.
+
 ## Estado atual
 
-O catálogo e o registro de fontes estão vazios de propósito. A taxonomia e os contratos foram definidos antes de inventar respostas de domínio. A inclusão das primeiras entradas reais depende de escolher e revisar o conjunto inicial de conhecimento.
+O catálogo está vazio de propósito. A taxonomia e os contratos foram definidos antes de inventar respostas de domínio. A inclusão das primeiras entradas reais depende de escolher e revisar o conjunto inicial de conhecimento.
