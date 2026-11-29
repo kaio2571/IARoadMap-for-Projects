@@ -20,6 +20,10 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         self.assertEqual(first["dataset"], {"memories": len(CORPUS), "queries": len(CASES), "k": 3})
         self.assertEqual(first["no_memory_baseline"]["recall_at_3"], 0.0)
         self.assertFalse(first["semantic"]["available"])
+        self.assertAlmostEqual(first["lexical"]["recall_at_3"], 0.9444, places=4)
+        self.assertEqual(first["lexical"]["mrr"], 1.0)
+        self.assertEqual(first["lexical"]["query_coverage"], 1.0)
+        self.assertAlmostEqual(first["lexical"]["precision_at_returned"], 0.8889, places=4)
         self.assertEqual(first["lexical"]["scope_contamination_rate"], 0.0)
         self.assertEqual(first["lexical"]["stale_retrieval_rate"], 0.0)
 
