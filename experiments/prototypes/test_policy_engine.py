@@ -4,7 +4,7 @@ import hashlib
 import json
 import unittest
 
-from policy_engine import PolicyEngine, PolicyEngineError, PromptAssembler
+from policy_engine import PolicyEngine, PolicyEngineError, PromptAssembler, RepositoryUnavailable
 
 
 class FakeRepository:
@@ -199,9 +199,14 @@ class PromptAssemblerTests(unittest.TestCase):
         self.assertEqual(packet.reason, "MANDATORY_CONTEXT_EXCEEDS_BUDGET")
 
     def test_optional_policy_is_omitted_before_required_policy(self):
+        required = tuple(policy for policy in self.bundle.policies if policy.required)
+        optional = tuple(policy for policy in self.bundle.policies if not policy.required and "project:bridge" in policy.scope)
+        base_tokens = len(self.assembler._render(self.bundle, required, ""))
+        with_optional_tokens = len(self.assembler._render(self.bundle, required + optional, ""))
+        self.assertGreater(with_optional_tokens, base_tokens)
         packet = self.assembler.assemble(
             self.bundle, task_context="", scope="project:bridge",
-            token_budget=500, delivery_mode="SYSTEM_CHANNEL",
+            token_budget=base_tokens, delivery_mode="SYSTEM_CHANNEL",
         )
         self.assertTrue(packet.complete)
         self.assertIn("core.execution", packet.included_policy_ids)
