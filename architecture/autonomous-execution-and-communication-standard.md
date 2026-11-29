@@ -318,6 +318,7 @@ O contrato de mensagem deve ser representado em schema tipado, no mínimo com:
 - `stage_id` e `stage_complete` para andamento;
 - `acceptance_criteria` e seus estados;
 - `evidence_refs`;
+- recibos assinados vinculados ao `expected_snapshot_id`, verificados pela Evidence Authority;
 - `next_action`;
 - `human_dependency` para intervenção;
 - `delivery_manifest_ref` para conclusão final.
