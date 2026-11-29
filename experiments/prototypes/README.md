@@ -59,7 +59,7 @@ O ledger usa transações SQLite, `synchronous=FULL`, encadeamento de hashes e t
 
 Quando recebe um `ExecutionLedger`, o Communication Gate registra cada decisão (ALLOW/SUPPRESS/REJECT) como evento append-only. O registro guarda hashes do título/corpo e metadados estruturais, não o texto integral da mensagem. Se a gravação falhar, o gate falha fechado e rejeita a emissão. Esse registro é opcional no protótipo e ainda não implementa retomada automática do ciclo.
 
-O Communication Gate exige agora, para [ANDAMENTO], um contrato estruturado: identificador da etapa, etapa declarada concluída, critérios de aceitação não vazios e todos satisfeitos, referências de evidência e próxima ação. O antigo campo `verified_milestone` é mantido apenas por compatibilidade e não autoriza a mensagem. Testes negativos cobrem etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente e tipos malformados nos campos estruturados.
+O Communication Gate exige agora, para [ANDAMENTO], um contrato estruturado: identificador da etapa, etapa declarada concluída, critérios de aceitação não vazios e todos satisfeitos, referências de evidência e próxima ação. O antigo campo `verified_milestone` é mantido apenas por compatibilidade e não autoriza a mensagem. Testes negativos cobrem etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente tipos malformados nos campos estruturados, valores booleanos não estritos e corpo vazio.
 
 A validação de linguagem conclusiva continua lexical e pode gerar falsos positivos/negativos em português; não é validador semântico. O gate também não prova, por si só, que referências de evidência são autênticas: o runtime precisa resolver e verificar cada referência contra fontes confiáveis.
 
