@@ -46,7 +46,6 @@ Pendências de implementação:
 - [x] Estender o schema experimental de mensagem com stage_id, stage_complete, acceptance_criteria, evidence_refs e next_action.
 - [x] Alterar CommunicationGate para bloquear andamento sem etapa formalmente concluída, critérios satisfeitos e evidências vinculadas.
 - [ ] Exigir descrição estruturada do que foi feito e do próximo passo.
-- [ ] Registrar no ledger mensagens rejeitadas e retorno automático à execução.
 - [x] Criar testes negativos para etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente e campos malformados; manter os testes lexicais existentes.
 - [x] Exigir no protótipo EvidenceAuthority, recibos HMAC válidos, teste bem-sucedido/artefato íntegro e snapshot esperado antes de permitir [ANDAMENTO].
 - [x] Registrar decisões ALLOW/SUPPRESS/REJECT no ledger append-only quando configurado; falhar fechado se a gravação falhar.
@@ -263,7 +262,7 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 - **Communication Gate:** valida contrato estruturado de etapa, critérios, recibos assinados e snapshot; registra decisões no ledger quando configurado. A detecção de linguagem conclusiva continua heurística, não semântica.
 - **Completion Gate:** remove a aceitação de `verified_artifacts`/`passed_tests` autodeclarados. Agora verifica recibos assinados de teste/artefato, snapshot e hash atual, além de exigir vínculo critério→IDs de recibos. A associação semântica ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção.
 
-A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
+A suíte CI anterior no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300). A validação atualizada no PR #2 executou 96 testes: [execução 46217223720](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46217223720).
 
 ## Próxima ação automática
 
