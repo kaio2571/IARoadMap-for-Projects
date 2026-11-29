@@ -170,6 +170,36 @@ class CommunicationGateTests(unittest.TestCase):
         msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "A tarefa foi concluída.", True, False, True)
         self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
 
+    def test_records_gate_decisions_in_append_only_ledger(self):
+        with tempfile.TemporaryDirectory() as d:
+            ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
+            gate = CommunicationGate(ledger=ledger)
+            msg = Message(
+                MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa validada; próxima ação definida.",
+                new_information=True, stage_id="review", stage_complete=True,
+                acceptance_criteria={"reviewed": True}, evidence_refs=("test:1",),
+                next_action="Executar integração.",
+            )
+            result = gate.evaluate(msg, next_action_available=True)
+            self.assertEqual(result.decision, GateDecision.ALLOW)
+            events = ledger.events()
+            self.assertEqual(len(events), 1)
+            self.assertEqual(events[0]["event_type"], "COMMUNICATION_GATE_DECISION")
+            self.assertEqual(events[0]["payload"]["decision"], "ALLOW")
+            self.assertNotIn("body", events[0]["payload"])
+            self.assertTrue(ledger.verify())
+
+    def test_ledger_failure_fails_closed(self):
+        class BrokenLedger:
+            def append(self, event_type, payload):
+                raise OSError("disk unavailable")
+
+        gate = CommunicationGate(ledger=BrokenLedger())
+        msg = Message(MessageClass.USER_EXECUTION, "[EXECUÇÃO DO USUÁRIO]", "Executar tarefa.")
+        result = gate.evaluate(msg, next_action_available=False)
+        self.assertEqual(result.decision, GateDecision.REJECT)
+        self.assertIn("registrar", result.reason)
+
     def test_rejects_wrong_title_class(self):
         msg = Message(MessageClass.PROGRESS, "Atualização", "marco", True, False, True)
         self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
