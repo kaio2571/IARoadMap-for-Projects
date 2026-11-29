@@ -304,10 +304,15 @@ Evidence Authority e Constrained Test Runner existem como protótipos. O runner 
 
 - [x] Implementar comparação reproduzível entre baseline sem memória e recuperação lexical.
 - [x] Definir adaptador opcional para embeddings reais, sem adicionar dependência de modelo, rede ou API ao caminho padrão.
-- [x] Medir Precision@3, Recall@3, MRR, contaminação entre escopos, recuperação de memórias obsoletas, quantidade recuperada e custo aproximado de tokens.
+- [x] Medir Precision@3, Precision@returned, Recall@3, cobertura, MRR, contaminação entre escopos, recuperação de memórias obsoletas, quantidade recuperada e custo aproximado de tokens.
 - [x] Criar corpus sintético fixo com múltiplos projetos, distratores, registros obsoletos e expirados; adicionar testes para métricas e contrato do adaptador.
-- [ ] Executar CI da suíte ampliada e corrigir falhas.
+- [x] Executar CI da suíte ampliada e corrigir falhas — 138 testes aprovados e benchmark smoke concluído ([execução 46259013307](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259013307)).
 - [ ] Executar adaptador com um modelo de embedding real, registrar modelo/versão/configuração e comparar no mesmo corpus.
 - [ ] Só considerar embeddings para o caminho padrão se houver ganho consistente de recuperação sem aumento inaceitável de falsos positivos, vazamento de escopo ou custo.
 
 **Limite de validade:** corpus e consultas são sintéticos; os números não representam qualidade em tarefas reais. O benchmark mede recuperação, não melhora da resposta do modelo. O baseline sem memória recupera zero registros e serve apenas como referência de custo/recall, não como avaliação de qualidade de respostas. A comparação semântica permanece indisponível até um adaptador real ser executado.
+
+
+**Resultado do smoke benchmark (9 consultas sintéticas, K=3):** recuperação lexical: Precision@3=0,3333; Precision@returned=0,8889; Recall@3=0,9444; query coverage=1,0; MRR=1,0; contaminação de escopo=0; recuperação obsoleta=0; média de 1,2222 memórias e 11,22 tokens aproximados por consulta. O baseline sem memória tem recall e custo contextual iguais a zero. A interpretação e as limitações estão em [README do protótipo](../experiments/prototypes/README.md).
+
+**Conclusão limitada:** stopwords foram removidas após o primeiro benchmark revelar falsos positivos. O resultado atual é suficiente para manter recuperação lexical como baseline experimental, não para declarar superioridade sobre embeddings ou adequação a cargas reais.
