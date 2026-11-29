@@ -56,6 +56,15 @@ Pendências de implementação:
 - [ ] Validar falsos positivos/negativos do detector semântico; o filtro lexical atual não é prova suficiente.
 - [ ] Integrar o contrato ao emissor de mensagens e executar piloto antes de declarar enforcement.
 
+### Próxima integração — Policy Core e Prompt Assembler
+
+- [ ] Definir manifesto versionado de políticas, escopos, precedência e supersessão.
+- [ ] Definir trust store local e verificação de commit/assinatura/digest; não confiar apenas no nome da branch.
+- [ ] Prototipar sincronização atômica, cache last-known-good, detecção de rollback e operação offline.
+- [ ] Implementar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
+- [ ] Implementar receipt de entrega com modo SYSTEM_CHANNEL/USER_PREAMBLE/MANUAL/UNSUPPORTED.
+- [ ] Testar prompt injection em arquivos não listados, política adulterada, rollback, conflito, budget insuficiente e tentativa de autoprovação pelo modelo.
+
 ## Trabalho transversal pendente
 - [x] Definir enums iniciais para classes de mensagem e estados.
 - [x] Implementar máquina de estados com transições permitidas, estado terminal e bloqueio/retomada humana.
