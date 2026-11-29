@@ -178,6 +178,46 @@ class EvidenceAuthority:
             return EvidenceCheck(False, "unsupported evidence kind", receipt.evidence_id)
         return EvidenceCheck(True, "evidence valid", receipt.evidence_id)
 
+    def verify_progress_evidence(
+        self,
+        receipts: Iterable[EvidenceReceipt],
+        *,
+        required_ids: set[str],
+        expected_snapshot_id: str,
+        artifact_root: str | Path | None = None,
+    ) -> EvidenceCheck:
+        """Verify a mixed set of progress evidence against signatures and one snapshot."""
+        if not required_ids or any(not isinstance(item, str) or not item for item in required_ids):
+            return EvidenceCheck(False, "no valid progress evidence IDs supplied", "")
+        try:
+            by_id = {item.evidence_id: item for item in receipts}
+        except (AttributeError, TypeError):
+            return EvidenceCheck(False, "malformed evidence receipt collection", "")
+        missing = required_ids - by_id.keys()
+        if missing:
+            return EvidenceCheck(False, f"missing evidence: {','.join(sorted(missing))}", "")
+        for evidence_id in sorted(required_ids):
+            receipt = by_id[evidence_id]
+            if receipt.kind == "test":
+                result = self.verify_receipt(
+                    receipt,
+                    expected_snapshot_id=expected_snapshot_id,
+                    require_successful_test=True,
+                )
+            elif receipt.kind == "artifact":
+                if artifact_root is None:
+                    return EvidenceCheck(False, "artifact root required for revalidation", evidence_id)
+                result = self.verify_receipt(
+                    receipt,
+                    expected_snapshot_id=expected_snapshot_id,
+                    artifact_root=artifact_root,
+                )
+            else:
+                return EvidenceCheck(False, "unsupported progress evidence kind", evidence_id)
+            if not result.valid:
+                return result
+        return EvidenceCheck(True, "all progress evidence verified", "")
+
     def verify_completion_evidence(
         self,
         receipts: Iterable[EvidenceReceipt],

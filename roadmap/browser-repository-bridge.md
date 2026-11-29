@@ -38,7 +38,39 @@ Requisitos incorporados:
 
 A norma é uma especificação, não uma capacidade já implementada. Sua aplicação automatizada depende dos gates de execução, ledger, validador de comunicação e testes previstos no próprio documento.
 
-### Trabalho transversal pendente
+### Refinamento do gate de comunicação — 2026-11-28
+
+A norma v1.1 diferencia marco observado, etapa concluída e tarefa concluída. Uma atualização [ANDAMENTO] exige etapa concluída, critérios satisfeitos, evidências vinculadas e próxima ação explícita. Marco parcial não autoriza emissão. A conclusão global permanece exclusiva do Completion Gate.
+
+Pendências de implementação:
+- [x] Estender o schema experimental de mensagem com stage_id, stage_complete, acceptance_criteria, evidence_refs e next_action.
+- [x] Alterar CommunicationGate para bloquear andamento sem etapa formalmente concluída, critérios satisfeitos e evidências vinculadas.
+- [ ] Exigir descrição estruturada do que foi feito e do próximo passo.
+- [x] Criar testes negativos para etapa incompleta, critérios não satisfeitos, evidência ausente, próxima ação ausente e campos malformados; manter os testes lexicais existentes.
+- [x] Exigir no protótipo EvidenceAuthority, recibos HMAC válidos, teste bem-sucedido/artefato íntegro e snapshot esperado antes de permitir [ANDAMENTO].
+- [x] Registrar decisões ALLOW/SUPPRESS/REJECT no ledger append-only quando configurado; falhar fechado se a gravação falhar.
+- [ ] Separar a chave de assinatura do executor e integrar a autoridade por processo isolado/atestado.
+- [ ] Conectar o controlador ao resultado do gate para retomar automaticamente a execução após SUPPRESS/REJECT.
+- [x] Testar ausência de recibo, divergência de snapshot e ausência de EvidenceAuthority no gate de andamento.
+- [ ] Ampliar testes semânticos/adversariais para linguagem de conclusão implícita, negação, citação e paráfrases.
+- [ ] Validar falsos positivos/negativos do detector semântico; o filtro lexical atual não é prova suficiente.
+- [ ] Integrar o contrato ao emissor de mensagens e executar piloto antes de declarar enforcement.
+
+### Próxima integração — Policy Core e Prompt Assembler
+
+- [x] Especificar manifesto versionado de políticas, escopos, precedência e supersessão nos documentos de arquitetura.
+- [x] Especificar trust store local e verificação de commit/assinatura/digest; não confiar apenas no nome da branch.
+- [x] Prototipar validação de manifesto/commit, trust store, hashes, revisão anti-rollback em memória e fallback last-known-good em indisponibilidade transitória.
+- [x] Implementar protótipo SQLite para persistir revisão anti-rollback e cache last-known-good entre reinícios, com transação e checksum de corrupção acidental.
+- [ ] Integrar store ao agente de produção e endurecer permissões/segredos; checksum local não protege contra adulteração privilegiada.
+- [x] Especificar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
+- [ ] Prototipar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
+- [x] Especificar receipt de entrega com modo SYSTEM_CHANNEL/USER_PREAMBLE/MANUAL/UNSUPPORTED.
+- [ ] Prototipar receipt de entrega e validar cada adaptador real.
+- [x] Testar signatário não confiável, hash adulterado, commit divergente, path traversal, rollback, revisão repetida, budget insuficiente e modo UNSUPPORTED.
+- [ ] Testar prompt injection em arquivos não listados, conflitos/supersessão e tentativa de autoprovação pelo modelo.
+
+## Trabalho transversal pendente
 - [x] Definir enums iniciais para classes de mensagem e estados.
 - [x] Implementar máquina de estados com transições permitidas, estado terminal e bloqueio/retomada humana.
 - [x] Criar protótipo SQLite de Execution Ledger com cadeia SHA-256 e triggers contra UPDATE/DELETE comuns.
@@ -241,11 +273,46 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 - **Probe:** agora testa bubblewrap diretamente para user/network namespaces e resolve o cgroup do processo via `/proc/self/cgroup`, verificando o subtree atual. Testes com mocks cobrem probe de host e caminhos cgroup. `os.access(W_OK|X_OK)` é apenas um indicador de acesso, não prova completa de delegação para criar/gerenciar sub-cgroups.
 - **Runner:** digest antes/depois agora usa campos tipados; inclui separadores NUL reais, tipo, permissões e tamanho. Adiciona `RLIMIT_NPROC` quando disponível. `RLIMIT_AS` limita espaço virtual, não RSS. `killpg` não alcança descendentes que escapem via `setsid()`; cgroups continuam necessários.
-- **Communication Gate:** rejeita títulos com classes conflitantes e amplia testes lexicais. Continua heurístico, não semântico.
+- **Communication Gate:** valida contrato estruturado de etapa, critérios, recibos assinados e snapshot; registra decisões no ledger quando configurado. A detecção de linguagem conclusiva continua heurística, não semântica.
 - **Completion Gate:** remove a aceitação de `verified_artifacts`/`passed_tests` autodeclarados. Agora verifica recibos assinados de teste/artefato, snapshot e hash atual, além de exigir vínculo critério→IDs de recibos. A associação semântica ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção.
 
-A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
+A suíte CI anterior no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300). A validação atualizada no PR #2 executou 117 testes: [execução 46217843209](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46217843209).
 
 ## Próxima ação automática
 
-Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte completa: 81 testes aprovados ([execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte do PR #2: 117 testes aprovados ([execução 46217843209](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46217843209)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+
+
+### Spike — memória contextual externa e montagem de contexto — 2026-11-29
+
+**Objetivo:** provar o ciclo mínimo de registrar, persistir, recuperar e inserir memória histórica num pacote contextual, sem confundi-la com políticas aprovadas ou estado atual.
+
+- [x] Implementar `SQLiteMemoryStore` com registros tipados, escopo, proveniência, evidências, confiança e validade temporal.
+- [x] Implementar eventos append-only para supersessão e obsolescência; preservar contradições como informação explícita.
+- [x] Implementar recuperação lexical determinística por escopo e montagem de contexto limitada por estimador de tokens.
+- [x] Separar estado atual verificado pelo chamador, tarefa não confiável e memórias históricas não normativas.
+- [x] Falhar fechado quando o contexto obrigatório exceder o orçamento; omitir memórias opcionais integralmente, sem truncamento silencioso.
+- [x] Adicionar testes de persistência, idempotência, colisão de identidade, escopo, validade, supersessão, contradição, integridade e orçamento.
+- [x] Confirmar a suíte na CI desta revisão e corrigir falhas antes de promover o protótipo — 132 testes aprovados no HEAD `276a5c402abb48489a059baec235c93b7a731995` ([execução 46257176632](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257176632)).
+
+**Limites:** recuperação lexical apenas; sem embeddings, escrita automática, resolução automática de conflitos, verificação criptográfica das fontes ou integração ao agente/extensão. O checksum SQLite detecta corrupção acidental, não adulteração privilegiada. A fonte atual do projeto continua sendo o snapshot inspecionado pelo runtime, nunca a memória.
+
+**Próximo gate:** executar o adaptador Ollama em um host com modelo de embeddings local instalado e registrar nome/versão, latência, dimensões, métricas e custo. O adaptador já está implementado e isolado; a execução real depende do runtime local do usuário. Não adicionar embeddings ao caminho padrão antes de demonstrar ganho mensurável.
+
+
+### Benchmark — qualidade da recuperação de memória — 2026-11-29
+
+- [x] Implementar comparação reproduzível entre baseline sem memória e recuperação lexical.
+- [x] Definir adaptador opcional para embeddings reais e adaptador Ollama local, sem tornar modelo/API requisito do caminho padrão.
+- [x] Medir Precision@3, Precision@returned, Recall@3, cobertura, MRR, contaminação entre escopos, recuperação de memórias obsoletas, quantidade recuperada e custo aproximado de tokens.
+- [x] Criar corpus sintético fixo com múltiplos projetos, distratores, registros obsoletos e expirados; adicionar testes para métricas e contrato do adaptador.
+- [x] Executar CI da suíte ampliada e corrigir falhas — 143 testes aprovados e benchmark smoke concluído, incluindo testes do adaptador Ollama ([execução 46259140560](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259140560)).
+- [ ] Executar adaptador Ollama com modelo de embedding real no host local, registrar modelo/versão/configuração, latência e comparar no mesmo corpus.
+- [ ] Só considerar embeddings para o caminho padrão se houver ganho consistente de recuperação sem aumento inaceitável de falsos positivos, vazamento de escopo ou custo.
+
+**Limite de validade:** corpus e consultas são sintéticos; os números não representam qualidade em tarefas reais. O benchmark mede recuperação, não melhora da resposta do modelo. O baseline sem memória recupera zero registros e serve apenas como referência de custo/recall, não como avaliação de qualidade de respostas. A comparação semântica permanece indisponível até um adaptador real ser executado.
+
+
+**Resultado do smoke benchmark (9 consultas sintéticas, K=3):** recuperação lexical: Precision@3=0,3333; Precision@returned=0,8889; Recall@3=0,9444; query coverage=1,0; MRR=1,0; contaminação de escopo=0; recuperação obsoleta=0; média de 1,2222 memórias e 11,22 tokens aproximados por consulta. O baseline sem memória tem recall e custo contextual iguais a zero. A interpretação e as limitações estão em [README do protótipo](../experiments/prototypes/README.md).
+
+**Conclusão limitada:** stopwords foram removidas após o primeiro benchmark revelar falsos positivos. O resultado atual é suficiente para manter recuperação lexical como baseline experimental, não para declarar superioridade sobre embeddings ou adequação a cargas reais.

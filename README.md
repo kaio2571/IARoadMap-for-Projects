@@ -161,10 +161,10 @@ Foi adicionada a proposta de ingestão integral do conjunto elegível de arquivo
 
 Foi especificada uma norma para reduzir mensagens intermediárias desnecessárias, manter a execução autônoma enquanto houver ações seguras e autorizadas, impedir conclusões prematuras e exigir evidências antes de encerrar tarefas.
 
-- [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md)
+- [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md) — refinamento v1.1: andamento somente após conclusão verificável da etapa, critérios satisfeitos, evidências vinculadas e próxima ação explícita.
 - [Roadmap de validação e MVP](roadmap/browser-repository-bridge.md) — seção de integração da norma e trabalho transversal pendente.
 
-**Estado:** norma documentada; ainda não implementada como mecanismo determinístico no runtime. Permanecem pendentes o Execution Ledger, o Communication Gate, o Completion Gate e os testes adversariais.
+**Estado:** norma documentada; Execution Ledger, Communication Gate e Completion Gate existem como protótipos. O contrato estrito de andamento foi adicionado ao Communication Gate e validado por CI no PR #2. A integração ao runtime/emissor, validação de evidências no fluxo, auditoria semântica e enforcement de produção permanecem pendentes.
 
 ## Ponte universal navegador–repositório — 2026-11-28
 
@@ -179,6 +179,14 @@ Direção preliminar: WXT/TypeScript para extensão; agente local em Rust como c
 
 A FCI permanece uma estratégia complementar: pacote integral quando cabe no orçamento real, Deep Inspection quando não cabe e atualizações incrementais para mudanças posteriores. Nenhuma estratégia substitui a fonte original nem promete compreensão perfeita.
 
+### Fonte de verdade persistente e injeção de políticas — 2026-11-29
+
+A arquitetura agora separa políticas aprovadas de conteúdo comum do repositório. O Policy Core valida manifesto, commit fixo, digest e signatário confiável; o Prompt Assembler monta contexto obrigatório e seletivo para cada sessão/turno. O protocolo propõe policy.manifest, policy.bundle, context.prepare e context.delivery_receipt.
+
+A extensão declara o modo real de entrega: SYSTEM_CHANNEL, USER_PREAMBLE, MANUAL ou UNSUPPORTED. Um preâmbulo injetado no DOM não equivale a uma instrução system e não garante obediência. O agente local continua sendo a autoridade de enforcement para operações sob seu controle.
+
+Protótipo inicial: [Policy Engine](experiments/prototypes/policy_engine.py) e [testes](experiments/prototypes/test_policy_engine.py). Ele valida bundles com commit assinado e monta contexto determinístico; o adaptador Git real, armazenamento durável da trust store/revisão e injeção na extensão ainda não estão implementados.
+
 ### Segurança e auditoria da ponte — 2026-11-28
 
 - [Threat Model Browser–Repository Bridge](architecture/threat-model-browser-repository-bridge.md) — ativos, fronteiras de confiança, 16 ameaças, controles e gates do MVP.
@@ -187,3 +195,25 @@ A FCI permanece uma estratégia complementar: pacote integral quando cabe no or�
 Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e Agent360 em [pesquisa comparativa](research/browser-ai-bridge-comparison.md). PierCode possui licença própria que proíbe uso comercial sem autorização escrita; seu código não será reutilizado. Nenhum dos três projetos foi executado ou submetido a pentest nesta etapa.
 
 - [Bridge Protocol v0](architecture/bridge-protocol-v0.md) — envelope tipado, operações read-only, sessão, nonce, proveniência, limites e testes de contrato.
+
+
+### Memória contextual persistente — 2026-11-29
+
+Foi criado um protótipo independente para testar o ciclo mínimo de memória externa:
+- [Context Memory Engine](experiments/prototypes/context_memory.py) e [testes](experiments/prototypes/test_context_memory.py).
+- Registros SQLite com escopo, tipo, conteúdo, proveniência, revisão de origem, evidências, confiança e validade temporal.
+- Eventos append-only para obsolescência e supersessão; contradições são expostas, não resolvidas por suposição.
+- Recuperação lexical determinística e montagem de contexto com orçamento estrito.
+- Estado atual verificado pelo chamador, tarefa do usuário e memórias históricas permanecem em blocos distintos. Memória é dado não confiável, não política nem permissão.
+- O protótipo não usa embeddings, não escreve memórias automaticamente e ainda não está integrado à extensão ou ao agente local. Checksum SQLite detecta corrupção acidental, não adulteração por processo privilegiado.
+
+A implementação é experimental; a CI da PR #2 executou 132 testes com sucesso no HEAD `276a5c402abb48489a059baec235c93b7a731995` ([execução 46257176632](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257176632)).
+
+
+### Benchmark de recuperação contextual — 2026-11-29
+
+Foi adicionado [benchmark reproduzível](experiments/prototypes/benchmark_memory_retrieval.py) com baseline sem memória, recuperação lexical e interface opcional para embeddings reais. No corpus sintético de nove consultas, a recuperação lexical mediu Recall@3 de 0,9444, MRR de 1,0, Precision@returned de 0,8889, zero contaminação de escopo e zero recuperação obsoleta. A suíte de CI executou 143 testes e o benchmark smoke com sucesso, incluindo testes do adaptador Ollama local ([execução 46259140560](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259140560)).
+
+Os resultados são preliminares: corpus sintético, sem avaliação de respostas do modelo e sem adaptador semântico real. Embeddings continuam opcionais até comparação controlada demonstrar benefício mensurável.
+
+O benchmark aceita um adaptador semântico opcional. Foi incluído `experiments/prototypes/ollama_embedding_adapter.py`, que usa o endpoint local `/api/embed`, restringe o destino a loopback e exige seleção explícita do modelo. Exemplo: `OLLAMA_EMBED_MODEL=<modelo-local> python benchmark_memory_retrieval.py --semantic-adapter ./ollama_embedding_adapter.py:embed`. O teste CI ainda não executou um modelo real; essa medição depende de Ollama e de um modelo de embeddings instalados no host.
