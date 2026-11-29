@@ -50,7 +50,7 @@ class KnowledgeRepositoryValidationTests(unittest.TestCase):
             "purpose": ["response"],
             "content_path": "knowledge/entries/answers/example.md",
             "content_sha256": hashlib.sha256(content).hexdigest(),
-            "status": "approved",
+            "status": "draft",
             "language": "pt-BR",
             "sources": ["source.example"],
             "limitations": []
@@ -73,6 +73,17 @@ class KnowledgeRepositoryValidationTests(unittest.TestCase):
             root = Path(temporary)
             self._make_fixture(root)
             self.assertEqual(validate_repository(root), [])
+
+    def test_approved_entry_requires_verification_date(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._make_fixture(root)
+            path = root / "knowledge/catalog.json"
+            catalog = json.loads(path.read_text(encoding="utf-8"))
+            catalog["entries"][0]["status"] = "approved"
+            path.write_text(json.dumps(catalog), encoding="utf-8")
+            self.assertTrue(any("verified_at" in e for e in validate_repository(root)))
+
 
     def test_duplicate_entry_ids_are_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
