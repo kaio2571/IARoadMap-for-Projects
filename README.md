@@ -179,6 +179,12 @@ Direção preliminar: WXT/TypeScript para extensão; agente local em Rust como c
 
 A FCI permanece uma estratégia complementar: pacote integral quando cabe no orçamento real, Deep Inspection quando não cabe e atualizações incrementais para mudanças posteriores. Nenhuma estratégia substitui a fonte original nem promete compreensão perfeita.
 
+### Fonte de verdade persistente e injeção de políticas — 2026-11-29
+
+A arquitetura agora separa políticas aprovadas de conteúdo comum do repositório. O Policy Core valida manifesto, commit fixo, digest e signatário confiável; o Prompt Assembler monta contexto obrigatório e seletivo para cada sessão/turno. O protocolo propõe policy.manifest, policy.bundle, context.prepare e context.delivery_receipt.
+
+A extensão declara o modo real de entrega: SYSTEM_CHANNEL, USER_PREAMBLE, MANUAL ou UNSUPPORTED. Um preâmbulo injetado no DOM não equivale a uma instrução system e não garante obediência. O agente local continua sendo a autoridade de enforcement para operações sob seu controle.
+
 ### Segurança e auditoria da ponte — 2026-11-28
 
 - [Threat Model Browser–Repository Bridge](architecture/threat-model-browser-repository-bridge.md) — ativos, fronteiras de confiança, 16 ameaças, controles e gates do MVP.
