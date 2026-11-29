@@ -29,6 +29,12 @@ class RetrievalBenchmarkTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "equal dimensions"):
             cosine_similarity((1.0,), (1.0, 0.0))
 
+    def test_cosine_rejects_non_finite_embedding_values(self):
+        with self.assertRaisesRegex(ValueError, "finite values"):
+            cosine_similarity((float("nan"),), (1.0,))
+        with self.assertRaisesRegex(ValueError, "finite values"):
+            cosine_similarity((float("inf"),), (1.0,))
+
     def test_semantic_adapter_is_applied_after_scope_and_lifecycle_filters(self):
         # A tiny deterministic fixture embedder validates the adapter contract only;
         # it is not a semantic model and must not be reported as one.
