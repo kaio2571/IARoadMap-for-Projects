@@ -269,6 +269,8 @@ class SQLiteMemoryStore:
         _parse_time(now, "now")
         current = datetime.fromisoformat((now or _utc_now()).replace("Z", "+00:00"))
         query_terms = _terms(query)
+        if not query_terms:
+            return ()
         with sqlite3.connect(self.path, timeout=5) as db:
             rows = db.execute("""
                 SELECT m.payload_json, m.payload_sha256,
