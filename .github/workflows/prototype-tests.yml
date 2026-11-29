@@ -11,6 +11,7 @@ on:
     paths:
       - "experiments/prototypes/**"
       - ".github/workflows/prototype-tests.yml"
+      - "knowledge/**"
 
 permissions:
   contents: read
