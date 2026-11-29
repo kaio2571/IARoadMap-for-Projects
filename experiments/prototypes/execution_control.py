@@ -143,52 +143,87 @@ class ExecutionLedger:
 
 
 class CommunicationGate:
-    """Initial deterministic filter; lexical checks are not semantic proof."""
+    """Structured progress gate with optional append-only decision audit.
+
+    Lexical conclusion checks are defense in depth, not semantic proof.
+    """
     CONCLUSION_TERMS = ("concluído", "concluída", "finalizado", "finalizada", "resolvido", "resolvida", "entrega realizada", "finalizei", "finalizamos", "foi entregue", "está pronto", "está pronta")
+
+    def __init__(self, ledger: ExecutionLedger | None = None):
+        self.ledger = ledger
+
+    def _result(self, message: Message, decision: GateDecision, reason: str) -> GateResult:
+        result = GateResult(decision, reason)
+        if self.ledger is None:
+            return result
+        criteria = message.acceptance_criteria if isinstance(message.acceptance_criteria, dict) else {}
+        refs = message.evidence_refs if isinstance(message.evidence_refs, (tuple, list)) else ()
+        payload = {
+            "message_class": message.kind.value,
+            "decision": decision.value,
+            "reason": reason,
+            "title_sha256": hashlib.sha256(str(message.title).encode("utf-8")).hexdigest(),
+            "body_sha256": hashlib.sha256(str(message.body).encode("utf-8")).hexdigest(),
+            "stage_id": message.stage_id if isinstance(message.stage_id, str) else None,
+            "stage_complete": message.stage_complete is True,
+            "criterion_ids": sorted(key for key in criteria if isinstance(key, str)),
+            "criteria_passed": bool(criteria) and all(value is True for value in criteria.values()),
+            "evidence_refs": [ref for ref in refs if isinstance(ref, str)],
+            "next_action_sha256": (
+                hashlib.sha256(message.next_action.encode("utf-8")).hexdigest()
+                if isinstance(message.next_action, str) else None
+            ),
+        }
+        try:
+            self.ledger.append("COMMUNICATION_GATE_DECISION", payload)
+        except (OSError, sqlite3.Error, TypeError, ValueError):
+            return GateResult(GateDecision.REJECT, "Falha ao registrar decisão do CommunicationGate; emissão bloqueada.")
+        return result
 
     def evaluate(self, message: Message, *, next_action_available: bool) -> GateResult:
         expected_prefix = f"[{message.kind.value}]"
         title = message.title.strip()
         if not title.startswith(expected_prefix):
-            return GateResult(GateDecision.REJECT, "Título não corresponde à classe declarada.")
+            return self._result(message, GateDecision.REJECT, "Título não corresponde à classe declarada.")
         other_prefixes = [f"[{kind.value}]" for kind in MessageClass if kind != message.kind]
         if any(prefix in title for prefix in other_prefixes):
-            return GateResult(GateDecision.REJECT, "Título contém classes de mensagem conflitantes.")
+            return self._result(message, GateDecision.REJECT, "Título contém classes de mensagem conflitantes.")
         body = message.body.casefold()
         if message.kind == MessageClass.PROGRESS:
             if any(term in body for term in self.CONCLUSION_TERMS):
-                return GateResult(GateDecision.REJECT, "Mensagem de andamento contém linguagem de conclusão.")
+                return self._result(message, GateDecision.REJECT, "Mensagem de andamento contém linguagem de conclusão.")
             if not isinstance(message.stage_id, str) or not message.stage_id.strip():
-                return GateResult(GateDecision.SUPPRESS, "Etapa não identificada ou malformada.")
+                return self._result(message, GateDecision.SUPPRESS, "Etapa não identificada ou malformada.")
             if not message.stage_complete:
-                return GateResult(GateDecision.SUPPRESS, "A etapa ainda não foi declarada concluída.")
+                return self._result(message, GateDecision.SUPPRESS, "A etapa ainda não foi declarada concluída.")
             criteria = message.acceptance_criteria
             if not isinstance(criteria, dict) or not criteria:
-                return GateResult(GateDecision.SUPPRESS, "Critérios de aceitação ausentes.")
+                return self._result(message, GateDecision.SUPPRESS, "Critérios de aceitação ausentes.")
             if any(not isinstance(key, str) or not key.strip() or value is not True
                    for key, value in criteria.items()):
-                return GateResult(GateDecision.SUPPRESS, "Há critérios de aceitação não satisfeitos.")
+                return self._result(message, GateDecision.SUPPRESS, "Há critérios de aceitação não satisfeitos.")
             if not isinstance(message.evidence_refs, (tuple, list)) or not message.evidence_refs or any(
                 not isinstance(ref, str) or not ref.strip() for ref in message.evidence_refs
             ):
-                return GateResult(GateDecision.SUPPRESS, "Referências de evidência ausentes ou malformadas.")
+                return self._result(message, GateDecision.SUPPRESS, "Referências de evidência ausentes ou malformadas.")
             if not isinstance(message.next_action, str) or not message.next_action.strip():
-                return GateResult(GateDecision.SUPPRESS, "Próxima ação ausente ou malformada.")
+                return self._result(message, GateDecision.SUPPRESS, "Próxima ação ausente ou malformada.")
             if not message.new_information:
-                return GateResult(GateDecision.SUPPRESS, "A mensagem não acrescenta informação útil.")
-            return GateResult(
+                return self._result(message, GateDecision.SUPPRESS, "A mensagem não acrescenta informação útil.")
+            return self._result(
+                message,
                 GateDecision.ALLOW,
                 "Etapa concluída, critérios satisfeitos, evidências vinculadas e próxima ação especificada.",
             )
         if message.kind == MessageClass.HUMAN_INTERVENTION:
             if not message.human_action_required:
-                return GateResult(GateDecision.REJECT, "Intervenção humana sem dependência humana demonstrada.")
-            return GateResult(GateDecision.ALLOW, "Ação humana explicitamente necessária.")
+                return self._result(message, GateDecision.REJECT, "Intervenção humana sem dependência humana demonstrada.")
+            return self._result(message, GateDecision.ALLOW, "Ação humana explicitamente necessária.")
         if message.kind == MessageClass.FINAL:
-            return GateResult(GateDecision.REJECT, "Conclusão deve passar pelo CompletionGate.")
+            return self._result(message, GateDecision.REJECT, "Conclusão deve passar pelo CompletionGate.")
         if message.kind == MessageClass.USER_EXECUTION and next_action_available and not message.new_information:
-            return GateResult(GateDecision.SUPPRESS, "Confirmação redundante; execução pode continuar.")
-        return GateResult(GateDecision.ALLOW, "Mensagem operacional necessária ou informativa.")
+            return self._result(message, GateDecision.SUPPRESS, "Confirmação redundante; execução pode continuar.")
+        return self._result(message, GateDecision.ALLOW, "Mensagem operacional necessária ou informativa.")
 
 
 class CompletionGate:
