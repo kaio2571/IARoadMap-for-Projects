@@ -139,6 +139,33 @@ class CommunicationGateTests(unittest.TestCase):
         )
         self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
 
+    def test_progress_rejects_malformed_stage_id(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada.",
+            new_information=True, stage_id=42, stage_complete=True,
+            acceptance_criteria={"reviewed": True}, evidence_refs=("report:1",),
+            next_action="Executar testes.",
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_progress_rejects_string_instead_of_evidence_collection(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True}, evidence_refs="report:1",
+            next_action="Executar testes.",
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_progress_rejects_malformed_next_action(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True}, evidence_refs=("report:1",),
+            next_action=123,
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
     def test_rejects_conclusion_language_in_progress(self):
         msg = Message(MessageClass.PROGRESS, "[ANDAMENTO]", "A tarefa foi concluída.", True, False, True)
         self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
