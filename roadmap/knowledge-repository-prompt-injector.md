@@ -55,16 +55,19 @@ Não apagar protótipos nesta fase. Uma remoção exige inventário de dependên
 
 ## Fase 1 — Knowledge Repository
 
-- Definir JSON Schema para catálogo e entrada.
-- Definir taxonomia e convenção de IDs.
-- Criar 5–10 entradas reais e representativas.
-- Definir registro de fontes e proveniência.
-- Implementar validador do catálogo.
-- Implementar verificação SHA-256 e digest canônico.
-- Criar fixtures válidas e inválidas.
-- Definir publicação por commit imutável.
+- [x] Definir JSON Schema inicial para catálogo, entrada e registro de fontes.
+- [x] Criar scaffold do catálogo e registro de fontes vazios.
+- [x] Definir convenção inicial de IDs, tipos, status e caminhos relativos.
+- [ ] Fechar taxonomia inicial com categorias reais.
+- [ ] Criar 5–10 entradas reais e representativas.
+- [ ] Implementar validador do catálogo e validações semânticas (IDs únicos, referências de fontes, caminhos existentes).
+- [ ] Implementar verificação SHA-256 e digest canônico.
+- [ ] Criar fixtures válidas e inválidas.
+- [ ] Definir publicação por commit imutável.
 
-**Gate:** catálogo validado, conteúdo rastreável e pacote reproduzível.
+**Dependência humana identificada:** selecionar o primeiro domínio/conjunto de conhecimento para que as entradas sejam reais, e não conteúdo inventado para preencher o catálogo.
+
+**Gate:** catálogo validado, conteúdo rastreável e pacote reproduzível. Estado atual: contratos JSON e scaffolds publicados; catálogo permanece vazio e ainda não há validador executável nem conteúdo de domínio aprovado.
 
 ## Fase 2 — Knowledge Selector
 
