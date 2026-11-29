@@ -159,7 +159,7 @@ class CommunicationGate:
         criteria = message.acceptance_criteria if isinstance(message.acceptance_criteria, dict) else {}
         refs = message.evidence_refs if isinstance(message.evidence_refs, (tuple, list)) else ()
         payload = {
-            "message_class": message.kind.value,
+            "message_class": message.kind.value if isinstance(message.kind, MessageClass) else str(message.kind),
             "decision": decision.value,
             "reason": reason,
             "title_sha256": hashlib.sha256(str(message.title).encode("utf-8")).hexdigest(),
@@ -176,11 +176,17 @@ class CommunicationGate:
         }
         try:
             self.ledger.append("COMMUNICATION_GATE_DECISION", payload)
-        except (OSError, sqlite3.Error, TypeError, ValueError):
+        except Exception:
             return GateResult(GateDecision.REJECT, "Falha ao registrar decisão do CommunicationGate; emissão bloqueada.")
         return result
 
     def evaluate(self, message: Message, *, next_action_available: bool) -> GateResult:
+        if not isinstance(message.kind, MessageClass):
+            return self._result(message, GateDecision.REJECT, "Classe de mensagem inválida.")
+        if not isinstance(message.title, str):
+            return self._result(message, GateDecision.REJECT, "Título ausente ou malformado.")
+        if not isinstance(message.body, str) or not message.body.strip():
+            return self._result(message, GateDecision.REJECT, "Corpo da mensagem ausente ou malformado.")
         expected_prefix = f"[{message.kind.value}]"
         title = message.title.strip()
         if not title.startswith(expected_prefix):
@@ -194,7 +200,7 @@ class CommunicationGate:
                 return self._result(message, GateDecision.REJECT, "Mensagem de andamento contém linguagem de conclusão.")
             if not isinstance(message.stage_id, str) or not message.stage_id.strip():
                 return self._result(message, GateDecision.SUPPRESS, "Etapa não identificada ou malformada.")
-            if not message.stage_complete:
+            if message.stage_complete is not True:
                 return self._result(message, GateDecision.SUPPRESS, "A etapa ainda não foi declarada concluída.")
             criteria = message.acceptance_criteria
             if not isinstance(criteria, dict) or not criteria:
@@ -208,7 +214,7 @@ class CommunicationGate:
                 return self._result(message, GateDecision.SUPPRESS, "Referências de evidência ausentes ou malformadas.")
             if not isinstance(message.next_action, str) or not message.next_action.strip():
                 return self._result(message, GateDecision.SUPPRESS, "Próxima ação ausente ou malformada.")
-            if not message.new_information:
+            if message.new_information is not True:
                 return self._result(message, GateDecision.SUPPRESS, "A mensagem não acrescenta informação útil.")
             return self._result(
                 message,
@@ -216,7 +222,7 @@ class CommunicationGate:
                 "Etapa concluída, critérios satisfeitos, evidências vinculadas e próxima ação especificada.",
             )
         if message.kind == MessageClass.HUMAN_INTERVENTION:
-            if not message.human_action_required:
+            if message.human_action_required is not True:
                 return self._result(message, GateDecision.REJECT, "Intervenção humana sem dependência humana demonstrada.")
             return self._result(message, GateDecision.ALLOW, "Ação humana explicitamente necessária.")
         if message.kind == MessageClass.FINAL:
