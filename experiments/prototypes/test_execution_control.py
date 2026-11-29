@@ -139,6 +139,19 @@ class CommunicationGateTests(unittest.TestCase):
         )
         self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
 
+    def test_progress_requires_boolean_true_for_stage_completion(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada.",
+            new_information=True, stage_id="review", stage_complete=1,
+            acceptance_criteria={"reviewed": True}, evidence_refs=("report:1",),
+            next_action="Executar testes.",
+        )
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.SUPPRESS)
+
+    def test_gate_rejects_empty_message_body(self):
+        msg = Message(MessageClass.USER_EXECUTION, "[EXECUÇÃO DO USUÁRIO]", " ")
+        self.assertEqual(self.gate.evaluate(msg, next_action_available=False).decision, GateDecision.REJECT)
+
     def test_progress_rejects_malformed_stage_id(self):
         msg = Message(
             MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada.",
