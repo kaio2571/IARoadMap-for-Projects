@@ -61,7 +61,8 @@ Pendências de implementação:
 - [x] Especificar manifesto versionado de políticas, escopos, precedência e supersessão nos documentos de arquitetura.
 - [x] Especificar trust store local e verificação de commit/assinatura/digest; não confiar apenas no nome da branch.
 - [x] Prototipar validação de manifesto/commit, trust store, hashes, revisão anti-rollback em memória e fallback last-known-good em indisponibilidade transitória.
-- [ ] Persistir revisão anti-rollback e cache last-known-good entre reinícios; atualizar bundle atomicamente.
+- [x] Implementar protótipo SQLite para persistir revisão anti-rollback e cache last-known-good entre reinícios, com transação e checksum de corrupção acidental.
+- [ ] Integrar store ao agente de produção e endurecer permissões/segredos; checksum local não protege contra adulteração privilegiada.
 - [x] Especificar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
 - [ ] Prototipar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
 - [x] Especificar receipt de entrega com modo SYSTEM_CHANNEL/USER_PREAMBLE/MANUAL/UNSUPPORTED.
