@@ -131,7 +131,9 @@ class SQLiteMemoryStore:
             raise MemoryError("memory references must be non-empty strings")
         if record.memory_id in record.supersedes or record.memory_id in record.contradicts:
             raise MemoryError("a memory cannot reference itself")
-        if not record.created_at:\n            raise MemoryError("created_at is required for deterministic idempotency")\n        _parse_time(record.created_at, "created_at")
+        if not record.created_at:
+            raise MemoryError("created_at is required for deterministic idempotency")
+        _parse_time(record.created_at, "created_at")
         _parse_time(record.verified_at, "verified_at")
         _parse_time(record.expires_at, "expires_at")
 
