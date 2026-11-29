@@ -43,11 +43,12 @@ A norma é uma especificação, não uma capacidade já implementada. Sua aplica
 A norma v1.1 diferencia marco observado, etapa concluída e tarefa concluída. Uma atualização [ANDAMENTO] exige etapa concluída, critérios satisfeitos, evidências vinculadas e próxima ação explícita. Marco parcial não autoriza emissão. A conclusão global permanece exclusiva do Completion Gate.
 
 Pendências de implementação:
-- [ ] Estender o schema de mensagem com stage_id, stage_complete, acceptance_criteria, evidence_refs e next_action.
-- [ ] Alterar CommunicationGate para bloquear andamento sem etapa formalmente concluída e sem evidências vinculadas.
+- [x] Estender o schema experimental de mensagem com stage_id, stage_complete, acceptance_criteria, evidence_refs e next_action.
+- [x] Alterar CommunicationGate para bloquear andamento sem etapa formalmente concluída, critérios satisfeitos e evidências vinculadas.
 - [ ] Exigir descrição estruturada do que foi feito e do próximo passo.
 - [ ] Registrar no ledger mensagens rejeitadas e retorno automático à execução.
-- [ ] Criar testes negativos para marcos parciais, critérios incompletos, evidência ausente, próxima ação ausente e linguagem de conclusão implícita.
+- [x] Criar testes negativos para etapa incompleta, critérios não satisfeitos, evidência ausente e próxima ação ausente; manter os testes lexicais existentes.
+- [ ] Ampliar testes semânticos/adversariais para linguagem de conclusão implícita, negação, citação e paráfrases.
 - [ ] Validar falsos positivos/negativos do detector semântico; o filtro lexical atual não é prova suficiente.
 - [ ] Integrar o contrato ao emissor de mensagens e executar piloto antes de declarar enforcement.
 
