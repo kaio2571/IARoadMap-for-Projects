@@ -324,4 +324,4 @@ O contrato de mensagem deve ser representado em schema tipado, no mínimo com:
 
 O Communication Gate deve rejeitar [ANDAMENTO] sem etapa concluída, critérios satisfeitos, evidências e próxima ação. O Completion Gate deve continuar independente e validar os critérios globais. A máquina de estados e o ledger devem registrar tentativas rejeitadas e a retomada da execução, sem permitir que o modelo altere diretamente o estado terminal.
 
-**Estado:** contrato estruturado e gate estrito implementados no protótipo; testes negativos correspondentes aprovados na CI do PR #2. Permanecem pendentes a validação de autenticidade das referências no runtime, o registro de decisões do gate no ledger, a integração ao emissor e a avaliação semântica/adversarial. Isto ainda não é enforcement de produção.
+**Estado:** contrato estruturado e gate estrito implementados no protótipo; testes negativos, inclusive entradas malformadas, aprovados na CI do PR #2. Permanecem pendentes a validação de autenticidade das referências no runtime, o registro de decisões do gate no ledger, a integração ao emissor e a avaliação semântica/adversarial. Isto ainda não é enforcement de produção.
