@@ -142,8 +142,6 @@ class PolicyEngine:
             raise PolicyEngineError("bundle_id is required")
         if isinstance(revision, bool) or not isinstance(revision, int) or revision < 1:
             raise PolicyEngineError("revision must be a positive integer")
-        if manifest.get("source_commit") != commit:
-            raise PolicyEngineError("manifest source_commit does not match resolved commit")
         entries = manifest.get("policies")
         if not isinstance(entries, list):
             raise PolicyEngineError("policies must be an array")
