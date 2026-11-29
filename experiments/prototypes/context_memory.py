@@ -179,10 +179,24 @@ class SQLiteMemoryStore:
                 if existing[0] != digest:
                     raise MemoryError("memory_id already exists with different content")
                 return digest
+            for old_memory_id in record.supersedes:
+                exists = db.execute(
+                    "SELECT 1 FROM memories WHERE memory_id = ?", (old_memory_id,)
+                ).fetchone()
+                if not exists:
+                    raise MemoryError("superseded memory must exist before replacement")
             db.execute(
                 "INSERT INTO memories(memory_id, payload_json, payload_sha256) VALUES (?, ?, ?)",
                 (record.memory_id, payload, digest),
             )
+            for old_memory_id in record.supersedes:
+                event_id = f"supersede:{old_memory_id}:{record.memory_id}"
+                db.execute(
+                    """INSERT OR IGNORE INTO memory_events
+                       (event_id, memory_id, event_type, related_memory_id, occurred_at, details_json)
+                       VALUES (?, ?, 'SUPERSEDED', ?, ?, '{}')""",
+                    (event_id, old_memory_id, record.memory_id, _utc_now()),
+                )
         return digest
 
     def supersede(self, old_memory_id: str, new_memory_id: str) -> None:
