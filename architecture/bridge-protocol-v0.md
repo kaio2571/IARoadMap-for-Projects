@@ -192,8 +192,8 @@ Result:
 - bundle_id;
 - policy_revision monotônica;
 - source_repository_id;
-- source_ref;
-- source_commit imutável;
+- source_ref aprovada;
+- source_commit imutável resolvido pelo agente (metadado externo ao manifesto);
 - manifest_digest;
 - signer_id e signature_status;
 - policies[] com policy_id, path, scope, authority_level, required, sha256, status e supersedes.
