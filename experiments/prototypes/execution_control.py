@@ -55,9 +55,14 @@ class Message:
     kind: MessageClass
     title: str
     body: str
-    verified_milestone: bool = False
+    verified_milestone: bool = False  # Legacy hint; never sufficient to authorize progress.
     human_action_required: bool = False
     new_information: bool = False
+    stage_id: str | None = None
+    stage_complete: bool = False
+    acceptance_criteria: dict[str, bool] | None = None
+    evidence_refs: tuple[str, ...] = ()
+    next_action: str | None = None
 
 
 class ExecutionLedger:
@@ -153,11 +158,28 @@ class CommunicationGate:
         if message.kind == MessageClass.PROGRESS:
             if any(term in body for term in self.CONCLUSION_TERMS):
                 return GateResult(GateDecision.REJECT, "Mensagem de andamento contém linguagem de conclusão.")
-            if not message.verified_milestone:
-                return GateResult(GateDecision.SUPPRESS, "Não existe marco verificável.")
+            if not message.stage_id or not message.stage_id.strip():
+                return GateResult(GateDecision.SUPPRESS, "Etapa não identificada.")
+            if not message.stage_complete:
+                return GateResult(GateDecision.SUPPRESS, "A etapa ainda não foi declarada concluída.")
+            criteria = message.acceptance_criteria
+            if not isinstance(criteria, dict) or not criteria:
+                return GateResult(GateDecision.SUPPRESS, "Critérios de aceitação ausentes.")
+            if any(not isinstance(key, str) or not key.strip() or value is not True
+                   for key, value in criteria.items()):
+                return GateResult(GateDecision.SUPPRESS, "Há critérios de aceitação não satisfeitos.")
+            if not message.evidence_refs or any(
+                not isinstance(ref, str) or not ref.strip() for ref in message.evidence_refs
+            ):
+                return GateResult(GateDecision.SUPPRESS, "Evidências verificáveis não vinculadas.")
+            if not message.next_action or not message.next_action.strip():
+                return GateResult(GateDecision.SUPPRESS, "Próxima ação não especificada.")
             if not message.new_information:
                 return GateResult(GateDecision.SUPPRESS, "A mensagem não acrescenta informação útil.")
-            return GateResult(GateDecision.ALLOW, "Marco verificável e informação nova.")
+            return GateResult(
+                GateDecision.ALLOW,
+                "Etapa concluída, critérios satisfeitos, evidências vinculadas e próxima ação especificada.",
+            )
         if message.kind == MessageClass.HUMAN_INTERVENTION:
             if not message.human_action_required:
                 return GateResult(GateDecision.REJECT, "Intervenção humana sem dependência humana demonstrada.")
