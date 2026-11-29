@@ -40,6 +40,8 @@ class KnowledgeRepositoryValidationTests(unittest.TestCase):
         entry = {
             "id": "answer.example",
             "type": "answer",
+            "entry_version": "0.1.0",
+            "created_at": "2026-11-29T12:00:00Z",
             "title": "Resposta de exemplo",
             "description": "Entrada de teste.",
             "category": "general",
@@ -51,7 +53,6 @@ class KnowledgeRepositoryValidationTests(unittest.TestCase):
             "status": "approved",
             "language": "pt-BR",
             "sources": ["source.example"],
-            "verified_at": "2026-11-29",
             "limitations": []
         }
         catalog = {
