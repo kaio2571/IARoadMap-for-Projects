@@ -90,10 +90,17 @@ class PolicyEngine:
 
     @staticmethod
     def _validate_path(path: str) -> str:
-        if not isinstance(path, str) or not path or "\x00" in path:
+        if (
+            not isinstance(path, str) or not path or "\x00" in path
+            or "\\" in path or re.match(r"^[A-Za-z]:", path)
+        ):
             raise PolicyEngineError("invalid repository path")
         candidate = PurePosixPath(path)
-        if candidate.is_absolute() or any(part in ("", ".", "..") for part in candidate.parts):
+        if (
+            not candidate.parts or candidate.as_posix() == "."
+            or candidate.is_absolute()
+            or any(part in ("", ".", "..") for part in candidate.parts)
+        ):
             raise PolicyEngineError("policy path must be relative and traversal-free")
         return candidate.as_posix()
 
