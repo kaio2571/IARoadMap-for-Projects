@@ -7,7 +7,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-from jsonschema import Draft202012Validator, FormatChecker
+from jsonschema import Draft202012Validator, FormatChecker, SchemaError
+from referencing import Registry, Resource
 
 
 SCHEMA_DIR = Path("knowledge/schemas")
@@ -21,8 +22,15 @@ def _load_json(path: Path) -> Any:
         raise ValueError(f"{path}: cannot read valid UTF-8 JSON: {exc}") from exc
 
 
-def _validate_schema(instance: Any, schema: dict[str, Any], label: str) -> list[str]:
-    validator = Draft202012Validator(schema, format_checker=FormatChecker())
+def _validate_schema(
+    instance: Any,
+    schema: dict[str, Any],
+    label: str,
+    registry: Registry,
+) -> list[str]:
+    validator = Draft202012Validator(
+        schema, registry=registry, format_checker=FormatChecker()
+    )
     errors = sorted(validator.iter_errors(instance), key=lambda item: list(map(str, item.path)))
     return [
         f"{label} at /{'/'.join(map(str, error.absolute_path))}: {error.message}"
@@ -46,11 +54,18 @@ def validate_repository(root: Path) -> list[str]:
             schema = _load_json(path)
             Draft202012Validator.check_schema(schema)
             schemas[name] = schema
-        except (ValueError, Exception) as exc:
+        except (ValueError, SchemaError) as exc:
             errors.append(f"schema {name}: {exc}")
 
     if len(schemas) != 3:
         return errors
+
+    # Resolve local relative $refs from the checked-in schema set. Never fetch
+    # a schema from the network during validation.
+    registry = Registry().with_resources(
+        (schema["$id"], Resource.from_contents(schema))
+        for schema in schemas.values()
+    )
 
     try:
         catalog = _load_json(root / "knowledge/catalog.json")
@@ -59,8 +74,8 @@ def validate_repository(root: Path) -> list[str]:
         errors.append(str(exc))
         return errors
 
-    errors.extend(_validate_schema(catalog, schemas["catalog"], "catalog"))
-    errors.extend(_validate_schema(source_registry, schemas["source"], "source registry"))
+    errors.extend(_validate_schema(catalog, schemas["catalog"], "catalog", registry))
+    errors.extend(_validate_schema(source_registry, schemas["source"], "source registry", registry))
 
     entries = catalog.get("entries", []) if isinstance(catalog, dict) else []
     sources = source_registry.get("sources", []) if isinstance(source_registry, dict) else []
@@ -76,7 +91,7 @@ def validate_repository(root: Path) -> list[str]:
     seen_paths: set[str] = set()
     for index, entry in enumerate(entries):
         label = f"entry[{index}]"
-        errors.extend(_validate_schema(entry, schemas["entry"], label))
+        errors.extend(_validate_schema(entry, schemas["entry"], label, registry))
         if not isinstance(entry, dict):
             continue
 
