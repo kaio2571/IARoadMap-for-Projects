@@ -24,6 +24,7 @@ Responsabilidades:
 - mostrar conexão, repositório ativo, permissões e estado;
 - apresentar solicitações e resultados de ferramentas;
 - encaminhar mensagens tipadas ao agente local;
+- solicitar pacotes de contexto versionados e reportar o modo/resultado de entrega;
 - pedir aprovação quando a política exigir;
 - não armazenar segredos nem executar operações privilegiadas.
 
@@ -46,7 +47,7 @@ Cada adaptador deve declarar:
 - testes de contrato;
 - modo de falha e desativação segura.
 
-Se a plataforma mudar e o adaptador não conseguir identificar o estado com confiança, ele deve falhar fechado e não injetar texto.
+Se a plataforma mudar e o adaptador não conseguir identificar o estado com confiança, ele deve falhar fechado e não injetar texto. Content scripts podem ler/modificar o DOM, mas não compartilham as variáveis JavaScript da página; o DOM compartilhado continua sendo uma superfície mutável e não confiável. Native Messaging deve ser chamado pelo background/service worker, nunca diretamente pelo content script, que encaminha mensagens por runtime messaging.
 
 ### 3.3 Local Agent
 Processo local independente da extensão:
@@ -123,16 +124,20 @@ Contrato tipado versionado, independente do transporte:
 - test.propose
 - test.run
 - evidence.get
+- policy.manifest
+- policy.bundle
+- context.prepare
+- context.delivery_receipt
 
 O catálogo inicial implementará somente operações de leitura. Operações mutáveis serão adicionadas depois dos gates.
 
-Cada requisição inclui request_id, protocol_version, session_id, project_id, snapshot_id, capability e argumentos validados. Cada resposta inclui status, result, provenance, snapshot_id, warnings e error normalizado.
+Cada requisição inclui request_id, protocol_version, session_id, project_id, snapshot_id, capability e argumentos validados. Operações dependentes de política também incluem policy_bundle_id e policy_digest. Cada resposta inclui status, result, provenance, snapshot_id, policy_bundle_id/policy_digest quando aplicável, warnings e error normalizado.
 
 ### 3.6 Transport Adapters
 O domínio não depende de um transporte específico.
 
 Candidatos:
-- Native Messaging: canal oficial entre extensão e processo nativo; útil para bootstrap e controle.
+- Native Messaging: canal oficial entre extensão e processo nativo; útil para bootstrap e controle. A chamada parte do background/service worker; content scripts encaminham solicitações por mensagens internas da extensão.
 - WebSocket em loopback: eventos bidirecionais e notificações incrementais; custom transport interno, com autenticação de sessão.
 - MCP stdio / Streamable HTTP: exposição opcional do catálogo para clientes MCP compatíveis.
 - API oficial do fornecedor: quando disponível e autorizada.
