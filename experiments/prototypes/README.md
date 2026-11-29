@@ -185,7 +185,7 @@ A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 tes
 - This is an isolated prototype, not yet integrated into the browser bridge or Policy Engine.
 
 
-CI da suíte de protótipos após a inclusão do Context Memory Engine: **132 testes aprovados** no commit `a252f65e27b6744d09890be73b4ed7eb6c21f56d` ([execução 46257121605](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257121605)). A validação cobre o protótipo em Python 3.12 no runner Ubuntu do GitHub Actions; não equivale a teste de integração no browser nem a validação de produção.
+A suíte ampliada executou **138 testes aprovados** e o benchmark smoke rodou com sucesso no GitHub Actions ([execução 46259013307](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259013307)), usando o HEAD de código `d054cfe895753b994188bd2ec60b97b6a8258ad1`. A validação cobre Python 3.12 no runner Ubuntu; não equivale a integração no browser nem a validação de produção.
 
 
 ## Memory retrieval benchmark
@@ -199,3 +199,22 @@ CI da suíte de protótipos após a inclusão do Context Memory Engine: **132 te
 - The benchmark does not download models, call APIs, or claim a mock embedding is semantic intelligence. The test-only fixture embedder validates the adapter contract, not semantic quality.
 - The no-memory baseline intentionally retrieves zero records; its zero retrieval scores are a reference point, not an estimate of a model's answer quality.
 - This is a controlled smoke benchmark, not a representative user workload. Before architecture decisions, expand the query set using independently labeled real tasks, freeze a train/evaluation split, and compare multiple embedding models with identical corpus, top-k, scope filters, and token budgets.
+
+
+### Baseline medido no corpus sintético (K=3)
+
+| Métrica | Sem memória | Recuperação lexical |
+|---|---:|---:|
+| Precision@3 | 0.0000 | 0.3333 |
+| Precision@returned | 0.0000 | 0.8889 |
+| Recall@3 | 0.0000 | 0.9444 |
+| Query coverage | 0.0000 | 1.0000 |
+| MRR | 0.0000 | 1.0000 |
+| Contaminação entre escopos | 0.0000 | 0.0000 |
+| Recuperação obsoleta/expirada | 0.0000 | 0.0000 |
+| Memórias por consulta | 0.0000 | 1.2222 |
+| Tokens aproximados por consulta | 0.00 | 11.22 |
+
+**Interpretação:** o primeiro resultado relevante aparece em posição 1 em todas as consultas (MRR=1), com recall alto e nenhuma violação de escopo/validade no fixture. Precision@3 é baixa em parte porque o retriever retorna menos de três registros por consulta; Precision@returned (0.8889) mede a proporção dos itens efetivamente retornados. O corpus tem apenas nove consultas sintéticas, então estes números não justificam uma decisão de produção.
+
+A recuperação lexical agora ignora stopwords comuns em português e inglês e retorna vazio quando a consulta contém somente stopwords, evitando matches artificiais por palavras como `and`.
