@@ -105,6 +105,18 @@ class SQLiteMemoryStore:
                 );
                 CREATE INDEX IF NOT EXISTS idx_memory_events_memory
                     ON memory_events(memory_id, event_type);
+                CREATE TRIGGER IF NOT EXISTS memories_no_update
+                    BEFORE UPDATE ON memories
+                    BEGIN SELECT RAISE(ABORT, 'memory records are append-only'); END;
+                CREATE TRIGGER IF NOT EXISTS memories_no_delete
+                    BEFORE DELETE ON memories
+                    BEGIN SELECT RAISE(ABORT, 'memory records are append-only'); END;
+                CREATE TRIGGER IF NOT EXISTS memory_events_no_update
+                    BEFORE UPDATE ON memory_events
+                    BEGIN SELECT RAISE(ABORT, 'memory events are append-only'); END;
+                CREATE TRIGGER IF NOT EXISTS memory_events_no_delete
+                    BEFORE DELETE ON memory_events
+                    BEGIN SELECT RAISE(ABORT, 'memory events are append-only'); END;
             """)
         try:
             self.path.chmod(0o600)
