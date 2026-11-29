@@ -152,16 +152,19 @@ class SQLiteMemoryStore:
 
     @staticmethod
     def _decode(payload: str) -> MemoryRecord:
-        data = json.loads(payload)
-        return MemoryRecord(
-            memory_id=data["memory_id"], scope=data["scope"], kind=data["kind"],
-            claim=data["claim"], source_ref=data["source_ref"],
-            source_revision=data["source_revision"], status=data["status"],
-            confidence=data["confidence"], evidence_refs=tuple(data["evidence_refs"]),
-            created_at=data["created_at"], verified_at=data["verified_at"],
-            expires_at=data["expires_at"], supersedes=tuple(data["supersedes"]),
-            contradicts=tuple(data["contradicts"]),
-        )
+        try:
+            data = json.loads(payload)
+            return MemoryRecord(
+                memory_id=data["memory_id"], scope=data["scope"], kind=data["kind"],
+                claim=data["claim"], source_ref=data["source_ref"],
+                source_revision=data["source_revision"], status=data["status"],
+                confidence=data["confidence"], evidence_refs=tuple(data["evidence_refs"]),
+                created_at=data["created_at"], verified_at=data["verified_at"],
+                expires_at=data["expires_at"], supersedes=tuple(data["supersedes"]),
+                contradicts=tuple(data["contradicts"]),
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise MemoryError("memory record payload is malformed") from exc
 
     def append(self, record: MemoryRecord) -> str:
         self._validate(record)
@@ -235,10 +238,10 @@ class SQLiteMemoryStore:
                 FROM memories m LEFT JOIN memory_events e ON e.memory_id=m.memory_id
                 GROUP BY m.memory_id
             """).fetchall()
-            conflict_rows = db.execute(
-                "SELECT payload_json FROM memories"
-            ).fetchall()
-        all_records = [self._decode(row[0]) for row in conflict_rows]
+        for payload, expected_digest, _, _ in rows:
+            if hashlib.sha256(payload.encode("utf-8")).hexdigest() != expected_digest:
+                raise MemoryError("memory record checksum mismatch")
+        all_records = [self._decode(row[0]) for row in rows]
         disputes: dict[str, set[str]] = {}
         for item in all_records:
             for target in item.contradicts:
