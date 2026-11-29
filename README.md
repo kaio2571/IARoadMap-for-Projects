@@ -208,3 +208,10 @@ Foi criado um protótipo independente para testar o ciclo mínimo de memória ex
 - O protótipo não usa embeddings, não escreve memórias automaticamente e ainda não está integrado à extensão ou ao agente local. Checksum SQLite detecta corrupção acidental, não adulteração por processo privilegiado.
 
 A implementação é experimental; a CI da PR #2 executou 132 testes com sucesso no HEAD `276a5c402abb48489a059baec235c93b7a731995` ([execução 46257176632](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257176632)).
+
+
+### Benchmark de recuperação contextual — 2026-11-29
+
+Foi adicionado [benchmark reproduzível](experiments/prototypes/benchmark_memory_retrieval.py) com baseline sem memória, recuperação lexical e interface opcional para embeddings reais. No corpus sintético de nove consultas, a recuperação lexical mediu Recall@3 de 0,9444, MRR de 1,0, Precision@returned de 0,8889, zero contaminação de escopo e zero recuperação obsoleta. A suíte de CI executou 138 testes e o benchmark smoke com sucesso ([execução 46259013307](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46259013307)).
+
+Os resultados são preliminares: corpus sintético, sem avaliação de respostas do modelo e sem adaptador semântico real. Embeddings continuam opcionais até comparação controlada demonstrar benefício mensurável.
