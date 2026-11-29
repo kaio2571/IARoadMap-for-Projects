@@ -191,12 +191,15 @@ A suíte ampliada executou **138 testes aprovados** e o benchmark smoke rodou co
 ## Memory retrieval benchmark
 
 - `benchmark_memory_retrieval.py` compares a no-memory baseline with the SQLite lexical retriever and, optionally, a caller-supplied embedding adapter.
-- The fixed synthetic fixture contains multiple project scopes, relevant and distractor memories, plus stale and expired records. It has nine fixed queries and reports Precision@3, Recall@3, MRR, scope contamination, stale retrieval rate, mean retrieved records, and approximate context-token cost.
+- The fixed synthetic fixture contains multiple project scopes, relevant and distractor memories, plus stale and expired records. It has nine fixed queries and reports Precision@3, Precision@returned, Recall@3, query coverage, MRR, scope contamination, stale retrieval rate, mean retrieved records, and approximate context-token cost.
 - Run the deterministic baseline and lexical evaluation with:
   `python benchmark_memory_retrieval.py`
 - An actual semantic model is **not bundled**. To evaluate one, provide a local adapter exposing `embed(text) -> sequence[float]` and run:
   `python benchmark_memory_retrieval.py --semantic-adapter /absolute/path/adapter.py:embed`
-- The benchmark does not download models, call APIs, or claim a mock embedding is semantic intelligence. The test-only fixture embedder validates the adapter contract, not semantic quality.
+- `ollama_embedding_adapter.py` is an optional local adapter for Ollama's `POST /api/embed`. Example:
+  `OLLAMA_EMBED_MODEL=<installed-model> python benchmark_memory_retrieval.py --semantic-adapter ./ollama_embedding_adapter.py:embed`
+- The Ollama adapter defaults to `127.0.0.1:11434`, accepts only loopback hosts, disables input truncation, validates returned vectors, and caches repeated texts in-process. It sends no text to remote hosts.
+- CI runs the no-memory/lexical benchmark. Ollama integration tests mock HTTP responses; **no real local embedding model has been run by CI**. The test-only fixture embedder validates the adapter contract, not semantic quality.
 - The no-memory baseline intentionally retrieves zero records; its zero retrieval scores are a reference point, not an estimate of a model's answer quality.
 - This is a controlled smoke benchmark, not a representative user workload. Before architecture decisions, expand the query set using independently labeled real tasks, freeze a train/evaluation split, and compare multiple embedding models with identical corpus, top-k, scope filters, and token budgets.
 
