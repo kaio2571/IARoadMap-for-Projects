@@ -83,7 +83,7 @@ Não integrar ainda ao executor real. A suíte do repositório executou 114 test
 - PromptAssembler: inclui regras obrigatórias primeiro, seleciona políticas opcionais por escopo, calcula orçamento por estimador fornecido pelo adaptador e falha fechado se o contexto obrigatório exceder o orçamento ou se o modo de entrega for UNSUPPORTED.
 - O cache last-known-good pode ser usado apenas diante de RepositoryUnavailable transitório; falhas de assinatura/integridade nunca fazem fallback silencioso.
 
-Limitações: o teste usa FakeRepository; o adaptador Git real, verificação de assinatura contra trust store persistente, armazenamento durável da revisão anti-rollback, cache offline após reinício e integração com extensão ainda não existem. O token estimator é fornecido pelo adaptador e precisa ser validado por plataforma/modelo. O protótipo não injeta prompts em interfaces web.
+Limitações: o teste usa FakeRepository; o adaptador Git real e a verificação de assinatura contra trust store local ainda não existem. SQLite persiste bundle/revisão e fornece checksum contra corrupção acidental, mas não protege contra processo local privilegiado que altere banco e checksum. Permissões, diretório de dados e chave de confiança exigem hardening no agente real. O token estimator é fornecido pelo adaptador e precisa ser validado por plataforma/modelo. O protótipo não injeta prompts em interfaces web.
 
 ## Evidence Authority prototype
 
