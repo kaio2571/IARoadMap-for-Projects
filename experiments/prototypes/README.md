@@ -77,6 +77,14 @@ O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e
 Não integrar ainda ao executor real. A suíte do repositório executou 96 testes com sucesso na CI do PR #2: [execução 46217223720](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46217223720), commit de teste `09f1eae71aa2a35f6690299618417bdda84aae4e`. A cobertura atual inclui integridade do ledger, recibos assinados, snapshot binding, validação estrita do contrato de andamento, auditoria de decisões e fail-closed. Permanecem pendentes crash injection durante commit, recuperação automática de estado após reinício, testes semânticos/adversariais e integração ao executor real.
 
 
+## Persistent Policy Engine prototype
+
+- policy_engine.py: lê um manifesto de um commit imutável por meio de um adaptador RepositoryReader, exige signatário presente na trust store, valida revisão monotônica e confere SHA-256 de cada política ativa.
+- PromptAssembler: inclui regras obrigatórias primeiro, seleciona políticas opcionais por escopo, calcula orçamento por estimador fornecido pelo adaptador e falha fechado se o contexto obrigatório exceder o orçamento ou se o modo de entrega for UNSUPPORTED.
+- O cache last-known-good pode ser usado apenas diante de RepositoryUnavailable transitório; falhas de assinatura/integridade nunca fazem fallback silencioso.
+
+Limitações: o teste usa FakeRepository; o adaptador Git real, verificação de assinatura contra trust store persistente, armazenamento durável da revisão anti-rollback, cache offline após reinício e integração com extensão ainda não existem. O token estimator é fornecido pelo adaptador e precisa ser validado por plataforma/modelo. O protótipo não injeta prompts em interfaces web.
+
 ## Evidence Authority prototype
 
 - `evidence_authority.py` — emissão/verificação de recibos HMAC-SHA256 vinculados a snapshot para artefatos e observações de execução de testes.
