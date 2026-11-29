@@ -38,6 +38,8 @@ Responsável por:
 
 O loader não executa conteúdo recebido. A revisão e os hashes devem ser registrados no pacote final.
 
+A leitura remota deve ocorrer em contexto privilegiado da extensão (service worker/background ou página da extensão), não no content script injetado na página da IA. Em Chromium, fetch cross-origin do service worker exige host permission para o domínio remoto; no Firefox, host permissions também controlam fetches cross-origin da extensão. Solicitar host permissions opcionais quando possível e ativá-las somente quando o usuário habilitar sincronização. O content script fica restrito à interação com o DOM visível da plataforma.
+
 ### 2.3 Knowledge Selector
 
 Pipeline inicial:
@@ -240,6 +242,8 @@ Se uma entrada obrigatória não puder ser carregada ou validada, a composição
 ## 6. Atualização e cache
 
 - O MVP consulta o repositório público em uma revisão imutável. A revisão Git (commit SHA) é metadado externo do snapshot de download, obtido da resposta/URL de conteúdo fixada; não é armazenada dentro do próprio catálogo, pois isso criaria uma referência circular ao hash do commit que contém o catálogo.
+
+A estratégia de distribuição ainda precisa de um spike comparativo. Candidatos: arquivos estáticos em `raw.githubusercontent.com` fixados por commit; GitHub REST Contents API; ou bundle estático publicado via GitHub Pages. A API REST pública sem autenticação tem limite primário de 60 requisições por hora por IP, então não fazer uma requisição por entrada a cada abertura. Preferir bundle/catalogo consolidado, cache local e backoff em 403/429. GitHub Pages é público; nunca publicar dados privados ou segredos. Não assumir que uma resposta 304 reduz limite em acesso anônimo: a documentação do GitHub vincula essa isenção a solicitações condicionais devidamente autenticadas.
 - Branches mutáveis não devem ser a única identidade do pacote publicado.
 - Atualizações são verificadas e validadas antes de substituir o snapshot local.
 - O snapshot anterior íntegro é mantido como last-known-good.
@@ -255,6 +259,8 @@ Tecnologia candidata: WXT + TypeScript + WebExtensions API.
 Princípios:
 - permissões mínimas;
 - preferir `activeTab` e injeção após ação do usuário;
+- fetch remoto somente no contexto da extensão com host permission estrita; nunca delegar fetch cross-origin ao content script;
+- evitar token pessoal GitHub embutido na extensão;
 - não solicitar acesso ao histórico;
 - não observar ou registrar conversas por padrão;
 - não coletar texto da conversa para montar contexto sem ação explícita;
@@ -346,7 +352,16 @@ O MVP só pode ser declarado utilizável quando catálogo, schema, selector, pro
 
 A segunda plataforma deve validar a independência dos adaptadores, não apenas repetir o primeiro teste com outro rótulo.
 
-## 14. Decisões pendentes
+## 14. Fontes técnicas iniciais
+
+- Chrome — segurança e cross-origin fetch: https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure
+- Chrome — declaração de permissões: https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions
+- MDN — host_permissions: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions
+- GitHub — limites REST: https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api
+- GitHub — boas práticas e requisições condicionais: https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api
+- GitHub Pages — configuração da origem de publicação: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
+
+## 15. Decisões pendentes
 
 - Qual plataforma será o primeiro alvo real.
 - Se o catálogo será publicado via GitHub Pages, raw content fixado por commit ou endpoint estático.
