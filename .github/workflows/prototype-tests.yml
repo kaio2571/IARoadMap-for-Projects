@@ -27,3 +27,6 @@ jobs:
       - name: Run unit tests
         working-directory: experiments/prototypes
         run: python -m unittest -v
+      - name: Run memory retrieval benchmark smoke test
+        working-directory: experiments/prototypes
+        run: python benchmark_memory_retrieval.py
