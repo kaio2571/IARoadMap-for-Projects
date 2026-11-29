@@ -186,3 +186,16 @@ A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 tes
 
 
 CI da suíte de protótipos após a inclusão do Context Memory Engine: **132 testes aprovados** no commit `a252f65e27b6744d09890be73b4ed7eb6c21f56d` ([execução 46257121605](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257121605)). A validação cobre o protótipo em Python 3.12 no runner Ubuntu do GitHub Actions; não equivale a teste de integração no browser nem a validação de produção.
+
+
+## Memory retrieval benchmark
+
+- `benchmark_memory_retrieval.py` compares a no-memory baseline with the SQLite lexical retriever and, optionally, a caller-supplied embedding adapter.
+- The fixed synthetic fixture contains multiple project scopes, relevant and distractor memories, plus stale and expired records. It has nine fixed queries and reports Precision@3, Recall@3, MRR, scope contamination, stale retrieval rate, mean retrieved records, and approximate context-token cost.
+- Run the deterministic baseline and lexical evaluation with:
+  `python benchmark_memory_retrieval.py`
+- An actual semantic model is **not bundled**. To evaluate one, provide a local adapter exposing `embed(text) -> sequence[float]` and run:
+  `python benchmark_memory_retrieval.py --semantic-adapter /absolute/path/adapter.py:embed`
+- The benchmark does not download models, call APIs, or claim a mock embedding is semantic intelligence. The test-only fixture embedder validates the adapter contract, not semantic quality.
+- The no-memory baseline intentionally retrieves zero records; its zero retrieval scores are a reference point, not an estimate of a model's answer quality.
+- This is a controlled smoke benchmark, not a representative user workload. Before architecture decisions, expand the query set using independently labeled real tasks, freeze a train/evaluation split, and compare multiple embedding models with identical corpus, top-k, scope filters, and token budgets.
