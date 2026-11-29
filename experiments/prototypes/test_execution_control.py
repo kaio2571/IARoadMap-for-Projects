@@ -72,7 +72,17 @@ class LedgerTests(unittest.TestCase):
 
 class CommunicationGateTests(unittest.TestCase):
     def setUp(self):
-        self.gate = CommunicationGate()
+        self.snapshot = "snapshot-sha256:progress-test"
+        self.authority = EvidenceAuthority(b"p" * 32)
+        now = time.time_ns()
+        self.progress_receipt = self.authority.issue_test_receipt(
+            TestObservation(
+                ("/usr/bin/python3", "-m", "unittest"), 0,
+                b"progress evidence", b"", now, now + 1, "test-runner",
+            ),
+            self.snapshot,
+        )
+        self.gate = CommunicationGate(evidence_authority=self.authority)
 
     def test_suppresses_redundant_execution_ack(self):
         msg = Message(MessageClass.USER_EXECUTION, "[EXECUÇÃO DO USUÁRIO]", "Vou começar.")
@@ -92,10 +102,61 @@ class CommunicationGateTests(unittest.TestCase):
             stage_id="contract-review",
             stage_complete=True,
             acceptance_criteria={"all_sections_reviewed": True, "invariants_preserved": True},
-            evidence_refs=("commit:abc123", "test:contract-review"),
+            evidence_refs=(self.progress_receipt.evidence_id,),
             next_action="Integrar o contrato ao CommunicationGate.",
         )
-        self.assertEqual(self.gate.evaluate(msg, next_action_available=True).decision, GateDecision.ALLOW)
+        self.assertEqual(
+            self.gate.evaluate(
+                msg, next_action_available=True,
+                evidence_receipts=[self.progress_receipt],
+                expected_snapshot_id=self.snapshot,
+            ).decision,
+            GateDecision.ALLOW,
+        )
+
+    def test_progress_rejects_missing_signed_receipt(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada; próxima ação definida.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True},
+            evidence_refs=("missing-receipt",), next_action="Executar testes.",
+        )
+        result = self.gate.evaluate(
+            msg, next_action_available=True, evidence_receipts=[],
+            expected_snapshot_id=self.snapshot,
+        )
+        self.assertEqual(result.decision, GateDecision.SUPPRESS)
+        self.assertIn("missing evidence", result.reason)
+
+    def test_progress_rejects_snapshot_mismatch(self):
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada; próxima ação definida.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True},
+            evidence_refs=(self.progress_receipt.evidence_id,), next_action="Executar testes.",
+        )
+        result = self.gate.evaluate(
+            msg, next_action_available=True,
+            evidence_receipts=[self.progress_receipt],
+            expected_snapshot_id="different-snapshot",
+        )
+        self.assertEqual(result.decision, GateDecision.SUPPRESS)
+        self.assertIn("snapshot mismatch", result.reason)
+
+    def test_progress_requires_evidence_authority(self):
+        gate = CommunicationGate()
+        msg = Message(
+            MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa revisada; próxima ação definida.",
+            new_information=True, stage_id="review", stage_complete=True,
+            acceptance_criteria={"reviewed": True},
+            evidence_refs=(self.progress_receipt.evidence_id,), next_action="Executar testes.",
+        )
+        result = gate.evaluate(
+            msg, next_action_available=True,
+            evidence_receipts=[self.progress_receipt],
+            expected_snapshot_id=self.snapshot,
+        )
+        self.assertEqual(result.decision, GateDecision.SUPPRESS)
 
     def test_legacy_milestone_flag_is_not_sufficient(self):
         msg = Message(
@@ -186,14 +247,19 @@ class CommunicationGateTests(unittest.TestCase):
     def test_records_gate_decisions_in_append_only_ledger(self):
         with tempfile.TemporaryDirectory() as d:
             ledger = ExecutionLedger(Path(d) / "ledger.sqlite")
-            gate = CommunicationGate(ledger=ledger)
+            gate = CommunicationGate(ledger=ledger, evidence_authority=self.authority)
             msg = Message(
                 MessageClass.PROGRESS, "[ANDAMENTO]", "Etapa validada; próxima ação definida.",
                 new_information=True, stage_id="review", stage_complete=True,
-                acceptance_criteria={"reviewed": True}, evidence_refs=("test:1",),
+                acceptance_criteria={"reviewed": True},
+                evidence_refs=(self.progress_receipt.evidence_id,),
                 next_action="Executar integração.",
             )
-            result = gate.evaluate(msg, next_action_available=True)
+            result = gate.evaluate(
+                msg, next_action_available=True,
+                evidence_receipts=[self.progress_receipt],
+                expected_snapshot_id=self.snapshot,
+            )
             self.assertEqual(result.decision, GateDecision.ALLOW)
             events = ledger.events()
             self.assertEqual(len(events), 1)
