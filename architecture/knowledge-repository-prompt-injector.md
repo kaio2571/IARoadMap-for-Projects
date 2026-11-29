@@ -146,7 +146,6 @@ O conteúdo de cada entrada pode ficar em arquivo Markdown separado. O catálogo
 {
   "schema_version": "1.0",
   "catalog_version": "0.1.0",
-  "revision": "git-commit-sha",
   "published_at": "2026-11-29T00:00:00Z",
   "entries": [
     {
@@ -191,7 +190,8 @@ Uma entrada aprovada não se torna automaticamente verdadeira: sua proveniência
 
 O pacote final deve conter:
 - versão do schema;
-- versão/revisão do catálogo;
+- versão do catálogo;
+- revisão Git imutável do snapshot, fornecida pelo loader e não pelo próprio arquivo catalog.json;
 - IDs e hashes das entradas;
 - perfil de composição;
 - idioma;
@@ -239,7 +239,7 @@ Se uma entrada obrigatória não puder ser carregada ou validada, a composição
 
 ## 6. Atualização e cache
 
-- O MVP consulta o repositório público em uma revisão imutável.
+- O MVP consulta o repositório público em uma revisão imutável. A revisão Git (commit SHA) é metadado externo do snapshot de download, obtido da resposta/URL de conteúdo fixada; não é armazenada dentro do próprio catálogo, pois isso criaria uma referência circular ao hash do commit que contém o catálogo.
 - Branches mutáveis não devem ser a única identidade do pacote publicado.
 - Atualizações são verificadas e validadas antes de substituir o snapshot local.
 - O snapshot anterior íntegro é mantido como last-known-good.
