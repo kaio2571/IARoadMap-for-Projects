@@ -131,7 +131,7 @@ class SQLiteMemoryStore:
             raise MemoryError("memory references must be non-empty strings")
         if record.memory_id in record.supersedes or record.memory_id in record.contradicts:
             raise MemoryError("a memory cannot reference itself")
-        _parse_time(record.created_at, "created_at")
+        if not record.created_at:\n            raise MemoryError("created_at is required for deterministic idempotency")\n        _parse_time(record.created_at, "created_at")
         _parse_time(record.verified_at, "verified_at")
         _parse_time(record.expires_at, "expires_at")
 
@@ -142,7 +142,7 @@ class SQLiteMemoryStore:
             "claim": record.claim, "source_ref": record.source_ref,
             "source_revision": record.source_revision, "status": record.status,
             "confidence": float(record.confidence), "evidence_refs": list(record.evidence_refs),
-            "created_at": record.created_at or _utc_now(), "verified_at": record.verified_at,
+            "created_at": record.created_at, "verified_at": record.verified_at,
             "expires_at": record.expires_at, "supersedes": list(record.supersedes),
             "contradicts": list(record.contradicts),
         }
