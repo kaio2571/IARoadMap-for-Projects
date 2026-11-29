@@ -1,189 +1,118 @@
-# IA Roadmap for Projects
+# IARoadMap-for-Projects
 
-> Pesquisa e desenvolvimento de uma arquitetura confiável para sistemas de engenharia de software assistida por modelos.
+> Knowledge Repository & Universal Prompt Injector — uma fonte central de conhecimento padronizado, com composição de contexto e entrega por extensões de navegador.
 
-**Status:** pesquisa exploratória consolidada; arquitetura inicial proposta; primeiro protótipo determinístico implementado e testado localmente.  
+**Status:** nova direção arquitetural registrada; fase de consolidação documental.  
 **Idioma principal:** português.  
-**Repositório:** público.  
-**Licença:** ainda não definida — não presumir permissões de reutilização de código de terceiros.
+**Distribuição inicial:** repositório público GitHub.  
+**Licença:** ainda não definida; não presumir permissões de reutilização de código de terceiros.
 
 ## Objetivo
 
-Investigar, especificar e validar mecanismos que permitam a um sistema baseado em modelos compreender, criar, modificar, testar e manter programas de forma consistente ao longo de tarefas e sessões prolongadas.
+Manter respostas, informações, instruções, prompts e procedimentos padronizados em um repositório versionado e rastreável. Uma extensão de navegador permitirá pesquisar esse conhecimento, selecionar entradas, montar um contexto reproduzível e inseri-lo nas interfaces web de IAs suportadas.
 
-O foco não é prometer geração perfeita. O foco é maximizar confiabilidade observável por meio de contexto seletivo, memória verificável, planejamento, execução controlada, testes independentes e critérios explícitos de conclusão.
+O conhecimento é centralizado; a entrega é adaptável; o modelo permanece substituível.
+
+O projeto não cria nem treina modelos, não controla pesos ou estados internos dos provedores e não transforma texto inserido no composer em instrução de sistema.
+
+## Arquitetura principal
+
+1. **Knowledge Repository** — catálogo, categorias, entradas, fontes e versões.
+2. **Knowledge Selector** — busca lexical, filtros e seleção explícita.
+3. **Prompt Engine** — composição determinística, orçamento, proveniência e preview.
+4. **Browser Prompt Injector** — extensão que insere ou copia o contexto em plataformas suportadas.
+5. **Platform Adapters** — adaptadores independentes, testados por plataforma e navegador.
+
+## Documentos canônicos
+
+- [ADR-0005 — Knowledge Repository & Universal Prompt Injector](decisions/ADR-0005-knowledge-repository-prompt-injector.md) — decisão de escopo e princípios obrigatórios.
+- [Arquitetura do Knowledge Repository & Prompt Injector](architecture/knowledge-repository-prompt-injector.md) — componentes, contratos, pacote de contexto, segurança e testes.
+- [Roadmap do produto](roadmap/knowledge-repository-prompt-injector.md) — fases, gates e critérios de aceitação.
 
 ## Princípios
 
-1. **Progresso verificável:** uma etapa só é considerada avanço quando produz evidência, artefato validado ou redução mensurável de incerteza.
-2. **Contexto seletivo:** recuperar o menor conjunto suficiente de informações relevantes, não despejar o repositório inteiro no contexto.
-3. **Memória com proveniência:** registrar fonte, data, estado, confiança e validade; memória não é autoridade de execução.
-4. **Controle determinístico:** regras críticas devem ser aplicadas por código, hooks, políticas e gates, não apenas por instruções em linguagem natural.
-5. **Prevenção de estagnação:** detectar repetição sem progresso e exigir mudança de estratégia.
-6. **Continuidade real:** preservar comportamento já aceito e revalidá-lo após mudanças.
-7. **Verificação independente:** não aceitar a autodeclaração do executor como prova de conclusão.
-8. **Entrega consolidada:** produzir uma entrega completa, com escopo, arquivos, testes, limitações e evidências.
-9. **Segurança e reversibilidade:** isolar execução, limitar permissões e preservar checkpoints.
-10. **Adaptação baseada em experimentos:** nenhuma técnica será adotada como universal sem avaliação comparativa.
+1. O repositório é a fonte canônica; cache não substitui a origem.
+2. Conhecimento, metadados, conteúdo de conversa e políticas de segurança são classes distintas.
+3. Conteúdo recuperado é dado, nunca código executável ou autoridade de permissão.
+4. Mesmo conjunto de entradas e configuração deve produzir o mesmo pacote.
+5. Toda composição identifica versão, origem e hashes das entradas.
+6. O usuário revisa e aprova a inserção; o MVP não envia mensagens automaticamente.
+7. Texto inserido no composer é conteúdo de usuário, não instrução system/developer.
+8. Cada adaptador falha isoladamente e oferece fallback manual.
+9. Nenhuma compatibilidade é anunciada sem teste real por plataforma, navegador e versão.
+10. Embeddings, modelos locais, MCP e agentes locais não são requisitos do MVP.
 
-## Estrutura
+## Escopo do MVP
 
-- `research/repositories.md` — repositórios e mecanismos a investigar.
-- `research/discussions.md` — evidências e hipóteses extraídas de discussões comunitárias.
-- `research/benchmarks.md` — benchmarks e metodologia de avaliação.
-- `architecture/initial-architecture.md` — arquitetura inicial proposta.
-- `decisions/ADR-0001-research-direction.md` — decisão inicial e premissas.
+- Catálogo JSON validado por schema.
+- Entradas Markdown com metadados e fontes.
+- Revisão imutável e hashes SHA-256.
+- Cache local e atualização controlada.
+- Busca lexical determinística.
+- Filtros por categoria, tipo e finalidade.
+- Seleção manual e preview.
+- Prompt Engine reproduzível, com orçamento e sem truncamento silencioso.
+- Extensão WXT + TypeScript.
+- Um adaptador real inicial e um segundo para validar a independência arquitetural.
+- Cópia manual e inserção revisável.
+- Testes unitários, contratos e navegador.
 
-## Estado atual
+## Modos de entrega
 
-A pesquisa inicial identificou quatro famílias de mecanismos complementares:
+- `USER_PREAMBLE`: inserir no campo de mensagem do usuário.
+- `MANUAL`: apresentar/copiar para inserção manual.
+- `UNSUPPORTED`: nenhuma integração confiável disponível.
 
-- **Harness e execução:** OpenHands, SWE-agent.
-- **Compreensão e edição de repositórios:** Aider.
-- **Especificação e decomposição:** GitHub Spec Kit.
-- **Estado, memória e continuidade:** Pi coding agent, OpenHands event model e pesquisas de long-horizon software engineering.
+Não prometer canal de sistema sem API oficial que realmente o ofereça.
 
-Também foram identificadas pesquisas recentes que demonstram que benchmarks de issue isolada não são suficientes para medir manutenção contínua, e que manter o histórico de conversa não resolve por si só a degradação ao trabalhar sobre alterações anteriores do próprio agente.
+## Fora do MVP
 
-## Limites e rigor
+- Treinamento ou execução de modelos locais.
+- Ollama, CUDA, ROCm ou GPU.
+- Embeddings e banco vetorial.
+- Agente local com acesso ao filesystem.
+- MCP obrigatório.
+- Sandbox, shell e execução de comandos.
+- Captura automática de conversas.
+- Envio automático de mensagens.
+- APIs privadas ou mecanismos internos dos provedores.
 
-- Resultados do Reddit são evidência qualitativa, não prova experimental.
-- Estrelas do GitHub não equivalem a qualidade arquitetural.
-- Licenças, versões, atividade, dependências e segurança devem ser auditadas antes de reutilização.
-- Números de benchmarks só serão comparados quando tarefas, modelos, orçamento e protocolos forem compatíveis.
-- Não declarar "qualquer programa perfeitamente"; medir taxa de sucesso, regressões, custo, recuperação e conformidade.
+## Segurança e confiabilidade
 
-## Próxima etapa técnica
+- Permissões mínimas de navegador; preferir acesso temporário à aba ativa.
+- Nenhum acesso geral ao histórico.
+- Nenhuma coleta de conversas por padrão.
+- Nenhuma execução de código vindo do catálogo.
+- Validação de schema, revisão e hashes.
+- Conteúdo renderizado como texto seguro.
+- Falha fechada quando a plataforma ou o composer não forem reconhecidos.
+- Nenhuma alegação de sucesso sem verificação da inserção.
 
-Concluir a auditoria de código dos projetos prioritários, registrar versões/commits e licenças, depois definir um benchmark próprio com tarefas reproduzíveis e testes de regressão. A implementação começa somente após os contratos arquiteturais e critérios de aceitação estarem definidos.
+## Histórico técnico preservado
 
-## Referências de partida
+A pesquisa anterior sobre agentes de engenharia, Browser–Repository Bridge, memória, Policy Engine, execução controlada, sandbox e recuperação permanece no repositório como material histórico e experimental.
 
-- [OpenHands Software Agent SDK](https://github.com/OpenHands/software-agent-sdk)
-- [Aider](https://github.com/Aider-AI/aider)
-- [SWE-agent](https://github.com/SWE-agent/SWE-agent)
-- [GitHub Spec Kit](https://github.com/github/spec-kit)
-- [Pi coding agent — sessões em árvore](https://github.com/botiverse/pi-coding-agent/blob/main/docs/sessions.md)
-- [Harness Engineering: análise de onze sistemas](https://arxiv.org/abs/2609.00006)
-- [Long-Horizon Software Engineering Agents survey](https://longhorizonswe.github.io/)
-- [RoadmapBench](https://arxiv.org/abs/2605.15846)
-- [ABC-Bench](https://github.com/OpenMOSS/ABC-Bench)
-- [CompactionBench / APEC](https://www.microsoft.com/en-us/research/wp-content/uploads/2026/10/CompactionBench_preprint.pdf)
-- [Survey de agentes de programação, 2026](https://link.springer.com/article/10.1007/s41019-026-00371-9)
+Esses artefatos não são requisitos do novo MVP. Não serão apagados automaticamente. Cada componente será classificado e só será reaproveitado se houver benefício demonstrável, testes aplicáveis e compatibilidade com ADR-0005.
 
-
-## Pesquisas adicionais incorporadas
-
-- [ACE — Agentic Context Engineering](https://arxiv.org/abs/2510.04618): contexto evolutivo com geração, reflexão e curadoria.
-- [MemoryAgentBench (ICLR 2026)](https://proceedings.iclr.cc/paper_files/paper/2026/hash/fd1eff9dd295df50a41f2521942fa31d-Abstract.html): recuperação, aprendizado, entendimento de longo prazo e esquecimento seletivo.
-- [STALE](https://arxiv.org/abs/2605.06527): detecção de memórias obsoletas e conflitos implícitos.
-- [Agent Retrieval Bench](https://arxiv.org/abs/2607.24882): avaliação de recuperação de contexto em repositórios reais.
-- [CORE-Bench](https://arxiv.org/abs/2606.11864): recuperação de código em nível de tarefa e repositório.
-
-## Novos artefatos de aprofundamento — 2026-11-28
-
-- [Notas de campo do Reddit](research/reddit-field-notes-2026-11-28.md) — hipóteses qualitativas sobre memória sob demanda, autoridade, contexto estrutural e continuidade.
-- [Política de verdade e recuperação](architecture/retrieval-policy.md) — hierarquia de fontes por domínio, recuperação em duas fases e proteção contra ancoragem em memória obsoleta.
-- [Matriz inicial de testes](experiments/initial-test-matrix.md) — cenários de memória, retrieval, loops, retomada e integridade de entrega.
-- [Protótipo Loop Guard](experiments/prototypes/README.md) — execução, escopo e limitações do primeiro protótipo.
-- [CI do protótipo](.github/workflows/prototype-tests.yml) — execução automática dos testes em push e pull request.
-
-### Nova conclusão de pesquisa
-
-A memória histórica deve orientar a investigação, não substituir a inspeção do estado atual do repositório. Para tarefas de código, o runtime deve primeiro verificar checkout, branch, arquivos e dependências; só então recuperar episódios e decisões históricas relevantes. Registros de memória também não podem conceder autoridade para operações de alto risco.
-
-A recuperação será híbrida e específica à tarefa: lexical, estrutural, grafo e semântica são mecanismos complementares. A arquitetura deve conseguir abster-se quando não houver evidência suficiente.
-
-- [Comparação arquitetural](research/architecture-comparison.md) — mecanismos e trade-offs entre OpenHands, Aider, mini-SWE-agent, Spec Kit, LangGraph, ACE e benchmarks de memória/recuperação.
-- [Contratos do núcleo](architecture/core-contracts.md) — interfaces independentes de linguagem, invariantes, eventos e erros normalizados.
-
-## Protótipo de controle de execução
-
-- [Execution Control](experiments/prototypes/execution_control.py) — Execution Ledger SQLite com cadeia de hashes, estados tipados, Communication Gate e Completion Gate.
-- [Testes do Execution Control](experiments/prototypes/test_execution_control.py) — casos iniciais de ledger, comunicação e critérios de conclusão.
-- [Auditoria e limitações](experiments/prototypes/README.md#execution-control-prototype) — limitações de imutabilidade, heurística lexical e proveniência das evidências.
-
-Validação local: 67 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. CI remota confirmada: [GitHub Actions executou os 59 testes com sucesso](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136) no commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff. O protótipo não está integrado ao runtime de produção.
-
-## Evidence Authority prototype
-
-- [Evidence Authority](experiments/prototypes/evidence_authority.py) — recibos HMAC vinculados a snapshot para artefatos e observações de testes.
-- [Testes da Evidence Authority](experiments/prototypes/test_evidence_authority.py) — integridade, assinatura, snapshot, path confinement e gates de evidência.
-- [Contrato e limitações](experiments/prototypes/README.md#evidence-authority-prototype) — fronteiras de confiança e requisitos para produção.
-
-O protótipo verifica recibos; não executa testes nem prova que o runner foi isolado. A chave HMAC em memória é experimental e não constitui separação de privilégios.
-
-## Constrained Test Runner prototype
-
-- [Runner experimental](experiments/prototypes/constrained_test_runner.py) — perfis de comando fixos, sem shell, limites de recursos, timeout, captura de saída limitada e digest do workspace.
-- [Testes do runner](experiments/prototypes/test_constrained_test_runner.py) — allowlist, timeout, mutação e limites de saída.
-- [Auditoria de segurança](experiments/prototypes/README.md#constrained-test-runner-prototype).
-
-**Limite:** ainda não é sandbox, não impede acesso à rede/filesystem e não assina recibos. Não executar código de repositório não confiável em host sensível.
-
-A suíte de protótipos (59 testes) também foi aprovada após a inclusão do Constrained Test Runner: [GitHub Actions](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200526853).
-
-## Pesquisa e decisão de sandbox Linux
-
-- [Comparação de backends de sandbox](research/linux-sandbox-backends.md) — bubblewrap, Landlock, systemd, seccomp e cgroups v2.
-- [ADR-0004 — backend Linux em camadas](decisions/ADR-0004-linux-sandbox-backend.md) — decisão preliminar e gates de aceitação.
-
-## Sandbox capability probe
-
-- [Probe e compilador de plano](experiments/prototypes/sandbox_capabilities.py) — detecção de capacidades Linux e geração de plano bubblewrap offline.
-- [Testes](experiments/prototypes/test_sandbox_capabilities.py) — falha fechada, capacidades ausentes e política de rede desabilitada.
-
-O módulo não executa sandbox nem comprova controles efetivos. Landlock, seccomp e cgroup v2 ainda dependem de integração externa.
-
-A suíte com o Sandbox Capability Probe também passou na CI: [67 testes aprovados](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46200730922).
-
-## Revisão de integridade dos gates
-
-O Completion Gate agora verifica recibos assinados de testes e artefatos, vinculados ao snapshot, em vez de aceitar apenas conjuntos de IDs autodeclarados. A associação critério→recibo ainda depende do chamador e a chave HMAC permanece experimental. O Communication Gate ganhou rejeição de classes conflitantes e mais testes lexicais, mas continua heurístico.
-
-## Primeiro protótipo experimental
-
-- [Loop guard e no-progress tracker](experiments/prototypes/loop_guard.py) — protótipo Python independente de provedor para detectar falhas idênticas no mesmo estado e acompanhar progresso verificável.
-- [Testes do protótipo](experiments/prototypes/test_loop_guard.py) — testes unitários reproduzíveis.
-
-Resultado local: 17 testes aprovados. Isso valida apenas o comportamento unitário coberto; não demonstra ainda que o detector identifique todos os loops sem falsos positivos em agentes reais. O protótipo não é runtime de produção e não executa ferramentas.
-
-## Full Context Ingestion
-
-Foi adicionada a proposta de ingestão integral do conjunto elegível de arquivos, sem resumo prévio e sem dependência de RAG. A especificação distingue pacote simultâneo de leitura integral sequencial e exige manifesto, hashes, controle de exclusões, segurança e medição real de tokens.
-
-- [Especificação Full Context Ingestion](architecture/full-context-ingestion.md)
-- [Benchmark Full Context vs. Retrieval](experiments/full-context-benchmark.md)
-
-**Decisão de pesquisa:** manter ingestão integral e recuperação seletiva como estratégias complementares. Nenhuma será declarada superior antes de testes controlados.
-
-## Norma transversal de execução autônoma — 2026-11-28
-
-Foi especificada uma norma para reduzir mensagens intermediárias desnecessárias, manter a execução autônoma enquanto houver ações seguras e autorizadas, impedir conclusões prematuras e exigir evidências antes de encerrar tarefas.
-
-- [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md)
-- [Roadmap de validação e MVP](roadmap/browser-repository-bridge.md) — seção de integração da norma e trabalho transversal pendente.
-
-**Estado:** norma documentada; ainda não implementada como mecanismo determinístico no runtime. Permanecem pendentes o Execution Ledger, o Communication Gate, o Completion Gate e os testes adversariais.
-
-## Ponte universal navegador–repositório — 2026-11-28
-
-Nova linha de pesquisa: conectar IAs usadas no navegador a repositórios locais por uma extensão e um agente local independente de fornecedor. A extensão é um adaptador; o agente local mantém autoridade sobre filesystem, Git, snapshots e permissões. Compatibilidade é por plataforma/adaptador testado — não existe promessa de conexão universal automática.
-
-- [Pesquisa comparativa de pontes e ferramentas](research/browser-ai-bridge-comparison.md)
+Documentos de referência histórica:
+- [ADR-0001 — direção inicial de pesquisa](decisions/ADR-0001-research-direction.md)
+- [ADR-0002 — Browser–Repository Bridge](decisions/ADR-0002-browser-repository-bridge.md)
+- [ADR-0003 — segurança read-only da bridge](decisions/ADR-0003-readonly-security-gate.md)
 - [Arquitetura Browser–Repository Bridge](architecture/browser-repository-bridge.md)
-- [Roadmap de validação e MVP](roadmap/browser-repository-bridge.md)
-- [ADR-0002 — direção da ponte](decisions/ADR-0002-browser-repository-bridge.md)
+- [Bridge Protocol v0](architecture/bridge-protocol-v0.md)
+- [Roadmap anterior](roadmap/browser-repository-bridge.md)
+- [Pesquisa comparativa de bridges](research/browser-ai-bridge-comparison.md)
 
-Direção preliminar: WXT/TypeScript para extensão; agente local em Rust como candidato; Native Messaging e loopback autenticado em avaliação; MCP como adaptador opcional. O primeiro protótipo será somente leitura. Escrita, shell e operações destrutivas permanecem fora do MVP até gates de segurança e validação.
+## Estado de implementação
 
-A FCI permanece uma estratégia complementar: pacote integral quando cabe no orçamento real, Deep Inspection quando não cabe e atualizações incrementais para mudanças posteriores. Nenhuma estratégia substitui a fonte original nem promete compreensão perfeita.
+A nova direção está documentada na branch de proposta. A Fase 0 documental foi registrada e os primeiros contratos JSON do Knowledge Repository foram criados. O catálogo contém cinco templates-base em status `draft`; ainda não há entradas de domínio aprovadas. Um validador JSON Schema/semântico foi adicionado. A CI do PR executou o validador com jsonschema 4.23.0 e aprovou nove testes ([run 46262204632](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46262204632)). Prompt Engine e extensão ainda não foram implementados. Não declarar o MVP concluído antes dos gates do roadmap.
 
-### Segurança e auditoria da ponte — 2026-11-28
+- [Knowledge Repository](knowledge/README.md)
+- [Catálogo inicial](knowledge/catalog.json)
+- [Schemas](knowledge/schemas/)
+- [Pesquisa de distribuição do catálogo](research/knowledge-distribution-options.md)
+- [Validador do catálogo](knowledge/validate.py) e [testes](knowledge/tests/test_validate.py)
 
-- [Threat Model Browser–Repository Bridge](architecture/threat-model-browser-repository-bridge.md) — ativos, fronteiras de confiança, 16 ameaças, controles e gates do MVP.
-- [ADR-0003 — segurança por capacidade e MVP somente leitura](decisions/ADR-0003-readonly-security-gate.md) — decisão de não habilitar escrita, shell ou browser automation no primeiro executável.
+## Licença
 
-Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e Agent360 em [pesquisa comparativa](research/browser-ai-bridge-comparison.md). PierCode possui licença própria que proíbe uso comercial sem autorização escrita; seu código não será reutilizado. Nenhum dos três projetos foi executado ou submetido a pentest nesta etapa.
-
-- [Bridge Protocol v0](architecture/bridge-protocol-v0.md) — envelope tipado, operações read-only, sessão, nonce, proveniência, limites e testes de contrato.
+A licença do projeto ainda precisa de decisão explícita. Até lá, verificar a licença de cada dependência e não copiar código de terceiros sem autorização adequada.
