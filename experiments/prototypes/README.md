@@ -57,7 +57,9 @@ Execução conjunta:
 
 O ledger usa transações SQLite, `synchronous=FULL`, encadeamento de hashes e triggers que rejeitam UPDATE/DELETE comuns. Isso fornece detecção de alteração e resistência a modificações acidentais, mas **não é imutabilidade forte**: um processo com acesso ao arquivo pode remover triggers, substituir o banco ou reescrever toda a cadeia. Produção exigirá separação de privilégios, checkpoints externos assinados ou armazenamento remoto/WORM.
 
-O Communication Gate é deliberadamente conservador e inicial. Sua detecção lexical de linguagem conclusiva pode gerar falsos positivos/negativos em português; não deve ser considerada validador semântico. A direção de produção é validar uma estrutura tipada de mensagem e estado, usando regras lexicais apenas como defesa adicional.
+O Communication Gate exige agora, para [ANDAMENTO], um contrato estruturado: identificador da etapa, etapa declarada concluída, critérios de aceitação não vazios e todos satisfeitos, referências de evidência e próxima ação. O antigo campo `verified_milestone` é mantido apenas por compatibilidade e não autoriza a mensagem. Testes negativos cobrem etapa incompleta, critérios não satisfeitos, evidência ausente e próxima ação ausente.
+
+A validação de linguagem conclusiva continua lexical e pode gerar falsos positivos/negativos em português; não é validador semântico. O gate também não prova, por si só, que referências de evidência são autênticas: o runtime precisa resolver e verificar cada referência contra fontes confiáveis.
 
 O Completion Gate recebe conjuntos de critérios, artefatos, testes, bloqueios e ações pendentes fornecidos pelo runtime. Ele não verifica sozinho se um teste foi realmente executado nem se um artefato é correto: esses fatos precisam vir de provedores de evidência confiáveis, com IDs, hashes, comandos e resultados.
 
