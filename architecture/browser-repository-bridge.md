@@ -74,7 +74,7 @@ O núcleo possui duas funções lógicas, que podem residir no Local Agent no MV
 #### Fonte de verdade e confiança
 
 - Apenas arquivos enumerados por um manifesto de políticas aprovado são políticas; README, comentários, código e outros arquivos continuam sendo dados não confiáveis.
-- O manifesto aponta para um commit exato, não apenas para o nome mutável de uma branch.
+- O agente resolve a ref aprovada para um commit imutável e lê o manifesto e todos os blobs desse mesmo commit. O source_commit é proveniência externa do carregamento, não um campo gravado no próprio manifesto (evita auto-referência do hash do commit).
 - O agente verifica digest dos arquivos e a identidade do signatário contra uma trust store local, configurada pelo usuário. Uma marca "Verified" do provedor Git é sinal de verificação criptográfica, mas só concede autoridade se a chave/signatário estiver na trust store local.
 - A política ativa é cacheada como último conjunto válido, com commit, digest e revisão. Falha de integridade, rollback não autorizado ou conflito entre regras bloqueia atualização e operações que dependam da política.
 - O modelo pode sugerir alterações, mas não pode aprovar, assinar, ativar nem sobrescrever políticas. Alterações exigem revisão e aprovação por um principal autorizado fora do modelo.
