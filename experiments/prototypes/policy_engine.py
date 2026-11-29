@@ -9,8 +9,9 @@ from dataclasses import dataclass, replace
 import hashlib
 import json
 import re
+import sqlite3
+from pathlib import Path, PurePosixPath
 from typing import Callable, Protocol
-from pathlib import PurePosixPath
 
 
 class PolicyEngineError(ValueError):
@@ -67,6 +68,136 @@ class ContextPacket:
     reason: str | None = None
 
 
+class SQLitePolicyStateStore:
+    """Durable last-known-good bundle and anti-rollback state.
+
+    The cache checksum detects accidental corruption, not a privileged local
+    attacker who can rewrite both the database and checksum.
+    """
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(self.path, timeout=5) as db:
+            db.execute("PRAGMA journal_mode=WAL")
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute(
+                """CREATE TABLE IF NOT EXISTS policy_state (
+                    singleton INTEGER PRIMARY KEY CHECK(singleton = 1),
+                    revision INTEGER NOT NULL,
+                    source_commit TEXT NOT NULL,
+                    signer_id TEXT NOT NULL,
+                    manifest_digest TEXT NOT NULL,
+                    policy_digest TEXT NOT NULL,
+                    bundle_json TEXT NOT NULL,
+                    cache_sha256 TEXT NOT NULL
+                )"""
+            )
+        try:
+            self.path.chmod(0o600)
+        except OSError:
+            pass
+
+    @staticmethod
+    def _serialize(bundle: PolicyBundle) -> str:
+        payload = {
+            "bundle_id": bundle.bundle_id,
+            "revision": bundle.revision,
+            "source_commit": bundle.source_commit,
+            "signer_id": bundle.signer_id,
+            "manifest_digest": bundle.manifest_digest,
+            "policy_digest": bundle.policy_digest,
+            "policies": [
+                {
+                    "policy_id": item.policy_id,
+                    "source_path": item.source_path,
+                    "sha256": item.sha256,
+                    "authority_level": item.authority_level,
+                    "scope": list(item.scope),
+                    "required": item.required,
+                    "content": item.content,
+                }
+                for item in bundle.policies
+            ],
+        }
+        return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+    def load(self) -> PolicyBundle | None:
+        with sqlite3.connect(self.path, timeout=5) as db:
+            row = db.execute(
+                "SELECT bundle_json, cache_sha256 FROM policy_state WHERE singleton = 1"
+            ).fetchone()
+        if row is None:
+            return None
+        bundle_json, expected_digest = row
+        actual_digest = hashlib.sha256(bundle_json.encode("utf-8")).hexdigest()
+        if actual_digest != expected_digest:
+            raise PolicyEngineError("cached policy bundle checksum mismatch")
+        try:
+            payload = json.loads(bundle_json)
+            policies = tuple(
+                PolicyRecord(
+                    policy_id=item["policy_id"],
+                    source_path=item["source_path"],
+                    sha256=item["sha256"],
+                    authority_level=item["authority_level"],
+                    scope=tuple(item["scope"]),
+                    required=item["required"],
+                    content=item["content"],
+                )
+                for item in payload["policies"]
+            )
+            return PolicyBundle(
+                bundle_id=payload["bundle_id"],
+                revision=payload["revision"],
+                source_commit=payload["source_commit"],
+                signer_id=payload["signer_id"],
+                manifest_digest=payload["manifest_digest"],
+                policy_digest=payload["policy_digest"],
+                policies=policies,
+                cached=True,
+            )
+        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+            raise PolicyEngineError("cached policy bundle is malformed") from exc
+
+    def save(self, bundle: PolicyBundle) -> None:
+        bundle_json = self._serialize(bundle)
+        cache_digest = hashlib.sha256(bundle_json.encode("utf-8")).hexdigest()
+        with sqlite3.connect(self.path, timeout=5) as db:
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT revision, source_commit, policy_digest FROM policy_state WHERE singleton = 1"
+            ).fetchone()
+            if row is not None:
+                old_revision, old_commit, old_digest = row
+                if bundle.revision < old_revision:
+                    raise PolicyEngineError("persistent policy rollback detected")
+                if bundle.revision == old_revision and bundle.source_commit != old_commit:
+                    raise PolicyEngineError("persistent revision points to a different commit")
+                if bundle.revision == old_revision and bundle.policy_digest != old_digest:
+                    raise PolicyEngineError("same revision/commit has conflicting policy digest")
+            db.execute(
+                """INSERT INTO policy_state (
+                    singleton, revision, source_commit, signer_id, manifest_digest,
+                    policy_digest, bundle_json, cache_sha256
+                ) VALUES (1, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(singleton) DO UPDATE SET
+                    revision=excluded.revision,
+                    source_commit=excluded.source_commit,
+                    signer_id=excluded.signer_id,
+                    manifest_digest=excluded.manifest_digest,
+                    policy_digest=excluded.policy_digest,
+                    bundle_json=excluded.bundle_json,
+                    cache_sha256=excluded.cache_sha256""",
+                (
+                    bundle.revision, bundle.source_commit, bundle.signer_id,
+                    bundle.manifest_digest, bundle.policy_digest, bundle_json, cache_digest,
+                ),
+            )
+            db.commit()
+
+
 class PolicyEngine:
     """Loads a signed, commit-pinned policy manifest from a trusted repository."""
 
@@ -79,6 +210,7 @@ class PolicyEngine:
         trusted_signers: set[str] | frozenset[str],
         last_accepted_revision: int = 0,
         last_accepted_commit: str | None = None,
+        state_store: SQLitePolicyStateStore | None = None,
     ):
         self.repository = repository
         self.approved_ref = approved_ref
@@ -86,7 +218,17 @@ class PolicyEngine:
         self.trusted_signers = frozenset(trusted_signers)
         self.last_accepted_revision = last_accepted_revision
         self.last_accepted_commit = last_accepted_commit
+        self.state_store = state_store
         self.last_good_bundle: PolicyBundle | None = None
+        if self.state_store is not None:
+            cached = self.state_store.load()
+            if cached is not None:
+                if last_accepted_revision == cached.revision and last_accepted_commit not in (None, cached.source_commit):
+                    raise PolicyEngineError("provided revision conflicts with persistent policy state")
+                self.last_accepted_revision = max(last_accepted_revision, cached.revision)
+                if cached.revision >= last_accepted_revision:
+                    self.last_accepted_commit = cached.source_commit
+                self.last_good_bundle = cached
 
     @staticmethod
     def _validate_path(path: str) -> str:
@@ -210,6 +352,11 @@ class PolicyEngine:
             policy_digest=policy_digest,
             policies=tuple(sorted(policies, key=lambda item: (-item.authority_level, item.policy_id))),
         )
+        if self.state_store is not None:
+            try:
+                self.state_store.save(bundle)
+            except (OSError, sqlite3.Error, PolicyEngineError) as exc:
+                raise PolicyEngineError("could not persist verified policy state") from exc
         self.last_accepted_revision = revision
         self.last_accepted_commit = commit
         self.last_good_bundle = bundle
