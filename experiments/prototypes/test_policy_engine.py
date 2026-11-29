@@ -62,7 +62,6 @@ def build_repo(commit: str = "a" * 40, revision: int = 1, signer: str = "trusted
         "schema_version": 1,
         "bundle_id": "repo-policy",
         "revision": revision,
-        "source_commit": commit,
         "policies": policies,
     }
     blobs = {
@@ -103,11 +102,10 @@ class PolicyEngineTests(unittest.TestCase):
         with self.assertRaisesRegex(PolicyEngineError, "digest mismatch"):
             self.make_engine(repo).load_active_bundle()
 
-    def test_rejects_manifest_commit_mismatch(self):
-        repo, manifest = build_repo()
-        manifest["source_commit"] = "b" * 40
-        repo.blobs["policy-manifest.json"] = json.dumps(manifest).encode()
-        with self.assertRaisesRegex(PolicyEngineError, "does not match"):
+    def test_rejects_mutable_ref_instead_of_commit(self):
+        repo, _ = build_repo()
+        repo.resolve_ref = lambda ref: "refs/heads/main"
+        with self.assertRaisesRegex(PolicyEngineError, "immutable commit"):
             self.make_engine(repo).load_active_bundle()
 
     def test_rejects_path_traversal(self):
