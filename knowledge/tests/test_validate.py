@@ -114,5 +114,33 @@ class KnowledgeRepositoryValidationTests(unittest.TestCase):
             self.assertTrue(any("unsafe content path" in e for e in validate_repository(root)))
 
 
+    def test_duplicate_source_ids_are_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._make_fixture(root)
+            path = root / "knowledge/sources/registry.json"
+            registry = json.loads(path.read_text(encoding="utf-8"))
+            duplicate = dict(registry["sources"][0])
+            duplicate["title"] = "Mesmo ID, outra fonte"
+            registry["sources"].append(duplicate)
+            path.write_text(json.dumps(registry), encoding="utf-8")
+            self.assertTrue(any("duplicate source IDs" in e for e in validate_repository(root)))
+
+    def test_symlink_escape_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self._make_fixture(root)
+            outside = root.parent / f"{root.name}-outside.md"
+            outside.write_text("fora do repositório", encoding="utf-8")
+            target = root / "knowledge/entries/answers/example.md"
+            target.unlink()
+            target.symlink_to(outside)
+            try:
+                errors = validate_repository(root)
+                self.assertTrue(any("content path escapes repository root" in e for e in errors))
+            finally:
+                outside.unlink(missing_ok=True)
+
+
 if __name__ == "__main__":
     unittest.main()
