@@ -185,6 +185,8 @@ A arquitetura agora separa políticas aprovadas de conteúdo comum do repositór
 
 A extensão declara o modo real de entrega: SYSTEM_CHANNEL, USER_PREAMBLE, MANUAL ou UNSUPPORTED. Um preâmbulo injetado no DOM não equivale a uma instrução system e não garante obediência. O agente local continua sendo a autoridade de enforcement para operações sob seu controle.
 
+Protótipo inicial: [Policy Engine](experiments/prototypes/policy_engine.py) e [testes](experiments/prototypes/test_policy_engine.py). Ele valida bundles com commit assinado e monta contexto determinístico; o adaptador Git real, armazenamento durável da trust store/revisão e injeção na extensão ainda não estão implementados.
+
 ### Segurança e auditoria da ponte — 2026-11-28
 
 - [Threat Model Browser–Repository Bridge](architecture/threat-model-browser-repository-bridge.md) — ativos, fronteiras de confiança, 16 ameaças, controles e gates do MVP.
