@@ -85,6 +85,17 @@ class SQLiteMemoryStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(MemoryError, "both memories must exist"):
             self.store.supersede("old", "missing")
 
+    def test_record_supersedes_previous_memory_atomically(self):
+        self.store.append(record("old", "Browser adapter version one."))
+        self.store.append(record("new", "Browser adapter version two.", supersedes=("old",)))
+        found = self.store.query("browser adapter version", scope="project:browser")
+        self.assertEqual([item.record.memory_id for item in found], ["new"])
+
+    def test_append_rejects_missing_superseded_memory(self):
+        with self.assertRaisesRegex(MemoryError, "must exist before replacement"):
+            self.store.append(record("new", "Browser adapter version two.", supersedes=("missing",)))
+        self.assertEqual(self.store.query("browser adapter", scope="project:browser"), ())
+
     def test_contradictions_are_exposed_not_silently_resolved(self):
         self.store.append(record("m1", "Browser delivery uses manual mode."))
         self.store.append(record("m2", "Browser delivery uses user preamble.",
