@@ -105,7 +105,11 @@ Documentos de referência histórica:
 
 ## Estado de implementação
 
-A nova direção está documentada em uma branch de proposta. O Knowledge Repository, o Prompt Engine e a extensão ainda precisam ser implementados e validados. Não declarar o MVP concluído antes dos gates do roadmap.
+A nova direção está documentada na branch de proposta. A Fase 0 documental foi registrada e os primeiros contratos JSON do Knowledge Repository foram criados. O catálogo está intencionalmente vazio: ainda não há entradas de domínio aprovadas nem validador executável. Prompt Engine e extensão ainda não foram implementados. Não declarar o MVP concluído antes dos gates do roadmap.
+
+- [Knowledge Repository](knowledge/README.md)
+- [Catálogo inicial](knowledge/catalog.json)
+- [Schemas](knowledge/schemas/)
 
 ## Licença
 
