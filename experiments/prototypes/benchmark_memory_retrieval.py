@@ -111,11 +111,18 @@ def _record(candidate: Candidate) -> MemoryRecord:
 
 
 def cosine_similarity(left: Sequence[float], right: Sequence[float]) -> float:
-    if not left or len(left) != len(right):
+    try:
+        left_values = tuple(float(value) for value in left)
+        right_values = tuple(float(value) for value in right)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("embedding vectors must contain numeric values") from exc
+    if not left_values or len(left_values) != len(right_values):
         raise ValueError("embedding vectors must be non-empty and have equal dimensions")
-    dot = sum(a * b for a, b in zip(left, right))
-    left_norm = math.sqrt(sum(a * a for a in left))
-    right_norm = math.sqrt(sum(b * b for b in right))
+    if not all(math.isfinite(value) for value in (*left_values, *right_values)):
+        raise ValueError("embedding vectors must contain only finite values")
+    dot = sum(a * b for a, b in zip(left_values, right_values))
+    left_norm = math.sqrt(sum(a * a for a in left_values))
+    right_norm = math.sqrt(sum(b * b for b in right_values))
     if left_norm == 0 or right_norm == 0:
         return 0.0
     return dot / (left_norm * right_norm)
