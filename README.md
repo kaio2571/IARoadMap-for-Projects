@@ -105,12 +105,13 @@ Documentos de referência histórica:
 
 ## Estado de implementação
 
-A nova direção está documentada na branch de proposta. A Fase 0 documental foi registrada e os primeiros contratos JSON do Knowledge Repository foram criados. O catálogo está intencionalmente vazio: ainda não há entradas de domínio aprovadas nem validador executável. Prompt Engine e extensão ainda não foram implementados. Não declarar o MVP concluído antes dos gates do roadmap.
+A nova direção está documentada na branch de proposta. A Fase 0 documental foi registrada e os primeiros contratos JSON do Knowledge Repository foram criados. O catálogo está intencionalmente vazio: ainda não há entradas de domínio aprovadas. Um validador JSON Schema/semântico e testes iniciais foram adicionados, aguardando execução confirmatória. Prompt Engine e extensão ainda não foram implementados. Não declarar o MVP concluído antes dos gates do roadmap.
 
 - [Knowledge Repository](knowledge/README.md)
 - [Catálogo inicial](knowledge/catalog.json)
 - [Schemas](knowledge/schemas/)
 - [Pesquisa de distribuição do catálogo](research/knowledge-distribution-options.md)
+- [Validador do catálogo](knowledge/validate.py) e [testes](knowledge/tests/test_validate.py)
 
 ## Licença
 
