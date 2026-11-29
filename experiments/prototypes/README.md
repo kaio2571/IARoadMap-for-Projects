@@ -183,3 +183,6 @@ A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 tes
 - The prototype does not authenticate source references, cryptographically verify evidence, or grant authority. Confidence is metadata, not proof.
 - Contradictions are surfaced with provenance; the store does not decide which claim is true.
 - This is an isolated prototype, not yet integrated into the browser bridge or Policy Engine.
+
+
+CI da suíte de protótipos após a inclusão do Context Memory Engine: **132 testes aprovados** no commit `a252f65e27b6744d09890be73b4ed7eb6c21f56d` ([execução 46257121605](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46257121605)). A validação cobre o protótipo em Python 3.12 no runner Ubuntu do GitHub Actions; não equivale a teste de integração no browser nem a validação de produção.
