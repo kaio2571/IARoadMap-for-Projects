@@ -63,11 +63,12 @@ Não apagar protótipos nesta fase. Uma remoção exige inventário de dependên
 - [ ] Implementar validador do catálogo e validações semânticas (IDs únicos, referências de fontes, caminhos existentes).
 - [ ] Implementar verificação SHA-256 e digest canônico.
 - [ ] Criar fixtures válidas e inválidas.
-- [ ] Definir publicação por commit imutável.
+- [x] Registrar pesquisa documental das opções raw content, GitHub REST e GitHub Pages. (O spike de rede permanece pendente.)
+- [ ] Definir publicação por commit imutável e estratégia de bundle após o spike.
 
 **Dependência humana identificada:** selecionar o primeiro domínio/conjunto de conhecimento para que as entradas sejam reais, e não conteúdo inventado para preencher o catálogo.
 
-**Gate:** catálogo validado, conteúdo rastreável e pacote reproduzível. Estado atual: contratos JSON e scaffolds publicados; catálogo permanece vazio e ainda não há validador executável nem conteúdo de domínio aprovado.
+**Gate:** catálogo validado, conteúdo rastreável e pacote reproduzível. Estado atual: contratos JSON e scaffolds publicados; catálogo permanece vazio e ainda não há validador executável nem conteúdo de domínio aprovado. A distribuição foi pesquisada documentalmente, mas o fetch cross-origin ainda precisa de protótipo em Firefox/Chromium.
 
 ## Fase 2 — Knowledge Selector
 
