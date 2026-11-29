@@ -1,0 +1,198 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import unittest
+
+from policy_engine import PolicyEngine, PolicyEngineError, PromptAssembler
+
+
+class FakeRepository:
+    def __init__(self, commit: str, signer: str, blobs: dict[str, bytes]):
+        self.commit = commit
+        self.signer = signer
+        self.blobs = blobs
+
+    def resolve_ref(self, ref: str) -> str:
+        return self.commit
+
+    def verify_commit(self, commit: str) -> str | None:
+        return self.signer if commit == self.commit else None
+
+    def read_blob(self, commit: str, path: str) -> bytes:
+        if commit != self.commit:
+            raise OSError("commit not available")
+        return self.blobs[path]
+
+
+def build_repo(commit: str = "a" * 40, revision: int = 1, signer: str = "trusted-key"):
+    core = b"Always verify evidence before claiming completion."
+    project = b"Use the project's current architecture and tests."
+    irrelevant = b"Project-specific release notes."
+    policies = [
+        {
+            "policy_id": "core.execution",
+            "path": "policies/core.md",
+            "sha256": hashlib.sha256(core).hexdigest(),
+            "authority_level": 100,
+            "scope": ["global"],
+            "required": True,
+            "status": "active",
+        },
+        {
+            "policy_id": "project.bridge",
+            "path": "policies/bridge.md",
+            "sha256": hashlib.sha256(project).hexdigest(),
+            "authority_level": 50,
+            "scope": ["project:bridge"],
+            "required": False,
+            "status": "active",
+        },
+        {
+            "policy_id": "project.release",
+            "path": "policies/release.md",
+            "sha256": hashlib.sha256(irrelevant).hexdigest(),
+            "authority_level": 40,
+            "scope": ["project:release"],
+            "required": False,
+            "status": "active",
+        },
+    ]
+    manifest = {
+        "schema_version": 1,
+        "bundle_id": "repo-policy",
+        "revision": revision,
+        "source_commit": commit,
+        "policies": policies,
+    }
+    blobs = {
+        "policy-manifest.json": json.dumps(manifest, sort_keys=True).encode(),
+        "policies/core.md": core,
+        "policies/bridge.md": project,
+        "policies/release.md": irrelevant,
+    }
+    return FakeRepository(commit, signer, blobs), manifest
+
+
+class PolicyEngineTests(unittest.TestCase):
+    def make_engine(self, repo, revision=0, prior_commit=None, signers=None):
+        return PolicyEngine(
+            repo, approved_ref="refs/heads/policy-approved",
+            manifest_path="policy-manifest.json",
+            trusted_signers=signers or {"trusted-key"},
+            last_accepted_revision=revision,
+            last_accepted_commit=prior_commit,
+        )
+
+    def test_loads_signed_commit_pinned_policy_bundle(self):
+        repo, _ = build_repo()
+        bundle = self.make_engine(repo).load_active_bundle()
+        self.assertEqual(bundle.source_commit, "a" * 40)
+        self.assertEqual(bundle.signer_id, "trusted-key")
+        self.assertEqual(bundle.revision, 1)
+        self.assertEqual(len(bundle.policies), 3)
+
+    def test_rejects_untrusted_signer(self):
+        repo, _ = build_repo(signer="unknown-key")
+        with self.assertRaisesRegex(PolicyEngineError, "not trusted"):
+            self.make_engine(repo).load_active_bundle()
+
+    def test_rejects_policy_blob_digest_mismatch(self):
+        repo, _ = build_repo()
+        repo.blobs["policies/core.md"] = b"tampered policy"
+        with self.assertRaisesRegex(PolicyEngineError, "digest mismatch"):
+            self.make_engine(repo).load_active_bundle()
+
+    def test_rejects_manifest_commit_mismatch(self):
+        repo, manifest = build_repo()
+        manifest["source_commit"] = "b" * 40
+        repo.blobs["policy-manifest.json"] = json.dumps(manifest).encode()
+        with self.assertRaisesRegex(PolicyEngineError, "does not match"):
+            self.make_engine(repo).load_active_bundle()
+
+    def test_rejects_path_traversal(self):
+        repo, manifest = build_repo()
+        manifest["policies"][0]["path"] = "../outside.md"
+        repo.blobs["policy-manifest.json"] = json.dumps(manifest).encode()
+        with self.assertRaisesRegex(PolicyEngineError, "traversal-free"):
+            self.make_engine(repo).load_active_bundle()
+
+    def test_rejects_policy_rollback(self):
+        repo, _ = build_repo(revision=3)
+        engine = self.make_engine(repo, revision=4, prior_commit="c" * 40)
+        with self.assertRaisesRegex(PolicyEngineError, "rollback"):
+            engine.load_active_bundle()
+
+    def test_rejects_same_revision_with_different_commit(self):
+        repo, _ = build_repo(revision=3)
+        engine = self.make_engine(repo, revision=3, prior_commit="c" * 40)
+        with self.assertRaisesRegex(PolicyEngineError, "different commit"):
+            engine.load_active_bundle()
+
+    def test_requires_at_least_one_active_required_policy(self):
+        repo, manifest = build_repo()
+        for policy in manifest["policies"]:
+            policy["required"] = False
+        repo.blobs["policy-manifest.json"] = json.dumps(manifest).encode()
+        with self.assertRaisesRegex(PolicyEngineError, "required policy"):
+            self.make_engine(repo).load_active_bundle()
+
+
+class PromptAssemblerTests(unittest.TestCase):
+    def setUp(self):
+        repo, _ = build_repo()
+        self.bundle = PolicyEngine(
+            repo, approved_ref="refs/heads/policy-approved",
+            manifest_path="policy-manifest.json", trusted_signers={"trusted-key"},
+        ).load_active_bundle()
+        self.assembler = PromptAssembler(token_estimator=lambda value: len(value))
+
+    def test_includes_required_and_matching_scope_policies(self):
+        packet = self.assembler.assemble(
+            self.bundle, task_context="Implement a read-only bridge.",
+            scope="project:bridge", token_budget=10000, delivery_mode="USER_PREAMBLE",
+        )
+        self.assertTrue(packet.complete)
+        self.assertIn("core.execution", packet.included_policy_ids)
+        self.assertIn("project.bridge", packet.included_policy_ids)
+        self.assertNotIn("project.release", packet.included_policy_ids)
+        self.assertIn("UNTRUSTED TASK CONTEXT", packet.content)
+
+    def test_required_policy_budget_overflow_fails_closed(self):
+        packet = self.assembler.assemble(
+            self.bundle, task_context="Do work.", scope="project:bridge",
+            token_budget=10, delivery_mode="SYSTEM_CHANNEL",
+        )
+        self.assertFalse(packet.complete)
+        self.assertEqual(packet.content, "")
+        self.assertEqual(packet.reason, "MANDATORY_CONTEXT_EXCEEDS_BUDGET")
+
+    def test_optional_policy_is_omitted_before_required_policy(self):
+        packet = self.assembler.assemble(
+            self.bundle, task_context="", scope="project:bridge",
+            token_budget=500, delivery_mode="SYSTEM_CHANNEL",
+        )
+        self.assertTrue(packet.complete)
+        self.assertIn("core.execution", packet.included_policy_ids)
+        if "project.bridge" not in packet.included_policy_ids:
+            self.assertIn("project.bridge", packet.excluded_policy_ids)
+
+    def test_same_inputs_produce_same_context_digest(self):
+        args = dict(
+            task_context="Review protocol", scope="project:bridge",
+            token_budget=10000, delivery_mode="SYSTEM_CHANNEL",
+        )
+        first = self.assembler.assemble(self.bundle, **args)
+        second = self.assembler.assemble(self.bundle, **args)
+        self.assertEqual(first.context_digest, second.context_digest)
+
+    def test_rejects_unknown_delivery_mode(self):
+        with self.assertRaisesRegex(PolicyEngineError, "delivery mode"):
+            self.assembler.assemble(
+                self.bundle, task_context="Task", scope="project:bridge",
+                token_budget=1000, delivery_mode="HIDDEN_SYSTEM",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
