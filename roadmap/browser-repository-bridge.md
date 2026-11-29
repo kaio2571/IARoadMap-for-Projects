@@ -60,12 +60,14 @@ Pendências de implementação:
 
 - [x] Especificar manifesto versionado de políticas, escopos, precedência e supersessão nos documentos de arquitetura.
 - [x] Especificar trust store local e verificação de commit/assinatura/digest; não confiar apenas no nome da branch.
-- [ ] Prototipar sincronização atômica, cache last-known-good, detecção de rollback e operação offline.
+- [x] Prototipar validação de manifesto/commit, trust store, hashes, revisão anti-rollback em memória e fallback last-known-good em indisponibilidade transitória.
+- [ ] Persistir revisão anti-rollback e cache last-known-good entre reinícios; atualizar bundle atomicamente.
 - [x] Especificar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
 - [ ] Prototipar context.prepare com regras obrigatórias, recuperação seletiva e budget sem truncamento silencioso.
 - [x] Especificar receipt de entrega com modo SYSTEM_CHANNEL/USER_PREAMBLE/MANUAL/UNSUPPORTED.
 - [ ] Prototipar receipt de entrega e validar cada adaptador real.
-- [ ] Testar prompt injection em arquivos não listados, política adulterada, rollback, conflito, budget insuficiente e tentativa de autoprovação pelo modelo.
+- [x] Testar signatário não confiável, hash adulterado, commit divergente, path traversal, rollback, revisão repetida, budget insuficiente e modo UNSUPPORTED.
+- [ ] Testar prompt injection em arquivos não listados, conflitos/supersessão e tentativa de autoprovação pelo modelo.
 
 ## Trabalho transversal pendente
 - [x] Definir enums iniciais para classes de mensagem e estados.
