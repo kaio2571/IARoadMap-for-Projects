@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kaio2571/IARoadMap-for-Projects/knowledge/schemas/entry.schema.json",
+  "title": "Knowledge Entry Metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "type",
+    "title",
+    "description",
+    "category",
+    "tags",
+    "keywords",
+    "purpose",
+    "content_path",
+    "content_sha256",
+    "status",
+    "language",
+    "sources",
+    "verified_at",
+    "limitations"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+      "maxLength": 96
+    },
+    "type": {
+      "enum": [
+        "answer",
+        "instruction",
+        "prompt",
+        "procedure",
+        "reference"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "category": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+      "maxLength": 96
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 48
+      },
+      "uniqueItems": true,
+      "maxItems": 32
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64
+      },
+      "uniqueItems": true,
+      "maxItems": 64
+    },
+    "purpose": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "response",
+          "reference",
+          "workflow",
+          "instruction",
+          "analysis"
+        ]
+      },
+      "uniqueItems": true,
+      "minItems": 1
+    },
+    "content_path": {
+      "type": "string",
+      "pattern": "^knowledge/entries/(answers|instructions|prompts|procedures|references)/[a-z0-9_-]+(/[a-z0-9_-]+)*\\.md$"
+    },
+    "content_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "approved",
+        "deprecated",
+        "withdrawn"
+      ]
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$"
+      },
+      "uniqueItems": true
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "maxItems": 32
+    }
+  }
+}
