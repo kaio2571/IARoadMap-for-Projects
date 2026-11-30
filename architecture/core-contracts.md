@@ -58,6 +58,61 @@ A proposta do modelo não executa diretamente. O Policy Gate valida permissões,
 - scope.
 - limitations.
 
+### ArtifactManifest
+- artifact_id.
+- path_relativo normalizado.
+- detected_format.
+- size_bytes.
+- content_hash e algoritmo.
+- snapshot_id / workspace_revision.
+- source_kind (tracked, untracked, generated, external, submodule, LFS, symlink).
+- inspection_state.
+- coverage (bytes, linhas, páginas, objetos ou unidades aplicáveis).
+- exclusions[], errors[] e limitations[].
+- tool_ref e timestamp.
+
+### InspectionRecord
+- inspection_id.
+- artifact_id.
+- snapshot_id e content_hash.
+- method / tool_name / tool_version.
+- state (DISCOVERED, METADATA_INSPECTED, PARTIALLY_READ, FULLY_READ, ANALYZED, INCONCLUSIVE, FAILED).
+- ranges_or_coverage.
+- truncation_detected.
+- inaccessible_parts[].
+- started_at / finished_at.
+- evidence_refs[].
+
+`FULLY_READ` só pode ser emitido quando a cobertura integral do conteúdo elegível estiver demonstrada para o mesmo snapshot. Listagem, snippet, busca, resumo e memória não satisfazem esse contrato.
+
+### ExecutionReceipt
+- receipt_id.
+- action_id / task_id.
+- snapshot_id e workspace_revision.
+- runner_identity / attestation_ref.
+- profile_id e profile_version.
+- argv estruturado (não apenas texto de shell).
+- working_directory e ambiente relevante.
+- started_at / finished_at / duration.
+- exit_status / timeout / termination_reason.
+- stdout_ref / stderr_ref e hashes.
+- resource_usage.
+- workspace_digest_before / workspace_digest_after.
+- artifacts_changed[].
+- limitations[].
+
+O modelo não emite recibos. O executor/autoridade confiável os produz após execução real. Recibo sem identidade/atestado confiável é evidência não verificada.
+
+### AuditFinding
+- finding_id.
+- artifact_id / requirement_id.
+- severity.
+- evidence_refs[].
+- reproduction_steps.
+- impact.
+- recommendation.
+- status (open, accepted_risk, fixed, rejected_with_reason).
+
 ### MemoryRecord
 - memory_id.
 - scope.
@@ -83,6 +138,13 @@ A proposta do modelo não executa diretamente. O Policy Gate valida permissões,
 
 ## Interfaces lógicas
 
+- ArtifactInspector.inspect(snapshot, paths, policy) -> InspectionReport
+- ManifestBuilder.build(snapshot, inspection) -> ProjectManifest
+- ToolRegistry.discover(session) -> ToolCapabilities
+- ExecutionSupervisor.run(profile, action, snapshot) -> ExecutionReceipt
+- ArtifactVerifier.verify(receipts, snapshot) -> EvidenceVerdict
+- IndependentVerifier.verify(task, manifest, evidence, acceptance) -> VerificationReport
+- ImprovementAuditor.audit(project_map, diff, reports) -> AuditReport
 - ProjectIndexer.inspect(snapshot) -> ProjectMap
 - ContextRetriever.retrieve(task, project_map, budget) -> ContextBundle
 - Planner.plan(goal, requirements, state) -> TaskGraph
@@ -106,6 +168,16 @@ A proposta do modelo não executa diretamente. O Policy Gate valida permissões,
 8. Toda repetição de ação precisa ser justificável por estado, hipótese ou política de retry.
 9. O limite de orçamento é aplicado fora do prompt.
 10. A entrega final deve apontar para evidências e revisão exata.
+
+### Invariantes adicionais de inspeção e verificação
+11. Descobrir um path não equivale a ler seu conteúdo.
+12. Leitura parcial nunca pode ser promovida a leitura integral sem comprovação de cobertura.
+13. Hash identifica conteúdo, mas não prova compreensão, segurança ou correção.
+14. Alteração do artefato/snapshot invalida evidências afetadas e exige reinspeção/reteste.
+15. `EXECUTED` não implica `TESTED`; `TESTED` não implica `VALIDATED`.
+16. Ferramenta indisponível, timeout, truncamento e erro de leitura nunca são sucesso.
+17. O modelo implementador não pode produzir o próprio veredicto de aceitação.
+18. O verificador pode retornar `INCONCLUSIVE`.
 
 ## Erros normalizados
 
