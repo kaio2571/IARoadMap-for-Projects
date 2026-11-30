@@ -246,6 +246,29 @@ Gate final: só promover para estável quando houver resultados reproduzíveis, 
 
 A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
 
+## Linha transversal — AIVP (Artifact Intelligence & Verification Protocol)
+
+Especificação: [architecture/artifact-intelligence-verification-protocol.md](../architecture/artifact-intelligence-verification-protocol.md). A norma transversal e os contratos do núcleo também foram atualizados para referenciá-la.
+
+**Estado em 2026-11-30:** documentação e contratos conceituais consolidados; implementação e integração de produção ainda pendentes. Não marcar esta linha como concluída com base apenas na publicação da especificação.
+
+### Gates de implementação
+
+- [x] Definir estados distintos para descoberta, metadados, leitura parcial/integral, análise, execução, teste e validação.
+- [x] Especificar manifesto de artefatos com snapshot, hash, cobertura, exclusões e proveniência.
+- [x] Especificar reinspeção obrigatória dos arquivos gerados/modificados.
+- [x] Definir matriz de ferramentas por tipo de artefato e regra de disponibilidade/limitação.
+- [x] Definir recibos de execução, verificação independente e cenários contra falsa declaração.
+- [ ] Implementar schemas tipados e eventos AIVP no Execution Ledger.
+- [ ] Implementar inspeção de arquivos com cobertura verificável e hash por snapshot.
+- [ ] Implementar testes adversariais para snippet, truncamento, paginação, LFS, symlink e mudança de hash.
+- [ ] Integrar descoberta de ferramentas e perfis autorizados ao Policy Gate.
+- [ ] Integrar runner com sandbox real, identidade/atestado e autoridade de recibos separada.
+- [ ] Implementar verificadores independentes por linguagem/formato e Completion Gate baseado em evidências atestadas.
+- [ ] Criar benchmark reproduzível para precisão de leitura, execução, regressões e falsa conclusão.
+
+**Critério de promoção:** só declarar AIVP operacional quando schemas, ledger, inspector, runner isolado, autoridade de evidências e verificador independente estiverem integrados e aprovados em testes adversariais. A especificação atual não habilita execução arbitrária nem transforma os protótipos existentes em sandbox.
+
 ## Próxima ação automática
 
 Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte completa: 81 testes aprovados ([execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
