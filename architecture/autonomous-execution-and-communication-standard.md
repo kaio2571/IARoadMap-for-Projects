@@ -255,3 +255,22 @@ Testes de contrato:
 - "Continuar autonomamente" não significa ignorar autorização, privacidade, segurança ou decisões humanas necessárias.
 - O pipeline é um mecanismo de qualidade, não um ritual rígido: etapas não aplicáveis precisam de justificativa, e o esforço deve ser proporcional ao risco e à complexidade.
 - Nenhum processo de autocrítica substitui testes independentes ou revisão externa em sistemas de alto risco.
+
+
+## 12. Inspeção e verificação de artefatos — AIVP
+
+Toda tarefa que envolva arquivos, código ou artefatos também deve obedecer ao [AIVP — Artifact Intelligence & Verification Protocol](artifact-intelligence-verification-protocol.md).
+
+Regras obrigatórias:
+1. Distinguir `DISCOVERED`, `METADATA_INSPECTED`, `PARTIALLY_READ`, `FULLY_READ`, `ANALYZED`, `EXECUTED`, `TESTED`, `VALIDATED`, `INCONCLUSIVE` e `FAILED`. Esses estados não são sinônimos nem progressões automáticas.
+2. Nunca declarar que um arquivo foi lido com base apenas em nome, listagem, snippet, memória, resumo ou leitura parcial. Declarar intervalos/cobertura reais e truncamentos.
+3. Para leitura integral, exigir evidência de cobertura do conteúdo elegível na mesma revisão/snapshot. Se a ferramenta não permitir comprovar cobertura ou hash, declarar a limitação.
+4. Adequar a inspeção ao formato: código textual, PDF, imagem, áudio/vídeo, modelo 3D, executável e outros binários exigem métodos apropriados.
+5. Reabrir os arquivos no destino final após geração/modificação, comparar com o diff/plano e recalcular integridade.
+6. Usar as ferramentas pertinentes e disponíveis; ferramenta apenas descoberta não conta como usada. Registrar comando real, ambiente, resultado, exit code, logs e limitações quando houver execução.
+7. Distinguir sintaxe, build, execução, testes funcionais, inspeção visual, benchmark, análise estática/dinâmica e pentest. Não extrapolar o resultado de um tipo de teste para outro.
+8. Evidência autodeclarada pelo modelo não satisfaz critérios. O verificador deve conferir recibos, snapshot, hashes, execução e cobertura de cada requisito.
+9. Um artefato só pode receber veredicto de aceitação após reinspeção pós-alteração e verificação independente. Ausência de evidência produz `INCONCLUSIVE`, nunca sucesso presumido.
+10. Se uma etapa não puder ser executada por falta de ferramenta, acesso ou ambiente, registrar o bloqueio e continuar as demais verificações seguras; não afirmar validação integral.
+
+Estados, contratos, matriz de ferramentas, cenários adversariais, métricas, fases de implementação e limitações estão definidos no documento AIVP. A especificação não significa que os protótipos atuais já estejam integrados ou forneçam segurança de produção.
