@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "resource_id": "offline-icon-pack-fontawesome-4.7.0",
+  "title": "ChatGPT-style offline icon pack",
+  "status": "cataloged_binary_upload_pending",
+  "archive": {
+    "filename": "chatgpt_style_icon_pack.zip",
+    "size_bytes": 931840,
+    "sha256": "fc0c0a61a626c35e1197db7e96ec51272eddf956a418d1167ceb1b80edf99b33",
+    "zip_entries": 683
+  },
+  "contents": {
+    "library": "Font Awesome",
+    "version": "4.7.0",
+    "svg_icons": 675,
+    "includes_local_fonts": [
+      "TTF",
+      "WOFF",
+      "WOFF2",
+      "SVG"
+    ],
+    "includes_css": true,
+    "includes_license": true
+  },
+  "excluded": [
+    "Lucide full distribution",
+    "Phosphor Icons full distribution",
+    "official proprietary OpenAI/ChatGPT brand assets"
+  ],
+  "intended_archive_path": "resources/icon-libraries/chatgpt-style-icon-pack.zip",
+  "provenance": "Package inspected in local execution environment; archive not yet committed to repository.",
+  "upstream": "https://github.com/FortAwesome/Font-Awesome"
+}
