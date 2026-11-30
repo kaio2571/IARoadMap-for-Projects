@@ -194,9 +194,12 @@ Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e
 
 - [Bridge Protocol v0](architecture/bridge-protocol-v0.md) — envelope tipado, operações read-only, sessão, nonce, proveniência, limites e testes de contrato.
 
-## Catálogo de recursos gráficos
+## Catálogo de recursos reutilizáveis
 
+- [Índice de recursos](resources/README.md) — organização, proveniência, licenças e regras de validação.
 - [Biblioteca de ícones offline](resources/icon-libraries/README.md) — inventário, proveniência, critérios de uso e estado de integração do pacote Font Awesome 4.7.0.
-- [Manifesto do pacote](resources/icon-libraries/manifest.json) — versão, conteúdo, tamanho e SHA-256 para verificação de integridade.
+- [Síntese de voz Kokoro-82M](resources/voice/kokoro/README.md) — TTS local com suporte documentado a português brasileiro, vozes disponíveis, aquisição e critérios de integração.
+- [Manifesto Kokoro](resources/voice/kokoro/manifest.json) — origem, variantes, vozes, licença declarada e estado de validação.
+- [Protocolo de benchmark](resources/voice/kokoro/benchmark/README.md) — procedimento reproduzível para medir qualidade, latência, memória e backends.
 
-O pacote binário ainda não está armazenado neste repositório; consulte o catálogo para o estado exato e o caminho de destino planejado.
+O pacote binário de ícones e os pesos do Kokoro não estão armazenados neste repositório. Consulte cada catálogo para o estado exato e as instruções de obtenção/verificação.
