@@ -193,3 +193,10 @@ A FCI permanece uma estratégia complementar: pacote integral quando cabe no or�
 Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e Agent360 em [pesquisa comparativa](research/browser-ai-bridge-comparison.md). PierCode possui licença própria que proíbe uso comercial sem autorização escrita; seu código não será reutilizado. Nenhum dos três projetos foi executado ou submetido a pentest nesta etapa.
 
 - [Bridge Protocol v0](architecture/bridge-protocol-v0.md) — envelope tipado, operações read-only, sessão, nonce, proveniência, limites e testes de contrato.
+
+## Catálogo de recursos gráficos
+
+- [Biblioteca de ícones offline](resources/icon-libraries/README.md) — inventário, proveniência, critérios de uso e estado de integração do pacote Font Awesome 4.7.0.
+- [Manifesto do pacote](resources/icon-libraries/manifest.json) — versão, conteúdo, tamanho e SHA-256 para verificação de integridade.
+
+O pacote binário ainda não está armazenado neste repositório; consulte o catálogo para o estado exato e o caminho de destino planejado.
