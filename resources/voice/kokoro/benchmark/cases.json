@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0",
+  "locale": "pt-BR",
+  "cases": [
+    {
+      "id": "ptbr-basic-001",
+      "text": "Olá! Este é um teste de síntese de voz em português brasileiro."
+    },
+    {
+      "id": "ptbr-numbers-002",
+      "text": "O processamento levou 12 segundos, utilizou 3,5 gigabytes de memória e terminou às 14 horas e 30 minutos."
+    },
+    {
+      "id": "ptbr-technical-003",
+      "text": "A CPU e a GPU trabalham em conjunto. O sistema verifica a memória RAM, registra os resultados e informa quando uma tarefa é concluída."
+    },
+    {
+      "id": "ptbr-punctuation-004",
+      "text": "Atenção: houve uma alteração? Sim — mas nenhuma etapa foi confirmada antes da validação."
+    },
+    {
+      "id": "ptbr-names-005",
+      "text": "Kokoro, LiteRT, Linux e inteligência computacional são termos que precisam ser pronunciados com clareza."
+    }
+  ]
+}
