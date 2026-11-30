@@ -166,6 +166,12 @@ Foi especificada uma norma para reduzir mensagens intermediárias desnecessária
 
 **Estado:** norma documentada; ainda não implementada como mecanismo determinístico no runtime. Permanecem pendentes o Execution Ledger, o Communication Gate, o Completion Gate e os testes adversariais.
 
+## Protocolo de inspeção e verificação de artefatos — 2026-11-30
+
+- [AIVP — Artifact Intelligence & Verification Protocol](architecture/artifact-intelligence-verification-protocol.md) — inspeção verificável, estados de leitura, manifesto de artefatos, execução real, verificação independente e gate de conclusão.
+
+O AIVP formaliza a distinção entre localizar, ler, analisar, executar, testar e validar. Proíbe declarar leitura integral com base em listagem, snippet ou leitura parcial; exige reinspeção dos arquivos gerados, evidências vinculadas a snapshot e verificação independente. **Status:** especificação arquitetural proposta; não implementada como runtime de produção.
+
 ## Ponte universal navegador–repositório — 2026-11-28
 
 Nova linha de pesquisa: conectar IAs usadas no navegador a repositórios locais por uma extensão e um agente local independente de fornecedor. A extensão é um adaptador; o agente local mantém autoridade sobre filesystem, Git, snapshots e permissões. Compatibilidade é por plataforma/adaptador testado — não existe promessa de conexão universal automática.
