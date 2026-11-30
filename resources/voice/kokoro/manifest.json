@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "resource_id": "tts-kokoro-82m-litert",
+  "name": "Kokoro-82M LiteRT",
+  "category": "speech_synthesis",
+  "status": "cataloged_validation_pending",
+  "upstream": {
+    "model": "hexgrad/Kokoro-82M",
+    "distribution": "litert-community/Kokoro-82M",
+    "model_url": "https://huggingface.co/hexgrad/Kokoro-82M",
+    "distribution_url": "https://huggingface.co/litert-community/Kokoro-82M",
+    "runtime_docs": "https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech/index"
+  },
+  "model": {
+    "parameters": 82000000,
+    "architecture_family": "StyleTTS 2 + ISTFTNet",
+    "primary_locale": "pt-BR",
+    "voices": [
+      "pf_dora",
+      "pm_alex",
+      "pm_santa"
+    ]
+  },
+  "artifacts": [
+    {
+      "filename": "kokoro_int8_fp16.litertlm",
+      "approx_size_bytes": 295000000,
+      "backend": [
+        "CPU",
+        "GPU"
+      ],
+      "role": "baseline"
+    },
+    {
+      "filename": "kokoro_int8_gpu_fp16.litertlm",
+      "approx_size_bytes": 295000000,
+      "backend": [
+        "CPU acoustic model",
+        "GPU vocoder via compatible delegate"
+      ],
+      "role": "accelerator_experiment"
+    }
+  ],
+  "license": {
+    "declared_distribution_license": "Apache-2.0",
+    "verification_required_for_exact_revision": true,
+    "scope_note": "Reconfirm license metadata and notices for the exact downloaded bundle, runtime, wrappers, and dependencies."
+  },
+  "integrity": {
+    "sha256": null,
+    "status": "not_downloaded"
+  },
+  "validation": {
+    "pt_br_voice_ids_documented": true,
+    "synthesis_tested": false,
+    "cpu_benchmark_completed": false,
+    "gpu_backend_verified": false,
+    "human_quality_review_completed": false
+  },
+  "benchmark": {
+    "protocol": "benchmark/README.md",
+    "cases": "benchmark/cases.json"
+  },
+  "storage_policy": {
+    "commit_model_weights": false,
+    "recommended_local_directory": "models/kokoro",
+    "reason": "Keep large model artifacts outside Git history; track provenance and hashes in this manifest."
+  }
+}
