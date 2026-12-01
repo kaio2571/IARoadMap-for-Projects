@@ -217,7 +217,7 @@ Sombras devem seguir elevação progressiva e neutra. Não usar glow roxo como s
 
 ### 9.3 Tipografia
 
-A referência utiliza uma família sans-serif de interface via token `--lobe-font-family`, com HarmonyOS Sans e fallback nativo por plataforma. O token de código é monoespaçado. Não fixar Inter como fonte principal nem adicionar uma fonte remota sem necessidade.
+A referência utiliza uma família sans-serif de interface via token `--lobe-font-family`, com Geist e fallback nativo por plataforma. O token de código é monoespaçado. Não fixar Inter como fonte principal nem adicionar uma fonte remota sem necessidade.
 
 | Elemento | Tamanho | Peso | Line-height | Tracking |
 |---|---:|---:|---:|---:|
@@ -230,7 +230,7 @@ A referência utiliza uma família sans-serif de interface via token `--lobe-fon
 | Caption / metadados | 12 px | 400–500 | 1.5 | normal |
 | Código | 12 px | 400 | 1.5 | monospace |
 
-Stack de interface de referência: `"HarmonyOS Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif`. Stack de código: `Hack, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace`.
+Stack de interface de referência: `"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif`. Stack de código: `Hack, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace`.
 
 ### 9.4 Regras de escrita e hierarquia
 
@@ -250,6 +250,6 @@ Stack de interface de referência: `"HarmonyOS Sans", -apple-system, BlinkMacSys
 - [ ] Gradientes saturados de cards foram removidos ou justificados por conteúdo real.
 - [ ] Cores de status e links são semânticas e não decorativas.
 - [ ] Tema claro e escuro foram comparados lado a lado.
-- [ ] Fonte de interface segue o stack HarmonyOS Sans / system fallback.
+- [ ] Fonte de interface segue o stack Geist / system fallback.
 - [ ] Escala tipográfica, pesos, line-height e tracking estão definidos por tokens.
 - [ ] Nenhum componente introduz uma família ou cor de destaque isolada.
