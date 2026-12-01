@@ -203,3 +203,8 @@ Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e
 - [Protocolo de benchmark](resources/voice/kokoro/benchmark/README.md) — procedimento reproduzível para medir qualidade, latência, memória e backends.
 
 O pacote binário de ícones e os pesos do Kokoro não estão armazenados neste repositório. Consulte cada catálogo para o estado exato e as instruções de obtenção/verificação.
+
+
+## Padrão-base de design para sites
+
+- [Padrão-base de design para sites](architecture/web-design-standard.md) — linguagem visual de referência inspirada no LobeHub, com paleta semântica, temas claro/escuro, tipografia, componentes, acessibilidade e critérios de aceitação.
