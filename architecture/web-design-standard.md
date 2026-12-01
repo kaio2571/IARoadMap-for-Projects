@@ -1,7 +1,7 @@
 # Padrão-base de design para sites
 
 **Status:** norma obrigatória de referência para novos sites e interfaces web dos projetos do ecossistema.  
-**Referência visual primária:** HTML fornecido pelo usuário, `exemplo.html`, capturado da página [LobeHub — Coleção de ícones](https://lobehub.com/pt-BR/icons).  
+**Referência visual primária:** [`references/web-design/exemplo.html`](../references/web-design/exemplo.html), HTML fornecido pelo usuário e capturado da página [LobeHub — Coleção de ícones](https://lobehub.com/pt-BR/icons).  
 **Regra central:** construir por evidências extraídas da referência; não criar uma interpretação visual livre.  
 **Natureza:** reconstrução independente dos padrões observados, sem copiar código, marca, logotipo, conteúdo proprietário ou identidade do LobeHub.
 
@@ -24,7 +24,7 @@ Esta seção tem prioridade sobre preferências estéticas próprias do agente o
 6. **Não confundir conteúdo com estrutura.** O conteúdo do LobeHub não deve ser copiado. O que deve ser preservado é o padrão de construção observado: hierarquia, composição, densidade, alinhamento, proporções, tratamentos visuais e interações.
 7. **Não inventar elementos decorativos.** Gradientes, brilhos, ilustrações, animações, cores, efeitos ou componentes ausentes da evidência não devem ser adicionados por preferência pessoal. Só incluir quando a função do produto exigir e documentar a razão.
 8. **Não declarar fidelidade sem comparação.** Antes de concluir, comparar a implementação com o HTML de referência em viewport equivalente, revisar desktop e mobile e registrar diferenças intencionais.
-9. **Não substituir a fonte por memória.** Se o HTML de referência não estiver disponível no contexto da tarefa, procurar o arquivo original no repositório/arquivos do projeto. Se ainda assim não puder ser acessado, informar a limitação e não alegar reprodução fiel.
+9. **Não substituir a fonte por memória.** Abrir diretamente `references/web-design/exemplo.html` no checkout do repositório antes de iniciar. Se o arquivo não estiver disponível, informar a limitação e não alegar reprodução fiel.
 10. **A referência não é um kit de código para copiar.** Não reutilizar bundles, scripts, CSS compilado, componentes internos, conteúdo, logos ou assets proprietários do site de origem. Reconstruir os padrões de forma independente e respeitar licenças e marcas.
 
 ### Evidências observadas no `exemplo.html`
@@ -173,9 +173,11 @@ Os valores de superfícies e texto acima são uma base de implementação propos
 
 ## Protocolo de construção para agentes
 
+A referência HTML foi versionada em `references/web-design/exemplo.html`. Ela é o artefato-base obrigatório para inspeção e comparação visual; este documento não a substitui.
+
 Antes de iniciar:
-- localizar e abrir a referência HTML completa;
-- registrar a versão/arquivo e a URL de origem;
+- abrir e inspecionar `references/web-design/exemplo.html` diretamente no checkout;
+- registrar o commit e a URL de origem;
 - mapear a estrutura e os padrões visuais observáveis;
 - localizar os ícones locais aplicáveis e conferir suas instruções/licenças;
 - identificar quais partes do produto exigem adaptação funcional.
@@ -218,4 +220,4 @@ Este padrão deve ser consultado obrigatoriamente ao iniciar novos sites, landin
 
 ## Proveniência
 
-A referência analisada foi o arquivo HTML fornecido pelo usuário, `exemplo.html` (167.289 bytes), correspondente à página [LobeHub — Coleção de ícones para modelos de IA / LLM](https://lobehub.com/pt-BR/icons), recebido em 2026-12-01. Foram inspecionados o DOM, estilos incorporados, folhas CSS referenciadas, hierarquia de títulos, navegação, seções de catálogo, controles de tema e regras responsivas. O arquivo completo não é republicado neste repositório: a documentação registra as evidências relevantes sem redistribuir o código ou os assets do site de origem.
+A referência primária está versionada em [`references/web-design/exemplo.html`](../references/web-design/exemplo.html). O arquivo foi fornecido pelo usuário em 2026-12-01 e corresponde à página [LobeHub — Coleção de ícones para modelos de IA / LLM](https://lobehub.com/pt-BR/icons). A cópia versionada preserva o conteúdo HTML, com normalização de quebras de linha na ingestão pelo sistema de arquivos. O HTML é mantido como material de referência para inspeção estrutural e visual; sua presença não concede licença para reutilizar código, scripts, marcas, textos ou assets do LobeHub. A licença do conteúdo de terceiros não foi declarada nem alterada por este repositório.
