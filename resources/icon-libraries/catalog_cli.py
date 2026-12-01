@@ -34,7 +34,7 @@ def enrich(record: dict, collections: dict) -> dict:
     collection = collections.get(item["collection_id"], {})
     rel = item.get("path")
     local_file = ROOT / rel if rel else None
-    item["local"] = bool(local_file and local_file.is_file()
+    item["local"] = bool(local_file and local_file.is_file())
     item["local_path"] = str(local_file) if item["local"] else None
     if item["collection_id"] == "lucide":
         item["raw_url"] = collection["raw_base_url"] + PurePosixPath(rel).name
