@@ -4,7 +4,9 @@ Este diretório reúne recursos externos para agentes, ferramentas e aplicaçõe
 
 ## Categorias
 
-- [Bibliotecas de ícones](icon-libraries/README.md) — recursos gráficos vetoriais e fontes.
+- [Bibliotecas de ícones](icon-libraries/README.md) — Font Awesome, Lucide e ativos visuais específicos de ChatGPT/OpenAI.
+- [Lucide Icons 1.85.0](icon-libraries/lucide-manifest.json) — coleção funcional com 2.169 SVGs e metadados; código-fonte versionado como submódulo Git.
+- [Ativos ChatGPT/OpenAI](icon-libraries/openai-chatgpt/README.md) — 11 SVGs oficiais do DevKit; sujeitos às diretrizes de marca e termos separados.
 - [Biblioteca canônica de ícones de provedores](icon-libraries/provider-icons/README.md) — fonte prioritária para logos de provedores, modelos, produtos e plataformas de IA.
 - [Síntese de voz](voice/kokoro/README.md) — Kokoro-82M para conversão local de texto em fala.
 
@@ -16,3 +18,5 @@ Este diretório reúne recursos externos para agentes, ferramentas e aplicaçõe
 4. Registrar hashes; não inventar hashes para artefatos ainda não obtidos.
 5. Manter benchmarks, entradas de teste e critérios de aceitação versionados.
 6. Preferir execução local/offline quando isso atender aos requisitos, sem presumir compatibilidade de hardware.
+7. Para submódulos, fixar commits e documentar comandos de inicialização.
+8. Não presumir que logos, marcas ou ativos de identidade visual estejam cobertos pela licença do código que os distribui.
