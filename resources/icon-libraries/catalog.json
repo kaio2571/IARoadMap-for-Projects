@@ -430,5 +430,34 @@
       "source_repository": "https://github.com/openai/sign-in-with-chatgpt-devkit",
       "source_commit": "0a36fefeb913055c8c7a1a29b63d82b96b2e841a"
     }
-  ]
+  ],
+  "explorer_path": "resources/icon-libraries/index.html",
+  "agent_instructions_path": "resources/icon-libraries/AGENTS.md",
+  "machine_index_files": [
+    "resources/icon-libraries/catalog.json",
+    "resources/icon-libraries/provider-icons/manifest-1001.json",
+    "resources/icon-libraries/provider-icons/ialocal-curated/manifest.json",
+    "resources/icon-libraries/openai-chatgpt/manifest.json",
+    "resources/icon-libraries/lucide-index.json"
+  ],
+  "agent_usage": {
+    "authorization": "Agents are explicitly encouraged to search, preview, download and reuse these exact assets when building IARoadMap interfaces, prototypes and documentation, subject to each asset's source license and trademark restrictions.",
+    "priority": "Search this catalog before looking for external assets or generating substitutes. Prefer exact original files and preserve their identity.",
+    "searchable_assets": {
+      "provider_icons": 1019,
+      "lucide": 2169,
+      "openai_chatgpt": 11,
+      "total": 3199
+    },
+    "search_cli": "python resources/icon-libraries/catalog_cli.py search <term> --json",
+    "download_cli": "python resources/icon-libraries/catalog_cli.py download --asset-id <asset_id> --output ./icons",
+    "batch_download_cli": "python resources/icon-libraries/catalog_cli.py download --all --collection provider-icons --output ./icons",
+    "direct_download": "Use the raw_url returned by catalog_cli.py or by the Icon Explorer. No token is required for public assets.",
+    "rules": [
+      "Never substitute one provider's logo for another.",
+      "Do not invent or redraw brand identities when a matching catalog asset exists.",
+      "Lucide is pinned to the recorded upstream commit and is not vendored in the parent repository.",
+      "Do not infer a blanket license for third-party marks; inspect attribution and upstream terms before redistribution."
+    ]
+  }
 }
