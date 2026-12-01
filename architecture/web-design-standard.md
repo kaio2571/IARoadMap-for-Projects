@@ -235,7 +235,7 @@ Na validação:
 - [ ] Interfaces laterais abrem com transição por hover em ponteiro, foco e clique/toque.
 - [ ] Cards recebem destaque contextual sem reflow e sem tornar vizinhos ilegíveis.
 - [ ] Seleção acidental removida de controles; `::selection` tematizado; texto/código/campos continuam selecionáveis.
-- [ ] `:focus-visible` preservado e movimento reduzido respeitado.
+- [ ] `:focus-visible` preservado em todos os estados e interações.
 - [ ] Movimento reduzido respeitado.
 - [ ] Ícones de provedores/modelos consultados primeiro na coleção canônica local.
 - [ ] Ícones gerais consultados na biblioteca local complementar.
