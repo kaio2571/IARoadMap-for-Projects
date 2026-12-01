@@ -221,3 +221,22 @@ Este padrão deve ser consultado obrigatoriamente ao iniciar novos sites, landin
 ## Proveniência
 
 A referência primária está versionada em [`references/web-design/exemplo.html`](../references/web-design/exemplo.html). O arquivo foi fornecido pelo usuário em 2026-12-01 e corresponde à página [LobeHub — Coleção de ícones para modelos de IA / LLM](https://lobehub.com/pt-BR/icons). A cópia versionada preserva o conteúdo HTML, com normalização de quebras de linha na ingestão pelo sistema de arquivos. O HTML é mantido como material de referência para inspeção estrutural e visual; sua presença não concede licença para reutilizar código, scripts, marcas, textos ou assets do LobeHub. A licença do conteúdo de terceiros não foi declarada nem alterada por este repositório.
+
+
+---
+
+## Especificação detalhada obrigatória
+
+Este padrão agora é complementado por [Especificação de referência visual e funcional](web-design-reference-spec.md). O documento complementar detalha a anatomia, evidências, estados, contratos funcionais, responsividade, ativos, protocolo de reconstrução e critérios de aceitação dos componentes identificados em exemplo.html.
+
+**Regra de precedência:** a especificação complementar é obrigatória para qualquer novo site/interface que use exemplo.html como referência. A lista resumida de componentes deste documento não substitui a inspeção nem a matriz de testes do documento complementar.
+
+### Requisitos adicionais de entrega
+
+- Mapear cada região da referência para a implementação e justificar adaptações/remoções.
+- Especificar cada controle por propósito, nome acessível, estado, evento, feedback, teclado, toque e erro.
+- Distinguir evidência direta, evidência visual, contrato funcional, adaptação e lacuna.
+- Testar cada estado relevante, incluindo vazio, loading, sucesso e erro quando aplicável.
+- Comparar screenshots em viewports equivalentes e registrar diferenças.
+- Declarar com precisão o nível de validação; nunca alegar fidelidade sem comparação visual e testes correspondentes.
+
