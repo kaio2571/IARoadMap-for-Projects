@@ -25,7 +25,7 @@ Identificar símbolos públicos, chamadores, consumidores, contratos, migraçõe
 Preferir patch semântico e incremental à reescrita integral de arquivos. A unidade deve preservar coerência: função, tipo, módulo, componente ou conjunto de arquivos da mesma mudança. Não dividir artificialmente uma alteração que exige consistência conjunta; não reescrever conteúdo não relacionado para simplificar a geração.
 
 ### CM-005 — Proposta estruturada e rastreável
-Toda proposta deve vincular alteração a tarefa, requisitos, snapshot, arquivos esperados, efeito pretendido, risco e verificações. O patch deve incluir hashes esperados dos arquivos-base ou mecanismo equivalente de controle de versão.
+Toda proposta deve vincular alteração a tarefa, requisitos, snapshot, arquivos esperados, efeito pretendido, risco e verificações. O patch deve incluir o hash do conteúdo atual de cada arquivo e o algoritmo utilizado (SHA-256 neste protocolo), ou uma pré-condição versionada equivalente. O digest é calculado sobre os bytes do arquivo; não confundir com o identificador de objeto Git, que usa sua própria representação.
 
 Envelope mínimo:
 
@@ -50,7 +50,7 @@ Envelope mínimo:
 }
 ~~~
 
-Esse envelope é contrato conceitual, não schema de produção já implementado. O validador deverá rejeitar campos, operações e caminhos não autorizados.
+Para criação, expected_content_hash deve ser null; para atualização ou exclusão, deve conter o digest hexadecimal real do arquivo-base. Esse envelope é contrato conceitual, não schema de produção já implementado. O validador deverá rejeitar campos, operações e caminhos não autorizados.
 
 ### CM-006 — Pré-condições de aplicação
 Antes de aplicar:
