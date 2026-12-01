@@ -9,16 +9,19 @@
     {
       "id": "provider-icons",
       "title": "Provider and model brand assets",
-      "status": "partial_local",
+      "status": "local",
       "storage": "git",
       "root": "resources/icon-libraries/provider-icons",
-      "indexed_local_assets": 18,
-      "pending_import": {
-        "archive": "icons.tar.gz",
-        "expected_svg_count": 1001,
-        "archive_sha256": "d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f",
-        "status": "previously_validated_but_not_versioned",
-        "reason": "The original archive was not available in this session for physical import."
+      "indexed_local_assets": 1019,
+      "imported_archive": {
+        "filename": "icons.tar.gz",
+        "sha256": "d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f",
+        "svg_count": 1001,
+        "unique_filenames": 1001,
+        "uncompressed_bytes": 2526950,
+        "manifest_path": "resources/icon-libraries/provider-icons/manifest-1001.json",
+        "icon_directory": "resources/icon-libraries/provider-icons/icons/",
+        "commit": "85264f158a48649f4074a72a726bef119d886e3b"
       }
     },
     {

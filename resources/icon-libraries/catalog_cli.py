@@ -35,34 +35,47 @@ def enrich(record: dict, collections: dict) -> dict:
 def collect_records(catalog: dict) -> tuple[list[dict], dict]:
     collections = {c["id"]: c for c in catalog.get("collections", [])}
     records = [enrich(a, collections) for a in catalog.get("assets", [])]
+    known_ids = {item["asset_id"] for item in records}
 
     imported_manifest = CATALOG_DIR / "provider-icons" / "manifest-1001.json"
     if imported_manifest.is_file():
         manifest = json.loads(imported_manifest.read_text(encoding="utf-8"))
         for asset in manifest.get("assets", []):
+            name = asset.get("name")
             rel = asset.get("path")
-            if rel:
-                records.append(enrich({
-                    "asset_id": "provider-icons:" + Path(rel).stem,
-                    "collection_id": "provider-icons",
-                    "name": Path(rel).stem,
-                    "brand": Path(rel).stem,
-                    "format": "svg",
-                    "path": "resources/icon-libraries/" + rel,
-                    "sha256": asset.get("sha256"),
-                }, collections))
+            if not name or not rel:
+                continue
+            asset_id = asset.get("asset_id") or "provider-icons:bulk-" + Path(name).stem
+            if asset_id in known_ids:
+                continue
+            records.append(enrich({
+                "asset_id": asset_id,
+                "collection_id": "provider-icons",
+                "name": name,
+                "brand": asset.get("brand"),
+                "format": asset.get("format", "svg"),
+                "path": "resources/icon-libraries/" + rel,
+                "size_bytes": asset.get("size_bytes"),
+                "git_blob_sha": asset.get("git_blob_sha"),
+                "source_archive_sha256": manifest.get("archive_sha256"),
+            }, collections))
+            known_ids.add(asset_id)
 
     lucide_icons = CATALOG_DIR / "lucide" / "icons"
     if lucide_icons.is_dir():
         for path in sorted(lucide_icons.glob("*.svg")):
+            asset_id = "lucide:" + path.stem
+            if asset_id in known_ids:
+                continue
             records.append(enrich({
-                "asset_id": "lucide:" + path.stem,
+                "asset_id": asset_id,
                 "collection_id": "lucide",
                 "name": path.stem,
                 "brand": "Lucide",
                 "format": "svg",
                 "path": str(path.relative_to(ROOT)),
             }, collections))
+            known_ids.add(asset_id)
     return records, collections
 
 
@@ -73,7 +86,7 @@ def emit(items: list[dict], as_json: bool) -> None:
     for item in items:
         status = "local" if item.get("local") else "not-local"
         print(
-            f'{item["asset_id"]}\t{item.get("brand", "")}\t'
+            f'{item["asset_id"]}\t{item.get("brand") or ""}\t'
             f'{item.get("format", "")}\t{status}\t'
             f'{item.get("path", "")}\t{item.get("raw_url", "")}'
         )
@@ -112,7 +125,7 @@ def main() -> int:
             and query in " ".join([
                 item.get("asset_id", ""),
                 item.get("name", ""),
-                item.get("brand", ""),
+                item.get("brand") or "",
                 " ".join(item.get("tags", [])),
             ]).casefold()
         ][:max(1, args.limit)]
