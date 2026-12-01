@@ -272,3 +272,34 @@ Especificação: [architecture/artifact-intelligence-verification-protocol.md](.
 ## Próxima ação automática
 
 Evidence Authority e Constrained Test Runner existem como protótipos. O runner usa perfis fixos, sem shell, limites POSIX, timeout e captura limitada de saída. CI mais recente da suíte completa: 81 testes aprovados ([execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300)). Ainda não fornece isolamento de filesystem/rede nem atestação. Probe/compilador de plano implementado, com política de rede fechada por padrão. Ainda não executa sandbox nem prova controles efetivos. Próximos gates: validar em host Linux real, implementar Landlock/seccomp/cgroup supervisor, identidade e separação de privilégios do runner, snapshot_id vinculado a manifesto imutável e autoridade de assinatura separada. Só depois integrar recibos verificados ao Completion Gate e iniciar o spike read-only da ponte.
+
+
+## Linha transversal — eficiência de geração e manipulação de código
+
+Normas canônicas:
+- [Norma de eficiência de geração](../architecture/generation-efficiency-standard.md).
+- [Norma de manipulação inteligente de código](../architecture/intelligent-code-manipulation.md).
+- [Arquitetura do runtime de inferência](../architecture/inference-runtime.md).
+- [Benchmark reproduzível](../experiments/generation-efficiency-benchmark.md).
+
+### Integração com as fases da Bridge
+
+- Fase 3 — spike read-only: implementar Capability Report mínimo, medir latência observável de chamada/leitura e não presumir tool calling nativo.
+- Fase 4 — estado em tempo real: usar eventos coalescidos e rescan para evitar trabalho redundante; invalidar ContextBundles quando snapshot mudar.
+- Fase 5 — FCI e contexto incremental: aplicar orçamento real, registrar token estimator e preservar a cobertura do manifesto.
+- Fase 6 — adaptadores: declarar streaming, cancelamento, limites e telemetria por plataforma/versão; desconhecido permanece unknown.
+- Fase 7 — escrita controlada: seguir PatchProposal, preview, hash-base, checkpoint, aprovação, aplicação e rollback.
+- Fase 8 — execução controlada: adicionar scheduler, limites, cancelamento e recibos somente depois dos gates de sandbox e identidade.
+- Fase 9 — benchmark: comparar baseline e intervenções por tarefa aceita, latência, custo, regressões e recuperação.
+
+### Gates transversais pendentes
+
+- [ ] Capability Report versionado e validado para cada adaptador.
+- [ ] ContextBundle com snapshot, orçamento, proveniência, exclusões e invalidação.
+- [ ] Scheduler com grafo de dependências e testes de concorrência.
+- [ ] PatchProposal/Receipt integrados ao AIVP e Execution Ledger.
+- [ ] Telemetria separando métricas reportadas, medidas, estimadas e desconhecidas.
+- [ ] Benchmark de ablação reproduzível e teste de não regressão.
+- [ ] Matriz de suporte do navegador sem declarar controle de mecanismos internos do provedor.
+
+**Estado:** normas documentadas; não há ainda runtime de geração eficiente nem adaptador de navegador implementado neste repositório.
