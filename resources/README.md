@@ -5,6 +5,7 @@ Este diretório reúne recursos externos que podem ser consumidos por agentes, f
 ## Categorias
 
 - [Bibliotecas de ícones](icon-libraries/README.md) — recursos gráficos vetoriais e fontes.
+- [Biblioteca canônica de ícones de provedores](icon-libraries/provider-icons/README.md) — fonte prioritária para logos de provedores, modelos, produtos e plataformas de IA.
 - [Síntese de voz](voice/kokoro/README.md) — Kokoro-82M para conversão local de texto em fala.
 
 ## Regras do catálogo
