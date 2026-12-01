@@ -103,7 +103,7 @@ A revisão anterior preservava decisões próprias que divergiam da página de r
 - Capas deixaram de usar gradientes saturados roxo/laranja/azul/verde como decoração padrão.
 
 **Tipografia aplicada:**
-- Stack HarmonyOS Sans com fallback nativo de plataforma; código em stack monoespaçado.
+- Stack Geist com fallback nativo de plataforma; código em stack Geist Mono/monoespaçado.
 - Hero: 48 px desktop / 32 px mobile, peso 700, line-height 1.2, tracking -0.03em.
 - Lead: 20 px desktop / 16 px mobile, peso 400, line-height 1.6.
 - Seções: 24 px; títulos de card/painel: 20 px; body: 14 px; captions/metadados: 12 px.
