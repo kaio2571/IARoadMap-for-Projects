@@ -41,7 +41,8 @@ Envelope mínimo:
     {
       "path": "relative/path",
       "operation": "create|update|delete",
-      "expected_blob_hash": "sha256-or-null-for-create",
+      "expected_content_hash": "sha256-of-current-file-or-null-for-create",
+      "hash_algorithm": "sha256",
       "diff": "unified-diff-or-structured-edit"
     }
   ],
