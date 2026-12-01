@@ -35,7 +35,7 @@ Ao criar ou modificar qualquer site, aplique também os seguintes requisitos, em
 1. **Navegação minimalista:** priorizar os caminhos principais, rótulos curtos e hierarquia clara. Evitar menus profundos, ações redundantes e excesso de elementos concorrendo pela atenção.
 2. **Detalhes avançados sob demanda:** recolher inicialmente informações técnicas, parâmetros secundários e explicações extensas em um controle discreto escrito **“Mostrar detalhes”**. Expandir sob ação explícita, com teclado e toque, e indicar o estado aberto/fechado. Não esconder informação essencial para concluir a tarefa.
 3. **Regra editorial dos terços:** organizar cada unidade de conteúdo em três níveis semânticos — mensagem principal, contexto/descrição e conteúdo de apoio/ação. Não impor divisão matemática de palavras; a regra orienta hierarquia, escaneabilidade e concisão.
-4. **Áreas visualmente separadas:** distinguir áreas por superfícies/t tons próximos da paleta geral, com contraste suficiente e um ícone discreto que identifique o assunto.
+4. **Áreas visualmente separadas:** distinguir áreas por superfícies e tons próximos da paleta geral, com contraste suficiente e um ícone discreto que identifique o assunto.
 5. **Composição própria por área:** escolher a construção do layout conforme a função de cada área, evitando repetir mecanicamente a mesma grade ou cartão em todo o site. A estrutura-base de identidade e acessibilidade permanece consistente.
 6. **Uniformidade dentro da área:** blocos que pertencem à mesma área e representam o mesmo tipo de informação devem manter anatomia, espaçamento, tipografia, alinhamento e estados uniformes.
 

@@ -149,7 +149,7 @@ Aplicar uma estrutura de escrita em três níveis semânticos:
 A regra dos terços é uma diretriz de hierarquia e ritmo, não uma quota rígida de palavras nem a obrigação de produzir três parágrafos em toda situação. O texto deve permitir leitura em varredura: ideia principal primeiro, contexto em seguida e detalhe depois. Evitar introduções longas, frases redundantes e blocos densos sem subtítulos.
 
 ### Separação e identidade das áreas
-- Diferenciar áreas por superfícies/t tons discretamente distintos, próximos aos tokens de fundo e superfície do tema. A diferença deve orientar a leitura sem criar uma colcha de cores ou competir com o conteúdo.
+- Diferenciar áreas por superfícies e tons discretamente distintos, próximos aos tokens de fundo e superfície do tema. A diferença deve orientar a leitura sem criar uma colcha de cores ou competir com o conteúdo.
 - Cada área pode apresentar um ícone discreto e semanticamente correto junto de seu título. O ícone reforça reconhecimento; não substitui o título nem deve competir em tamanho com a informação.
 - Toda área segue uma hierarquia reconhecível: ícone + título destacado; descrição de tamanho médio logo abaixo; conteúdo começa abaixo da descrição.
 - Selecionar a construção do layout conforme a função real da área: comparação, catálogo, painel de indicadores, tutorial, formulário ou conteúdo editorial podem ter composições diferentes.
