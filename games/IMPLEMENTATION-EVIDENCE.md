@@ -112,3 +112,14 @@ A revisão anterior preservava decisões próprias que divergiam da página de r
 **Fonte de tokens:** a página de Design Tokens do Lobe UI documenta os valores semânticos light/dark e o stack tipográfico. A especificação em `architecture/web-design-material-motion-spec.md` agora registra paleta, preenchimentos, tipografia e regras de escrita como critérios normativos.
 
 **Limitação remanescente:** a reconstrução foi feita por inspeção de código e tokens publicados. A comparação de screenshots renderizados em navegador, nos mesmos viewports e temas, ainda é necessária antes de declarar equivalência pixel a pixel.
+
+## 11. Quarta revisão — fontes Geist locais
+
+As famílias tipográficas foram incorporadas ao próprio repositório, sem CDN ou dependência de fontes instaladas no sistema:
+- `games/assets/fonts/Geist-Variable.woff2` — Geist Sans variável.
+- `games/assets/fonts/GeistMono-Variable.woff2` — Geist Mono variável.
+- `games/assets/fonts/OFL.txt` — SIL Open Font License 1.1.
+
+A origem foi fixada no repositório oficial `vercel/geist-font`, commit `ef2597cfc42f4797676df105517ccc0a1cfa6569`. O HTML declara `@font-face`, pesos 100–900, `font-display: swap` e preload local para ambas as famílias. O fallback de sistema permanece apenas como contingência.
+
+**Validação estática:** arquivos binários foram recuperados via GitHub, adicionados como blobs e versionados no branch. A validação em navegador, confirmação por `document.fonts.check()` e screenshots comparativos ainda serão executadas pelo workflow de Playwright; não declarar essas etapas concluídas até o CI produzir artefatos.
