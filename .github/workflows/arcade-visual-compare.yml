@@ -1,0 +1,40 @@
+name: Arcade visual comparison
+
+on:
+  pull_request:
+    paths:
+      - "games/**"
+      - "references/web-design/exemplo.html"
+      - "architecture/web-design-material-motion-spec.md"
+      - ".github/workflows/arcade-visual-compare.yml"
+      - "tools/visual/arcade-visual-compare.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  visual-compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Render reference and Arcade
+        run: node tools/visual/arcade-visual-compare.mjs
+      - name: Upload comparison screenshots and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-visual-comparison
+          path: artifacts/arcade-visual-compare/
+          if-no-files-found: warn
+          retention-days: 14

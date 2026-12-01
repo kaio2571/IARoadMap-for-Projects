@@ -291,3 +291,12 @@ Estas fontes orientam interação e acessibilidade, mas não substituem a refer�
 ## 12. Governança
 
 Atualizar esta especificação quando nova inspeção revelar evidência, o usuário fornecer referência/captura, testes encontrarem divergências ou houver decisão explícita de produto. Preservar histórico, registrar a evidência e nunca converter hipótese em fato retroativamente.
+
+
+## 10. Materialidade de vidro, textura e movimento — requisito obrigatório
+
+A estrutura visual não se limita a layout, cores e cartões. O artefato de referência contém superfícies com `backdrop-filter`, camadas de blur com máscaras, gradientes radiais/lineares, reflexos, bordas, sombras e múltiplas famílias de keyframes (entradas 3D/direcionais, flutuação, shimmer, pulsos e fades). A ausência desses elementos na primeira implementação do Arcade foi uma lacuna de conformidade visual.
+
+A inspeção contabilizou 28 ocorrências de `backdrop-filter`, 14 ocorrências de `-webkit-backdrop-filter` e 42 nomes de keyframes distintos no HTML capturado. São evidências de que vidro e movimento são componentes recorrentes da referência; não são uma ordem para copiar cada animação. A aplicação deve ser funcionalmente equivalente e independente.
+
+**Norma:** consultar e cumprir [web-design-material-motion-spec.md](web-design-material-motion-spec.md). Toda entrega deve mapear vidro, blur, textura, luz, profundidade, movimento, fallback e redução de movimento. Não declarar conformidade visual se esses itens não tiverem sido implementados e comparados em screenshots equivalentes.

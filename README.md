@@ -208,4 +208,5 @@ O pacote binário de ícones e os pesos do Kokoro não estão armazenados neste 
 ## Norma obrigatória de construção de sites
 
 - [Padrão-base e protocolo de fidelidade visual baseada em evidências](architecture/web-design-standard.md) — norma obrigatória para inspecionar e reproduzir a composição observável da referência.
+- [Especificação de materialidade visual, vidro, texturas e movimento](architecture/web-design-material-motion-spec.md) — evidências diretas de glassmorphism, backdrop blur, luz, profundidade, keyframes, acessibilidade, desempenho e critérios de aceitação.
 - [HTML de referência original](references/web-design/exemplo.html) — artefato-base versionado; deve ser aberto diretamente antes de construir novos sites.

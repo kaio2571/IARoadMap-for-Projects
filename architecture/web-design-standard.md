@@ -240,3 +240,8 @@ Este padrão agora é complementado por [Especificação de referência visual e
 - Comparar screenshots em viewports equivalentes e registrar diferenças.
 - Declarar com precisão o nível de validação; nunca alegar fidelidade sem comparação visual e testes correspondentes.
 
+
+
+## Complemento normativo: materialidade e movimento
+
+A referência também contém uma linguagem de superfícies de vidro, texturas ambientais e animações. Esses elementos fazem parte do padrão visual e não podem ser omitidos em novas implementações por uma interpretação minimalista. Consultar obrigatoriamente [Especificação de materialidade visual, vidro e movimento](web-design-material-motion-spec.md), que registra evidências diretas do HTML, famílias de animação, tokens, fallback, acessibilidade e critérios de validação. A especificação detalhada tem precedência sobre a interpretação estética individual do agente.
