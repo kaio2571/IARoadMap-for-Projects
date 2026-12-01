@@ -174,6 +174,236 @@ Persistência:
 - considerar URL para filtros/abas/busca que precisem ser compartilháveis;
 - oferecer fallback se armazenamento local não estiver disponível.
 
+## 5.1 Microinterações obrigatórias: painéis laterais, foco de cards e seleção
+
+Esta seção transforma três comportamentos de interface em contrato funcional obrigatório. São **F — contratos funcionais** e **A — adaptações do produto**: não afirmar que todos foram comprovados pelo HTML estático de referência. A imagem fornecida pelo usuário em 2026-12-01 também registra o realce azul-claro de uma seleção textual do navegador; ela motiva o tratamento visual, mas não comprova handlers ou comportamento de painel.
+
+### 5.1.1 Interfaces laterais com abertura por hover
+
+Aplicar a menus expansíveis, flyouts, painéis de contexto e interfaces auxiliares ancoradas a uma região lateral, quando existirem no produto.
+
+**Comportamento obrigatório**
+- Em dispositivos com `(hover: hover) and (pointer: fine)`, passar o ponteiro pela região acionadora deve revelar a interface lateral.
+- Acionador e painel precisam pertencer à mesma região lógica de hover (ou compartilhar estado equivalente), para que o painel não feche durante o percurso do ponteiro entre os dois.
+- A abertura deve combinar opacidade com deslocamento curto na direção adequada, sem saltos ou alteração do layout ao redor.
+- A interface também deve abrir por teclado/foco e por clique/toque. Em dispositivos sem hover, o acionamento explícito é o caminho principal.
+- O acionador deve expor `aria-expanded` e `aria-controls` quando representar expansão; o painel deve ter nome/semântica apropriados.
+- Para diálogos modais laterais, aplicar gestão de foco, bloqueio de interação de fundo e retorno do foco ao acionador. Para painéis não modais, não criar armadilha de foco.
+- Escape, clique fora e fechamento explícito devem ser suportados quando aplicável. Não fechar enquanto o foco estiver dentro do painel.
+- Não abrir painéis grandes ou modais apenas por hover: o hover pode revelar um painel não modal/previsualização, mas ações relevantes ou conteúdo que exige contexto devem continuar acessíveis por clique.
+
+**Parâmetros de movimento**
+- Duração recomendada de abertura: 180–260 ms.
+- Easing suave, sem overshoot excessivo.
+- Deslocamento inicial pequeno, geralmente 8–16 CSS px.
+- Animar `opacity` e `transform`; evitar animar dimensões que provoquem reflow.
+- Usar `visibility`/estado de interação para impedir foco e clique em painel fechado; não deixar conteúdo invisível continuar operável.
+
+Exemplo de estrutura e CSS independente (os nomes de classe são ilustrativos):
+
+```html
+<div class="side-interface-region">
+  <button class="side-interface-trigger" type="button"
+    aria-expanded="false" aria-controls="context-panel">
+    Abrir painel
+  </button>
+  <aside class="side-interface" id="context-panel" aria-label="Painel contextual">
+    ...
+  </aside>
+</div>
+```
+
+```css
+.side-interface {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateX(12px);
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(.2, .75, .25, 1),
+    visibility 0s linear 220ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .side-interface-region:hover .side-interface {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateX(0);
+    transition-delay: 0s;
+  }
+}
+
+.side-interface-region:focus-within .side-interface,
+.side-interface.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
+  transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-interface {
+    transition: none;
+    transform: none;
+  }
+}
+```
+
+O CSS acima demonstra a apresentação. O estado semântico `aria-expanded`, a alternância por clique/toque, o fechamento por Escape/clique externo e o retorno de foco precisam ser conectados no JavaScript ou framework usado. Não declarar essas funções como prontas apenas porque o CSS existe.
+
+### 5.1.2 Destaque de um card entre cards vizinhos
+
+Quando um bloco/card estiver inserido em uma grade ou conjunto com outros cards próximos, sua interação deve produzir uma hierarquia de foco perceptível.
+
+**Card ativo (hover ou foco)**
+- elevação visual discreta;
+- borda/contorno com acento do tema;
+- sombra de profundidade moderada;
+- deslocamento vertical curto (referência: até 3–4 px);
+- `z-index` local suficiente para que a sombra não seja cortada por vizinhos.
+
+**Cards vizinhos**
+- podem receber leve redução de ênfase enquanto outro card estiver ativo;
+- não podem desaparecer, perder legibilidade, contraste ou interatividade;
+- não devem encolher de modo a alterar a geometria do grid;
+- a atenuação deve ser sutil (por exemplo, opacidade ainda acima de 0.75), e nunca ser o único indicador de qual card está ativo.
+
+**Acessibilidade e dispositivos**
+- usar o mesmo destaque visual para `:hover` e `:focus-within`;
+- não depender de hover em touch e evitar hover persistente após toque;
+- manter indicador `:focus-visible` distinto e inequívoco;
+- se usar `:has()` para atenuar irmãos, fornecer comportamento base útil sem `:has()` ou fallback equivalente quando o navegador-alvo exigir.
+
+Exemplo CSS:
+
+```css
+.catalog-card {
+  position: relative;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    opacity 180ms ease;
+}
+
+.catalog-card:hover,
+.catalog-card:focus-within {
+  z-index: 1;
+  transform: translateY(-3px);
+  border-color: var(--color-accent);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .12);
+}
+
+.catalog-card:focus-within :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .catalog-grid:has(.catalog-card:hover) .catalog-card:not(:hover) {
+    opacity: .82;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .catalog-card {
+    transition: none;
+  }
+
+  .catalog-card:hover,
+  .catalog-card:focus-within {
+    transform: none;
+  }
+}
+```
+
+Ajustar o seletor e a intensidade à estrutura real. Não usar `transition: all`, filtros que lavem as cores dos logos ou transformações que façam o conteúdo saltar.
+
+### 5.1.3 Remoção da seleção azul acidental e tematização de texto selecionado
+
+O realce azul-claro mostrado na captura é compatível com o realce nativo de seleção textual do navegador. Há dois casos diferentes e ambos precisam de tratamento:
+
+1. **Seleção acidental de interface:** arrastar o ponteiro sobre ícones, botões, barras, elementos decorativos e chrome da interface não deve deixar rótulos ou símbolos destacados.
+2. **Seleção intencional de conteúdo:** o usuário deve continuar conseguindo selecionar/copiar textos, descrições, documentação, código, snippets e valores de campos. O realce dessa seleção deve usar o acento suave do tema, e não o azul padrão destoante.
+
+Exemplo CSS:
+
+```css
+:root,
+[data-theme="light"] {
+  --selection-bg: rgba(124, 92, 255, .20);
+}
+
+[data-theme="dark"] {
+  --selection-bg: rgba(169, 150, 255, .26);
+}
+
+/* Seleção intencional: identidade visual do produto. */
+::selection {
+  color: var(--color-text);
+  background: var(--selection-bg);
+}
+
+::-moz-selection {
+  color: var(--color-text);
+  background: var(--selection-bg);
+}
+
+/* Desativar seleção somente no chrome e em elementos não textuais. */
+.ui-chrome,
+.ui-control-icon,
+.decorative-element,
+.card-actions,
+.navigation-control {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Áreas cujo conteúdo deve continuar selecionável. */
+.selectable-content,
+.prose,
+pre,
+code,
+input,
+textarea,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Remove o flash de toque móvel nos controles; não substitui ::selection. */
+a,
+button,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+```
+
+**Proibições e limites**
+- Não aplicar `user-select: none` no `body`, em `*` ou em todos os cards sem separar as áreas textuais.
+- Não usar `::selection { background: transparent; }` como solução geral: isso torna a seleção menos perceptível e prejudica a compreensão do que será copiado.
+- Não remover `:focus`/`:focus-visible` para eliminar contornos. Foco de teclado não é seleção textual.
+- `-webkit-tap-highlight-color` trata o flash de toque em navegadores WebKit; não controla o realce de texto desktop.
+- Interfaces de navegador, extensões e menus contextuais externos à página (por exemplo, um comando do próprio navegador) não podem ser removidos por CSS da página. O contrato cobre somente o conteúdo renderizado pelo site.
+
+### 5.1.4 Testes obrigatórios das microinterações
+
+- Painel abre ao passar o ponteiro e permanece aberto ao mover o ponteiro do acionador para o painel.
+- Painel abre com teclado e clique/toque; funciona em viewport sem hover.
+- Painel fecha pelos mecanismos aplicáveis, Escape é respeitado e o foco não se perde.
+- `aria-expanded` acompanha o estado real; painel fechado não recebe foco/clique.
+- Card ativo se destaca com mouse e teclado; vizinhos continuam legíveis e operáveis.
+- Destaque não causa reflow, sobreposição indevida ou corte de sombra.
+- Em touch não existe dependência de hover persistente.
+- Arrastar sobre controles/ícones não seleciona rótulos decorativos.
+- Parágrafos, descrições, snippets, código, inputs e textareas continuam selecionáveis e copiáveis.
+- Seleção de texto usa o tom definido para claro/escuro.
+- Foco de teclado permanece visível, independentemente de hover e seleção.
+- `prefers-reduced-motion: reduce` remove/reduz deslocamentos e transições não essenciais.
+
 ## 6. Responsividade e reflow
 
 O HTML apresenta media queries próximas de 480, 576 e 992 px. São pontos observados, não breakpoints obrigatórios para todo projeto.
@@ -264,6 +494,10 @@ Toda entrega deve informar:
 - [ ] Cards: símbolo, nome, cor, navegação e ação independente.
 - [ ] Download: formato, nome, MIME e falha.
 - [ ] Grid: ordenação, densidade, agrupamento e reflow.
+- [ ] Painéis laterais: hover, teclado, clique/toque, Escape e foco.
+- [ ] Cards: destaque do elemento ativo e atenuação discreta dos vizinhos sem reflow.
+- [ ] Seleção: chrome não selecionável, conteúdo textual selecionável e `::selection` tematizado.
+- [ ] `:focus-visible` preservado em todos os controles.
 - [ ] CTA flutuante: destino, foco, toque e não obstrução.
 - [ ] Avisos/footer: conteúdo próprio e links válidos.
 - [ ] Acessibilidade: nomes, roles, valores, contraste, foco e anúncios.

@@ -126,11 +126,36 @@ Os nomes dos tokens são o contrato estável. Componentes não devem codificar c
 
 ## Movimento e interação
 
+Os comportamentos abaixo são requisitos explícitos para novos sites e interfaces do ecossistema:
+
+### Abertura animada de interfaces laterais
+- Menus laterais, painéis auxiliares e flyouts devem abrir com transição perceptível de opacidade e deslocamento curto a partir da lateral correspondente.
+- Em desktop, o hover em toda a região acionadora/contêiner deve revelar o painel; o ponteiro deve conseguir atravessar do acionador até o painel sem que ele feche no caminho.
+- A mesma interface deve abrir por foco de teclado e por clique/toque. Hover nunca pode ser a única forma de acesso.
+- Fechamento por Escape, clique externo e retorno de foco devem existir quando o padrão de componente exigir.
+- Duração de referência: 180–260 ms, com easing suave. Evitar movimento grande, atraso que torne a interface lenta ou animação que altere o fluxo do documento.
+
+### Destaque contextual de cards
+- Quando houver vários cards próximos em uma grade, o card sob hover ou foco deve se destacar em relação aos vizinhos por elevação sutil, contorno/acento e sombra coerente com o tema.
+- Os cards vizinhos podem perder um pouco de ênfase, mas nunca ficar ilegíveis, desaparecer ou deixar de ser operáveis.
+- O destaque deve usar `transform` e propriedades visuais, sem alterar dimensões do grid nem deslocar os demais cards.
+- O mesmo destaque deve estar disponível via `:focus-within`; em telas sensíveis ao toque não simular hover persistente.
+
+### Seleção textual e realce do navegador
+- Não permitir seleção acidental em elementos exclusivamente decorativos, ícones, barras de controle e rótulos puramente funcionais, usando `user-select: none` de forma localizada.
+- Personalizar `::selection` e `::-moz-selection` com o acento suave do tema para evitar o azul padrão destoante.
+- Preservar seleção e cópia em parágrafos, descrições, documentação, código, snippets, inputs, textareas e conteúdo editável.
+- Em controles móveis, `-webkit-tap-highlight-color` pode remover o flash azul de toque; isso não substitui o tratamento de seleção textual.
+- Não aplicar `user-select: none` indiscriminadamente ao `body` ou a todos os descendentes.
+
+### Regras transversais
 - Transições curtas e discretas (aproximadamente 150–250 ms).
-- Elevação/transformação pequena em hover; não mover conteúdo de forma brusca.
+- Animar apenas propriedades necessárias; nunca usar `transition: all` como atalho.
 - Blur e transparência devem ter fallback sólido e não prejudicar legibilidade.
-- Animações decorativas são opcionais e devem ser reduzidas com `prefers-reduced-motion`.
-- Foco de teclado deve ser tão visível quanto hover.
+- Respeitar `prefers-reduced-motion`, reduzindo ou removendo deslocamentos e transições não essenciais.
+- Foco de teclado deve ser tão visível quanto hover. Nunca remover `:focus-visible` para eliminar contornos.
+- A interface lateral e o destaque de cards devem continuar compreensíveis quando hover não existir.
+- Consulte a seção 5.1 de [especificação detalhada](web-design-reference-spec.md) para exemplos CSS e testes.
 
 ## Implementação de referência
 
@@ -207,6 +232,10 @@ Na validação:
 - [ ] Contraste de texto e controles validado.
 - [ ] Navegação por teclado e foco visível.
 - [ ] Estados hover, active, disabled, loading e erro definidos.
+- [ ] Interfaces laterais abrem com transição por hover em ponteiro, foco e clique/toque.
+- [ ] Cards recebem destaque contextual sem reflow e sem tornar vizinhos ilegíveis.
+- [ ] Seleção acidental removida de controles; `::selection` tematizado; texto/código/campos continuam selecionáveis.
+- [ ] `:focus-visible` preservado em todos os estados e interações.
 - [ ] Movimento reduzido respeitado.
 - [ ] Ícones de provedores/modelos consultados primeiro na coleção canônica local.
 - [ ] Ícones gerais consultados na biblioteca local complementar.
