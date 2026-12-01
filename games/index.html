@@ -12,6 +12,47 @@
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:26px;padding-top:48px}.guide{max-width:560px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.navlinks{gap:16px}}
 @media(max-width:575px){.wrap{width:min(100% - 32px,1160px)}.topbar{height:62px}.navlinks{display:none}.brand{font-size:16px}.hero{padding:42px 0 30px;gap:22px}.hero h1{letter-spacing:-1.7px}.hero p{font-size:15px}.toolbar{gap:8px}.search{flex-basis:100%}.grid{grid-template-columns:1fr;gap:12px}.art{height:135px}.section-head{align-items:start}.float-cta{right:14px;bottom:14px}.float-cta .btn{min-height:42px}.footer-row{display:block}.footer-row span{display:block;margin-top:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Evidence-led material + motion pass: reconstructed from example.html */
+:root{--glass-bg:rgba(255,255,255,.58);--glass-strong:rgba(255,255,255,.76);--glass-edge:rgba(255,255,255,.62);--glass-highlight:rgba(255,255,255,.7);--ambient-violet:rgba(124,92,255,.12);--ambient-gold:rgba(219,181,112,.055);--motion-ease:cubic-bezier(.22,.8,.25,1)}
+[data-theme="dark"]{--glass-bg:rgba(20,20,24,.58);--glass-strong:rgba(24,24,29,.78);--glass-edge:rgba(255,255,255,.14);--glass-highlight:rgba(255,255,255,.12);--ambient-violet:rgba(124,92,255,.17);--ambient-gold:rgba(221,184,118,.07)}
+body{background-image:radial-gradient(ellipse at 50% 0%,var(--ambient-violet),transparent 48%),radial-gradient(ellipse at 92% 18%,var(--ambient-gold),transparent 34%);background-attachment:fixed}
+.topbar{background:color-mix(in srgb,var(--bg) 68%,transparent);-webkit-backdrop-filter:saturate(180%) blur(16px);backdrop-filter:saturate(180%) blur(16px);border-bottom-color:color-mix(in srgb,var(--border) 70%,transparent)}
+.guide,.game-card,.notice,.dialog{background:var(--glass-bg);-webkit-backdrop-filter:saturate(160%) blur(18px);backdrop-filter:saturate(160%) blur(18px);border-color:var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-highlight),0 18px 48px rgba(0,0,0,.09)}
+.guide{position:relative;isolation:isolate;overflow:hidden;animation:panel-arrive .9s var(--motion-ease) both,soft-float 8s ease-in-out 1s infinite}
+.guide:before,.game-card:before{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 36%,transparent 68%,rgba(255,255,255,.035));opacity:.8}
+.guide:after{content:"";position:absolute;z-index:-1;inset:-50% -30%;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,var(--ambient-violet),transparent 56%);opacity:.85}
+.toolbar{border-color:color-mix(in srgb,var(--border) 75%,transparent)}
+.search input,.segmented,.btn:not(.primary),.code-line{background:color-mix(in srgb,var(--surface) 70%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.segmented{border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-highlight)}
+.btn{transition:transform .24s var(--motion-ease),border-color .24s ease,background .24s ease,box-shadow .24s ease}
+.btn:hover{box-shadow:0 8px 24px rgba(124,92,255,.13)}
+.btn.primary{box-shadow:0 5px 18px rgba(124,92,255,.2)}
+.game-card{position:relative;isolation:isolate;animation:card-enter .7s var(--motion-ease) both}
+.game-card:nth-child(2){animation-delay:.09s}
+.game-card:after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;background:radial-gradient(ellipse at 50% 0%,var(--ambient-violet),transparent 65%);transition:opacity .3s ease}
+.game-card:hover:after{opacity:1}
+.art{isolation:isolate}
+.art .symbol{transition:transform .45s var(--motion-ease),filter .45s ease}
+.game-card:hover .symbol{transform:translateY(-5px) scale(1.045);filter:drop-shadow(0 12px 18px #0003)}
+.game-card:hover{transform:translateY(-4px);box-shadow:inset 0 1px 0 var(--glass-highlight),0 22px 54px rgba(0,0,0,.15)}
+.section h2{position:relative}
+.section h2:after{content:"";display:block;width:54px;height:1px;margin-top:9px;background:linear-gradient(90deg,var(--accent),transparent);transform-origin:left;animation:line-reveal .8s .2s var(--motion-ease) both}
+.float-cta{background:color-mix(in srgb,var(--accent) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 10px 32px rgba(124,92,255,.25),inset 0 1px 0 rgba(255,255,255,.25);animation:cta-arrive .8s .35s var(--motion-ease) both}
+.modal{background:rgba(0,0,0,.48);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:veil-in .18s ease both}
+.dialog{animation:dialog-in .32s var(--motion-ease) both}
+.cell{transition:transform .16s ease,background .16s ease,border-color .16s ease}
+.cell:hover{transform:translateY(-2px);border-color:var(--accent)}
+@keyframes panel-arrive{from{opacity:0;transform:perspective(1200px) rotateY(-8deg) translateY(22px) scale(.98)}to{opacity:1;transform:perspective(1200px) rotateY(0) translateY(0) scale(1)}}
+@keyframes card-enter{from{opacity:0;transform:translateY(18px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes soft-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes line-reveal{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes cta-arrive{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes veil-in{from{opacity:0}to{opacity:1}}
+@keyframes dialog-in{from{opacity:0;transform:translateY(12px) scale(.985);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@media(max-width:575px){.guide{animation:panel-arrive .7s var(--motion-ease) both}.float-cta{animation:none}}
+@media(prefers-reduced-motion:reduce){.guide,.game-card,.section h2:after,.float-cta,.dialog,.modal{animation:none!important}.guide,.game-card,.art .symbol,.btn,.cell{transition:none!important}}
+
 </style>
 </head>
 <body>
