@@ -6,6 +6,7 @@ on:
     paths:
       - "experiments/prototypes/**"
       - "resources/icon-libraries/**"
+      - "games/**"
       - "resources/README.md"
       - "README.md"
       - ".github/workflows/prototype-tests.yml"
@@ -13,6 +14,7 @@ on:
     paths:
       - "experiments/prototypes/**"
       - "resources/icon-libraries/**"
+      - "games/**"
       - "resources/README.md"
       - "README.md"
       - ".github/workflows/prototype-tests.yml"
@@ -34,6 +36,8 @@ jobs:
           python-version: "3.12"
       - name: Validate icon resources
         run: python resources/icon-libraries/test_catalog.py
+      - name: Validate Arcade page
+        run: python games/test_games_page.py
       - name: Run unit tests
         working-directory: experiments/prototypes
         run: python -m unittest -v
