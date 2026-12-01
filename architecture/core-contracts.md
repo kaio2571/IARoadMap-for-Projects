@@ -228,21 +228,22 @@ Eventos são imutáveis. O estado atual é uma projeção reconstruível dos eve
 ### GenerationTelemetry
 - generation_id e source.
 - context_preparation_ms, queue_ms e first_visible_text_ms.
-- provider_ttft_ms, inter_token_latency_ms e output_tokens_per_second somente quando reportados/medidos com método válido.
-- input_tokens, output_tokens e cached_tokens somente se fornecidos por fonte confiável.
+- provider_ttft_ms somente quando o provedor o reportar explicitamente; client_first_event_ms e first_visible_text_ms são tempos medidos pelo cliente e não devem ser rotulados como TTFT interno.
+- inter_token_latency_ms e output_tokens_per_second somente quando houver eventos/contagem confiáveis e método documentado.
+- input_tokens, output_tokens e cached_tokens somente se fornecidos por fonte confiável, com source e unidade.
 - model_calls, tool_calls, resource_usage e limitations[].
 - unknown_fields[] para campos indisponíveis.
 
 ### PatchProposal
 - patch_id, task_id e requirement_ids[].
-- base_snapshot_id e changes[] com path, operation, expected_blob_hash e diff.
+- base_snapshot_id e changes[] com path, operation, expected_content_hash e hash_algorithm explícito (SHA-256 para hashes de conteúdo) e diff.
 - risk_class, expected_effect e verification_plan[].
 - idempotency_key e approval_requirement.
 
 ### PatchApplyReceipt
 - receipt_id e patch_id.
 - base_snapshot_id e resulting_snapshot_id.
-- applied_files[], rejected_files[], before_hashes[], after_hashes[].
+- applied_files[], rejected_files[], before_hashes[] e after_hashes[] como registros de path, hash e algoritmo.
 - checkpoint_ref, rollback_ref, conflict_details[] e evidence_refs[].
 - started_at, finished_at, result e limitations[].
 
