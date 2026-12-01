@@ -100,7 +100,7 @@ A recuperação será híbrida e específica à tarefa: lexical, estrutural, gra
 ## Protótipo de controle de execução
 
 - [Execution Control](experiments/prototypes/execution_control.py) — Execution Ledger SQLite com cadeia de hashes, estados tipados, Communication Gate e Completion Gate.
-- [Testes do Execution Control](experiments/prototypes/test_execution_control.py) — casos iniciais de ledger, comunicação e critérios de conclusão.
+- [Testes do Execution Control](experiments/prototypes/test_execution_control.py) — casos iniciais de ledger, retomada e critérios de conclusão.
 - [Auditoria e limitações](experiments/prototypes/README.md#execution-control-prototype) — limitações de imutabilidade, heurística lexical e proveniência das evidências.
 
 Validação local: 67 testes aprovados em uma execução conjunta dos protótipos Loop Guard e Execution Control. Isso inclui 19 testes do Execution Control, abrangendo transições de estado, retomada após bloqueio humano e detecção de adulteração da cadeia de hashes. CI remota confirmada: [GitHub Actions executou os 59 testes com sucesso](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46199995136) no commit 2f1f2031a05be1b681a6b7a88cee25273e6c52ff. O protótipo não está integrado ao runtime de produção.
@@ -198,8 +198,13 @@ Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e
 
 - [Índice de recursos](resources/README.md) — organização, proveniência, licenças e regras de validação.
 - [Biblioteca de ícones offline](resources/icon-libraries/README.md) — inventário, proveniência, critérios de uso e estado de integração do pacote Font Awesome 4.7.0.
+- [Biblioteca canônica de logos de provedores/modelos](resources/icon-libraries/provider-icons/README.md) — fonte prioritária para ícones de marcas, modelos e plataformas de IA.
 - [Síntese de voz Kokoro-82M](resources/voice/kokoro/README.md) — TTS local com suporte documentado a português brasileiro, vozes disponíveis, aquisição e critérios de integração.
 - [Manifesto Kokoro](resources/voice/kokoro/manifest.json) — origem, variantes, vozes, licença declarada e estado de validação.
 - [Protocolo de benchmark](resources/voice/kokoro/benchmark/README.md) — procedimento reproduzível para medir qualidade, latência, memória e backends.
 
 O pacote binário de ícones e os pesos do Kokoro não estão armazenados neste repositório. Consulte cada catálogo para o estado exato e as instruções de obtenção/verificação.
+
+## Norma obrigatória de construção de sites
+
+- [Padrão-base e protocolo de fidelidade visual baseada em evidências](architecture/web-design-standard.md) — os agentes devem inspecionar a referência HTML, reproduzir sua composição observável, documentar desvios e priorizar os ícones locais do repositório. Não é uma licença para gerar uma interpretação visual livre.
