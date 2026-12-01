@@ -31,7 +31,7 @@ try {
     await ref.screenshot({ path:path.join(out, `reference-${viewport.name}.png`), fullPage:true });
     const referenceMetrics = await ref.evaluate(() => {
       const pick = s => { const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return { fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,backgroundColor:c.backgroundColor }; };
-      return { body:pick('body'), heading:pick('h1'), paragraph:pick('p'), header:pick('header') || pick('[class*="header"]') };
+      const bodyText=document.body.innerText; return { body:pick('body'), heading:pick('h1'), paragraph:pick('p'), header:pick('header') || pick('[class*="header"]'), errorFallback:/Something went wrong/i.test(bodyText), bodyTextSample:bodyText.slice(0,320) };
     });
     const target = await browser.newPage({ viewport, deviceScaleFactor:1, reducedMotion:'reduce' });
     const targetResponse = await target.goto('http://127.0.0.1:4173/games/index.html', { waitUntil:'networkidle', timeout:90000 });
@@ -54,6 +54,7 @@ try {
       referenceStatus:refResponse?.status(),
       arcadeStatus:targetResponse?.status(),
       fonts:fontChecks,
+      referenceState:referenceMetrics.errorFallback || !referenceMetrics.heading ? 'error-fallback' : 'rendered-content',
       reference:referenceMetrics,
       arcade:targetMetrics
     });
@@ -63,7 +64,8 @@ try {
   if (report.viewports.some(v=>v.referenceStatus!==200 || v.arcadeStatus!==200 || !v.fonts.geist || !v.fonts.geistMono)) {
     throw new Error('Visual validation failed: page status or local font check failed');
   }
-  console.log(JSON.stringify({status:'PASS',out,viewports:report.viewports.map(v=>v.name),fonts:'Geist + Geist Mono loaded locally'}));
+  const referenceWarning=report.viewports.some(v=>v.referenceState!=='rendered-content') ? 'Reference HTML rendered its application error fallback; screenshot geometry cannot validate the full reference layout. Token and typography metrics were still captured.' : null;
+  console.log(JSON.stringify({status:'PASS',out,viewports:report.viewports.map(v=>v.name),fonts:'Geist + Geist Mono loaded locally',referenceWarning}));
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
