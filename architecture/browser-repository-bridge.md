@@ -137,6 +137,25 @@ Integrar a especificação FCI existente:
 
 O agente deve informar ao adaptador os limites reais de contexto quando conhecidos; não inferir o tamanho da janela do modelo apenas pelo nome do produto.
 
+## 6.1 Eficiência de geração e manipulação de código
+
+A Bridge integra as normas [Generation Efficiency](generation-efficiency-standard.md) e [Intelligent Code Manipulation](intelligent-code-manipulation.md).
+
+Responsabilidades permitidas por modo:
+- **Interface web:** observar capacidades e estados que o adaptador consiga verificar; entregar contexto e resultados somente pelos canais testados e permitidos; não alegar controle de inferência interna.
+- **API oficial:** usar streaming, ferramentas estruturadas, cancelamento, métricas e controles de cache apenas quando documentados e expostos pelo provedor.
+- **Agente local:** manter snapshot, ContextBundle, PatchProposal, preview, aplicação, checkpoint, testes e recibos.
+
+Regras adicionais:
+1. Um Capability Report precisa distinguir supported, unsupported e unknown.
+2. O adaptador não deve inferir tamanho de janela, cache hit, TTFT interno ou tool calling nativo a partir do nome da plataforma.
+3. Streaming ou progresso só pode ser exibido quando observado; etapas de ferramenta e verificação devem ter estados próprios.
+4. Consultas somente leitura independentes podem ser agrupadas ou paralelizadas; escritas no mesmo arquivo e operações com dependências devem ser serializadas.
+5. A escrita segue os níveis C3/C4/C5 definidos nesta arquitetura e permanece fora do MVP somente-leitura.
+6. Saída estruturada em texto de uma conversa não é autorização. Parser, capacidades e versão da plataforma devem passar por testes de contrato.
+
+**Limite:** a extensão não altera KV cache, quantização, speculative decoding, batching ou distribuição de GPU de um provedor web. Essas otimizações pertencem ao servidor do provedor. O Roadmap mede apenas o que o adaptador ou backend realmente expõe.
+
 ## 7. Segurança
 
 ### Fronteira de confiança
@@ -236,3 +255,8 @@ Executar auditoria de código e licença de PierCode e Web MCP Bridge. Em seguid
 - testes de origem, symlink escape, sessão expirada e payload excessivo.
 
 Não implementar escrita, shell ou execução arbitrária antes de aprovar os resultados de segurança.
+
+
+## 13. Integração com a norma de eficiência
+
+A implementação futura deve acompanhar [roadmap/generation-efficiency.md](../roadmap/generation-efficiency.md). Essa linha não altera os níveis de capacidade da Bridge: C0/C1 continuam leitura no MVP; mutações dependem de gates próprios. A eficiência deve ser obtida por recuperação seletiva, cache validado, planejamento e orquestração, não por ampliação implícita de permissões.
