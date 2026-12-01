@@ -1,12 +1,75 @@
 # Padrão-base de design para sites
 
-**Status:** padrão visual de referência para novos sites e interfaces web dos projetos do ecossistema.  
-**Referência visual:** LobeHub, página de coleção de ícones fornecida em `exemplo.html`.  
-**Natureza:** adaptação de linguagem visual; não reproduzir marca, logotipo, conteúdo proprietário ou identidade do LobeHub.
+**Status:** norma obrigatória de referência para novos sites e interfaces web dos projetos do ecossistema.  
+**Referência visual primária:** HTML fornecido pelo usuário, `exemplo.html`, capturado da página [LobeHub — Coleção de ícones](https://lobehub.com/pt-BR/icons).  
+**Regra central:** construir por evidências extraídas da referência; não criar uma interpretação visual livre.  
+**Natureza:** reconstrução independente dos padrões observados, sem copiar código, marca, logotipo, conteúdo proprietário ou identidade do LobeHub.
 
 ## Objetivo
 
-Estabelecer uma linguagem visual consistente, moderna, legível e responsiva para sites do ecossistema, reduzindo decisões visuais ad hoc e facilitando a manutenção. Este padrão é a base inicial; cada produto pode acrescentar identidade própria sem quebrar os princípios estruturais.
+Estabelecer uma linguagem visual consistente, moderna, legível e responsiva para sites do ecossistema. O HTML de referência é a fonte de verdade visual e estrutural para a implementação. O resultado deve demonstrar que os padrões do exemplo foram efetivamente analisados e aplicados, e não apenas que o agente produziu um site que considera bonito.
+
+## Norma obrigatória: fidelidade baseada em evidências
+
+Esta seção tem prioridade sobre preferências estéticas próprias do agente ou do desenvolvedor.
+
+1. **Não interpretar livremente.** Não substituir a referência por um layout autoral, por um template genérico ou por uma estética que o agente considere equivalente.
+2. **Inspecionar antes de construir.** Abrir e analisar o HTML de referência e os recursos associados disponíveis. Não se basear somente em uma descrição textual, lembrança, screenshot isolado ou resumo anterior.
+3. **Extrair evidências concretas.** Identificar hierarquia e ordem das regiões, estrutura do cabeçalho, largura e alinhamento dos containers, composição do hero, tipografia, escalas, espaçamentos, grids, cartões, bordas, raios, superfícies, sombras, divisores, controles, estados, rodapé, responsividade e comportamento de tema.
+4. **Registrar a origem das decisões.** Para cada padrão visual relevante, apontar o elemento, regra CSS, token, classe, breakpoint ou comportamento observado que o fundamenta. Separar claramente:
+   - **Evidência:** observação direta no HTML/CSS fornecido;
+   - **Adaptação funcional:** mudança necessária para acomodar o conteúdo e as tarefas do novo produto;
+   - **Lacuna:** detalhe não comprovado pela fonte, que precisa ser medido, testado ou explicitamente decidido.
+5. **Preservar a composição reconhecível.** Reproduzir a organização visual e o ritmo da referência. Alterar textos, dados, imagens e funções para o domínio do novo site, mas não reorganizar livremente a página nem trocar componentes por alternativas autorais sem justificativa funcional documentada.
+6. **Não confundir conteúdo com estrutura.** O conteúdo do LobeHub não deve ser copiado. O que deve ser preservado é o padrão de construção observado: hierarquia, composição, densidade, alinhamento, proporções, tratamentos visuais e interações.
+7. **Não inventar elementos decorativos.** Gradientes, brilhos, ilustrações, animações, cores, efeitos ou componentes ausentes da evidência não devem ser adicionados por preferência pessoal. Só incluir quando a função do produto exigir e documentar a razão.
+8. **Não declarar fidelidade sem comparação.** Antes de concluir, comparar a implementação com o HTML de referência em viewport equivalente, revisar desktop e mobile e registrar diferenças intencionais.
+9. **Não substituir a fonte por memória.** Se o HTML de referência não estiver disponível no contexto da tarefa, procurar o arquivo original no repositório/arquivos do projeto. Se ainda assim não puder ser acessado, informar a limitação e não alegar reprodução fiel.
+10. **A referência não é um kit de código para copiar.** Não reutilizar bundles, scripts, CSS compilado, componentes internos, conteúdo, logos ou assets proprietários do site de origem. Reconstruir os padrões de forma independente e respeitar licenças e marcas.
+
+### Evidências observadas no `exemplo.html`
+
+A inspeção direta do arquivo fornecido identificou, entre outros elementos:
+
+- navegação superior horizontal com marca, grupos de navegação e ação principal;
+- hero centralizado, com texto de contexto, título de grande hierarquia e descrição;
+- controles de demonstração/instalação apresentados em grupos próximos ao conteúdo;
+- catálogo dividido em seções por provedor, com títulos de seção e cartões de ícones;
+- alternância de apresentação colorida/monocromática e controles de tema claro/escuro;
+- superfícies neutras, divisores discretos e uso de cores de marca nos próprios ícones;
+- rodapé extenso com grupos de links;
+- regras responsivas observadas em breakpoints de aproximadamente 480 px, 576 px e 992 px, incluindo alterações de navegação, tipografia, espaçamento e direção dos layouts.
+
+Essas observações são evidências estruturais do arquivo fornecido, não uma especificação completa de todos os tokens internos do LobeHub. Valores não identificados com segurança devem permanecer como lacunas, não ser inventados como se fossem extraídos da fonte.
+
+## Fontes obrigatórias de ícones do ecossistema
+
+Quando uma interface precisar de ícones, os agentes devem usar primeiro os recursos locais já catalogados neste repositório. Não desenhar logos substitutos, não usar emojis como substitutos de marcas e não buscar outra biblioteca antes de verificar as fontes canônicas.
+
+### Prioridade 1 — logos de provedores, modelos e produtos de IA
+
+- Diretório canônico: `resources/icon-libraries/provider-icons/`.
+- Instruções e inventário: [provider-icons/README.md](../resources/icon-libraries/provider-icons/README.md).
+- Usar o SVG local correspondente ao provedor, modelo, produto ou plataforma.
+- Conferir o nome e a correspondência semântica; nunca usar o logo de uma empresa para representar outra.
+- Preferir o ativo local em vez de imagens remotas, hotlinks ou CDN.
+- Se não houver correspondência, registrar a ausência e só então procurar uma fonte oficial ou alternativa autorizada.
+
+### Prioridade 2 — ícones gerais de interface
+
+- Consultar [Catálogo de bibliotecas de ícones](../resources/icon-libraries/README.md).
+- A coleção Font Awesome 4.7.0 é complementar e deve ser usada para ícones genéricos de interface quando adequada.
+- Não usar Font Awesome para substituir um logo específico de provedor/modelo que exista na coleção canônica.
+
+### Regras de integridade dos ícones
+
+1. Preservar proporção, viewBox, cores e identidade do SVG original, salvo necessidade técnica justificada.
+2. Não redesenhar, recolorir ou simplificar marcas de forma que altere seu reconhecimento.
+3. Não inventar ícones para preencher lacunas. Usar fallback neutro e documentar a ausência.
+4. Não carregar por CDN um ativo que já esteja disponível localmente.
+5. Preservar atribuição, licença, avisos e proveniência de cada coleção; a presença no repositório não significa autorização irrestrita de redistribuição.
+6. Verificar legibilidade em tamanhos pequenos, contraste e comportamento nos temas claro/escuro.
+7. Para ícones funcionais sem logo de marca, usar a biblioteca geral local e manter consistência de estilo, tamanho e espessura.
 
 ## Princípios visuais
 
@@ -19,7 +82,7 @@ Estabelecer uma linguagem visual consistente, moderna, legível e responsiva par
 7. **Responsividade real:** adaptar navegação, grids, espaçamento e controles a telas pequenas.
 8. **Acessibilidade:** contraste adequado, foco visível, navegação por teclado, estados não dependentes somente de cor e respeito a `prefers-reduced-motion`.
 9. **Tema persistente:** suportar claro e escuro, respeitando a preferência do sistema quando não houver escolha explícita.
-10. **Identidade independente:** usar o padrão como fundação, não copiar logotipos, textos, ilustrações ou elementos distintivos do LobeHub.
+10. **Identidade independente:** usar o padrão como fundação, sem copiar logotipos, textos, ilustrações ou elementos distintivos do LobeHub.
 
 ## Paleta e tokens
 
@@ -108,8 +171,34 @@ body {
 
 Os valores de superfícies e texto acima são uma base de implementação proposta para o ecossistema, não uma extração literal dos tokens internos do LobeHub. Ajustar os valores após teste visual e auditoria de contraste.
 
+## Protocolo de construção para agentes
+
+Antes de iniciar:
+- localizar e abrir a referência HTML completa;
+- registrar a versão/arquivo e a URL de origem;
+- mapear a estrutura e os padrões visuais observáveis;
+- localizar os ícones locais aplicáveis e conferir suas instruções/licenças;
+- identificar quais partes do produto exigem adaptação funcional.
+
+Durante a implementação:
+- manter a hierarquia, composição e padrões de interação evidenciados;
+- adaptar apenas conteúdo, dados e funções necessárias ao produto;
+- reutilizar os ícones locais adequados;
+- registrar cada desvio visual relevante e sua justificativa;
+- não introduzir uma direção de arte alternativa por iniciativa própria.
+
+Na validação:
+- comparar a página implementada com a referência em viewports equivalentes;
+- verificar desktop, tablet e mobile;
+- conferir tema claro/escuro, estados interativos, acessibilidade e ícones;
+- listar diferenças intencionais, lacunas e itens ainda não validados;
+- não declarar fidelidade visual sem evidência comparativa.
+
 ## Critérios de aceitação
 
+- [ ] HTML de referência original inspecionado; arquivo e origem registrados.
+- [ ] Hierarquia, regiões, alinhamentos, proporções e componentes mapeados antes da implementação.
+- [ ] A composição da referência foi preservada; desvios têm justificativa funcional documentada.
 - [ ] Temas claro e escuro funcionam em todas as páginas principais.
 - [ ] Tokens semânticos centralizados; sem cores duplicadas sem justificativa.
 - [ ] Layout responsivo em mobile, tablet e desktop.
@@ -117,13 +206,16 @@ Os valores de superfícies e texto acima são uma base de implementação propos
 - [ ] Navegação por teclado e foco visível.
 - [ ] Estados hover, active, disabled, loading e erro definidos.
 - [ ] Movimento reduzido respeitado.
-- [ ] Componentes consistentes entre páginas.
-- [ ] Marca, ícones e conteúdo permanecem próprios do produto.
+- [ ] Ícones de provedores/modelos consultados primeiro na coleção canônica local.
+- [ ] Ícones gerais consultados na biblioteca local complementar.
+- [ ] Licenças, créditos e proveniência dos ícones preservados.
+- [ ] Comparação visual realizada em viewports equivalentes e diferenças registradas.
+- [ ] Marca, conteúdo e assets permanecem próprios do produto.
 
 ## Aplicação
 
-Este padrão deve ser consultado ao iniciar novos sites, landing pages, painéis e interfaces web do ecossistema. Em projetos existentes, aplicar gradualmente por componente ou área, preservando comportamento e acessibilidade; não fazer uma reformulação visual ampla sem escopo e validação próprios.
+Este padrão deve ser consultado obrigatoriamente ao iniciar novos sites, landing pages, painéis e interfaces web do ecossistema. Agentes de programação devem tratá-lo como instrução normativa, não como sugestão estética. Em projetos existentes, aplicar por escopo e validar cada etapa; não fazer reformulação ampla sem aprovação e evidências próprias.
 
 ## Proveniência
 
-A referência analisada foi o HTML fornecido pelo usuário para a página de ícones do LobeHub (`https://lobehub.com/pt-BR/icons`). Foram considerados composição, temas claro/escuro, tipografia, cards, divisores, efeitos de superfície e acentos cromáticos visíveis. Este documento registra uma adaptação de design, não uma cópia dos assets ou do código proprietário do site.
+A referência analisada foi o arquivo HTML fornecido pelo usuário, `exemplo.html` (167.289 bytes), correspondente à página [LobeHub — Coleção de ícones para modelos de IA / LLM](https://lobehub.com/pt-BR/icons), recebido em 2026-12-01. Foram inspecionados o DOM, estilos incorporados, folhas CSS referenciadas, hierarquia de títulos, navegação, seções de catálogo, controles de tema e regras responsivas. O arquivo completo não é republicado neste repositório: a documentação registra as evidências relevantes sem redistribuir o código ou os assets do site de origem.
