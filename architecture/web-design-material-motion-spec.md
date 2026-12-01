@@ -253,3 +253,20 @@ Stack de interface de referência: `"Geist", -apple-system, BlinkMacSystemFont, 
 - [ ] Fonte de interface segue o stack Geist / system fallback.
 - [ ] Escala tipográfica, pesos, line-height e tracking estão definidos por tokens.
 - [ ] Nenhum componente introduz uma família ou cor de destaque isolada.
+
+## 10. Empacotamento local de fontes
+
+Geist Sans e Geist Mono devem ser servidas localmente, sem Google Fonts, CDN ou dependência da instalação do sistema operacional. O site deve declarar `@font-face` com `font-display: swap`, intervalo variável de peso 100–900 e preload WOFF2 para ambas as famílias.
+
+Arquivos versionados:
+- `games/assets/fonts/Geist-Variable.woff2`
+- `games/assets/fonts/GeistMono-Variable.woff2`
+- `games/assets/fonts/OFL.txt`
+
+Origem: `vercel/geist-font`, commit upstream `ef2597cfc42f4797676df105517ccc0a1cfa6569`. Os arquivos permanecem sob SIL Open Font License 1.1; a licença acompanha os binários. Não alterar nem remover o aviso de copyright/licença. O site continua autocontido em runtime e não depende de conexão externa para carregar fontes.
+
+Critérios:
+- [ ] Nenhuma requisição externa de fonte.
+- [ ] `document.fonts.check()` confirma Geist e Geist Mono após `document.fonts.ready`.
+- [ ] Network panel mostra os dois WOFF2 locais carregados sem erro.
+- [ ] Fallback system só é usado se o navegador falhar ao carregar os arquivos locais.
