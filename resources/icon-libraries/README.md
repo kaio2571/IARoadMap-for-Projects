@@ -7,15 +7,9 @@
 **Conteúdo inspecionado:** 1.001 arquivos SVG; 2.526.950 bytes descompactados  
 **SHA-256 do pacote:** ainda não registrado
 
-## Objetivo
-
-Manter fontes visuais versionadas e rastreáveis para agentes, geradores de interface, ferramentas de desenvolvimento e aplicações. A coleção de provedores é a fonte prioritária para identificar visualmente provedores de IA, modelos, produtos e plataformas.
-
 ## Biblioteca canônica de provedores
 
 Consulte obrigatoriamente [provider-icons/README.md](provider-icons/README.md) antes de procurar, baixar, desenhar ou substituir ícones de IA e produtos.
-
-**Caminho canônico:** `resources/icon-libraries/provider-icons/`
 
 A inspeção inicial confirmou a extensão e a quantidade dos arquivos, mas ainda não validou individualmente o XML, a identidade de cada marca nem os direitos de redistribuição.
 
@@ -26,32 +20,25 @@ A inspeção inicial confirmou a extensão e a quantidade dos arquivos, mas aind
 - SHA-256 anteriormente registrado: `fc0c0a61a626c35e1197db7e96ec51272eddf956a418d1167ceb1b80edf99b33`.
 - Inventário catalogado: 675 SVGs individuais, além de fontes e CSS.
 
-A coleção Font Awesome é complementar. Não deve substituir a coleção canônica de logos de provedores quando houver correspondência.
+A coleção Font Awesome é complementar e não deve substituir a coleção canônica de logos de provedores quando houver correspondência.
 
-## Regras obrigatórias de uso
+## Regras obrigatórias
 
 1. Procurar primeiro em `resources/icon-libraries/provider-icons/`.
-2. Reutilizar o SVG original sempre que houver correspondência exata de provedor, modelo ou produto.
-3. Não redesenhar, recolorir, distorcer ou remover elementos de uma marca sem necessidade e sem respeitar suas diretrizes.
+2. Reutilizar o SVG original quando houver correspondência exata de provedor, modelo ou produto.
+3. Não distorcer ou alterar a identidade visual sem necessidade e sem respeitar as diretrizes da marca.
 4. Não usar o logo de um provedor para representar outro modelo ou produto.
 5. Se o ícone não existir, registrar a ausência e só então buscar fonte oficial ou alternativa autorizada.
-6. Preservar nomes, créditos, avisos e licenças dos arquivos de origem.
-7. Antes de redistribuir, verificar licenças e restrições de uso de marcas; presença no pacote não significa autorização irrestrita.
+6. Preservar nomes, créditos, avisos e licenças.
+7. Auditar licenças e restrições de marca antes de redistribuir; presença no pacote não significa autorização irrestrita.
 8. Não incorporar ícones remotos/CDN quando o ativo local adequado estiver disponível.
 
-## Estado da integração do pacote recebido
+## Estado da integração
 
-O arquivo compactado foi inspecionado: contém 1.001 entradas de arquivo, todas com extensão SVG. **Os SVGs ainda não foram adicionados individualmente ao Git nesta alteração**, pois a conexão GitHub disponível nesta sessão não oferece uma operação de upload binário em lote nem acesso direto ao arquivo local para criar os blobs. Não confundir este catálogo/documentação com a presença dos 1.001 ativos no repositório.
+O pacote contém 1.001 arquivos, todos com extensão SVG. **Os SVGs ainda não foram adicionados individualmente ao Git nesta alteração**: a conexão GitHub disponível nesta sessão não oferece operação de upload binário em lote nem acesso direto ao arquivo local para criar os blobs. Não confundir esta documentação com a presença dos ativos no repositório.
 
-Próxima ação de integração: extrair os SVGs para este diretório, validar os arquivos e registrar o hash SHA-256 do pacote original. Manter o pacote original e a estrutura dos nomes para preservar rastreabilidade.
+A inclusão física, validação individual dos SVGs e registro do hash SHA-256 permanecem como próxima ação de integração.
 
 ## Licenciamento e proveniência
 
-A licença da coleção recebida não foi confirmada. Os SVGs podem ter titulares e condições diferentes. Até a auditoria, tratar a redistribuição como pendente e preservar os arquivos sem remover metadados ou avisos. Não atribuir GPL, MIT ou outra licença coletiva sem evidência.
-
-## Critérios para ampliar o catálogo
-
-- Adicionar novas coleções somente com origem, versão/release, hash e licença identificados.
-- Manter ativos proprietários separados dos conjuntos open source.
-- Registrar exceções e ausência de ícones no inventário.
-- Preferir SVG local, acessível e otimizado sem alterar a identidade visual.
+A licença da coleção recebida não foi confirmada. Os SVGs podem ter titulares e condições diferentes. Até a auditoria, preservar metadados e avisos e não atribuir GPL, MIT ou outra licença coletiva sem evidência.

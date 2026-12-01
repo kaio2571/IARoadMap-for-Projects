@@ -1,6 +1,6 @@
 # Catálogo de recursos reutilizáveis
 
-Este diretório reúne recursos externos que podem ser consumidos por agentes, ferramentas e aplicações. Cada entrada deve preservar proveniência, versão, licença, integridade, estado de validação e instruções de integração.
+Este diretório reúne recursos externos para agentes, ferramentas e aplicações. Cada entrada deve preservar proveniência, versão, licença, integridade, estado de validação e instruções de integração.
 
 ## Categorias
 
@@ -10,9 +10,9 @@ Este diretório reúne recursos externos que podem ser consumidos por agentes, f
 
 ## Regras do catálogo
 
-1. Não incluir pesos/modelos grandes no Git por padrão; registrar a origem e instruções de obtenção.
-2. Não declarar um recurso como validado sem teste reproduzível e evidência anexada.
-3. Separar licença dos pesos, código de runtime, wrappers e dependências.
-4. Registrar hashes de artefatos baixados; não inventar hashes para artefatos ainda não obtidos.
+1. Não incluir pesos/modelos grandes no Git por padrão; registrar origem e instruções de obtenção.
+2. Não declarar um recurso como validado sem teste reproduzível e evidência.
+3. Separar licença dos pesos, runtime, wrappers e dependências.
+4. Registrar hashes; não inventar hashes para artefatos ainda não obtidos.
 5. Manter benchmarks, entradas de teste e critérios de aceitação versionados.
 6. Preferir execução local/offline quando isso atender aos requisitos, sem presumir compatibilidade de hardware.
