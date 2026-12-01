@@ -1,62 +1,72 @@
-# Catálogo de recursos gráficos para agentes e ferramentas
+# Catálogo de ícones e ativos gráficos
 
-Este diretório separa ícones funcionais, logos de provedores e ativos de identidade visual de terceiros. Cada coleção mantém sua própria proveniência, versão e condições de uso.
+Este diretório mantém bibliotecas de interface, logos de provedores/modelos e ativos de marca com proveniência e condições de uso separadas. O índice consultável é \x60catalog.json\x60.
 
-## Coleções integradas
+## Estado real das coleções
 
-### Lucide Icons 1.85.0
+| Coleção | Disponibilidade no IARoadMap | Conteúdo |
+|---|---|---:|
+| Provider Icons — subconjunto IAlocal | Arquivos versionados localmente | 18 ativos |
+| ChatGPT/OpenAI DevKit design assets | Arquivos versionados localmente | 11 SVGs |
+| Lucide 1.85.0 | Submódulo Git fixado; não é cópia física no repositório pai | 2.169 SVGs + 2.169 JSON |
+| Provider Icons — pacote original | Manifestado, mas ainda não versionado | 1.001 SVGs aguardando reimportação |
+| Font Awesome 4.7.0 | Inventário legado; ZIP não versionado | 675 SVGs catalogados |
 
-- **Estado:** integrado como submódulo Git fixado na versão 1.85.0.
-- **Conteúdo:** 2.169 SVGs e 2.169 arquivos JSON de metadados.
-- **Validação:** 2.169/2.169 SVGs passaram pelo parse XML.
-- **Licença:** ISC; ícones derivados do Feather têm aviso MIT específico. Consulte o arquivo `LICENSE` dentro do submódulo.
-- **Diretório:** [lucide/](lucide/)
-- **Manifesto:** [lucide-manifest.json](lucide-manifest.json)
-- **ZIP oficial:** [lucide-icons-1.85.0.zip](https://github.com/lucide-icons/lucide/releases/download/1.85.0/lucide-icons-1.85.0.zip)
+**Importante:** os 18 ativos IAlocal e os 11 SVGs OpenAI estão armazenados diretamente no Git do IARoadMap. Lucide continua como submódulo externo fixado. O pacote de 1.001 logos e o pacote Font Awesome ainda não foram copiados fisicamente. O índice declara esses estados sem apresentar referências externas como arquivos locais.
 
-Para obter o conteúdo ao clonar o Roadmap, use `git clone --recurse-submodules`. Em um clone existente, execute:
+## Consulta para agentes e ferramentas
 
-```bash
+\`\`\`bash
+# Pesquisar logos e ativos locais
+python resources/icon-libraries/catalog_cli.py search "qwen" --collection provider-icons --json
+python resources/icon-libraries/catalog_cli.py search "deepseek" --json
+
+# Listar uma coleção
+python resources/icon-libraries/catalog_cli.py list --collection provider-icons --json
+python resources/icon-libraries/catalog_cli.py list --collection openai-chatgpt --json
+
+# Resolver um ativo individual
+python resources/icon-libraries/catalog_cli.py get provider-icons:qwen-svg --json
+\`\`\`
+
+A resposta inclui identificador estável, marca, formato, caminho no repositório, estado local e URL individual do arquivo Raw do GitHub. Quando o pacote de 1.001 SVGs for importado, o CLI também o indexará automaticamente via \x60manifest-1001.json\x60.
+
+## Acesso direto a arquivos
+
+Exemplo de logo versionado:
+
+\x60resources/icon-libraries/provider-icons/ialocal-curated/assets/qwen.svg\x60
+
+URL individual após a integração na \x60main\x60:
+
+\x60https://raw.githubusercontent.com/kaio2571/IARoadMap-for-Projects/main/resources/icon-libraries/provider-icons/ialocal-curated/assets/qwen.svg\x60
+
+Os ativos OpenAI seguem a mesma regra de URL individual, mas suas marcas devem obedecer aos termos oficiais da OpenAI.
+
+## Lucide
+
+A versão 1.85.0 está fixada no commit \x60a05d1700c9aad259b076faa696107d303823bec5\x60 como submódulo. Para materializar o checkout no clone local:
+
+\`\`\`bash
+git clone --recurse-submodules https://github.com/kaio2571/IARoadMap-for-Projects.git
+# ou, em um clone existente:
 git submodule update --init --recursive resources/icon-libraries/lucide
-```
+\`\`\`
 
-Use Lucide para símbolos funcionais de interface: navegação, estados, ações e controles. Não substitua logos de provedores/modelos por ícones genéricos quando houver correspondência na coleção canônica.
+Os arquivos Lucide são baixados do repositório upstream durante o checkout do submódulo; ainda não foram incorporados fisicamente ao histórico do repositório pai. O manifesto e o CLI preservam essa distinção.
 
-### Ativos de interface e marca ChatGPT/OpenAI
+## Provider Icons
 
-- **Estado:** 11 SVGs integrados diretamente.
-- **Conteúdo:** seis variantes de marca ChatGPT, três ícones de link externo e dois botões SVG de documentação.
-- **Validação:** 11/11 SVGs passaram pelo parse XML.
-- **Direitos:** ativos de marca não recebem licença open-source presumida. A licença não comercial do DevKit não cobre os nomes, marcas, logos ou ativos visuais da OpenAI.
-- **Diretório:** [openai-chatgpt/](openai-chatgpt/)
-- **Manifesto:** [openai-chatgpt/manifest.json](openai-chatgpt/manifest.json)
-- **Origem:** [OpenAI Sign in with ChatGPT DevKit](https://github.com/openai/sign-in-with-chatgpt-devkit)
+O subconjunto local de 18 ativos foi copiado byte a byte de \x60kaio2571/IAlocal/assets/model-brands/\x60 no commit \x60e024f404b3045895d336776373e8066194f57bcb\x60. Os hashes Git dos 18 arquivos foram comparados durante a cópia.
 
-Consulte obrigatoriamente [README da coleção](openai-chatgpt/README.md) e as [diretrizes de marca da OpenAI](https://openai.com/brand/) antes de utilizar os arquivos. O SDK, os componentes React e os exemplos do DevKit não foram incorporados.
+O pacote adicional de 1.001 SVGs (\x60icons.tar.gz\x60, SHA-256 \x60d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f\x60) foi previamente catalogado e validado, mas o arquivo original não está disponível nesta sessão para ser incorporado. Depois de disponibilizá-lo novamente, execute:
 
-## Biblioteca canônica de logos de provedores/modelos
+\`\`\`bash
+python resources/icon-libraries/import_provider_icons.py /caminho/icons.tar.gz
+\`\`\`
 
-- [Provider Icons](provider-icons/README.md) — primeira fonte a consultar para marcas de provedores, empresas de IA, modelos e famílias de modelos.
-- Inventário catalogado: 1.001 SVGs recebidos e validados estruturalmente.
-- **Estado físico:** os SVGs individuais da coleção Provider Icons ainda aguardam inclusão no Git.
-- Proveniência e licença precisam ser verificadas por ativo antes de redistribuição.
+O importador exige o hash esperado e 1.001 SVGs válidos, bloqueia caminhos inseguros e nomes duplicados, preserva os nomes originais e gera manifesto individual.
 
-## Font Awesome 4.7.0
+## Licenças e marcas
 
-- Inventário catalogado: 675 SVGs, CSS, fontes e licença.
-- O pacote ZIP original permanece catalogado, mas ainda não está versionado neste repositório.
-- Consulte o manifesto legado `manifest.json` e preserve os avisos de licença.
-
-## Regras de integração
-
-1. **Símbolos de interface:** consultar Lucide primeiro.
-2. **Marcas de IA e modelos:** consultar `provider-icons/` antes de buscar ou desenhar alternativas.
-3. **Marcas ChatGPT/OpenAI:** usar somente os arquivos específicos da coleção OpenAI e respeitar os termos de marca.
-4. Não trocar identidade de marca por semelhança visual ou textual.
-5. Não declarar uma licença coletiva quando a coleção mistura ativos com titulares e condições diferentes.
-6. Não usar CDN/remoto quando o ativo local adequado estiver integrado e autorizado.
-7. Preservar arquivos de licença, atribuições, hashes e proveniência.
-
-## Proveniência
-
-Os manifestos individuais registram versões, commits, hashes dos pacotes recebidos, contagens e validações. A presença de um ativo no catálogo não significa autorização irrestrita de uso comercial ou de marca.
+Não existe uma licença coletiva para todas as coleções. Símbolos Lucide seguem ISC, com avisos MIT específicos para derivados do Feather. Os SVGs de marca ChatGPT/OpenAI não são cobertos pela licença não comercial do DevKit; os direitos de marca continuam separados. Os logos de provedores/modelos pertencem aos titulares respectivos. Não atribuir GPL, MIT ou ISC a marcas de terceiros sem evidência específica.

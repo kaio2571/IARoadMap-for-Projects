@@ -1,43 +1,45 @@
 # Provider Icons — biblioteca canônica de identidades visuais
 
-**Diretório canônico:** `resources/icon-libraries/provider-icons/`  
-**Formato:** SVG  
-**Pacote de origem recebido:** `icons.tar.gz`  
-**Inventário:** 1.001 arquivos SVG (2.526.950 bytes descompactados)  
-**SHA-256:** `d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f`  
-**Validação estrutural:** 1.001/1.001 documentos XML analisados com sucesso; nenhum caminho inseguro ou nome duplicado detectado.  
-**Estado:** política documentada; os ativos ainda aguardam inclusão individual no Git.
+**Diretório canônico:** \x60resources/icon-libraries/provider-icons/\x60  
+**Índice geral:** \x60../catalog.json\x60  
+**Consulta:** \x60python resources/icon-libraries/catalog_cli.py search "qwen" --collection provider-icons --json\x60
 
-## Regra de prioridade
+## Ativos efetivamente versionados
 
-Esta é a fonte prioritária de ícones para provedores e empresas de IA, modelos e famílias de modelos, produtos, plataformas, ferramentas, integrações e serviços relacionados.
+O subdiretório \x60ialocal-curated/assets/\x60 contém **18 arquivos locais** copiados byte a byte de \x60kaio2571/IAlocal/assets/model-brands/\x60 no commit \x60e024f404b3045895d336776373e8066194f57bcb\x60. Estão incluídos os ativos de Azure AI, Black Forest Labs, DeepSeek, F5-TTS, Gemma, Google, Kokoro, Luma, Meta/Llama, Piper TTS, PixArt, Playground, Qwen, Qwen TTS e Stability AI.
 
-Em qualquer implementação de interface, catálogo, loja, seletor de modelos, documentação visual ou material de produto, consultar este diretório primeiro. Havendo um ativo correspondente, reutilizar o arquivo original.
+- Manifesto: [ialocal-curated/manifest.json](ialocal-curated/manifest.json)
+- Atribuição: [ialocal-curated/ATTRIBUTION.md](ialocal-curated/ATTRIBUTION.md)
+- Proveniência e regras: [ialocal-curated/AI-LOCAL-ICONS-v4.md](ialocal-curated/AI-LOCAL-ICONS-v4.md)
 
-## Convenção de organização
+Os 18 Git blob SHAs foram preservados; o teste do catálogo verifica tamanho e identidade do blob para cada arquivo.
 
-Manter os SVGs diretamente neste diretório, preservando os nomes originais do pacote sempre que possível. Não renomear em massa nem misturar coleções com licenças diferentes.
+## Pacote canônico de 1.001 SVGs — importação pendente
 
-Exemplo de referência (nome ilustrativo; verificar o nome real antes de usar):
+O pacote \x60icons.tar.gz\x60 foi recebido e catalogado anteriormente:
 
-```html
-<img src="/resources/icon-libraries/provider-icons/openai.svg"
-     alt="OpenAI" width="24" height="24">
-```
+- Inventário esperado: 1.001 SVGs.
+- SHA-256 do arquivo: \x60d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f\x60.
+- Validação anterior registrada: 1.001/1.001 documentos XML analisados; sem caminhos inseguros ou nomes duplicados.
+
+**Estado físico atual:** esses 1.001 SVGs ainda não estão no Git. O arquivo original não está disponível nesta sessão, portanto não será substituído por imagens encontradas aleatoriamente nem por logos de outra coleção.
+
+Quando o arquivo original estiver disponível novamente, importar com:
+
+\`\`\`bash
+python resources/icon-libraries/import_provider_icons.py /caminho/icons.tar.gz
+\`\`\`
+
+O importador confere o SHA-256 conhecido, exige exatamente 1.001 SVGs, analisa XML, bloqueia symlinks e caminhos inseguros e cria \x60manifest-1001.json\x60 com hash por arquivo.
 
 ## Regras para agentes e contribuidores
 
-1. Pesquisar aqui antes de buscar ícones externos ou criar novos.
-2. Associar cada ícone à entidade exata; não inferir equivalência pela semelhança do nome.
-3. Preservar o SVG original e sua identidade visual.
-4. Se não houver correspondência, registrar a ausência e buscar uma fonte oficial, respeitando marca e licença.
-5. Não substituir um logo disponível por um ícone genérico.
-6. Não inventar nomes de arquivos, URLs, marcas ou licenças.
-7. Verificar XML/SVG, dimensões, referências externas e renderização antes de integrar em produção.
-8. Preservar créditos, metadados e avisos de direitos autorais.
+1. Pesquisar neste diretório antes de buscar logos externamente ou criar alternativas.
+2. Associar cada logo à entidade exata; não inferir equivalência por nome parecido, empresa controladora ou parentesco entre modelos.
+3. Preferir os arquivos originais versionados localmente.
+4. Preservar nome, bytes, atribuição, hash e proveniência.
+5. Se não houver ativo correspondente, registrar a ausência antes de buscar uma fonte oficial.
+6. Não atribuir uma licença coletiva a marcas de terceiros.
+7. Não declarar um ativo como local apenas porque seu manifesto ou URL está no catálogo.
 
-## Proveniência e validação pendentes
-
-O pacote foi validado quanto à estrutura XML básica. Ainda não foram auditadas a correspondência de cada marca, a renderização em navegadores nem as permissões de redistribuição. A licença não foi identificada no inventário inicial.
-
-A inclusão física dos SVGs no repositório e a auditoria de licenças permanecem pendentes. Não declarar que os ativos já estão disponíveis no Git até que sejam efetivamente versionados.
+Os logos continuam sujeitos aos direitos dos respectivos titulares. Nenhuma licença GPL-3.0, MIT ou ISC é presumida para os arquivos de marca.

@@ -1,0 +1,200 @@
+{
+  "schema_version": "1.0",
+  "resource_id": "ialocal-curated-provider-icons",
+  "title": "IAlocal curated provider/model brand assets",
+  "source_repository": "https://github.com/kaio2571/IAlocal",
+  "source_ref": "main",
+  "source_commit": "e024f404b3045895d336776373e8066194f57bcb",
+  "source_path": "assets/model-brands/",
+  "asset_count": 18,
+  "assets": [
+    {
+      "asset_id": "provider-icons:azureai-webp",
+      "brand": "Azure AI",
+      "file": "azureai.webp",
+      "path": "assets/azureai.webp",
+      "format": "webp",
+      "size_bytes": 2160,
+      "git_blob_sha": "8bb9e5fc39843d42fc93330f049a57427c0406ad",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:black-forest-labs-svg",
+      "brand": "Black Forest Labs",
+      "file": "black-forest-labs.svg",
+      "path": "assets/black-forest-labs.svg",
+      "format": "svg",
+      "size_bytes": 341,
+      "git_blob_sha": "b21da297add6a6b7f4c675e0ab9d533b6382a430",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:black-forest-labs-webp",
+      "brand": "Black Forest Labs",
+      "file": "black-forest-labs.webp",
+      "path": "assets/black-forest-labs.webp",
+      "format": "webp",
+      "size_bytes": 6330,
+      "git_blob_sha": "b36d3554e92e7d9aed9533a35abb07a9fbaa60d9",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:deepseek-svg",
+      "brand": "DeepSeek",
+      "file": "deepseek.svg",
+      "path": "assets/deepseek.svg",
+      "format": "svg",
+      "size_bytes": 2078,
+      "git_blob_sha": "f7e64cee9bdbfb9c5eef2915cc698e4d5587f5ff",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:deepseek-webp",
+      "brand": "DeepSeek",
+      "file": "deepseek.webp",
+      "path": "assets/deepseek.webp",
+      "format": "webp",
+      "size_bytes": 1926,
+      "git_blob_sha": "d15ec1ebc78198a872c43ee02d177634aa834f44",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:f5-tts-webp",
+      "brand": "F5-TTS",
+      "file": "f5-tts.webp",
+      "path": "assets/f5-tts.webp",
+      "format": "webp",
+      "size_bytes": 680,
+      "git_blob_sha": "a5a6437df02b624f688477818376e8412d2d270e",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:gemma-webp",
+      "brand": "Gemma",
+      "file": "gemma.webp",
+      "path": "assets/gemma.webp",
+      "format": "webp",
+      "size_bytes": 4546,
+      "git_blob_sha": "6ae25c64e860ee0e51baf08b350fe47140548be1",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:google-svg",
+      "brand": "Google",
+      "file": "google.svg",
+      "path": "assets/google.svg",
+      "format": "svg",
+      "size_bytes": 451,
+      "git_blob_sha": "5e2484b97cca062b61df0b602d21ada229a6dab9",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:kokoro-webp",
+      "brand": "Kokoro",
+      "file": "kokoro.webp",
+      "path": "assets/kokoro.webp",
+      "format": "webp",
+      "size_bytes": 2280,
+      "git_blob_sha": "0ae369aaec75f0f24d820b566083b1eb68b73152",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:luma-webp",
+      "brand": "Luma",
+      "file": "luma.webp",
+      "path": "assets/luma.webp",
+      "format": "webp",
+      "size_bytes": 1940,
+      "git_blob_sha": "7c27d6fb1451c93e05af3f455175e4e22a18feba",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:meta-svg",
+      "brand": "Meta / Llama",
+      "file": "meta.svg",
+      "path": "assets/meta.svg",
+      "format": "svg",
+      "size_bytes": 1320,
+      "git_blob_sha": "6ba1904f904853acb8ac6b437d0a8a91482caa26",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:piper-tts-png",
+      "brand": "Piper TTS",
+      "file": "piper-tts.png",
+      "path": "assets/piper-tts.png",
+      "format": "png",
+      "size_bytes": 2504,
+      "git_blob_sha": "5504104a319fcc81efef5a563d1d51babe6defec",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:pixart-webp",
+      "brand": "PixArt",
+      "file": "pixart.webp",
+      "path": "assets/pixart.webp",
+      "format": "webp",
+      "size_bytes": 4512,
+      "git_blob_sha": "e381d455bc458efdb23ee3dee71a276a5d757150",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:playground-webp",
+      "brand": "Playground",
+      "file": "playground.webp",
+      "path": "assets/playground.webp",
+      "format": "webp",
+      "size_bytes": 7350,
+      "git_blob_sha": "d8db7f918ab4066437832f6ba794d211d4ca25d1",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:qwen-tts-webp",
+      "brand": "Qwen TTS",
+      "file": "qwen-tts.webp",
+      "path": "assets/qwen-tts.webp",
+      "format": "webp",
+      "size_bytes": 1940,
+      "git_blob_sha": "69b8f8c649c7029847dc9400c2892a13fec833d0",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:qwen-svg",
+      "brand": "Qwen",
+      "file": "qwen.svg",
+      "path": "assets/qwen.svg",
+      "format": "svg",
+      "size_bytes": 801,
+      "git_blob_sha": "74b7ef730e4d559f529d64462393bf808f8aa362",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:qwen-webp",
+      "brand": "Qwen",
+      "file": "qwen.webp",
+      "path": "assets/qwen.webp",
+      "format": "webp",
+      "size_bytes": 3136,
+      "git_blob_sha": "1a61c7ae25e131f266e167ea8587281eb119f629",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    },
+    {
+      "asset_id": "provider-icons:stability-webp",
+      "brand": "Stability AI",
+      "file": "stability.webp",
+      "path": "assets/stability.webp",
+      "format": "webp",
+      "size_bytes": 2652,
+      "git_blob_sha": "8fe89a3cb662cfd2f9e43bc44b5a4d6ed4ea15f4",
+      "provenance": "Copied byte-for-byte from IAlocal assets/model-brands; original attribution and identity notes are included."
+    }
+  ],
+  "licensing": {
+    "status": "third_party_brand_assets",
+    "note": "Logos remain property of their respective owners. Attribution is retained; no blanket GPL/ISC/MIT license is asserted."
+  },
+  "docs": [
+    "ATTRIBUTION.md",
+    "AI-LOCAL-ICONS-v4.md"
+  ]
+}
