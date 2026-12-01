@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Safely import the previously cataloged 1,001-SVG provider icon archive."""
+"""Safely import the cataloged 1,001-SVG provider icon archive."""
 
 from __future__ import annotations
 
@@ -15,11 +15,16 @@ from xml.etree import ElementTree as ET
 EXPECTED_SHA256 = "d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f"
 EXPECTED_COUNT = 1001
 ROOT = Path(__file__).resolve().parents[2]
-DESTINATION = ROOT / "resources" / "icon-libraries" / "provider-icons" / "1001-svg"
+CATALOG = ROOT / "resources" / "icon-libraries"
+DESTINATION = CATALOG / "provider-icons" / "icons"
 
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def git_blob_sha(data: bytes) -> str:
+    return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
 
 
 def safe_basename(name: str) -> str:
@@ -87,9 +92,7 @@ def main() -> None:
 
     assets = read_archive(archive)
     if len(assets) != EXPECTED_COUNT:
-        raise SystemExit(
-            f"Expected {EXPECTED_COUNT} unique SVGs; found {len(assets)}."
-        )
+        raise SystemExit(f"Expected {EXPECTED_COUNT} unique SVGs; found {len(assets)}.")
 
     records = []
     for name, data in sorted(assets.items()):
@@ -102,15 +105,19 @@ def main() -> None:
         if not str(root.tag).lower().endswith("svg"):
             raise SystemExit(f"XML root is not SVG: {name}")
         records.append({
+            "asset_id": "provider-icons:bulk-" + Path(name).stem,
             "name": name,
-            "path": f"provider-icons/1001-svg/{name}",
+            "brand": None,
+            "format": "svg",
+            "path": "provider-icons/icons/" + name,
             "size_bytes": len(data),
             "sha256": sha256(data),
+            "git_blob_sha": git_blob_sha(data),
         })
 
     DESTINATION.mkdir(parents=True, exist_ok=True)
     for record in records:
-        destination = ROOT / "resources" / "icon-libraries" / record["path"]
+        destination = CATALOG / record["path"]
         if destination.exists():
             raise SystemExit(f"Refusing to overwrite existing asset: {destination}")
         destination.write_bytes(assets[record["name"]])
@@ -123,7 +130,7 @@ def main() -> None:
         "svg_count": len(records),
         "assets": records,
     }
-    manifest_path = ROOT / "resources" / "icon-libraries" / "provider-icons" / "manifest-1001.json"
+    manifest_path = CATALOG / "provider-icons" / "manifest-1001.json"
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"Imported and validated {len(records)} SVGs.")
     print(f"Archive SHA-256: {archive_hash}")

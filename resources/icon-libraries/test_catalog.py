@@ -8,7 +8,7 @@ import json
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "resources" / "icon-libraries"
@@ -102,6 +102,42 @@ def validate_provider_assets() -> None:
             fail(f"Missing provider attribution document: {doc}")
 
 
+def validate_imported_provider_icons() -> None:
+    manifest_path = CATALOG / "provider-icons" / "manifest-1001.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assets = manifest.get("assets", [])
+    if manifest.get("svg_count") != 1001 or len(assets) != 1001:
+        fail("Imported Provider Icons manifest must contain exactly 1,001 SVGs")
+    names = [item.get("name") for item in assets]
+    paths = [item.get("path") for item in assets]
+    if len(set(names)) != 1001 or len(set(paths)) != 1001:
+        fail("Imported Provider Icons manifest contains duplicate names or paths")
+
+    icon_dir = CATALOG / "provider-icons" / "icons"
+    on_disk = sorted(icon_dir.glob("*.svg"))
+    if len(on_disk) != 1001:
+        fail(f"Expected 1,001 imported provider SVGs on disk; found {len(on_disk)}")
+
+    for item in assets:
+        rel = PurePosixPath(item["path"])
+        if rel.is_absolute() or ".." in rel.parts:
+            fail(f"Unsafe imported icon path: {item['path']}")
+        path = CATALOG / rel
+        if not path.is_file():
+            fail(f"Missing imported provider SVG: {item['path']}")
+        data = path.read_bytes()
+        if len(data) != item["size_bytes"]:
+            fail(f"Imported provider SVG size mismatch: {item['name']}")
+        if git_blob_sha(data) != item["git_blob_sha"]:
+            fail(f"Imported provider SVG Git blob SHA mismatch: {item['name']}")
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError as exc:
+            fail(f"Imported provider SVG XML invalid: {item['name']}: {exc}")
+        if not str(root.tag).lower().endswith("svg"):
+            fail(f"Imported file root element is not SVG: {item['name']}")
+
+
 def validate_machine_catalog() -> None:
     catalog = json.loads((CATALOG / "catalog.json").read_text(encoding="utf-8"))
     assets = catalog.get("assets", [])
@@ -128,14 +164,23 @@ def validate_machine_catalog() -> None:
     found = json.loads(result.stdout)
     if len(found) < 3:
         fail("Catalog CLI did not find the expected Qwen/Qwen TTS provider assets")
+    imported = subprocess.run(
+        [sys.executable, str(CATALOG / "catalog_cli.py"),
+         "search", "adobe", "--collection", "provider-icons", "--json"],
+        check=True, capture_output=True, text=True,
+    )
+    adobe = json.loads(imported.stdout)
+    if len(adobe) < 1:
+        fail("Catalog CLI cannot query the imported 1,001-icon collection")
 
 
 def main() -> None:
     validate_lucide()
     validate_openai_assets()
     validate_provider_assets()
+    validate_imported_provider_icons()
     validate_machine_catalog()
-    print("Icon catalog validation passed: 2,169 Lucide icons + 29 local assets.")
+    print("Icon catalog validation passed: 2,169 Lucide icons + 1,030 local provider/design assets, including all 1,001 imported provider SVGs.")
 
 
 if __name__ == "__main__":
