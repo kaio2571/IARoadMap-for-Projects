@@ -27,7 +27,7 @@ try {
   for (const viewport of viewports) {
     const ref = await browser.newPage({ viewport, deviceScaleFactor:1, reducedMotion:'reduce' });
     const refResponse = await ref.goto('http://127.0.0.1:4173/references/web-design/exemplo.html', { waitUntil:'networkidle', timeout:90000 });
-    await ref.evaluate(() => document.fonts.ready);
+    await ref.evaluate(async () => { await document.fonts.ready; return true; });
     await ref.screenshot({ path:path.join(out, `reference-${viewport.name}.png`), fullPage:true });
     const referenceMetrics = await ref.evaluate(() => {
       const pick = s => { const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return { fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,backgroundColor:c.backgroundColor,display:c.display }; };
@@ -35,7 +35,7 @@ try {
     });
     const target = await browser.newPage({ viewport, deviceScaleFactor:1, reducedMotion:'reduce' });
     const targetResponse = await target.goto('http://127.0.0.1:4173/games/index.html', { waitUntil:'networkidle', timeout:90000 });
-    await target.evaluate(() => document.fonts.ready);
+    await target.evaluate(async () => { await document.fonts.ready; return true; });
     const fontChecks = await target.evaluate(() => ({
       geist:document.fonts.check('400 14px "Geist"'),
       geistMono:document.fonts.check('400 12px "Geist Mono"'),
