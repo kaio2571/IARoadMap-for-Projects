@@ -1,10 +1,12 @@
 # Provider Icons — biblioteca canônica de identidades visuais
 
 **Diretório canônico:** `resources/icon-libraries/provider-icons/`  
-**Formato esperado:** SVG  
+**Formato:** SVG  
 **Pacote de origem recebido:** `icons.tar.gz`  
-**Inventário inicial:** 1.001 arquivos SVG (2.526.950 bytes descompactados)  
-**Estado:** diretório reservado e política de uso documentada; os ativos ainda aguardam inclusão individual no Git.
+**Inventário:** 1.001 arquivos SVG (2.526.950 bytes descompactados)  
+**SHA-256:** `d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f`  
+**Validação estrutural:** 1.001/1.001 documentos XML analisados com sucesso; nenhum caminho inseguro ou nome duplicado detectado.  
+**Estado:** política documentada; os ativos ainda aguardam inclusão individual no Git.
 
 ## Regra de prioridade
 
@@ -36,6 +38,6 @@ Exemplo de referência (nome ilustrativo; verificar o nome real antes de usar):
 
 ## Proveniência e validação pendentes
 
-A inspeção confirmou 1.001 arquivos SVG, mas não validou individualmente o XML, a correspondência de cada marca ou os direitos de redistribuição. A licença não foi identificada no inventário inicial.
+O pacote foi validado quanto à estrutura XML básica. Ainda não foram auditadas a correspondência de cada marca, a renderização em navegadores nem as permissões de redistribuição. A licença não foi identificada no inventário inicial.
 
 A inclusão física dos SVGs no repositório e a auditoria de licenças permanecem pendentes. Não declarar que os ativos já estão disponíveis no Git até que sejam efetivamente versionados.

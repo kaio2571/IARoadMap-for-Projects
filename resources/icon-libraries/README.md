@@ -1,17 +1,17 @@
 # Catálogo de recursos gráficos para agentes e ferramentas
 
 **Categoria:** recursos de interface / ícones vetoriais  
-**Estado:** coleção de provedores recebida; integração dos SVGs no Git pendente  
+**Estado:** coleção de provedores recebida e validada estruturalmente; inclusão dos SVGs no Git pendente  
 **Coleção canônica:** `resources/icon-libraries/provider-icons/`  
 **Pacote recebido:** `icons.tar.gz`  
-**Conteúdo inspecionado:** 1.001 arquivos SVG; 2.526.950 bytes descompactados  
-**SHA-256 do pacote:** ainda não registrado
+**Conteúdo:** 1.001 arquivos SVG; 2.526.950 bytes descompactados  
+**SHA-256:** `d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f`
 
 ## Biblioteca canônica de provedores
 
 Consulte obrigatoriamente [provider-icons/README.md](provider-icons/README.md) antes de procurar, baixar, desenhar ou substituir ícones de IA e produtos.
 
-A inspeção inicial confirmou a extensão e a quantidade dos arquivos, mas ainda não validou individualmente o XML, a identidade de cada marca nem os direitos de redistribuição.
+A inspeção confirmou 1.001 arquivos, sem caminhos inseguros ou nomes duplicados. Os 1.001 documentos foram analisados como XML e passaram pelo parse. Isso valida a estrutura XML básica, não a identidade de cada marca, a renderização em todos os navegadores ou os direitos de redistribuição.
 
 ## Coleção Font Awesome existente
 
@@ -35,9 +35,7 @@ A coleção Font Awesome é complementar e não deve substituir a coleção can�
 
 ## Estado da integração
 
-O pacote contém 1.001 arquivos, todos com extensão SVG. **Os SVGs ainda não foram adicionados individualmente ao Git nesta alteração**: a conexão GitHub disponível nesta sessão não oferece operação de upload binário em lote nem acesso direto ao arquivo local para criar os blobs. Não confundir esta documentação com a presença dos ativos no repositório.
-
-A inclusão física, validação individual dos SVGs e registro do hash SHA-256 permanecem como próxima ação de integração.
+O pacote foi inspecionado e validado estruturalmente, mas **os SVGs ainda não foram adicionados individualmente ao Git**. A conexão GitHub disponível nesta sessão não oferece operação de upload binário em lote nem acesso direto ao arquivo local para criar os blobs. Não confundir esta documentação com a presença dos ativos no repositório.
 
 ## Licenciamento e proveniência
 
