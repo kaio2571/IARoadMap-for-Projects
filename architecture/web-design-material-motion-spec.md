@@ -175,3 +175,81 @@ Capturar desktop e mobile nos mesmos viewports usados pela especificação de re
 - [ ] Desktop/mobile comparados com screenshots.
 - [ ] Desempenho avaliado em hardware modesto.
 - [ ] Limitações e itens não testados declarados sem exagerar a conformidade.
+
+## 9. Paleta cromática e tipografia da referência
+
+A referência não usa roxo como cor primária permanente nem uma paleta de cards saturados. A identidade estrutural é neutra, com cor reservada a estado, link, ícone ou ênfase contextual. A página consultada declara fundo claro `#f8f8f8`, fundo escuro `#000000`; o sistema Lobe UI documenta os tokens semânticos abaixo. Usar os nomes dos tokens como contrato e os valores como baseline da referência consultada.
+
+### 9.1 Cores semânticas
+
+| Token / papel | Tema claro | Tema escuro | Aplicação |
+|---|---:|---:|---|
+| Background layout | `#f8f8f8` | `#000000` | canvas geral |
+| Background container | `#ffffff` | `#0d0d0d` | cards, inputs e painéis |
+| Background elevated | `#ffffff` | `#1a1a1a` | menus, popovers e diálogos |
+| Text primary | `#1f1f1f` | `#e6e6e6` | títulos, texto e ícones ativos |
+| Text secondary | `#666666` | `#b4b4b4` | texto auxiliar e labels |
+| Text tertiary | `#8a8a8a` | `#8f8f8f` | descrições e ícones inativos |
+| Text quaternary | `#b0b0b0` | `#6b6b6b` | placeholders e desabilitados |
+| Border | `#e3e3e3` | `#202020` | contorno de campos |
+| Border secondary | `#eeeeee` | `#1a1a1a` | cards e divisores |
+| Primary | `#222222` | `#eeeeee` | CTA e controles selecionados |
+| Primary hover | `#333333` | `#ffffff` | hover de CTA |
+| Primary active | `#111111` | `#cccccc` | estado pressionado |
+| Primary background | `#f5f5f5` | `#111111` | seleção suave |
+| Link / info | `#0060cc` | `#4cb3ff` | links e informação |
+| Success | `#379d4a` | `#80c933` | sucesso e indicadores |
+| Warning | `#ee9e0b` | `#ffbe45` | avisos |
+| Error | `#ec5e41` | `#e95350` | erros |
+
+**Regra de composição:** 85–95% da interface deve permanecer em neutros de fundo, superfície, texto e borda. Hues como gold, blue, green, purple e magenta são acentos semânticos; não devem ser transformados em gradientes decorativos dominantes de cada card. O tom primário padrão é neutro, não roxo. Não converter as cores de status em cor de marca.
+
+### 9.2 Preenchimentos e elevação
+
+| Token | Claro | Escuro | Função |
+|---|---|---|---|
+| Fill | `rgba(0,0,0,.12)` | `rgba(255,255,255,.16)` | pressionado |
+| Fill secondary | `rgba(0,0,0,.06)` | `rgba(255,255,255,.10)` | hover |
+| Fill tertiary | `rgba(0,0,0,.03)` | `rgba(255,255,255,.06)` | campos e trilhos |
+| Fill quaternary | `rgba(0,0,0,.015)` | `rgba(255,255,255,.02)` | código e linhas alternadas |
+
+Sombras devem seguir elevação progressiva e neutra. Não usar glow roxo como sombra padrão de botões, cards ou CTA.
+
+### 9.3 Tipografia
+
+A referência utiliza uma família sans-serif de interface via token `--lobe-font-family`, com HarmonyOS Sans e fallback nativo por plataforma. O token de código é monoespaçado. Não fixar Inter como fonte principal nem adicionar uma fonte remota sem necessidade.
+
+| Elemento | Tamanho | Peso | Line-height | Tracking |
+|---|---:|---:|---:|---:|
+| Título principal de landing | 48 px desktop / 32 px mobile | 700 | 1.2 | -0.03em |
+| Texto lead | 20 px desktop / 16 px mobile | 400 | 1.6 | normal |
+| Heading 2 / seção | 30 px no token global; adaptar a 24 px quando a hierarquia local pedir | 600–700 | 1.2–1.35 | levemente negativo |
+| Heading 3 | 24 px | 600 | 1.35 | levemente negativo |
+| Heading 4 / card title | 20 px | 600 | 1.4 | normal a -0.01em |
+| Body / controles | 14 px | 400–500 | 1.5714 | normal |
+| Caption / metadados | 12 px | 400–500 | 1.5 | normal |
+| Código | 12 px | 400 | 1.5 | monospace |
+
+Stack de interface de referência: `"HarmonyOS Sans", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, ui-sans-serif, system-ui, sans-serif`. Stack de código: `Hack, ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace`.
+
+### 9.4 Regras de escrita e hierarquia
+
+- Títulos são fortes, compactos e com tracking negativo discreto; não aplicar uppercase em títulos por padrão.
+- Texto de apoio usa peso regular, line-height generoso e cor secundária; não reduzir opacidade de todo o bloco para simular hierarquia.
+- Labels e metadados são menores, com contraste secundário/terciário e sem excesso de bold.
+- Botões usam peso 500–600; evitar fonte excessivamente pesada e tracking artificial.
+- Não misturar famílias tipográficas entre hero, cards, navegação e botões.
+- Não usar gradientes de texto, contornos ou sombras tipográficas como decoração sem evidência no elemento equivalente.
+- Manter quebras de linha e largura de leitura controladas; não compensar hierarquia com tamanhos arbitrários.
+- Os tokens devem controlar ambos os temas. Não criar dois sistemas tipográficos diferentes para light e dark.
+
+### 9.5 Critérios de aceitação cromática e tipográfica
+
+- [ ] Fundo, superfícies, texto e bordas usam a escala neutra da referência.
+- [ ] CTA primário é neutro; roxo não é a cor padrão da interface.
+- [ ] Gradientes saturados de cards foram removidos ou justificados por conteúdo real.
+- [ ] Cores de status e links são semânticas e não decorativas.
+- [ ] Tema claro e escuro foram comparados lado a lado.
+- [ ] Fonte de interface segue o stack HarmonyOS Sans / system fallback.
+- [ ] Escala tipográfica, pesos, line-height e tracking estão definidos por tokens.
+- [ ] Nenhum componente introduz uma família ou cor de destaque isolada.
