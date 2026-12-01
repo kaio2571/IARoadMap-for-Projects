@@ -7,7 +7,7 @@ Página estática de jogos localizada em games/index.html.
 - Snake: movimentação por setas/WASD, pausa, direcional para toque e recorde local.
 - 2048: fusão de blocos, pontuação/recorde local, setas/WASD e controles direcionais.
 - Jogo da Memória: 8 pares, contagem de tentativas e reinício.
-- Jogo da Velha: duas pessoas no mesmo dispositivo, placar por partida e detecção de vitória/empate.
+- Jogo da Velha: duas pessoas no mesmo dispositivo, placar durante a sessão e detecção de vitória/empate.
 
 ## Execução
 
