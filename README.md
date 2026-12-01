@@ -197,13 +197,16 @@ Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e
 ## Catálogo de recursos reutilizáveis
 
 - [Índice de recursos](resources/README.md) — organização, proveniência, licenças e regras de validação.
-- [Biblioteca de ícones offline](resources/icon-libraries/README.md) — inventário, proveniência, critérios de uso e estado de integração do pacote Font Awesome 4.7.0.
+- [Biblioteca de ícones offline](resources/icon-libraries/README.md) — catálogo de coleções, proveniência, licenças e critérios de uso.
+- [Lucide Icons 1.85.0](resources/icon-libraries/lucide-manifest.json) — 2.169 SVGs e metadados JSON, fixados como submódulo Git.
+- [Ativos de interface ChatGPT/OpenAI](resources/icon-libraries/openai-chatgpt/README.md) — 11 SVGs oficiais do DevKit, sujeitos às diretrizes de marca.
+- [Font Awesome 4.7.0](resources/icon-libraries/manifest.json) — coleção complementar catalogada.
 - [Biblioteca canônica de logos de provedores/modelos](resources/icon-libraries/provider-icons/README.md) — fonte prioritária para ícones de marcas, modelos e plataformas de IA.
 - [Síntese de voz Kokoro-82M](resources/voice/kokoro/README.md) — TTS local com suporte documentado a português brasileiro, vozes disponíveis, aquisição e critérios de integração.
 - [Manifesto Kokoro](resources/voice/kokoro/manifest.json) — origem, variantes, vozes, licença declarada e estado de validação.
 - [Protocolo de benchmark](resources/voice/kokoro/benchmark/README.md) — procedimento reproduzível para medir qualidade, latência, memória e backends.
 
-O pacote binário de ícones e os pesos do Kokoro não estão armazenados neste repositório. Consulte cada catálogo para o estado exato e as instruções de obtenção/verificação.
+Lucide está integrado como submódulo Git fixado na versão 1.85.0; clone com `--recurse-submodules` ou inicialize-o conforme as instruções do catálogo. Os 11 SVGs do DevKit ChatGPT/OpenAI estão versionados em `resources/icon-libraries/openai-chatgpt/`; esses ativos de marca não são cobertos pela licença não comercial do código do DevKit e exigem observância das diretrizes oficiais. A coleção Provider Icons e o pacote Font Awesome continuam catalogados com seus estados de inclusão física indicados nos respectivos READMEs. Os pesos do Kokoro não estão armazenados neste repositório.
 
 ## Norma obrigatória de construção de sites
 

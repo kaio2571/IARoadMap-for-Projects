@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "resource_id": "lucide-icons",
+  "title": "Lucide Icons",
+  "version": "1.85.0",
+  "status": "integrated_git_submodule",
+  "source_repository": "https://github.com/lucide-icons/lucide",
+  "source_tag": "1.85.0",
+  "pinned_commit": "a05d1700c9aad259b076faa696107d303823bec5",
+  "submodule_path": "resources/icon-libraries/lucide",
+  "official_release_zip": "https://github.com/lucide-icons/lucide/releases/download/1.85.0/lucide-icons-1.85.0.zip",
+  "uploaded_archive": {
+    "filename": "lucide-icons-1.85.0.zip",
+    "sha256": "bb33317f845e5a385e9db7bbcc5b163cf76512ad78aaba3aa5f1092d27075bdb",
+    "size_bytes": 1655321
+  },
+  "contents": {
+    "svg_icons": 2169,
+    "json_metadata_files": 2169
+  },
+  "validation": {
+    "svg_xml_parsed": 2169,
+    "svg_xml_errors": 0
+  },
+  "licensing": {
+    "primary": "ISC",
+    "feather_derived_icons": "MIT; see the icon names listed in the upstream LICENSE",
+    "license_file": "resources/icon-libraries/lucide/LICENSE"
+  },
+  "integration": {
+    "local_source_path": "resources/icon-libraries/lucide/icons/",
+    "checkout_command": "git submodule update --init --recursive resources/icon-libraries/lucide",
+    "clone_command": "git clone --recurse-submodules https://github.com/kaio2571/IARoadMap-for-Projects.git"
+  }
+}

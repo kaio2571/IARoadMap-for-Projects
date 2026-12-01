@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "resource_id": "openai-chatgpt-devkit-design-assets",
+  "title": "Sign in with ChatGPT — design and brand SVG assets",
+  "status": "integrated_svg_assets_with_separate_brand_terms",
+  "source_repository": "https://github.com/openai/sign-in-with-chatgpt-devkit",
+  "source_commit": "0a36fefeb913055c8c7a1a29b63d82b96b2e841a",
+  "original_uploaded_archive": {
+    "filename": "sign-in-with-chatgpt-devkit-main.zip",
+    "sha256": "df4ce7637b8afd81ae5bbd1a618554886d8a44d1f4b553c3ee15c71858839c1f",
+    "size_bytes": 396784
+  },
+  "contents": {
+    "chatgpt_brand_svgs": 6,
+    "external_link_icon_svgs": 3,
+    "readme_sign_in_button_svgs": 2,
+    "total_svg_assets": 11,
+    "sdk_react_components_examples_and_app_code_included": false,
+    "bundled_fonts_copied": false
+  },
+  "validation": {
+    "svg_xml_parsed": 11,
+    "svg_xml_errors": 0
+  },
+  "asset_integrity": [
+    {
+      "path": "assets/brand/chatgpt-button-black-21.svg",
+      "size_bytes": 4214,
+      "sha256": "b8b9aba7ba591f54bf1805f422bc23f32c44ee993643cc378cc77f766061f7a1"
+    },
+    {
+      "path": "assets/brand/chatgpt-button-white-21.svg",
+      "size_bytes": 4214,
+      "sha256": "568ce2e8701934856aaafc0ed1c3d0300f6c2ff384d0ae743dd1dea08570e12c"
+    },
+    {
+      "path": "assets/brand/chatgpt-callout-24.svg",
+      "size_bytes": 4042,
+      "sha256": "0639e02642545fcda64220daf73aaa43ad370be12a6517536793b568ae474bf9"
+    },
+    {
+      "path": "assets/brand/chatgpt-card-24.svg",
+      "size_bytes": 3959,
+      "sha256": "e995a4aac81c3c83050e29d8ee52fa26070946028104238d9a0dc7c480db2af1"
+    },
+    {
+      "path": "assets/brand/chatgpt-dialog-72.svg",
+      "size_bytes": 4043,
+      "sha256": "512e3cc25cb868aa561b7a9e45dcd5a8cebf5e84f9aef0e1a802728ee304bab8"
+    },
+    {
+      "path": "assets/brand/chatgpt-usage-20.svg",
+      "size_bytes": 4057,
+      "sha256": "37234d492d7981689821d4fc23363f848e5b553c3ec4c0d0593b79549033a2b8"
+    },
+    {
+      "path": "assets/icons/external-black-16.svg",
+      "size_bytes": 1142,
+      "sha256": "c49597c9ec1c8ce4a05aa487e6cd7151fcce05062261282c3516ccd80f2c89ec"
+    },
+    {
+      "path": "assets/icons/external-white-16.svg",
+      "size_bytes": 1136,
+      "sha256": "f6f28dc2bfd391d4ed6944e7b870cfe5c1e6ef6a92636b35c7589d3049a03dc5"
+    },
+    {
+      "path": "assets/icons/external-white-20.svg",
+      "size_bytes": 1126,
+      "sha256": "786ebc1ec8bea6d18b44242cf4d19f1ec9f23a15568dd916432970b3c0f66e5a"
+    },
+    {
+      "path": "assets/readme/sign-in-with-chatgpt-black.svg",
+      "size_bytes": 18301,
+      "sha256": "2e2ea760a17ee6f5d822a75c1f5e7c3493d7daa9cf716eba97b6d3db92e5aa89"
+    },
+    {
+      "path": "assets/readme/sign-in-with-chatgpt-white.svg",
+      "size_bytes": 18301,
+      "sha256": "684e654b6b12e54affb614b80ea991e7e937567b5348408a196f78f22bc2b8ab"
+    }
+  ],
+  "licensing": {
+    "devkit_license": "Sign in with ChatGPT DevKit Noncommercial License v1.0",
+    "devkit_license_scope": "OpenAI-authored code and documentation only",
+    "branded_asset_exclusion": "OpenAI names, marks, logos and branded visual assets are expressly excluded from the DevKit license",
+    "brand_assets_open_source_license_assumed": false,
+    "usage_guidance": "https://openai.com/brand/",
+    "font_status": "Inter and Open Sans binaries are not copied into this collection; their OFL files in the source package must accompany the fonts if they are separately reused"
+  },
+  "files": {
+    "devkit_license": "DEVKIT-LICENSE.txt",
+    "upstream_assets_readme": "ASSET-GUIDELINES.md"
+  }
+}
