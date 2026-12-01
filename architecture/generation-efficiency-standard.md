@@ -101,7 +101,7 @@ KV cache, cache quantizado, offloading, continuous batching, chunked prefill, sp
 Em provedores remotos, a camada do Roadmap apenas registra capacidades e métricas explicitamente expostas.
 
 ### GE-013 — Observabilidade sem fabricação
-Registrar, quando disponíveis: tempo de preparação de contexto, tempo até primeiro token, tempo até primeiro conteúdo visível, intervalo entre tokens, tokens de entrada/saída, tokens em cache reportados, chamadas de modelo/ferramenta, duração das ferramentas, duração de verificação, CPU/RAM/GPU/VRAM e custo.
+Registrar, quando disponíveis: tempo de preparação de contexto, tempo até o primeiro evento medido pelo cliente, tempo até primeiro conteúdo visível, TTFT interno somente quando reportado pelo provedor, intervalo entre tokens, tokens de entrada/saída, tokens em cache reportados, chamadas de modelo/ferramenta, duração das ferramentas, duração de verificação, CPU/RAM/GPU/VRAM e custo.
 
 Todo campo deve indicar fonte e disponibilidade. Dados não expostos pelo provedor permanecem unknown ou not_reported; não podem ser inferidos a partir do DOM como se fossem telemetria interna.
 
