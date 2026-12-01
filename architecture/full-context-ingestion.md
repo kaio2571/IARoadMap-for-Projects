@@ -117,3 +117,18 @@ A arquitetura deve permitir:
 - Repomix configuration: https://repomix.com/guide/configuration
 - Gitingest: https://github.com/cyclotruc/gitingest
 - Lost in the Middle (TACL 2024): https://aclanthology.org/2024.tacl-1.9/
+
+
+## Orçamento e eficiência de geração
+
+A FCI deve fornecer um pacote fiel e rastreável; a [Norma de eficiência de geração](generation-efficiency-standard.md) decide como disponibilizá-lo ao backend.
+
+- Estimar tokens por arquivo e total com tokenizer identificado quando possível.
+- Subtrair do orçamento instruções, ferramentas, histórico, saída reservada e margem.
+- Não presumir janela disponível ou cache hit em interface web de terceiro.
+- Preservar fronteiras e prefixos estáveis quando isso não alterar o conteúdo nem a ordem semântica.
+- Se o pacote não couber, usar Deep Inspection com cobertura, offsets e checkpoint; nunca descartar o excedente silenciosamente.
+- Reutilizar manifesto e hashes somente para o mesmo snapshot e escopo.
+- Medir o custo de empacotamento e a qualidade da tarefa para decidir entre Full Context e recuperação seletiva.
+
+A FCI mede cobertura do conjunto elegível. Ela não prova que o modelo processou simultaneamente todos os arquivos nem que prestou atenção uniforme a todo o contexto.
