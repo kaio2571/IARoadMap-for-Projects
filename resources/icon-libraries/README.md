@@ -1,62 +1,57 @@
 # Catálogo de recursos gráficos para agentes e ferramentas
 
 **Categoria:** recursos de interface / ícones vetoriais  
-**Estado:** referência catalogada; arquivo binário aguardando inclusão no Git  
-**Pacote de origem:** `chatgpt_style_icon_pack.zip`  
-**SHA-256:** `fc0c0a61a626c35e1197db7e96ec51272eddf956a418d1167ceb1b80edf99b33`  
-**Tamanho:** 931.840 bytes  
-**Entradas ZIP:** 683
+**Estado:** coleção de provedores recebida; integração dos SVGs no Git pendente  
+**Coleção canônica:** `resources/icon-libraries/provider-icons/`  
+**Pacote recebido:** `icons.tar.gz`  
+**Conteúdo inspecionado:** 1.001 arquivos SVG; 2.526.950 bytes descompactados  
+**SHA-256 do pacote:** ainda não registrado
 
 ## Objetivo
 
-Manter uma fonte versionada de recursos gráficos reutilizáveis por agentes, geradores de interface, ferramentas de desenvolvimento e aplicações. Este catálogo registra o pacote recebido e suas limitações; não representa uma coleção oficial de ícones do ChatGPT ou da OpenAI.
+Manter fontes visuais versionadas e rastreáveis para agentes, geradores de interface, ferramentas de desenvolvimento e aplicações. A coleção de provedores é a fonte prioritária para identificar visualmente provedores de IA, modelos, produtos e plataformas.
 
-## Conteúdo confirmado no pacote
+## Biblioteca canônica de provedores
+
+Consulte obrigatoriamente [provider-icons/README.md](provider-icons/README.md) antes de procurar, baixar, desenhar ou substituir ícones de IA e produtos.
+
+**Caminho canônico:** `resources/icon-libraries/provider-icons/`
+
+A inspeção inicial confirmou a extensão e a quantidade dos arquivos, mas ainda não validou individualmente o XML, a identidade de cada marca nem os direitos de redistribuição.
+
+## Coleção Font Awesome existente
 
 - Font Awesome **4.7.0**.
-- **675 arquivos SVG** individuais em `fontawesome/svg/`.
-- Fontes locais TTF, WOFF, WOFF2 e SVG.
-- CSS e arquivo de licença incluídos na distribuição.
-- Uso offline, sem CDN, depois que os arquivos forem disponibilizados no workspace consumidor.
+- Pacote de origem anteriormente catalogado: `chatgpt_style_icon_pack.zip`.
+- SHA-256 anteriormente registrado: `fc0c0a61a626c35e1197db7e96ec51272eddf956a418d1167ceb1b80edf99b33`.
+- Inventário catalogado: 675 SVGs individuais, além de fontes e CSS.
 
-## Não incluído
+A coleção Font Awesome é complementar. Não deve substituir a coleção canônica de logos de provedores quando houver correspondência.
 
-O pacote não contém as distribuições completas de Lucide, Phosphor Icons nem os ativos proprietários oficiais da OpenAI. Os nomes “ChatGPT-style” e “OpenAI-inspired” são apenas descrições de intenção visual, não indicação de origem ou endosso.
+## Regras obrigatórias de uso
 
-## Estado de integração
+1. Procurar primeiro em `resources/icon-libraries/provider-icons/`.
+2. Reutilizar o SVG original sempre que houver correspondência exata de provedor, modelo ou produto.
+3. Não redesenhar, recolorir, distorcer ou remover elementos de uma marca sem necessidade e sem respeitar suas diretrizes.
+4. Não usar o logo de um provedor para representar outro modelo ou produto.
+5. Se o ícone não existir, registrar a ausência e só então buscar fonte oficial ou alternativa autorizada.
+6. Preservar nomes, créditos, avisos e licenças dos arquivos de origem.
+7. Antes de redistribuir, verificar licenças e restrições de uso de marcas; presença no pacote não significa autorização irrestrita.
+8. Não incorporar ícones remotos/CDN quando o ativo local adequado estiver disponível.
 
-O ZIP foi inspecionado localmente e seu SHA-256 foi calculado. A integração binária no repositório ainda está pendente: a conexão GitHub disponível nesta execução aceita conteúdo textual para criação de arquivos, mas não oferece um endpoint de upload de arquivo binário. Não substituir o ZIP por um arquivo textual renomeado nem declarar que ele já está armazenado no repositório.
+## Estado da integração do pacote recebido
 
-Quando o ZIP for adicionado, colocá-lo em:
+O arquivo compactado foi inspecionado: contém 1.001 entradas de arquivo, todas com extensão SVG. **Os SVGs ainda não foram adicionados individualmente ao Git nesta alteração**, pois a conexão GitHub disponível nesta sessão não oferece uma operação de upload binário em lote nem acesso direto ao arquivo local para criar os blobs. Não confundir este catálogo/documentação com a presença dos 1.001 ativos no repositório.
 
-`resources/icon-libraries/chatgpt-style-icon-pack.zip`
-
-Depois, validar o hash, listar o conteúdo com `unzip -l`, extrair em diretório temporário e confirmar os 675 SVGs e os arquivos de licença. Manter este registro sincronizado com o estado real.
-
-## Uso recomendado por agentes
-
-1. Consultar este catálogo antes de buscar ou baixar bibliotecas de ícones.
-2. Preferir SVG individual para interfaces web e protótipos.
-3. Usar fontes locais apenas quando a aplicação realmente precisar de icon font.
-4. Preservar avisos de copyright e licenças presentes na distribuição.
-5. Não presumir que todos os ícones representam marcas ou símbolos oficiais.
-6. Registrar biblioteca, versão, origem, hash e licença no inventário de dependências do projeto consumidor.
-
-Exemplo HTML, após a extração do ZIP:
-
-```html
-<img src="./fontawesome/svg/search.svg" width="24" height="24" alt="Pesquisar">
-```
+Próxima ação de integração: extrair os SVGs para este diretório, validar os arquivos e registrar o hash SHA-256 do pacote original. Manter o pacote original e a estrutura dos nomes para preservar rastreabilidade.
 
 ## Licenciamento e proveniência
 
-A distribuição inclui o arquivo `fontawesome/LICENSE`. Ele deve acompanhar os ativos redistribuídos. A licença aplicável pode variar por componente (por exemplo, arquivos de fonte e código); consulte o texto integral e preserve os avisos originais. Não atribua uma licença única a todos os arquivos sem auditoria.
-
-Fonte upstream indicada pela distribuição: https://github.com/FortAwesome/Font-Awesome  
-Site do projeto: https://fontawesome.com/
+A licença da coleção recebida não foi confirmada. Os SVGs podem ter titulares e condições diferentes. Até a auditoria, tratar a redistribuição como pendente e preservar os arquivos sem remover metadados ou avisos. Não atribuir GPL, MIT ou outra licença coletiva sem evidência.
 
 ## Critérios para ampliar o catálogo
 
-- Adicionar Lucide e Phosphor somente a partir de releases oficiais identificados por versão e hash.
-- Manter os ativos proprietários OpenAI separados e apenas quando houver fonte oficial e permissão adequada.
-- Preferir inventário por biblioteca/versão/licença, evitando misturar ativos com condições diferentes.
+- Adicionar novas coleções somente com origem, versão/release, hash e licença identificados.
+- Manter ativos proprietários separados dos conjuntos open source.
+- Registrar exceções e ausência de ícones no inventário.
+- Preferir SVG local, acessível e otimizado sem alterar a identidade visual.
