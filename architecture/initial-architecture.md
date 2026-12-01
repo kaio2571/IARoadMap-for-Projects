@@ -192,3 +192,17 @@ A arquitetura de recuperação deve ser híbrida e avaliada por tarefa. Agent Re
 A memória evolutiva pode estudar o padrão ACE (Generator → Reflector → Curator), mas atualizações precisam ser incrementais, rastreáveis e sujeitas a testes. Não reescrever a base inteira a cada sessão. Cada aprendizado candidato deve guardar trajetória/evidência de origem, escopo, confiança e possibilidade de reversão.
 
 MemoryAgentBench e STALE indicam que a avaliação precisa incluir atualização de fatos, detecção de memória obsoleta, conflitos implícitos e esquecimento seletivo. Recuperar um fato antigo corretamente não significa que ele ainda seja válido.
+
+
+## 9. Camada de eficiência de geração e manipulação
+
+A arquitetura incorpora três documentos complementares:
+- [Norma de eficiência de geração](generation-efficiency-standard.md): orçamento de contexto, seleção de modelo, cache com validade, DAG, streaming, cancelamento, observabilidade e fronteira entre controle local e capacidade do provedor.
+- [Norma de manipulação inteligente de código](intelligent-code-manipulation.md): inspeção, mapa de impacto, patches condicionados ao snapshot, aplicação reversível, concorrência por arquivo e verificação independente.
+- [Arquitetura do runtime de inferência](inference-runtime.md): Capability Report, adaptadores por modo operacional, roteamento e scheduler local.
+
+A camada opera entre Task Planner, Context Engine, Execution Runtime e Verification Engine. Ela não substitui esses subsistemas e não recebe autoridade própria para executar ações.
+
+**Regra de composição:** primeiro satisfazer requisitos e política; depois escolher a estratégia de menor custo/latência comprovadamente adequada. Não otimizar somente tokens/s. Para interfaces web externas, a camada controla a preparação e a orquestração permitidas, não os mecanismos internos do serviço remoto.
+
+**Estado:** documentação arquitetural proposta; código de runtime, adaptadores, scheduler e integração de produção pendentes.
