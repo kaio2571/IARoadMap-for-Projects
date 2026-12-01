@@ -46,7 +46,7 @@ try {
     await target.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
     await target.screenshot({ path:path.join(out, `arcade-light-${viewport.name}.png`), fullPage:true });
     const targetMetrics = await target.evaluate(() => {
-      const pick = s => { const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return { fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,backgroundColor:c.backgroundColor }; };
+      const pick = s => { const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return { fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,backgroundColor:c.backgroundColor,display:c.display }; };
       return { body:pick('body'), heading:pick('h1'), paragraph:pick('.hero p'), header:pick('header') || pick('.topbar'), card:pick('.game-card'), floatCta:pick('.float-cta') };
     });
     report.viewports.push({
