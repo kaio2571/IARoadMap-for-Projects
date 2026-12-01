@@ -207,4 +207,5 @@ O pacote binário de ícones e os pesos do Kokoro não estão armazenados neste 
 
 ## Norma obrigatória de construção de sites
 
-- [Padrão-base e protocolo de fidelidade visual baseada em evidências](architecture/web-design-standard.md) — os agentes devem inspecionar a referência HTML, reproduzir sua composição observável, documentar desvios e priorizar os ícones locais do repositório. Não é uma licença para gerar uma interpretação visual livre.
+- [Padrão-base e protocolo de fidelidade visual baseada em evidências](architecture/web-design-standard.md) — norma obrigatória para inspecionar e reproduzir a composição observável da referência.
+- [HTML de referência original](references/web-design/exemplo.html) — artefato-base versionado; deve ser aberto diretamente antes de construir novos sites.
