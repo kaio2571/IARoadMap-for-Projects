@@ -1,55 +1,58 @@
 # Catálogo de ícones e ativos gráficos
 
-Este diretório mantém bibliotecas de interface, logos de provedores/modelos e ativos de marca com proveniência e condições de uso separadas. O índice consultável é catalog.json.
+**[Abrir Icon Explorer](index.html)** — busca, pré-visualização e download individual para pessoas e agentes.  
+**[Instruções para agentes](AGENTS.md)** — a biblioteca está explicitamente disponível para ser consultada e reutilizada.  
+**[Catálogo JSON](catalog.json)** — inventário de máquina com caminhos, IDs e proveniência.  
+**[CLI](catalog_cli.py)** — pesquisa, resolução e download individual/em lote.
 
-## Estado real das coleções
+## Inventário indexado
 
-| Coleção | Disponibilidade no IARoadMap | Conteúdo |
-|---|---|---:|
-| Provider Icons — pacote principal | Arquivos versionados localmente | 1.001 SVGs |
-| Provider Icons — subconjunto IAlocal | Arquivos versionados localmente | 18 ativos |
-| ChatGPT/OpenAI DevKit design assets | Arquivos versionados localmente | 11 SVGs |
-| Lucide 1.85.0 | Submódulo Git fixado; requer checkout do submódulo | 2.169 SVGs + 2.169 JSON |
-| Font Awesome 4.7.0 | Inventário legado; ZIP não versionado | 675 SVGs catalogados |
+| Coleção | Quantidade | Armazenamento |
+|---|---:|---|
+| Provider Icons | 1.019 | 1.001 SVGs + 18 ativos curados no Git do IARoadMap |
+| Lucide 1.85.0 | 2.169 | Submódulo Git fixado e Raw no commit upstream |
+| ChatGPT/OpenAI | 11 | SVGs no Git do IARoadMap |
+| **Total** | **3.199** | Inventário combinado |
 
-Os 1.001 SVGs estão armazenados em provider-icons/icons/ e indexados individualmente em provider-icons/manifest-1001.json. Os outros 29 ativos locais também possuem seus próprios manifestos. O catálogo mantém Lucide como submódulo fixado e Font Awesome como pacote pendente, sem declarar essas referências como cópias locais.
+## Para agentes
 
-## Consulta para agentes e ferramentas
+Esta coleção existe para ser utilizada por agentes de programação, design e documentação. Pesquise primeiro aqui; quando houver correspondência exata, use e preserve o arquivo original. A biblioteca oferece busca textual, manifestos JSON, URL Raw individual, CLI com validação de hash e download em lote.
 
-```bash
-python resources/icon-libraries/catalog_cli.py search adobe --collection provider-icons --json
-python resources/icon-libraries/catalog_cli.py search qwen --collection provider-icons --json
-python resources/icon-libraries/catalog_cli.py list --collection provider-icons --limit 1200 --json
-python resources/icon-libraries/catalog_cli.py get provider-icons:bulk-adobe --json
-```
+Comandos de início:
 
-O resultado de cada ativo inclui ID estável, nome do arquivo, formato, caminho local, tamanho, Git blob SHA-1 e URL Raw individual. A CLI reúne os manifestos locais e enumera os SVGs Lucide quando o submódulo estiver inicializado.
+    python resources/icon-libraries/catalog_cli.py search qwen --collection provider-icons --json
+    python resources/icon-libraries/catalog_cli.py get provider-icons:bulk-adobe --json
+    python resources/icon-libraries/catalog_cli.py download --all --collection provider-icons --output ./icons
 
-## Acesso direto a arquivos
+Para abrir o Explorer localmente, execute na raiz do clone:
 
-Exemplo: resources/icon-libraries/provider-icons/icons/adobe.svg
+    python3 -m http.server 8080
 
-URL individual:
-https://raw.githubusercontent.com/kaio2571/IARoadMap-for-Projects/main/resources/icon-libraries/provider-icons/icons/adobe.svg
+Depois acesse http://localhost:8080/resources/icon-libraries/. O Explorer lê os manifestos locais por HTTP; abrir diretamente com file:// pode bloquear a leitura por política de origem do navegador.
 
-Os ativos IAlocal e OpenAI seguem o mesmo padrão de URL individual, respeitando suas condições específicas de marca.
+## Coleções e proveniência
 
-## Lucide
+### Provider Icons
+- [Coleção e manifestos](provider-icons/README.md)
+- 1.001 SVGs: provider-icons/icons/
+- Manifesto: provider-icons/manifest-1001.json
+- 18 ativos curados: provider-icons/ialocal-curated/
 
-A versão 1.85.0 está fixada no commit a05d1700c9aad259b076faa696107d303823bec5 como submódulo.
+### Lucide Icons 1.85.0
+- [Manifesto da coleção](lucide-manifest.json)
+- [Índice pesquisável de 2.169 SVGs](lucide-index.json)
+- Commit upstream fixado: a05d1700c9aad259b076faa696107d303823bec5
+- Licença ISC; ícones derivados do Feather mantêm avisos MIT específicos.
+- Os ícones Lucide continuam como submódulo, não como cópia física no Git pai. A busca e o download usam o Raw do commit fixado.
 
-```bash
-git clone --recurse-submodules https://github.com/kaio2571/IARoadMap-for-Projects.git
-# ou, em um clone existente:
-git submodule update --init --recursive resources/icon-libraries/lucide
-```
+### ChatGPT/OpenAI
+- [Documentação e termos](openai-chatgpt/README.md)
+- 11 SVGs no repositório.
+- Ativos de marca são excluídos da licença do DevKit e seguem os termos oficiais de marca.
 
-Os arquivos Lucide são obtidos do repositório upstream pelo checkout do submódulo; não fazem parte fisicamente do histórico do repositório pai.
+### Font Awesome 4.7.0
+- O inventário legado de 675 SVGs continua catalogado, mas o pacote ZIP ainda não está versionado neste repositório.
 
-## Importação Provider Icons — 1.001 SVGs
+## Licenças, marcas e proveniência
 
-O pacote icons.tar.gz foi importado para provider-icons/icons/. O SHA-256 da origem é d5de20a547b91c705ec90a4b5102c55861f6551e516efaa27618543d30fbbb9f. O lote contém 1.001 nomes únicos, totaliza 2.526.950 bytes descompactados e havia sido validado em XML antes do envio. O manifesto versionado registra caminho, tamanho e Git blob SHA-1 de cada arquivo. O teste de catálogo valida novamente todos os 1.001 SVGs no checkout.
-
-## Licenças e marcas
-
-Não existe licença coletiva para todas as coleções. Lucide segue ISC, com avisos MIT específicos para derivados do Feather. Os SVGs ChatGPT/OpenAI não são cobertos pela licença não comercial do DevKit; os direitos de marca são separados. Os logos de provedores/modelos pertencem aos respectivos titulares. Não atribuir GPL, MIT ou ISC a marcas de terceiros sem evidência específica. O pacote de terceiros ainda requer conferência das licenças por ativo antes de redistribuição.
+A disponibilidade desta biblioteca para consulta e uso por agentes não cria licença coletiva nem concede direitos irrestritos de marca ou redistribuição. Verifique os termos de cada coleção/titular antes de distribuir arquivos em produtos. Não atribua GPL-3.0, MIT ou ISC a marcas de terceiros sem evidência específica.

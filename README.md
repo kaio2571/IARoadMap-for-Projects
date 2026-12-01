@@ -34,6 +34,12 @@ O foco não é prometer geração perfeita. O foco é maximizar confiabilidade o
 - `architecture/initial-architecture.md` — arquitetura inicial proposta.
 - `decisions/ADR-0001-research-direction.md` — decisão inicial e premissas.
 
+## Biblioteca de ícones disponível para agentes
+
+- [Icon Explorer — busca, pré-visualização e download](resources/icon-libraries/index.html)
+- [Instruções para agentes](resources/icon-libraries/AGENTS.md) — agentes devem consultar a biblioteca antes de buscar ou criar substitutos.
+- [Catálogo JSON](resources/icon-libraries/catalog.json) — índice de 3.199 ativos, incluindo Provider Icons, Lucide e ChatGPT/OpenAI.
+
 ## Estado atual
 
 A pesquisa inicial identificou quatro famílias de mecanismos complementares:

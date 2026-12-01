@@ -174,13 +174,62 @@ def validate_machine_catalog() -> None:
         fail("Catalog CLI cannot query the imported 1,001-icon collection")
 
 
+def validate_agent_explorer() -> None:
+    index_path = CATALOG / "index.html"
+    instructions_path = CATALOG / "AGENTS.md"
+    lucide_path = CATALOG / "lucide-index.json"
+    if not index_path.is_file() or not instructions_path.is_file():
+        fail("Agent-facing Icon Explorer or AGENTS.md is missing")
+    html = index_path.read_text(encoding="utf-8")
+    instructions = instructions_path.read_text(encoding="utf-8")
+    for required in ("catalog.json", "manifest-1001.json", "lucide-index.json", "Baixar", "AGENTES E IAs"):
+        if required not in html:
+            fail(f"Icon Explorer is missing required feature/reference: {required}")
+    if "explicitamente autorizados" not in instructions or "download --all" not in instructions:
+        fail("Agent instructions do not clearly authorize and explain reuse/download")
+
+    lucide = json.loads(lucide_path.read_text(encoding="utf-8"))
+    if lucide.get("svg_count") != 2169 or len(lucide.get("assets", [])) != 2169:
+        fail("Lucide index must contain all 2,169 SVG assets")
+    if lucide.get("pinned_commit") != "a05d1700c9aad259b076faa696107d303823bec5":
+        fail("Lucide index does not use the pinned upstream commit")
+    names = [x.get("name") for x in lucide["assets"]]
+    if len(names) != len(set(names)):
+        fail("Lucide index contains duplicate SVG names")
+
+    catalog = json.loads((CATALOG / "catalog.json").read_text(encoding="utf-8"))
+    usage = catalog.get("agent_usage", {})
+    if usage.get("searchable_assets", {}).get("total") != 3199:
+        fail("Machine catalog does not advertise the expected 3,199 searchable assets")
+
+    provider_cli = subprocess.run(
+        [sys.executable, str(CATALOG / "catalog_cli.py"), "list", "--collection", "provider-icons", "--limit", "1200", "--json"],
+        check=True, capture_output=True, text=True,
+    )
+    if len(json.loads(provider_cli.stdout)) != 1019:
+        fail("Agent CLI should index 1,019 provider assets")
+    lucide_cli = subprocess.run(
+        [sys.executable, str(CATALOG / "catalog_cli.py"), "list", "--collection", "lucide", "--limit", "2200", "--json"],
+        check=True, capture_output=True, text=True,
+    )
+    if len(json.loads(lucide_cli.stdout)) != 2169:
+        fail("Agent CLI does not expose all Lucide assets")
+    help_result = subprocess.run(
+        [sys.executable, str(CATALOG / "catalog_cli.py"), "download", "--help"],
+        check=True, capture_output=True, text=True,
+    )
+    if "--all" not in help_result.stdout or "--asset-id" not in help_result.stdout:
+        fail("Agent download CLI is missing batch or individual download options")
+
+
 def main() -> None:
     validate_lucide()
     validate_openai_assets()
     validate_provider_assets()
     validate_imported_provider_icons()
     validate_machine_catalog()
-    print("Icon catalog validation passed: 2,169 Lucide icons + 1,030 local provider/design assets, including all 1,001 imported provider SVGs.")
+    validate_agent_explorer()
+    print("Icon catalog validation passed: 3,199 searchable assets, Icon Explorer, agent instructions and verified downloads.")
 
 
 if __name__ == "__main__":

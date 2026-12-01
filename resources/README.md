@@ -4,7 +4,7 @@ Este diretório reúne recursos externos para agentes, ferramentas e aplicaçõe
 
 ## Categorias
 
-- [Bibliotecas de ícones](icon-libraries/README.md) — Font Awesome, Lucide e ativos visuais específicos de ChatGPT/OpenAI.
+- [Biblioteca de ícones e Icon Explorer](icon-libraries/index.html) — busca, pré-visualização e download para agentes e desenvolvedores; [instruções para agentes](icon-libraries/AGENTS.md) e [catálogo JSON](icon-libraries/catalog.json).
 - [Lucide Icons 1.85.0](icon-libraries/lucide-manifest.json) — coleção funcional com 2.169 SVGs e metadados; código-fonte versionado como submódulo Git.
 - [Ativos ChatGPT/OpenAI](icon-libraries/openai-chatgpt/README.md) — 11 SVGs oficiais do DevKit; sujeitos às diretrizes de marca e termos separados.
 - [Biblioteca canônica de ícones de provedores](icon-libraries/provider-icons/README.md) — fonte prioritária para logos de provedores, modelos, produtos e plataformas de IA.
