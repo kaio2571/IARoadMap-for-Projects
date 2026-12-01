@@ -404,6 +404,164 @@ button,
 - Foco de teclado permanece visível, independentemente de hover e seleção.
 - `prefers-reduced-motion: reduce` remove/reduz deslocamentos e transições não essenciais.
 
+## 5.2 Navegação, hierarquia editorial e composição de áreas
+
+Esta seção formaliza critérios de arquitetura de informação e composição. São contratos funcionais e decisões de design do ecossistema; não devem ser atribuídos automaticamente ao HTML de referência quando não houver evidência direta.
+
+### 5.2.1 Navegação minimalista e orientada à tarefa
+
+**Objetivo:** permitir que o usuário encontre o caminho principal com o mínimo de esforço e sem precisar interpretar uma interface sobrecarregada.
+
+Requisitos:
+- Expor na navegação principal somente destinos e ações de uso frequente ou essenciais ao objetivo da página.
+- Agrupar itens relacionados sob nomes curtos, familiares e semanticamente claros.
+- Evitar duplicar o mesmo destino em vários locais, empilhar níveis de menu sem necessidade ou exibir ações secundárias com o mesmo peso das principais.
+- Dar destaque visual a uma ação primária por contexto; ações secundárias devem ser visualmente mais discretas.
+- Manter orientação: página/área atual, nome da seção e forma de retornar ou avançar devem ser compreensíveis.
+- Em mobile, condensar a navegação sem remover tarefas essenciais ou depender de hover.
+- Oferecer rótulos acessíveis e alvos de toque adequados; ícones isolados precisam de nome acessível.
+
+**Não significa:** remover funcionalidades, ocultar destinos importantes ou reduzir a navegação a ícones sem legenda. Minimalismo é reduzir ruído e escolhas simultâneas, não dificultar a descoberta.
+
+### 5.2.2 Detalhes avançados recolhidos por padrão
+
+Informações secundárias ou avançadas devem seguir divulgação progressiva: primeiro a interface apresenta o necessário para compreender e concluir a tarefa comum; detalhes adicionais aparecem sob solicitação.
+
+**Conteúdos típicos**
+- parâmetros técnicos e configurações avançadas;
+- metadados extensos, logs e especificações;
+- explicações longas, justificativas e opções pouco utilizadas;
+- informações de diagnóstico que não são necessárias no fluxo principal.
+
+**Comportamento obrigatório**
+- Estado inicial recolhido quando o detalhe não for essencial para a tarefa.
+- Controle pequeno e discreto com o texto **“Mostrar detalhes”**.
+- Ao expandir, atualizar o texto para **“Ocultar detalhes”** ou fornecer uma indicação de fechamento igualmente clara.
+- Expor estado programático, por exemplo `aria-expanded` e `aria-controls`, e permitir operação por teclado, toque e leitor de tela.
+- O painel associado deve permanecer no fluxo de leitura e não cobrir conteúdo importante.
+- Animação curta opcional de opacidade/altura, com suporte a `prefers-reduced-motion`; evitar saltos e reflow inesperado.
+- O controle pode usar texto pequeno (por exemplo, 12–13 px), mas sua área clicável/de toque deve ter pelo menos 44 × 44 CSS px quando possível e foco visível.
+- Se houver vários grupos, cada controle deve abrir apenas o seu próprio conteúdo; não expandir todos por engano.
+
+**Não recolher:** alertas críticos, informação legal/financeira essencial, consequências de uma ação, dados indispensáveis à decisão, nem os campos mínimos para concluir o fluxo principal. Se o usuário precisa da informação para decidir ou agir com segurança, ela não é detalhe opcional.
+
+Exemplo semântico nativo:
+
+```html
+<details class="advanced-details">
+  <summary>Mostrar detalhes</summary>
+  <div class="advanced-details__content">
+    <p>Informações técnicas e opções secundárias.</p>
+  </div>
+</details>
+```
+
+```css
+.advanced-details > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 8px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.advanced-details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.advanced-details > summary::after {
+  content: "＋";
+  margin-inline-start: 6px;
+}
+
+.advanced-details[open] > summary::after {
+  content: "−";
+}
+
+.advanced-details > summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+```
+
+O elemento nativo `details/summary` fornece a alternância básica. Para animações ou estado sincronizado com outros componentes, implementar e testar a solução específica sem perder semântica nem comportamento de teclado.
+
+### 5.2.3 Regra editorial dos terços
+
+Organizar a comunicação em três níveis, do mais importante ao complementar:
+
+| Terço editorial | Função | Forma recomendada |
+|---|---|---|
+| 1 — Mensagem principal | Identificar assunto, benefício ou decisão central | Título direto, específico e fácil de escanear |
+| 2 — Contexto | Explicar o que é, para quem serve e por que importa | Descrição de tamanho médio, sem introdução redundante |
+| 3 — Aprofundamento | Permitir compreender ou executar | Conteúdo, dados, exemplos, passos ou ações |
+
+Regras de escrita:
+- Colocar a informação mais importante primeiro; não esconder a conclusão depois de uma longa introdução.
+- Um título deve identificar o assunto, não apenas usar frases vagas como “Conheça mais”.
+- A descrição deve complementar o título, não repeti-lo com outras palavras.
+- O corpo deve progredir do entendimento para o uso: explicação, evidência/exemplo e ação quando apropriado.
+- Dividir textos extensos em subtítulos e blocos de uma ideia principal.
+- Usar listas quando facilitarem comparação ou execução, não como decoração.
+- Cortar frases redundantes, adjetivos vazios e explicações repetidas em áreas diferentes.
+- Manter linguagem consistente com o público e explicar termos técnicos quando não forem familiares.
+
+A regra dos terços não é uma métrica literal de quantidade de palavras, caracteres ou altura. É um método de hierarquia, escaneabilidade e ritmo editorial. Não forçar três parágrafos em conteúdo curto nem inventar texto para preencher uma proporção.
+
+### 5.2.4 Separação visual e identidade das áreas
+
+Cada área principal deve ser identificável sem precisar de divisórias fortes ou cores distantes da paleta.
+
+**Separação cromática**
+- Usar superfícies derivadas dos tokens do tema, com variações de luminosidade/saturação próximas ao fundo principal.
+- Preferir contraste leve de fundo, borda discreta ou mudança sutil de superfície em vez de blocos com cores saturadas e desconectadas.
+- Verificar contraste de texto e controles em claro e escuro.
+- Não usar a cor como único meio de comunicar categoria ou estado.
+
+**Ícone e cabeçalho da área**
+- Cada área deve ter um ícone pequeno/discreto, coerente com sua função, próximo ao título.
+- O título deve ser visualmente dominante dentro do cabeçalho da área e nomear claramente seu conteúdo.
+- A descrição, logo abaixo do título, deve ter extensão média: suficiente para orientar, sem competir com o conteúdo.
+- O conteúdo da área começa abaixo da descrição, com separação de espaçamento consistente.
+
+Anatomia visual obrigatória da área:
+
+```text
+[ ícone discreto ]  TÍTULO DA ÁREA
+                    Descrição média que explica o propósito e orienta o usuário.
+
+                    Conteúdo próprio da área...
+```
+
+O cabeçalho pode ser horizontal ou empilhado conforme o contexto e o viewport, mas a sequência semântica ícone/título → descrição → conteúdo deve permanecer.
+
+### 5.2.5 Layout próprio por área, consistência entre blocos irmãos
+
+- Escolher o layout de cada área a partir da tarefa que ela suporta. Uma área de comparação pode precisar de colunas alinhadas; um catálogo, de grade; um fluxo, de etapas; um painel, de indicadores; um tutorial, de sequência.
+- Não replicar a mesma composição de cards em todas as seções apenas para manter uniformidade superficial.
+- Evitar que a diferenciação vire variedade aleatória: a escolha deve ter motivo funcional e preservar os tokens, a tipografia, as cores, os raios, os espaçamentos-base e o comportamento de interação do site.
+- Dentro de uma mesma área, todos os blocos do mesmo tipo devem compartilhar uma anatomia: ordem dos elementos, alinhamento, dimensões relativas, hierarquia tipográfica, padding, bordas e estados.
+- Blocos de tipos diferentes podem ter construções diferentes, desde que a função e a hierarquia deixem isso claro.
+- Se a mesma área contiver cartões equivalentes, todos devem usar a mesma estrutura e regras responsivas. Não misturar estilos de cartão sem uma razão de informação ou estado.
+- Registrar no plano de construção o motivo pelo qual cada área usa uma composição distinta e quais componentes devem permanecer uniformes dentro dela.
+
+### 5.2.6 Testes de aceitação
+
+- Usuário consegue identificar os destinos principais sem percorrer menus profundos ou redundantes.
+- Navegação funciona por teclado, toque e desktop; mobile preserva as tarefas essenciais.
+- Detalhes avançados começam recolhidos quando apropriado e são descobertos pelo rótulo “Mostrar detalhes”.
+- Abrir/fechar detalhes atualiza o estado acessível; conteúdo expandido pode ser lido e operado.
+- Nenhum dado essencial para a tarefa foi escondido como detalhe avançado.
+- Título, descrição e conteúdo cumprem os três níveis editoriais sem redundância ou texto de preenchimento.
+- Cada área é distinguível por superfície discreta e ícone apropriado, sem prejudicar contraste.
+- Toda área respeita a sequência título/ícone → descrição → conteúdo.
+- Áreas diferentes apresentam composição adequada às suas tarefas, sem repetição mecânica.
+- Blocos equivalentes dentro da mesma área mantêm formatação uniforme.
+- Layout e divulgação progressiva funcionam em viewport estreito, zoom 200%, teclado e movimento reduzido.
+
 ## 6. Responsividade e reflow
 
 O HTML apresenta media queries próximas de 480, 576 e 992 px. São pontos observados, não breakpoints obrigatórios para todo projeto.
@@ -498,6 +656,14 @@ Toda entrega deve informar:
 - [ ] Cards: destaque do elemento ativo e atenuação discreta dos vizinhos sem reflow.
 - [ ] Seleção: chrome não selecionável, conteúdo textual selecionável e `::selection` tematizado.
 - [ ] `:focus-visible` preservado em todos os controles.
+- [ ] Navegação principal minimalista, clara e completa em desktop e mobile.
+- [ ] Detalhes avançados recolhidos por padrão com “Mostrar detalhes” e divulgação progressiva acessível.
+- [ ] Informação essencial permanece visível no fluxo principal.
+- [ ] Regra editorial dos terços aplicada sem quotas artificiais de palavras.
+- [ ] Áreas identificadas por superfícies próximas à paleta e ícones discretos.
+- [ ] Cada área apresenta ícone/título, descrição e conteúdo nessa ordem.
+- [ ] Layouts variam conforme a função de cada área, sem repetição mecânica.
+- [ ] Blocos equivalentes dentro da mesma área mantêm estrutura e estilo uniformes.
 - [ ] CTA flutuante: destino, foco, toque e não obstrução.
 - [ ] Avisos/footer: conteúdo próprio e links válidos.
 - [ ] Acessibilidade: nomes, roles, valores, contraste, foco e anúncios.

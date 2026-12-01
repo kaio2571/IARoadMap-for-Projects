@@ -124,6 +124,39 @@ Os nomes dos tokens são o contrato estável. Componentes não devem codificar c
 - **Dividers:** linhas sutis, sem competir com o conteúdo.
 - **Footer:** navegação complementar, status e informações legais.
 
+## Navegação, escrita e composição de áreas
+
+### Navegação minimalista
+- Mostrar primeiro apenas as rotas e ações realmente necessárias ao fluxo principal.
+- Preferir rótulos curtos, nomes reconhecíveis pelo usuário e agrupamentos objetivos.
+- Evitar itens duplicados, menus excessivamente profundos, barras com muitos controles e navegação que obrigue o usuário a memorizar caminhos.
+- Manter a localização atual e a hierarquia compreensíveis. Recursos secundários podem ficar em menus ou áreas de detalhes, mas sem esconder destinos essenciais.
+- Em telas pequenas, preservar as mesmas tarefas essenciais com navegação compacta, sem retirar funcionalidades importantes.
+
+### Detalhes avançados sob demanda
+- Informações técnicas, opções avançadas, metadados extensos e explicações secundárias devem iniciar recolhidos quando não forem necessários à tarefa mais comum.
+- O controle de expansão deve usar o rótulo discreto **“Mostrar detalhes”**. Ao expandir, trocar para **“Ocultar detalhes”** ou fornecer estado equivalente claramente anunciado.
+- O conteúdo deve estar disponível por teclado e toque, ter estado acessível e não depender de hover.
+- O rótulo pode ser visualmente pequeno, mas a área acionável deve ter tamanho adequado para toque e foco claramente visível.
+- Não esconder avisos críticos, decisões irreversíveis, preço/condições essenciais ou informações necessárias para concluir a ação principal.
+
+### Regra editorial dos terços
+Aplicar uma estrutura de escrita em três níveis semânticos:
+1. **Mensagem principal:** título ou frase de abertura que identifica o assunto/benefício.
+2. **Contexto:** descrição de tamanho médio que explica o que é, para quem serve ou por que importa.
+3. **Aprofundamento:** conteúdo da área, exemplos, dados, instruções ou ações necessárias.
+
+A regra dos terços é uma diretriz de hierarquia e ritmo, não uma quota rígida de palavras nem a obrigação de produzir três parágrafos em toda situação. O texto deve permitir leitura em varredura: ideia principal primeiro, contexto em seguida e detalhe depois. Evitar introduções longas, frases redundantes e blocos densos sem subtítulos.
+
+### Separação e identidade das áreas
+- Diferenciar áreas por superfícies e tons discretamente distintos, próximos aos tokens de fundo e superfície do tema. A diferença deve orientar a leitura sem criar uma colcha de cores ou competir com o conteúdo.
+- Cada área pode apresentar um ícone discreto e semanticamente correto junto de seu título. O ícone reforça reconhecimento; não substitui o título nem deve competir em tamanho com a informação.
+- Toda área segue uma hierarquia reconhecível: ícone + título destacado; descrição de tamanho médio logo abaixo; conteúdo começa abaixo da descrição.
+- Selecionar a construção do layout conforme a função real da área: comparação, catálogo, painel de indicadores, tutorial, formulário ou conteúdo editorial podem ter composições diferentes.
+- Evitar repetir indiscriminadamente a mesma disposição de cards, colunas ou painéis em todas as áreas. Variedade deve ser funcional, não decorativa.
+- Dentro de uma mesma área, blocos equivalentes devem compartilhar estrutura, dimensões relativas, tipografia, espaçamento, alinhamento e estados. Não introduzir variações aleatórias entre itens irmãos.
+- Manter tokens, cores, bordas, foco, ícones e semântica coerentes em todo o site, mesmo quando a composição das áreas variar.
+
 ## Movimento e interação
 
 Os comportamentos abaixo são requisitos explícitos para novos sites e interfaces do ecossistema:
@@ -236,6 +269,12 @@ Na validação:
 - [ ] Cards recebem destaque contextual sem reflow e sem tornar vizinhos ilegíveis.
 - [ ] Seleção acidental removida de controles; `::selection` tematizado; texto/código/campos continuam selecionáveis.
 - [ ] `:focus-visible` preservado em todos os estados e interações.
+- [ ] Navegação minimalista, com hierarquia e rótulos claros, sem redundância desnecessária.
+- [ ] Detalhes avançados iniciam recolhidos e usam controle “Mostrar detalhes” acessível, sem esconder informação essencial.
+- [ ] Conteúdo aplica os três níveis editoriais: mensagem principal, contexto e aprofundamento.
+- [ ] Áreas têm distinção cromática sutil, ícone discreto e hierarquia título/descrição/conteúdo.
+- [ ] Áreas diferentes têm composições adequadas às suas funções, sem repetição mecânica.
+- [ ] Blocos equivalentes dentro da mesma área mantêm formatação uniforme.
 - [ ] Movimento reduzido respeitado.
 - [ ] Ícones de provedores/modelos consultados primeiro na coleção canônica local.
 - [ ] Ícones gerais consultados na biblioteca local complementar.
