@@ -43,7 +43,7 @@ body{background-image:radial-gradient(ellipse at 50% 0%,var(--ambient-violet),tr
 .dialog{animation:dialog-in .32s var(--motion-ease) both}
 .cell{transition:transform .16s ease,background .16s ease,border-color .16s ease}
 .cell:hover{transform:translateY(-2px);border-color:var(--accent)}
-@keyframes panel-arrive{from{opacity:0;transform:perspective(1200px) rotateY(-8deg) translateY(22px) scale(.98)}to{opacity:1;transform:perspective(1200px) rotateY(0) translateY(0) scale(1)}}
+@keyframes panel-arrive{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:blur(0)}}
 @keyframes card-enter{from{opacity:0;transform:translateY(18px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @keyframes soft-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes line-reveal{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
