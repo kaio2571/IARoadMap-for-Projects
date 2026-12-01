@@ -30,7 +30,7 @@ try {
     await ref.evaluate(() => document.fonts.ready);
     await ref.screenshot({ path:path.join(out, `reference-${viewport.name}.png`), fullPage:true });
     const referenceMetrics = await ref.evaluate(() => {
-      const pick = s => { const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return { fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,backgroundColor:c.backgroundColor }; };
+      const pick = s => { const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return { fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,backgroundColor:c.backgroundColor,display:c.display }; };
       const bodyText=document.body.innerText; return { body:pick('body'), heading:pick('h1'), paragraph:pick('p'), header:pick('header') || pick('[class*="header"]'), errorFallback:/Something went wrong/i.test(bodyText), bodyTextSample:bodyText.slice(0,320) };
     });
     const target = await browser.newPage({ viewport, deviceScaleFactor:1, reducedMotion:'reduce' });
@@ -47,7 +47,7 @@ try {
     await target.screenshot({ path:path.join(out, `arcade-light-${viewport.name}.png`), fullPage:true });
     const targetMetrics = await target.evaluate(() => {
       const pick = s => { const e=document.querySelector(s); if(!e) return null; const c=getComputedStyle(e); return { fontFamily:c.fontFamily,fontSize:c.fontSize,fontWeight:c.fontWeight,lineHeight:c.lineHeight,letterSpacing:c.letterSpacing,color:c.color,backgroundColor:c.backgroundColor }; };
-      return { body:pick('body'), heading:pick('h1'), paragraph:pick('.hero p'), header:pick('header') || pick('.topbar'), card:pick('.game-card') };
+      return { body:pick('body'), heading:pick('h1'), paragraph:pick('.hero p'), header:pick('header') || pick('.topbar'), card:pick('.game-card'), floatCta:pick('.float-cta') };
     });
     report.viewports.push({
       ...viewport,
@@ -61,7 +61,7 @@ try {
     await ref.close(); await target.close();
   }
   await fs.writeFile(path.join(out,'report.json'), JSON.stringify(report,null,2));
-  if (report.viewports.some(v=>v.referenceStatus!==200 || v.arcadeStatus!==200 || !v.fonts.geist || !v.fonts.geistMono)) {
+  if (report.viewports.some(v=>v.referenceStatus!==200 || v.arcadeStatus!==200 || !v.fonts.geist || !v.fonts.geistMono || (v.name==='mobile' && v.arcade.floatCta?.display!=='none'))) {
     throw new Error('Visual validation failed: page status or local font check failed');
   }
   const referenceWarning=report.viewports.some(v=>v.referenceState!=='rendered-content') ? 'Reference HTML rendered its application error fallback; screenshot geometry cannot validate the full reference layout. Token and typography metrics were still captured.' : null;
