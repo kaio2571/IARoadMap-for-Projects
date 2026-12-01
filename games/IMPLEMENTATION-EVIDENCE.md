@@ -123,3 +123,15 @@ As famílias tipográficas foram incorporadas ao próprio repositório, sem CDN 
 A origem foi fixada no repositório oficial `vercel/geist-font`, commit `ef2597cfc42f4797676df105517ccc0a1cfa6569`. O HTML declara `@font-face`, pesos 100–900, `font-display: swap` e preload local para ambas as famílias. O fallback de sistema permanece apenas como contingência.
 
 **Validação estática:** arquivos binários foram recuperados via GitHub, adicionados como blobs e versionados no branch. A validação em navegador, confirmação por `document.fonts.check()` e screenshots comparativos ainda serão executadas pelo workflow de Playwright; não declarar essas etapas concluídas até o CI produzir artefatos.
+
+## 12. Validação visual automatizada e correção responsiva
+
+O workflow `.github/workflows/arcade-visual-compare.yml` executa Chromium via Playwright, captura a referência e o Arcade em 1440×1000 e 390×844, testa temas claro/escuro e registra métricas computadas em `report.json`. Os WOFF2 são verificados com `document.fonts.check()`.
+
+**Primeira execução concluída:** as fontes Geist e Geist Mono carregaram localmente com sucesso. O relatório confirmou no body da referência e no Arcade: família Geist, 14 px, peso 400, line-height de aproximadamente 22 px, texto #1f1f1f e fundo #f8f8f8.
+
+**Problema encontrado pela inspeção das capturas:** o CTA fixo do Arcade sobrepunha os controles de tema no viewport móvel. Corrigido ocultando o CTA flutuante em telas até 575 px; o CTA principal continua no cabeçalho.
+
+**Limitação da referência:** a página `references/web-design/exemplo.html` retornou o estado de erro da aplicação (“Something went wrong”) durante a captura, tanto no desktop quanto no mobile. O screenshot de referência não contém o conteúdo principal esperado. Portanto, as capturas e métricas verificam carregamento das fontes, tokens globais e responsividade do Arcade, mas não permitem atestar equivalência geométrica integral do layout. O script passou a identificar e registrar explicitamente esse estado em vez de tratá-lo como uma referência visual válida.
+
+Artefatos Playwright: screenshots desktop/mobile, temas claro/escuro e `report.json`, publicados no GitHub Actions por 14 dias.
