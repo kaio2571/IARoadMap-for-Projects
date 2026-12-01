@@ -68,3 +68,23 @@ Abra `games/index.html` diretamente em um navegador moderno. Não há etapa de b
 ## 8. Critério de conclusão
 
 A implementação cobre a estrutura principal e as interações descritas acima. A validação funcional estática foi revisada por inspeção do código; renderização comparativa, testes automatizados de navegador, auditoria de contraste e validação em hardware real permanecem explicitamente pendentes.
+
+
+## 9. Segunda revisão — vidro, textura e movimento
+
+A primeira versão deixou de reproduzir parte importante da materialidade visual da referência. A revisão adicionou uma camada de vidro e movimento independente, baseada nas evidências diretas agora catalogadas em `architecture/web-design-material-motion-spec.md`.
+
+**Evidências da referência inspecionada:** barra flutuante com saturação 180% e blur de 16 px; painel com blur de 16 px; camadas superiores com blur de 1–2 px e máscaras lineares; luz radial dourada com opacidade 0,05; underline em gradiente; entradas em perspectiva 3D; entradas direcionais/verticais; movimentos flutuantes de 3–6 px; pulsos de glow e transições de 0,2–0,3 s.
+
+**Correções visuais no Arcade:**
+- header translúcido com saturação e blur;
+- painel, cartões, aviso e diálogo com superfícies de vidro, bordas reflexivas e sombras internas/externas;
+- luzes radiais ambientais e reflexos lineares discretos;
+- cartões com entrada progressiva, realce ambiental e movimento sutil da capa;
+- painel com entrada de opacidade/blur e flutuação de baixa amplitude;
+- CTA flutuante com vidro e elevação;
+- overlay/modal com blur e entrada suave;
+- estados hover dos botões e células com transições específicas;
+- suporte a `prefers-reduced-motion` para desativar animações decorativas.
+
+**Limitações:** CSS estático e inspeção de código foram revisados, mas ainda não há screenshots comparativos renderizados nem medição de desempenho GPU em hardware real. Blur e texturas foram reconstruídos independentemente; não foram copiados CSS, classes ou keyframes do site de referência. Não declarar equivalência pixel a pixel até a comparação visual.
