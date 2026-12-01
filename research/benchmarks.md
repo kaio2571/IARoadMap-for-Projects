@@ -126,3 +126,14 @@ Adicionar testes explícitos para:
 - esquecimento seletivo de instruções substituídas;
 - aprendizado incremental sem reescrever e degradar todo o playbook;
 - recuperação lexical, estrutural, por grafo e semântica sob o mesmo orçamento.
+
+
+## Eficiência de geração e manipulação de código
+
+O protocolo específico está em [experiments/generation-efficiency-benchmark.md](../experiments/generation-efficiency-benchmark.md). Ele complementa as métricas de qualidade e continuidade acima.
+
+Métricas adicionais: Context Preparation Time; TTFT Provider e TTFT Visible, separadas; First Useful Content; Inter-Token Latency e Output Tokens/s somente quando mensuráveis; Model Calls, Tool Calls, Queue/Orchestration Time e Task Wall Time; Resource Peak local e Cost per Accepted Task; Patch Scope Precision, conflitos de snapshot e sucesso de rollback.
+
+A comparação deve separar interfaces de navegador, APIs oficiais e motores locais. Em navegador, telemetria não exposta pelo provedor é desconhecida; não pode ser inferida da interface. KV cache, speculative decoding, continuous batching, offloading e quantização são medidos apenas em motores que oferecem esses controles.
+
+A promoção exige baseline fixado, ablação, repetições, verificador independente e ausência de regressão em requisitos, testes, segurança e retenção de funcionalidades.
