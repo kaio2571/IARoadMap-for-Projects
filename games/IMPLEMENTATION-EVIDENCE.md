@@ -88,3 +88,27 @@ A primeira versão deixou de reproduzir parte importante da materialidade visual
 - suporte a `prefers-reduced-motion` para desativar animações decorativas.
 
 **Limitações:** CSS estático e inspeção de código foram revisados, mas ainda não há screenshots comparativos renderizados nem medição de desempenho GPU em hardware real. Blur e texturas foram reconstruídos independentemente; não foram copiados CSS, classes ou keyframes do site de referência. Não declarar equivalência pixel a pixel até a comparação visual.
+
+## 10. Terceira revisão — paleta e tipografia alinhadas à referência
+
+A revisão anterior preservava decisões próprias que divergiam da página de referência: roxo como primária, gradientes saturados nas capas e stack Inter/system. Isso foi corrigido em `games/index.html` com tokens semânticos de tema e overrides tipográficos.
+
+**Paleta aplicada:**
+- Canvas: claro `#f8f8f8` / escuro `#000000`.
+- Superfície: claro `#ffffff` / escuro `#0d0d0d`; elevado escuro `#1a1a1a`.
+- Texto primário: `#1f1f1f` / `#e6e6e6`; secundário `#666666` / `#b4b4b4`.
+- Bordas: `#e3e3e3` / `#202020`; borda secundária `#eeeeee` / `#1a1a1a`.
+- Primária neutra: `#222222` / `#eeeeee`; hover `#333333` / `#ffffff`.
+- Links/status usam cores semânticas específicas; não viram cor global da marca.
+- Capas deixaram de usar gradientes saturados roxo/laranja/azul/verde como decoração padrão.
+
+**Tipografia aplicada:**
+- Stack HarmonyOS Sans com fallback nativo de plataforma; código em stack monoespaçado.
+- Hero: 48 px desktop / 32 px mobile, peso 700, line-height 1.2, tracking -0.03em.
+- Lead: 20 px desktop / 16 px mobile, peso 400, line-height 1.6.
+- Seções: 24 px; títulos de card/painel: 20 px; body: 14 px; captions/metadados: 12 px.
+- Hierarquia por peso, escala, line-height e cor semântica; sem uppercase artificial ou gradientes de texto.
+
+**Fonte de tokens:** a página de Design Tokens do Lobe UI documenta os valores semânticos light/dark e o stack tipográfico. A especificação em `architecture/web-design-material-motion-spec.md` agora registra paleta, preenchimentos, tipografia e regras de escrita como critérios normativos.
+
+**Limitação remanescente:** a reconstrução foi feita por inspeção de código e tokens publicados. A comparação de screenshots renderizados em navegador, nos mesmos viewports e temas, ainda é necessária antes de declarar equivalência pixel a pixel.
