@@ -95,3 +95,19 @@ Registros de autoridade nunca são escritos pelo agente executor. Memória comum
 - O runtime deve conseguir mostrar por que um arquivo foi incluído no contexto.
 - Recuperação sem evidência suficiente deve permitir abstenção.
 - A mesma tarefa com mesmo snapshot e configuração deve produzir recuperação reproduzível, dentro da variabilidade documentada.
+
+
+## Política de eficiência e orçamento de contexto
+
+A montagem do contexto também obedece à [Norma de eficiência de geração](generation-efficiency-standard.md).
+
+- Calcular orçamento após reservar instruções, histórico, ferramentas, saída e margem operacional.
+- Registrar tokenizer, método e incerteza da estimativa.
+- Não inferir janela de contexto pelo nome do modelo/plataforma.
+- Preservar prefixos estáveis quando o protocolo do backend permitir; mover dados variáveis para o final sem comprometer semântica.
+- Diferenciar cache de aplicação, prompt cache do provedor e KV cache de inferência.
+- Invalidar bundles e caches quando snapshot, hash, modelo, template, ferramentas, permissão ou escopo mudarem.
+- Medir relevância e custo do contexto; mais tokens não implicam mais compreensão.
+- Se o orçamento for desconhecido, aplicar política conservadora configurada e registrar a limitação; não alegar cabimento integral.
+
+A eficiência não autoriza omitir arquivos necessários, truncar silenciosamente ou substituir fontes por resumo sem cobertura rastreável.

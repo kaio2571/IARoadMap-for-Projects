@@ -4,7 +4,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "experiments/prototypes/**"
+      - "experiments/**"
+      - "architecture/**"
+      - "roadmap/**"
+      - "research/**"
       - "resources/icon-libraries/**"
       - "games/**"
       - "resources/README.md"

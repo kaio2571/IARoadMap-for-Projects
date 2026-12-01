@@ -201,6 +201,68 @@ TASK_CREATED, REQUIREMENT_ADDED, PLAN_CREATED, ACTION_PROPOSED, ACTION_AUTHORIZE
 
 Eventos são imutáveis. O estado atual é uma projeção reconstruível dos eventos. Correções geram novos eventos; não reescrevem silenciosamente o histórico.
 
+## Contratos adicionais de eficiência e edição
+
+### ContextBundle
+- context_bundle_id; task_id e snapshot_id.
+- entries[] com source_ref, path/range, content_hash, relevance_reason e inspection_state.
+- estimated_input_tokens, tokenizer_ref e estimation_method.
+- reserved_output_tokens, tool_budget e safety_margin.
+- exclusions[], limitations[], created_at e expires_at.
+
+### CapabilityReport
+- platform_id, adapter_id, adapter_version e verified_at.
+- transport_mode e trust_level.
+- capabilities[] com estado supported/unsupported/unknown, fonte e versão.
+- context_window e usage_telemetry somente quando expostos e comprovados.
+- known_limits[], contract_tests[] e failure_mode.
+
+### GenerationRequest
+- generation_id e task_id.
+- adapter_id e capability_report_ref.
+- model_ref e selection_reason.
+- context_bundle_ref e snapshot_id.
+- output_budget, deadline, concurrency_class e retry_policy.
+- streaming_requested, cancellation_token_ref e idempotency_key quando aplicável.
+
+### GenerationTelemetry
+- generation_id e source.
+- context_preparation_ms, queue_ms e first_visible_text_ms.
+- provider_ttft_ms somente quando o provedor o reportar explicitamente; client_first_event_ms e first_visible_text_ms são tempos medidos pelo cliente e não devem ser rotulados como TTFT interno.
+- inter_token_latency_ms e output_tokens_per_second somente quando houver eventos/contagem confiáveis e método documentado.
+- input_tokens, output_tokens e cached_tokens somente se fornecidos por fonte confiável, com source e unidade.
+- model_calls, tool_calls, resource_usage e limitations[].
+- unknown_fields[] para campos indisponíveis.
+
+### PatchProposal
+- patch_id, task_id e requirement_ids[].
+- base_snapshot_id e changes[] com path, operation, expected_content_hash e hash_algorithm explícito (SHA-256 para hashes de conteúdo) e diff.
+- risk_class, expected_effect e verification_plan[].
+- idempotency_key e approval_requirement.
+
+### PatchApplyReceipt
+- receipt_id e patch_id.
+- base_snapshot_id e resulting_snapshot_id.
+- applied_files[], rejected_files[], before_hashes[] e after_hashes[] como registros de path, hash e algoritmo.
+- checkpoint_ref, rollback_ref, conflict_details[] e evidence_refs[].
+- started_at, finished_at, result e limitations[].
+
+## Interfaces lógicas adicionais
+
+- CapabilityResolver.resolve(platform, adapter_version) -> CapabilityReport
+- ContextBudgeter.allocate(task, project_map, capabilities, budget) -> ContextBundle
+- GenerationRouter.select(task, capabilities, telemetry, budget) -> ModelSelection
+- GenerationAdapter.generate(request) -> GenerationEventStream
+- GenerationAdapter.cancel(generation_id) -> CancelResult
+- ExecutionScheduler.schedule(task_graph, resource_state) -> Schedule
+- PatchValidator.validate(proposal, snapshot, policy) -> Allow | Deny | RequireHuman
+- PatchApplier.preview(proposal, snapshot) -> PatchPreview
+- PatchApplier.apply(proposal, snapshot, authorization) -> PatchApplyReceipt
+
+## Eventos adicionais
+
+CAPABILITY_REPORT_RECORDED, CONTEXT_BUNDLE_CREATED, CONTEXT_BUNDLE_INVALIDATED, GENERATION_REQUESTED, GENERATION_STARTED, GENERATION_PROGRESS, GENERATION_CANCELLED, MODEL_SELECTED, SCHEDULE_CREATED, PATCH_PROPOSED, PATCH_PREVIEWED, PATCH_APPLIED, PATCH_REJECTED, PATCH_ROLLED_BACK.
+
 ## Decisões ainda não tomadas
 - Formato serializado definitivo.
 - Banco e estratégia de transação.
@@ -208,3 +270,16 @@ Eventos são imutáveis. O estado atual é uma projeção reconstruível dos eve
 - Interface de plugins.
 - Representação de artefatos grandes.
 - Protocolo de comunicação entre processos.
+
+
+## Invariantes adicionais de eficiência e manipulação de código
+
+19. Capacidade desconhecida nunca equivale a capacidade suportada.
+20. Métrica interna de provedor só pode ser registrada quando o próprio provedor/adaptador a expuser com proveniência.
+21. Cache é uma otimização derivada; não é fonte de verdade, permissão nem substituto de snapshot.
+22. ContextBundle precisa identificar snapshot, entradas, exclusões, orçamento e método de estimativa.
+23. Nenhum paralelismo pode violar dependências, locks ou isolamento de workspace.
+24. Uma mutação exige PatchProposal validada, pré-condições, autorização e checkpoint.
+25. Patch sobre snapshot/hash divergente deve ser rejeitado ou replanejado; nunca aplicado por correspondência aproximada silenciosa.
+26. O implementador não emite o próprio veredicto independente.
+27. Otimização não pode reduzir requisitos, cobertura de testes ou controles de segurança silenciosamente.

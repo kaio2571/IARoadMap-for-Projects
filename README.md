@@ -223,3 +223,16 @@ Lucide está integrado como submódulo Git fixado na versão 1.85.0; clone com `
 
 - [Padrão-base e protocolo de fidelidade visual baseada em evidências](architecture/web-design-standard.md) — norma obrigatória para inspecionar e reproduzir a composição observável da referência.
 - [HTML de referência original](references/web-design/exemplo.html) — artefato-base versionado; deve ser aberto diretamente antes de construir novos sites.
+
+
+## Norma transversal — eficiência de geração e manipulação de código (2026-12-01)
+
+A nova linha estabelece regras para melhorar a eficiência de modelos usados por API, navegador e inferência local, sem afirmar controle sobre mecanismos internos de provedores externos.
+
+- [Norma de eficiência de geração](architecture/generation-efficiency-standard.md) — classificação, orçamento de contexto, cache com validade, roteamento, DAG, streaming, cancelamento, adaptação de recursos e observabilidade.
+- [Norma de manipulação inteligente de código](architecture/intelligent-code-manipulation.md) — inspeção, mapa de impacto, patches condicionados ao snapshot, aplicação reversível, concorrência e verificação.
+- [Arquitetura do runtime de inferência](architecture/inference-runtime.md) — adaptadores, Capability Report, seleção de modelos e scheduler local.
+- [Roadmap de implementação](roadmap/generation-efficiency.md) — fases, dependências e gates.
+- [Benchmark de eficiência](experiments/generation-efficiency-benchmark.md) — tarefas, métricas, ablações e critérios de promoção.
+
+**Estado:** normas e arquitetura documental propostas; implementação do runtime, dos adaptadores e do scheduler ainda pendente. A linha diferencia explicitamente o que o Roadmap controla, o que o adaptador consegue observar e o que pertence exclusivamente ao provedor. A publicação destes documentos não significa que o ChatGPT no navegador tenha recebido otimização interna nem que os mecanismos avançados estejam ativos.
