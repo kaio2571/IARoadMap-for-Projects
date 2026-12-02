@@ -783,7 +783,7 @@ class InterdisciplinaryPlanner:
             TaskGraphNode(
                 node.node_id, node.kind, node.title, node.domain_ids, node.package_id,
                 node.requirement_ids, node.acceptance_criterion_ids,
-                tuple(sorted(incoming_by_node[node.node_id])), node.deliverables,
+                tuple(sorted(set(incoming_by_node[node.node_id]))), node.deliverables,
                 node.executor_mode, node.delegation_candidate,
             )
             for node in nodes
@@ -827,21 +827,25 @@ class InterdisciplinaryPlanner:
         nodes: Sequence[TaskGraphNode],
         edges: Sequence[TaskGraphEdge],
     ) -> tuple[str, ...]:
-        incoming = {item.node_id: 0 for item in nodes}
-        outgoing = {item.node_id: set() for item in nodes}
+        incoming: dict[str, set[str]] = {item.node_id: set() for item in nodes}
+        outgoing: dict[str, set[str]] = {item.node_id: set() for item in nodes}
         for edge in edges:
             if edge.source_node_id not in incoming or edge.target_node_id not in incoming:
                 raise PlanningError("TaskGraph edge references a missing node.")
+            if edge.source_node_id == edge.target_node_id:
+                raise PlanningError("TaskGraph cannot contain a self edge.")
+            # Multiple reasons may describe the same predecessor relation
+            # (e.g. explicit dependency and interface contract). Count it once.
+            incoming[edge.target_node_id].add(edge.source_node_id)
             outgoing[edge.source_node_id].add(edge.target_node_id)
-            incoming[edge.target_node_id] += 1
-        ready = sorted(node_id for node_id, count in incoming.items() if count == 0)
+        ready = sorted(node_id for node_id, predecessors in incoming.items() if not predecessors)
         order: list[str] = []
         while ready:
             current = ready.pop(0)
             order.append(current)
             for target in sorted(outgoing[current]):
-                incoming[target] -= 1
-                if incoming[target] == 0:
+                incoming[target].discard(current)
+                if not incoming[target] and target not in order and target not in ready:
                     ready.append(target)
                     ready.sort()
         if len(order) != len(nodes):
