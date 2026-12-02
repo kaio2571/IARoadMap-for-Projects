@@ -733,7 +733,8 @@ class ResearchGapPlanner:
             else getattr(domain_context_bundle, "bundle_id", None)
         ) if domain_context_bundle is not None else None
 
-        blocked = status in {"NEEDS_CLARIFICATION", "OUT_OF_TAXONOMY", "BLOCKED_POLICY"}
+        # OOD is not silently mapped to a known domain; it may still run domain-neutral discovery.
+        blocked = status in {"NEEDS_CLARIFICATION", "BLOCKED_POLICY"}
         gaps: list[ResearchGap] = []
         results: list[ClaimEvidenceResult] = []
         uncertainties: list[str] = []
@@ -816,7 +817,7 @@ class ResearchGapPlanner:
         )
 
     def build_queries(self, plan: ResearchPlan) -> tuple[DiscoveryQuery, ...]:
-        if plan.status in {"BLOCKED_CLARIFICATION", "BLOCKED_POLICY", "OUT_OF_TAXONOMY"}:
+        if plan.status in {"BLOCKED_CLARIFICATION", "BLOCKED_POLICY"}:
             return ()
         queries: list[DiscoveryQuery] = []
         for gap in plan.gaps:
@@ -902,8 +903,10 @@ class DiscoveryCoordinator:
             status = "COMPLETED_WITH_REJECTIONS"
         elif any(x.status == "CONNECTOR_UNAVAILABLE" for x in results):
             status = "PARTIAL_CONNECTOR_COVERAGE"
-        else:
+        elif any(x.status == "COMPLETED" for x in results):
             status = "COMPLETED"
+        else:
+            status = "COMPLETED_NO_RESULTS"
         limitations = (
             "Adapters must enforce their own network policy, rate limits, robots/terms compliance and timeout controls.",
             "An adapter must return the exact body bytes used for content_hash; metadata-only search results cannot support claims.",
