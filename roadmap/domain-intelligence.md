@@ -48,7 +48,7 @@ Documento canônico: [Domain Intelligence & Specialization System](../architectu
 - [ ] Calibrar limiares por domínio e criticidade com conjunto independente e separado por treino/validação/teste.
 - [x] Registrar trechos de evidência, alternativas ranqueadas e motivo da decisão.
 - [x] Implementar correção do usuário limitada à tarefa corrente, sem transformar a correção em regra universal.
-- [x] Criar 30 testes unitários de contrato e um conjunto smoke inicial de 19 prompts em português.
+- [x] Criar 32 testes unitários de contrato e um conjunto smoke inicial de 19 prompts em português.
 
 Artefatos:
 - `experiments/prototypes/domain_resolver.py`
