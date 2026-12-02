@@ -193,3 +193,28 @@ This is an experimental baseline for comparison and must not be presented as pro
 
 
 O conjunto inicial possui 32 testes unitários de contrato. A execução local reportada pelo mantenedor não substitui a confirmação da CI remota; verifique o status da PR antes de promover o protótipo.
+
+
+## DISS Phase 2 — Domain Profile Registry and Context Bundle
+
+Files:
+- domain_profile_registry.py — versioned JSON registry reader, profile change proposals, workspace filtering, Domain Context Builder and in-memory derived cache.
+- domain_profiles.json — eight initial profile seeds with internal architecture references pinned by commit/revision and Git blob hash.
+- test_domain_profile_registry.py — registry contracts, workspace isolation, provenance, source freshness/expiry, bundle budgets, uncertainty, cache invalidation and prompt-injection quarantine.
+
+Run from this directory:
+
+    python -m unittest -v test_domain_profile_registry
+    python -m unittest -v
+
+### Important boundaries
+
+- Registry and profiles are experimental JSON fixtures; there is no authenticated profile curator or transactional production service.
+- The eight profiles are initial internal guidance seeds, not a complete specialist knowledge base for all 26 taxonomy domains.
+- Profile changes are proposals only. They require registered evidence and external review; the prototype does not auto-promote changes.
+- A bundle is pinned to task/workspace/snapshot/taxonomy/profile/source/budget/policy identifiers.
+- Live source freshness is checked only when a trusted caller supplies current source stamps.
+- Token estimation is a documented UTF-8-byte heuristic, not a provider tokenizer.
+- Prompt-injection detection is lexical quarantine and must not be treated as a complete security boundary.
+- The cache is in-memory derived data with TTL, never authority or source of truth.
+- Production Context Engine/Task Planner integration remains pending.
