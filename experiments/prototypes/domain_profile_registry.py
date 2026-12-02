@@ -422,6 +422,9 @@ class DomainProfileRegistry:
             raise RegistryError("changes can only be proposed against an ACTIVE profile")
         if not reason.strip() or not evidence_refs:
             raise RegistryError("a change proposal requires a reason and evidence references")
+        unknown_evidence = [ref for ref in evidence_refs if ref not in self.sources]
+        if unknown_evidence:
+            raise RegistryError(f"proposal evidence must reference registered sources: {unknown_evidence}")
         normalized = []
         for raw in replacement_entries:
             section = str(raw.get("section", ""))
@@ -591,7 +594,7 @@ class DomainContextBuilder:
         for requested_id in requested_domains:
             try:
                 profile, inherited = self.registry.resolve_profile(requested_id)
-                if all(existing[1].domain_id != profile.domain_id or existing[1].version != profile.version for existing in profiles):
+                if not any(existing[0] == requested_id for existing in profiles):
                     profiles.append((requested_id, profile, inherited))
             except ProfileNotFoundError:
                 exclusions.append({
@@ -654,9 +657,18 @@ class DomainContextBuilder:
         candidates: list[tuple[float, int, int, BundleEntry]] = []
         ordinal = 0
         high_impact = bool(_resolution_value(resolution, "high_impact_domain", False))
+        seen_profile_entries: set[tuple[str, str, str]] = set()
         for requested_id, profile, inherited in profiles:
             for entry in profile.entries:
+                entry_key = (profile.domain_id, profile.version, entry.entry_id)
+                if entry_key in seen_profile_entries:
+                    continue
+                seen_profile_entries.add(entry_key)
                 source = self.registry.sources[entry.source_id]
+                verified_at = _parse_time(source.verified_at)
+                if verified_at and verified_at > current_time:
+                    exclusions.append({"item_id": entry.entry_id, "reason": "SOURCE_NOT_YET_VERIFIED", "detail": source.uri})
+                    continue
                 if source.valid_until and _parse_time(source.valid_until) <= current_time:
                     exclusions.append({"item_id": entry.entry_id, "reason": "SOURCE_EXPIRED", "detail": source.uri})
                     continue
