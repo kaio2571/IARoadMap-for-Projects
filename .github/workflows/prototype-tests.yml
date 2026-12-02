@@ -51,6 +51,7 @@ jobs:
           games/index.html
           resources/icon-libraries/index.html
           examples/social-network/index.html
+          examples/glassmorphism/index.html
           --json artifacts/web-site-validation.json
       - name: Upload web validation report
         uses: actions/upload-artifact@v4
@@ -60,6 +61,8 @@ jobs:
           retention-days: 30
       - name: Validate Conecta example contracts
         run: python examples/social-network/test_page.py
+      - name: Validate Glass UI example contracts
+        run: python examples/glassmorphism/test_page.py
       - name: Validate Arcade page
         run: python games/test_games_page.py
       - name: Run unit tests
