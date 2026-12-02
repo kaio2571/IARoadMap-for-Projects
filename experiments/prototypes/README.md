@@ -251,3 +251,27 @@ Run from this directory:
 - A trusted ResearchConnector must return an adapter attestation: publisher_identity_verified=true, trust_verification_method and trust_verification_ref.
 - The Ledger rejects sources without this attestation even when metadata says OFFICIAL or STANDARDS_BODY.
 - This is an attestation boundary, not cryptographic proof of the connector process. Production must authenticate connector identity and protect its trust registry/configuration.
+
+
+## DISS Phase 4 — Interdisciplinary Planner
+
+Files:
+- \`interdisciplinary_planner.py\` — builds a traceable, acyclic TaskGraph from structured domain resolution, context, requirements, work packages, interfaces, conflicts and integration criteria.
+- \`test_interdisciplinary_planner.py\` — contract and adversarial tests for domain/context gates, DAG cycles, requirement traceability, interfaces, conflicts, verification and delegation.
+
+Run from this directory:
+
+    python -m unittest -v test_interdisciplinary_planner
+    python -m unittest -v
+
+### Important boundaries
+
+- The caller must supply structured requirements and work packages. Semantic extraction and automatic decomposition are not implemented.
+- The planner checks DomainResolution and DomainContextBundle status, task/workspace/snapshot/taxonomy pins, expiration and declared context budget.
+- Every resolved domain, including secondary domains, must have explicit requirements, package assignments and acceptance criteria.
+- Cross-domain plans require integration criteria covering all requirements. Domain verification precedes integration verification.
+- Versioned interfaces create dependency edges. Missing dependencies and cycles are rejected.
+- Unresolved conflicts block the graph. The planner records an explicit decision reference for resolved conflicts; it does not decide trade-offs itself.
+- A multidomain work package can remain a single unit. The planner does not split work merely because multiple domain labels exist.
+- Delegation is only flagged as a candidate with independence, isolatable context, a defined contract, evidence and measured benefit greater than overhead. Candidate status is not authorization.
+- The TaskGraph is a proposal. It does not execute, delegate, authorize tools or mutate files. Production Task Planner, Verification Engine and Policy Gate integration remain pending.
