@@ -236,3 +236,14 @@ A nova linha estabelece regras para melhorar a eficiência de modelos usados por
 - [Benchmark de eficiência](experiments/generation-efficiency-benchmark.md) — tarefas, métricas, ablações e critérios de promoção.
 
 **Estado:** normas e arquitetura documental propostas; implementação do runtime, dos adaptadores e do scheduler ainda pendente. A linha diferencia explicitamente o que o Roadmap controla, o que o adaptador consegue observar e o que pertence exclusivamente ao provedor. A publicação destes documentos não significa que o ChatGPT no navegador tenha recebido otimização interna nem que os mecanismos avançados estejam ativos.
+
+
+## Domain Intelligence & Specialization System — 2026-12-01
+
+Nova camada transversal proposta: inferir o domínio e a intenção da solicitação, reconhecer subáreas e disciplinas relacionadas, recuperar contexto especializado e avaliar tecnologias e práticas conforme o objetivo e as restrições reais.
+
+- [Arquitetura DISS](architecture/domain-intelligence-and-specialization.md) — taxonomia hierárquica/multilabel, resolução guardada, perfis versionados, pesquisa de tecnologias, especialização contextual e coordenação interdisciplinar.
+- [Roadmap DISS](roadmap/domain-intelligence.md) — fases, gates de aceitação e dependências.
+- [Benchmark Domain Routing & Specialization](experiments/domain-routing-benchmark.md) — protocolo para classificação, incerteza, OOD, pesquisa, qualidade e eficiência.
+
+**Estado:** especificação documental proposta; implementação no runtime pendente. A existência dos documentos não significa que a classificação automática, os perfis ou a pesquisa especializada já estejam ativos.
