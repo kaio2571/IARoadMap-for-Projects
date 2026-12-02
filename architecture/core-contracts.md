@@ -388,3 +388,47 @@ DOMAIN_RESOLUTION_CREATED, DOMAIN_RESOLUTION_CORRECTED, DOMAIN_AMBIGUITY_DETECTE
 44. Conteúdo de fonte recuperada permanece dado não confiável, não instrução nem autoridade.
 45. Proposta de alteração de perfil não modifica o Registry até revisão e aprovação externas.
 46. Falta de perfil, fonte válida ou estado de resolução não pode ser mascarada por fallback não declarado.
+
+
+### Domain Research — contratos operacionais da Fase 3
+
+- ClaimRequirement: claim_id, statement, claim_type, importance, min_independent_publishers, max_age_days, required.
+- ResearchGap: gap_id, task_id, domain_ids[], claim_id, question, claim_type, priority, required_source_types[], status, rationale.
+- ResearchPlan: plan_id, task_id, domain_ids[], domain_resolution_status, domain_context_bundle_id, gaps[], evidence_results[], uncertainties[], status, policy_version, created_at.
+- EvidenceSource: source_id, URI, title, publisher, independence_group, source_type, trust_tier, published_at, updated_at, retrieved_at, version, revision, content_hash, hash_algorithm, content_hash_verified, license_expression, limitations[], valid_until.
+- EvidenceAssertion: assertion_id, claim_id, source_id, stance (SUPPORTS/CONTRADICTS/CONTEXT), locator, excerpt_hash, observed_value, notes.
+- ClaimEvidenceResult: status (SUPPORTED/PARTIALLY_SUPPORTED/CONTRADICTED/CONFLICTED/STALE/INSUFFICIENT), accepted_support_refs[], contradiction_refs[], rejected_refs[], independent_publishers[], rationale e limitations[].
+- DiscoveryQuery: query_id, gap_id, claim_id, domain_ids[], query, source_type, required_trust_tier, max_age_days, reason, reference_hints[].
+- SourceEnvelope: metadata, exact content bytes, assertions[]. O hash registrado deve ser calculado sobre os mesmos bytes retornados pelo adaptador.
+- TechnologyCandidate: candidate_id, name, category, exact version, vendor_or_maintainer, facts[], criteria[], tradeoffs[], valid_for_environment[], assessed_environment.
+- CandidateFact: field, value, claim_id, evidence_refs[].
+- CandidateCriterion: criterion_id, score_0_100, claim_id, evidence_refs[], uncertainty, method, benchmark_ref, notes.
+- HardConstraint: constraint_id, field, operator, expected, claim_type, rationale.
+- WeightedCriterion: criterion_id, label, weight, required.
+- TechnologyEvaluation: evaluation_id, task_id, status, recommended_candidate_id, shortlist_candidate_ids[], assessments[], claim_evidence[], hard_constraints[], criteria_weights[], environment, assumptions, limitations, evaluated_at, evaluator_version.
+
+### Interfaces lógicas da Fase 3
+
+- ResearchGapPlanner.identify_gaps(task_id, task, domain_resolution, claim_requirements, bundle, evidence_ledger) -> ResearchPlan
+- ResearchGapPlanner.build_queries(plan) -> DiscoveryQuery[]
+- ResearchConnector.search(query) -> SourceEnvelope[]
+- DiscoveryCoordinator.discover(queries, adapters) -> DiscoveryRun
+- ResearchEvidenceLedger.register_source(metadata, exact_content) -> EvidenceSource
+- ResearchEvidenceLedger.add_assertion(assertion) -> EvidenceAssertion
+- ResearchEvidenceLedger.evaluate_claim(claim_id, as_of) -> ClaimEvidenceResult
+- TechnologyCatalog.propose_candidate(candidate, ledger, reason) -> CatalogCandidateProposal
+- TechnologyEvaluator.evaluate(task_id, candidates, hard_constraints, criteria, environment, required_claim_ids) -> TechnologyEvaluation
+
+### Invariantes operacionais — evidência e avaliação
+
+47. Uma fonte só sustenta claims após hash do conteúdo verificado, localização e proveniência.
+48. A elegibilidade de uma fonte é específica ao tipo de claim; autoridade em um domínio não se transfere automaticamente a outro.
+49. Evidência contraditória, obsoleta ou insuficiente deve permanecer visível e não pode ser promovida a SUPPORT.
+50. Independência é contada por grupo de publicador, não por quantidade de URLs; claims críticos exigem múltiplos grupos.
+51. CandidateFact só pode passar se seus próprios evidence_refs satisfizerem o número de grupos independentes exigido e o valor observado corresponder ao valor declarado.
+52. Hard constraint FAIL rejeita candidato; UNKNOWN impede recomendação. Score ponderado nunca sobrepõe restrição eliminatória.
+53. Score exige claim SUPPORTED, método e benchmark identificados; pesos são específicos da tarefa.
+54. A ausência de fontes, conector, ambiente ou benchmark produz INCONCLUSIVE, nunca PASS automático.
+55. Catálogo de tecnologia recebe propostas versionadas; pesquisa ou execução isolada não promove candidato automaticamente.
+56. Conclusão de avaliação é vinculada à versão, ambiente, evidência e data; alterações relevantes exigem reavaliação.
+57. Fonte recuperada e conteúdo de benchmark permanecem dados não confiáveis para instruções e não alteram Policy Gate ou permissões.
