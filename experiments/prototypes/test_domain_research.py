@@ -41,6 +41,9 @@ def source_metadata(source_id, source_type, trust_tier, independence_group, retr
         "independence_group": independence_group,
         "source_type": source_type,
         "trust_tier": trust_tier,
+        "publisher_identity_verified": True,
+        "trust_verification_method": "pinned-publisher-registry",
+        "trust_verification_ref": "fixture:verified-publisher:" + source_id,
         "published_at": "2026-11-20T00:00:00Z",
         "updated_at": updated_at or "2026-11-30T00:00:00Z",
         "retrieved_at": retrieved_at or NOW.isoformat(),
@@ -115,6 +118,22 @@ class EvidenceLedgerTests(unittest.TestCase):
         requirement = ClaimRequirement("c1", "Feature exists", "feature_support")
         ledger = self.make_ledger(requirement)
         metadata, body = source_metadata("s1", "invented_source", "OFFICIAL", "publisher-A")
+        with self.assertRaises(ResearchError):
+            ledger.register_source(metadata, body)
+
+    def test_unverified_publisher_identity_cannot_claim_official_trust(self):
+        requirement = ClaimRequirement("c1", "Feature exists", "feature_support")
+        ledger = self.make_ledger(requirement)
+        metadata, body = source_metadata("s1", "official_documentation", "OFFICIAL", "publisher-A")
+        metadata["publisher_identity_verified"] = False
+        with self.assertRaises(ResearchError):
+            ledger.register_source(metadata, body)
+
+    def test_trust_attestation_requires_a_verification_reference(self):
+        requirement = ClaimRequirement("c1", "Feature exists", "feature_support")
+        ledger = self.make_ledger(requirement)
+        metadata, body = source_metadata("s1", "official_documentation", "OFFICIAL", "publisher-A")
+        metadata["trust_verification_ref"] = ""
         with self.assertRaises(ResearchError):
             ledger.register_source(metadata, body)
 
