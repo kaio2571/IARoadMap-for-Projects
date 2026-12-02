@@ -783,8 +783,10 @@ class ResearchGapPlanner:
 
         plan_status = "BLOCKED_CLARIFICATION" if blocked and status == "NEEDS_CLARIFICATION" else (
             "BLOCKED_POLICY" if status == "BLOCKED_POLICY" else (
-                "OUT_OF_TAXONOMY" if status == "OUT_OF_TAXONOMY" else (
-                    "READY_FOR_RESEARCH" if gaps else "EVIDENCE_SUFFICIENT"
+                "OUT_OF_TAXONOMY_EXPLORATORY" if status == "OUT_OF_TAXONOMY" and gaps else (
+                    "OUT_OF_TAXONOMY_NO_GAPS" if status == "OUT_OF_TAXONOMY" else (
+                        "READY_FOR_RESEARCH" if gaps else "EVIDENCE_SUFFICIENT"
+                    )
                 )
             )
         )
