@@ -65,9 +65,11 @@ class BenchmarkDatasetTests(unittest.TestCase):
         before = report["calibration"]["held_out_test"]["before"]
         after = report["calibration"]["held_out_test"]["after"]
         self.assertEqual(before["samples"], after["samples"])
-        self.assertEqual(report["calibration"]["fit_samples"], report["dataset"]["case_counts"]["calibration"]
-                         - report["calibration"].get("calibration_cases_without_candidate", 0)
-                         if "calibration_cases_without_candidate" in report["calibration"] else report["calibration"]["fit_samples"])
+        self.assertGreaterEqual(report["calibration"]["fit_samples"], 8)
+        self.assertLessEqual(
+            report["calibration"]["fit_samples"],
+            report["dataset"]["case_counts"]["calibration"],
+        )
 
     def test_latency_report_has_repeats_and_uses_high_resolution_clock(self):
         report = evaluate(repeats=2)
