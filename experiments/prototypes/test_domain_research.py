@@ -237,6 +237,18 @@ class EvidenceLedgerTests(unittest.TestCase):
 
 
 class ResearchPlanningAndDiscoveryTests(EvidenceLedgerTests):
+    def test_license_query_contains_curated_spdx_reference_hint(self):
+        requirement = ClaimRequirement("license", "Identify the project's declared software license.", "licensing")
+        ledger = self.make_ledger()
+        plan = ResearchGapPlanner(ledger).identify_gaps(
+            "TASK-LICENSE", "Verify license.",
+            {"status": "RESOLVED", "primary_domain_id": "software_engineering"},
+            [requirement], now=NOW,
+        )
+        queries = ResearchGapPlanner(ledger).build_queries(plan)
+        hints = [hint for query in queries for hint in query.reference_hints]
+        self.assertTrue(any(x["reference_id"] == "REF-SPDX-LICENSES-2026-09" for x in hints))
+
     def test_missing_evidence_creates_research_gap_and_query_plan(self):
         requirement = ClaimRequirement("compat", "Supports Linux and ROCm", "hardware_compatibility")
         ledger = self.make_ledger()
@@ -384,6 +396,62 @@ class TechnologyEvaluationTests(EvidenceLedgerTests):
             valid_for_environment=("Linux", "same GPU/runtime snapshot"),
             assessed_environment={"os": "Linux", "gpu": "test-device"},
         )
+
+    def test_catalog_candidate_proposal_requires_and_preserves_evidence(self):
+        ledger = self.make_ledger()
+        candidate = self.build_candidate(ledger, "A", 92)
+        catalog = TechnologyCatalog()
+        proposal = catalog.propose_candidate(candidate, ledger, "Add evidence-backed runtime candidate.")
+        self.assertEqual(proposal.status, "PROPOSED_REQUIRES_REVIEW")
+        self.assertEqual(proposal.candidate_id, "A")
+        self.assertTrue(proposal.evidence_refs)
+        self.assertEqual(catalog.candidates, ())
+
+    def test_catalog_rejects_candidate_with_unsupported_criterion(self):
+        ledger = self.make_ledger(ClaimRequirement("a.vram", "VRAM", "hardware_compatibility"))
+        self.add_evidence(ledger, "a.vram", "s1", "test_report", "MAINTAINER", "lab-A", observed_value=12)
+        candidate = TechnologyCandidate(
+            "A", "A", "runtime", "1.0", "Maintainer",
+            (CandidateFact("vram_gb", 12, "a.vram", ("assert-s1",)),),
+            (CandidateCriterion("performance", 90, "missing", ("missing-ref",), 0.1, "benchmark", "BENCH-A"),),
+            (), ("Linux",), {"os": "Linux"},
+        )
+        with self.assertRaises(ResearchError):
+            TechnologyCatalog().propose_candidate(candidate, ledger, "Evidence is incomplete.")
+
+    def test_benchmark_environment_mismatch_is_a_hard_failure(self):
+        ledger = self.make_ledger()
+        candidate = self.build_candidate(ledger, "A", 92)
+        mismatched = TechnologyCandidate(
+            candidate.candidate_id, candidate.name, candidate.category, candidate.version,
+            candidate.vendor_or_maintainer, candidate.facts, candidate.criteria,
+            candidate.tradeoffs, candidate.valid_for_environment, {"os": "Windows"},
+        )
+        result = TechnologyEvaluator(ledger).evaluate(
+            "TASK-EVAL", [mismatched],
+            [HardConstraint("min-vram", "vram_gb", "gte", 8, "hardware_compatibility", "At least 8GB VRAM.")],
+            [WeightedCriterion("performance", "Performance", 100)],
+            environment={"os": "Linux"}, now=NOW,
+        )
+        self.assertEqual(result.assessments[0].status, AssessmentStatus.REJECTED)
+        self.assertTrue(any(x.field == "os" and x.status == ConstraintStatus.FAIL for x in result.assessments[0].hard_constraints_failed))
+
+    def test_missing_benchmark_environment_is_unknown(self):
+        ledger = self.make_ledger()
+        candidate = self.build_candidate(ledger, "A", 92)
+        incomplete = TechnologyCandidate(
+            candidate.candidate_id, candidate.name, candidate.category, candidate.version,
+            candidate.vendor_or_maintainer, candidate.facts, candidate.criteria,
+            candidate.tradeoffs, candidate.valid_for_environment, {},
+        )
+        result = TechnologyEvaluator(ledger).evaluate(
+            "TASK-EVAL", [incomplete],
+            [HardConstraint("min-vram", "vram_gb", "gte", 8, "hardware_compatibility", "At least 8GB VRAM.")],
+            [WeightedCriterion("performance", "Performance", 100)],
+            environment={"os": "Linux"}, now=NOW,
+        )
+        self.assertEqual(result.assessments[0].status, AssessmentStatus.INCONCLUSIVE)
+        self.assertTrue(any(x.field == "os" and x.status == ConstraintStatus.UNKNOWN for x in result.assessments[0].hard_constraints_unknown))
 
     def test_hard_constraint_failure_overrides_high_weighted_score(self):
         ledger = self.make_ledger()
