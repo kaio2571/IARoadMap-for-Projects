@@ -220,3 +220,42 @@ Avaliar separadamente a resolução do domínio e a qualidade do contexto recupe
 ### Estado atual da evidência
 
 O protótipo fornece testes de contrato e segurança em Python, mas não apresenta ainda métricas de recuperação rotuladas por especialistas, comparação com tokenizer real, avaliação adversarial independente ou medição de cache distribuída. A suíte de testes não deve ser confundida com benchmark de qualidade semântica. O gate de produção permanece aberto.
+
+
+## 10. Extensão de benchmark — Domain Research & Technology Evaluator (Fase 3)
+
+A avaliação deve usar fixtures separadas por tipo de claim, domínio e risco. Não misturar evidência de API, licença, segurança, desempenho ou requisito regulatório.
+
+### Casos mínimos
+
+- Source hash válido, ausente ou adulterado.
+- Publisher repetido em múltiplas URLs versus grupos realmente distintos.
+- Fonte oficial, de mantenedor, independente, vendor claim e relato de comunidade.
+- Source type inadequado para o claim.
+- Claim com evidência favorável, contraditória, parcial, stale, expirada, draft e ausente.
+- Versão/revisão e janela temporal alteradas.
+- Snippet sem corpo/hash, trecho sem locator ou excerpt adulterado.
+- Adaptador ausente, erro de conector, resultado parcial e resposta de tipo divergente.
+- Falha de hard constraint com weighted score alto; UNKNOWN em requisito obrigatório.
+- Candidato com benchmark feito em ambiente diferente do alvo.
+- Critério sem método/benchmark, evidência insuficiente ou incerteza alta.
+- Um único candidato versus múltiplos; empate/margem curta; required claim crítico ausente.
+- Tentativa de promover automaticamente candidato ou atualizar evidência antiga.
+
+### Métricas
+
+- Source acceptance precision/recall por claim_type.
+- Percentual de claims SUPPORTED com hashes, locators e provenance completos.
+- Taxa de false support por source type incompatível (alvo: zero).
+- Taxa de publisher-independence inflation (alvo: zero nos casos rotulados).
+- Stale evidence acceptance rate (alvo: zero).
+- Taxa de contradições ocultadas (alvo: zero).
+- Hard-constraint false-pass rate (alvo: zero).
+- Recomendação sem cobertura mínima/benchmark/ambiente (alvo: zero).
+- Erro de score normalizado versus avaliadores independentes.
+- Custo, latência e cobertura dos conectores externos.
+- Concordância entre avaliadores e taxa de reversão após revisão humana.
+
+### Gate e evidência atual
+
+A suíte de contratos não mede sozinha precisão semântica ou qualidade das fontes no mundo real. A Fase 3 ainda requer conectores reais, dataset de claims rotulados, revisão independente de publisher groups, catálogo de candidatos curados e benchmarks repetidos no ambiente declarado. Não publicar taxa de precisão de recomendação antes dessa validação.
