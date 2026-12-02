@@ -218,3 +218,36 @@ Run from this directory:
 - Prompt-injection detection is lexical quarantine and must not be treated as a complete security boundary.
 - The cache is in-memory derived data with TTL, never authority or source of truth.
 - Production Context Engine/Task Planner integration remains pending.
+
+
+## DISS Phase 3 — Domain Research & Technology Evaluator
+
+Files:
+- domain_research.py — claim-specific Research Policy, Evidence Ledger, ResearchGapPlanner, DiscoveryCoordinator, TechnologyCatalog proposal flow and TechnologyEvaluator.
+- domain_research_policy.json — 21 claim policies, 28 source types and six curated discovery/methodology references with explicit limitations.
+- technology_catalog.json — versioned candidate schema; initially empty until candidates have facts/criteria with accepted evidence.
+- test_domain_research.py — tests for source integrity, claim/source eligibility, freshness, independence, contradiction, OOD, adapters, hard constraints, environment matching and weighted comparison.
+
+Run from this directory:
+
+    python -m unittest -v test_domain_research
+    python -m unittest -v
+
+### Important boundaries
+
+- No live web/network connector is bundled. The runtime must implement ResearchConnector adapters and enforce timeout, rate limits, terms/licensing and network policy.
+- ClaimRequirement is a structured input from the caller; automatic semantic extraction of all decision-relevant claims is not implemented.
+- Adapters must return the exact content bytes hashed; search snippets alone do not close a claim.
+- Candidate facts must match accepted assertion observed values. Weighted scores require accepted evidence, declared method and benchmark reference.
+- Hard constraints are evaluated before weighted criteria. FAIL rejects; UNKNOWN prevents recommendation.
+- Source independence is approximated by independence_group and requires review where publishers share ownership or editorial control.
+- The source reference catalog is not itself candidate evidence. The technology catalog starts empty and must not be populated with invented specifications.
+- The evaluator does not make legal determinations, security certifications or procurement decisions, and it does not install/execute/purchase/deploy technologies.
+
+
+### Publisher trust boundary
+
+- The external page/document cannot establish its own trust tier.
+- A trusted ResearchConnector must return an adapter attestation: publisher_identity_verified=true, trust_verification_method and trust_verification_ref.
+- The Ledger rejects sources without this attestation even when metadata says OFFICIAL or STANDARDS_BODY.
+- This is an attestation boundary, not cryptographic proof of the connector process. Production must authenticate connector identity and protect its trust registry/configuration.

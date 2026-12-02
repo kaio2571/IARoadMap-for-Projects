@@ -89,16 +89,33 @@ Artefatos:
 
 ## Fase 3 — Domain Research e Technology Evaluator
 
-- [ ] Implementar registro de lacunas de conhecimento.
-- [ ] Implementar descoberta de fontes por tipo de afirmação.
-- [ ] Registrar data, versão, licença e limitações.
-- [ ] Criar matriz comparativa de tecnologias e métodos.
-- [ ] Separar restrições eliminatórias de critérios ponderados.
-- [ ] Incluir compatibilidade, segurança, maturidade, desempenho, custo e manutenção.
-- [ ] Exigir benchmark/protótipo quando as fontes não sustentarem a escolha.
-- [ ] Integrar com pesquisa externa e catálogo de tecnologias.
+**Estado:** protótipo experimental implementado; gate de produção e integrações reais permanecem abertos.
 
-**Gate:** toda recomendação importante apresenta requisitos, candidatos, trade-offs, evidências e condições de validade; “melhor” não é decidido por popularidade.
+- [x] Implementar ClaimRequirement e registro de lacunas vinculados à tarefa e aos domínios.
+- [x] Gerar planos de descoberta por tipo de afirmação e política de fonte.
+- [x] Definir interface ResearchConnector para conectores externos explícitos; nenhum conector de rede de produção vem embutido.
+- [x] Registrar publisher, grupo de independência, URI, datas, versão/revisão, hash verificado, licença declarada e limitações.
+- [x] Verificar hash de conteúdo antes de aceitar uma fonte no Evidence Ledger.
+- [x] Separar evidência favorável, contraditória, contextual, obsoleta e insuficiente.
+- [x] Criar catálogo versionado de tecnologia com propostas que não promovem candidatos automaticamente.
+- [x] Separar restrições eliminatórias PASS/FAIL/UNKNOWN de critérios ponderados.
+- [x] Cobrir compatibilidade, segurança, maturidade, desempenho, precisão, licenciamento, manutenção, suporte, privacidade, custos e recursos por políticas de afirmação.
+- [x] Exigir evidência independente para afirmações críticas e benchmarks para critérios de desempenho/qualidade.
+- [x] Manter inconclusivo quando falta fonte, benchmark, contexto de ambiente ou confirmação de requisito.
+- [ ] Implementar conectores de pesquisa externa reais e testados sob rate limit, timeout, licença/termos e política de rede.
+- [ ] Curar candidatos reais com facts e avaliações reproduzíveis no catálogo.
+- [ ] Comparar recomendações com especialistas e benchmarks independentes por domínio.
+- [ ] Integrar ResearchPlan/TechnologyEvaluation ao Context Engine e Task Planner do runtime.
+
+Artefatos:
+- experiments/prototypes/domain_research.py
+- experiments/prototypes/domain_research_policy.json
+- experiments/prototypes/technology_catalog.json
+- experiments/prototypes/test_domain_research.py
+
+**Limites:** o protótipo não acessa a rede; conectores precisam ser fornecidos pelo runtime. Os seis registros de referência são pistas de descoberta e metodologia, não evidências de produtos específicos. O catálogo inicia vazio para não inventar capacidades. Scores ponderados são dados de avaliação declarados, exigem método/benchmark e fontes aceitas; não são produzidos por popularidade nem por estimativa livre do modelo.
+
+**Gate:** toda recomendação importante apresenta requisitos, candidatos, restrições eliminatórias, trade-offs, evidências versionadas, ambiente de benchmark, atualidade e condições de validade. Fonte sem hash verificado, tipo adequado ou proveniência não pode apoiar uma conclusão. Ausência de evidência resulta em UNKNOWN/INCONCLUSIVE e pode exigir pesquisa, benchmark ou revisão humana. A integração de produção permanece pendente.
 
 ## Fase 4 — Planejamento interdisciplinar
 

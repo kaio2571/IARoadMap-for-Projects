@@ -252,12 +252,19 @@ Nova camada transversal proposta: inferir o domínio e a intenção da solicita�
 - [Perfis-semente](experiments/prototypes/domain_profiles.json) — oito perfis com referências internas fixadas por revisão/hash.
 - [Testes do Registry e Context Bundle](experiments/prototypes/test_domain_profile_registry.py) — proveniência, orçamento, validade, cache, isolamento e injection.
 - [ADR-0005 — DISS](decisions/ADR-0005-domain-intelligence-specialization.md) — decisão arquitetural proposta e alternativas consideradas.
+- [Domain Research & Technology Evaluator](experiments/prototypes/domain_research.py) — Evidence Ledger, Research Gap Planner, adaptadores explícitos e avaliação de tecnologias.
+- [Política de fontes e claims](experiments/prototypes/domain_research_policy.json) — regras por tipo de afirmação, independência, confiança, atualidade e referências curadas.
+- [Technology Catalog](experiments/prototypes/technology_catalog.json) — catálogo versionado e schema de candidatos; inicia vazio até curadoria baseada em evidência.
+- [Testes da Fase 3](experiments/prototypes/test_domain_research.py) — integridade de fontes, contradição, atualidade, pesquisa, restrições eliminatórias e comparação ponderada.
+- [ADR-0006 — Domain Research & Technology Evaluation](decisions/ADR-0006-domain-research-and-technology-evaluation.md) — decisão sobre evidência por claim e avaliação por restrições + critérios.
 
 
-**Estado:** protótipos experimentais das Fases 1 e 2 disponíveis; integração real no runtime, classificador semântico, calibração e cobertura especializada completa permanecem pendentes.
+**Estado:** protótipos experimentais das Fases 1, 2 e 3 disponíveis; integração real no runtime, classificação semântica calibrada, conectores externos de pesquisa, catálogo curado de candidatos e benchmarks independentes permanecem pendentes.
 
 
 **Atualização Fase 1 — 2026-12-01:** o baseline lexical experimental e seus testes foram adicionados na branch de trabalho. Ele ainda não é o classificador de produção: comparação com embeddings/ML/LLM, calibração, perfis especializados e integração ao runtime permanecem pendentes.
 
 
 **Atualização Fase 2 — 2026-12-02:** Registry versionado e builder de Domain Context Bundle adicionados como protótipos experimentais. A validação automatizada e os gates de produção permanecem sujeitos à CI e revisão.
+
+**Atualização Fase 3 — 2026-12-01:** adicionados Evidence Ledger, Research Gap Planner, contrato de conectores externos e Technology Evaluator. O núcleo não realiza chamadas de rede por conta própria; o catálogo começa vazio e não há tecnologia recomendada até existir evidência verificável. A licença do repositório continua **não definida**; não presumir permissão de reutilização.

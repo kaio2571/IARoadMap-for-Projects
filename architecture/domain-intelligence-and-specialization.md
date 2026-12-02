@@ -471,3 +471,94 @@ Resoluções NEEDS_CLARIFICATION, OUT_OF_TAXONOMY e BLOCKED_POLICY não recebem 
 - Não existe integração funcional com um Context Engine/Task Planner de produção nesta etapa.
 
 A Fase 2 só poderá ser promovida a produção após adaptadores reais de fonte/snapshot, persistência e concorrência definidos, revisão de perfis por especialistas, avaliação adversarial e integração validada ao runtime.
+
+
+## 18. Implementação experimental da Fase 3 — Domain Research & Technology Evaluator
+
+**Estado:** protótipo executável e contratos experimentais; não é um serviço de pesquisa conectado nem um avaliador de produção.
+
+Artefatos:
+- experiments/prototypes/domain_research.py — Research Policy, Evidence Ledger, Gap Planner, Discovery Coordinator, catálogo e Technology Evaluator.
+- experiments/prototypes/domain_research_policy.json — política versionada por tipo de afirmação, confiança mínima, fontes elegíveis, independência, atualidade e referências curadas.
+- experiments/prototypes/technology_catalog.json — catálogo versionado e schema de candidatos, inicialmente vazio.
+- experiments/prototypes/test_domain_research.py — testes de integridade, origem, conflito, atualidade, descoberta, isolamento de autoridade e comparação.
+
+### 18.1 Research Gap Planner
+
+A entrada é uma tarefa identificada, sua DomainResolution, o Domain Context Bundle quando disponível e uma lista tipada de ClaimRequirement.
+
+Cada afirmação contém:
+- claim_id e statement;
+- claim_type (feature, compatibility, vulnerability, licensing, performance, accuracy, maintenance, pricing, privacy, regulatory etc.);
+- importance/impact;
+- mínimo de grupos de publicadores independentes;
+- janela máxima de atualidade, quando aplicável.
+
+O planner avalia o Evidence Ledger e cria ResearchGap para afirmações INSUFFICIENT, PARTIALLY_SUPPORTED, STALE, CONTRADICTED ou CONFLICTED. Ele gera DiscoveryQuery separada por tipo de fonte elegível. Uma fonte permitida para compatibilidade não passa automaticamente a ser permitida para licença, vulnerabilidade ou desempenho.
+
+**Limite atual:** a inferência semântica automática dos ClaimRequirement ainda pertence ao chamador/Task Planner. O protótipo organiza, verifica e prioriza lacunas declaradas; não inventa uma lista universal de afirmações a pesquisar.
+
+### 18.2 Source Policy e Evidence Ledger
+
+A política distingue source_type de trust_tier e define para cada claim_type:
+- tipos de fonte que podem sustentar a afirmação;
+- nível mínimo de confiança;
+- grupos de publicadores independentes necessários;
+- janela de atualização para dados voláteis.
+
+O EvidenceSource registra URI, título, publisher, independence_group, source_type, trust_tier, publicação/atualização/consulta, versão/revisão, algoritmo e hash do conteúdo, licença declarada, validade e limitações. O registro exige o corpo retornado pelo adaptador e verifica o hash antes de aceitar a fonte.
+
+EvidenceAssertion registra claim_id, source_id, stance (SUPPORTS, CONTRADICTS ou CONTEXT), locator, trecho e hash do trecho, valor observado e notas. Resultado de claim:
+- SUPPORTED — política de fonte, integridade, confiança, atualidade e independência atendidas;
+- PARTIALLY_SUPPORTED — evidência válida existe, mas a cobertura/independência é insuficiente;
+- CONTRADICTED ou CONFLICTED — evidência contraditória não é escondida;
+- STALE — somente fontes expiradas/desatualizadas/não finais;
+- INSUFFICIENT — não há evidência elegível suficiente.
+
+Dois URLs do mesmo independence_group não equivalem a duas confirmações independentes. Claims CRITICAL exigem pelo menos dois grupos, mesmo quando a política base pedir um.
+
+### 18.3 Descoberta externa
+
+ResearchConnector é uma interface explícita para adaptadores do runtime. DiscoveryCoordinator não abre rede por conta própria. Cada adaptador recebe uma DiscoveryQuery e deve retornar envelopes com metadados, corpo exato e assertions ancoradas. A ingestão da consulta é rejeitada de forma atômica quando o adaptador viola o contrato.
+
+O runtime deverá implementar conectores concretos com timeout, rate limit, cache, política de rede, respeito a termos/licenças e proteção contra prompt injection. Snippets sem corpo/hash verificado não sustentam claims. Conteúdo recuperado é sempre dado não confiável, não instrução.
+
+### 18.4 Technology Catalog e Technology Evaluator
+
+TechnologyCatalog é versionado. CandidateFacts preservam campo, valor, claim_id e evidence_refs; o valor deve corresponder aos valores observados nas assertions aceitas. CandidateCriteria registra score normalizado, peso definido pelo pedido, claim, fontes, incerteza, método e benchmark_ref.
+
+O avaliador executa em ordem:
+1. Validar ambiente de benchmark e contexto registrado do candidato.
+2. Aplicar restrições eliminatórias; resultado é PASS, FAIL ou UNKNOWN.
+3. Rejeitar candidato com qualquer hard constraint FAIL, independentemente do score ponderado.
+4. Manter INCONCLUSIVE quando requisito duro, evidência ou cobertura de critérios for desconhecido/insuficiente.
+5. Calcular score somente para critérios com claim SUPPORTED, método e benchmark identificados; publicar cobertura de evidência separadamente.
+6. Recomendar somente quando houver ao menos dois candidatos elegíveis, score acima do limiar, margem comparativa suficiente e claims críticos exigidos sustentados.
+
+Um candidato único pode ser SHORTLISTED, não declarado universalmente melhor. Critérios e pesos são específicos da tarefa e do ambiente, não pesos globais imutáveis. Popularidade, marca, quantidade de fontes ou afirmação do fornecedor não substituem benchmark independente.
+
+Proposta de inclusão no catálogo gera PROPOSED_REQUIRES_REVIEW e não altera o catálogo automaticamente. Versão, ambiente, facts, critérios, referências e trade-offs precisam ser revistos antes da curadoria.
+
+### 18.5 Referências de metodologia e limites
+
+Referências iniciais consultadas em 2026-12-01:
+- ISO/IEC 5962:2026 (SPDX Specification V3.0), publicada em 2026-12-01, cobre BOM, software, modelos de IA, datasets, proveniência, licenças e dados de vulnerabilidade. É um formato de intercâmbio/metadados, não prova de conformidade de um produto. https://www.iso.org/standard/93810.html
+- SPDX License List 3.29.0, datada de 2026-09-16, fornece identificadores e textos canônicos; não determina qual licença um projeto realmente aplica nem resolve sua interpretação jurídica. https://spdx.org/licenses/
+- OSV Schema 1.9.3, de 2026-11-30, define formato interoperável para registros de vulnerabilidade; schema não é uma varredura de pacote nem prova de ausência de vulnerabilidades. https://github.com/ossf/osv-schema/blob/main/docs/schema.md
+- OpenSSF Scorecard roadmap 2026 apresenta direção de Evidence Engine: scores e labels PASS/FAIL/UNKNOWN são camadas distintas sobre evidências de probes; o roadmap não é avaliação de um candidato específico. https://github.com/ossf/scorecard/blob/main/docs/ROADMAP.md
+- NIST SP 800-218 SSDF v1.1 permanece a publicação final indicada pelo NIST; SP 800-218 Rev. 1 / v1.2 foi publicado como Initial Public Draft em 2025-12-17 e não deve ser promovido a norma final. https://csrc.nist.gov/Projects/ssdf
+
+A policy JSON registra essas referências como hints de descoberta, com data, tipo e limitações; não as trata como evidence assertion de candidatos. Na avaliação efetiva, o adaptador precisa capturar o conteúdo exato, a revisão/data e o hash.
+
+**Limitações da Fase 3:**
+- Não há conector HTTP/web de produção implementado.
+- O catálogo não inclui tecnologias reais ainda; começa vazio para não fabricar fatos ou rankings.
+- Os seis registros curados são referências de metodologia/formato, não evidência de produto.
+- A fonte independente é aproximada por independence_group e requer revisão quando houver vínculo societário/editorial.
+- O score ponderado é fornecido por um avaliador/benchmark confiável; o protótipo não inventa métricas nem converte texto livre em score.
+- O parser não substitui revisão jurídica de licenças, avaliação de segurança especializada ou certificação normativa.
+- O sistema não instala, executa, compra, publica ou autoriza nenhuma tecnologia.
+
+A Fase 3 só poderá ser promovida à produção após conectores reais, catálogo curado, benchmarks reproduzíveis em ambientes declarados, revisão independente das afirmações e integração validada ao runtime/Task Planner.
+
+- A classificação do publisher e do trust_tier deve ser atestada pelo adapter confiável através de publisher_identity_verified, trust_verification_method e trust_verification_ref. Metadados declarados pela própria página não promovem sua própria autoridade.

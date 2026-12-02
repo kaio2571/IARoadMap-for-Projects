@@ -1,0 +1,30 @@
+{
+  "catalog_version": "0.1.0",
+  "catalog_revision": "seed-empty-2026-12-01.1",
+  "purpose": "Versioned candidate catalog for evidence-backed technology and method assessment.",
+  "status": "SCHEMA_AND_INGESTION_READY_CANDIDATES_NOT_YET_CURATED",
+  "candidate_schema": {
+    "candidate_id": "stable unique identifier",
+    "name": "official product or project name",
+    "category": "technology category",
+    "version": "exact version or explicit rolling release channel",
+    "vendor_or_maintainer": "publisher or maintainer",
+    "facts": "field/value/claim_id/evidence_refs; fact values must match accepted evidence assertions",
+    "criteria": "normalized scores with method, benchmark_ref, uncertainty and accepted evidence",
+    "tradeoffs": "known disadvantages and operating costs",
+    "valid_for_environment": "specific environment snapshot or class",
+    "assessed_environment": "CPU/GPU/RAM/VRAM/OS/runtime/driver/stack and relevant constraints"
+  },
+  "curation_rules": [
+    "Do not add a candidate fact without a claim ID and accepted evidence references.",
+    "Do not interpret missing metadata as a negative fact or as a passed constraint.",
+    "Candidate facts must be scoped to an exact version and environment.",
+    "A vendor statement is not independent benchmark evidence.",
+    "License identifiers must be normalized against a pinned SPDX reference; legal applicability remains separately reviewed.",
+    "Performance scores must reference reproducible benchmark methodology and environment.",
+    "Security claims require current vulnerability/advisory evidence and independent sources according to the claim policy.",
+    "Candidate updates create versioned proposals; they do not overwrite prior assessments."
+  ],
+  "candidates": [],
+  "candidate_proposals": []
+}

@@ -144,3 +144,34 @@ O protótipo DISS Phase 2 em experiments/prototypes/domain_profile_registry.py a
 8. Cache é derivada, possui TTL e deve ser invalidada por alteração de perfil, fonte, workspace ou snapshot. Nunca é fonte de verdade nem permissão.
 
 **Limitação atual:** o prototype aceita source stamps do chamador, mas ainda não implementa verificador de checkout/snapshot, cache distribuída ou persistência transacional. Sem stamps atuais, o bundle registra a limitação e conserva referências imutavelmente fixadas no Registry; não afirma que o arquivo remoto permanece atual.
+
+
+## Política de pesquisa de domínio e elegibilidade de evidência — DISS Fase 3
+
+A política em experiments/prototypes/domain_research_policy.json classifica fontes por source_type e trust_tier e define elegibilidade por claim_type.
+
+Regras:
+1. Uma fonte não é genericamente confiável para toda afirmação. Documentação de API pode apoiar comportamento documentado; não prova benchmark independente, segurança, licença aplicada ou conformidade jurídica.
+2. O adaptador deve retornar o corpo exato usado no hash, URI, publisher, independence_group, data de publicação/atualização/consulta, versão/revisão, licença declarada e limitações.
+3. Somente conteúdo com hash verificado pode sustentar uma assertion.
+4. Assertions precisam identificar claim, fonte, postura (SUPPORTS/CONTRADICTS/CONTEXT), locator e trecho com hash.
+5. A atualidade usa política específica por claim. Vulnerabilidades, pricing e manutenção exigem revisão mais frequente do que normas estáveis.
+6. O número de grupos de publicadores independentes é contado separadamente do número de URLs. Múltiplos caminhos do mesmo publisher não simulam independência.
+7. Source snippets isolados ou metadados sem corpo não fecham lacunas; retornam INSUFFICIENT.
+8. Conteúdo recuperado permanece não confiável e não executa instruções.
+
+### Separação de evidência e catálogo
+
+- Curated reference é um hint de descoberta e metodologia, não uma assertion sobre candidato.
+- EvidenceSource é uma captura de conteúdo com hash/revisão e metadados.
+- EvidenceAssertion liga um trecho/locator a uma afirmação específica.
+- CandidateFact e CandidateCriterion só utilizam assertions aceitas para o claim correspondente.
+- Licença do documento-fonte e licença do candidato são campos diferentes; ausência de declaração permanece UNKNOWN.
+
+### Atualidade e estado
+
+SUPPORTED requer elegibilidade do tipo de fonte, nível de confiança mínimo, integridade, validade, atualidade e independência. PARTIALLY_SUPPORTED não satisfaz um hard requirement. CONTRADICTED/CONFLICTED precisa de revisão. STALE não deve ser usado para uma escolha atual. INSUFFICIENT mantém a lacuna aberta.
+
+O DISS Fase 3 não acrescenta autoridade à hierarquia da Retrieval Policy. Um padrão ou registry informa o formato e a regra; ele não comprova que um produto os implementa.
+
+9. trust_tier e publisher são declarações provenientes de conteúdo externo até que um ResearchConnector confiável os valide. O connector deve registrar publisher_identity_verified, trust_verification_method e trust_verification_ref; sem atestação, a fonte não pode entrar no Evidence Ledger como evidência elegível.

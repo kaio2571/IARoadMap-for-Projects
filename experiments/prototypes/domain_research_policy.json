@@ -1,0 +1,347 @@
+{
+  "policy_version": "0.1.0",
+  "source_type_trust": {
+    "official_documentation": "OFFICIAL",
+    "source_code": "MAINTAINER",
+    "release_notes": "MAINTAINER",
+    "test_report": "MAINTAINER",
+    "official_standard": "STANDARDS_BODY",
+    "draft_standard": "STANDARDS_BODY",
+    "regulator_publication": "REGULATOR",
+    "peer_reviewed_research": "INDEPENDENT_EXPERT",
+    "reproducible_benchmark": "INDEPENDENT_EXPERT",
+    "independent_benchmark": "INDEPENDENT_EXPERT",
+    "technical_report": "INDEPENDENT_EXPERT",
+    "security_advisory": "OFFICIAL",
+    "vulnerability_database": "OFFICIAL",
+    "vulnerability_schema": "OFFICIAL",
+    "license_registry": "STANDARDS_BODY",
+    "license_text": "OFFICIAL",
+    "official_license_terms": "OFFICIAL",
+    "official_pricing": "OFFICIAL",
+    "maintainer_activity": "MAINTAINER",
+    "official_support_policy": "OFFICIAL",
+    "independent_security_assessment": "INDEPENDENT_EXPERT",
+    "scorecard_assessment": "INDEPENDENT_EXPERT",
+    "security_assessment_methodology": "INDEPENDENT_EXPERT",
+    "official_policy": "OFFICIAL",
+    "independent_audit": "INDEPENDENT_EXPERT",
+    "user_report": "COMMUNITY",
+    "vendor_claim": "VENDOR",
+    "cost_model": "INDEPENDENT_EXPERT"
+  },
+  "claim_policies": {
+    "feature_support": {
+      "allowed_source_types": [
+        "official_documentation",
+        "source_code",
+        "release_notes",
+        "test_report"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 365
+    },
+    "api_behavior": {
+      "allowed_source_types": [
+        "official_documentation",
+        "source_code",
+        "release_notes",
+        "test_report"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 365
+    },
+    "version_compatibility": {
+      "allowed_source_types": [
+        "official_documentation",
+        "release_notes",
+        "source_code",
+        "test_report"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 180
+    },
+    "hardware_compatibility": {
+      "allowed_source_types": [
+        "official_documentation",
+        "release_notes",
+        "test_report"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 180
+    },
+    "security_vulnerability": {
+      "allowed_source_types": [
+        "security_advisory",
+        "vulnerability_database"
+      ],
+      "minimum_trust_tier": "OFFICIAL",
+      "min_independent_publishers": 2,
+      "max_age_days": 30
+    },
+    "security_posture": {
+      "allowed_source_types": [
+        "independent_security_assessment",
+        "scorecard_assessment"
+      ],
+      "minimum_trust_tier": "INDEPENDENT_EXPERT",
+      "min_independent_publishers": 2,
+      "max_age_days": 180
+    },
+    "licensing": {
+      "allowed_source_types": [
+        "license_registry",
+        "license_text",
+        "official_license_terms"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 2,
+      "max_age_days": 365
+    },
+    "normative_requirement": {
+      "allowed_source_types": [
+        "official_standard",
+        "regulator_publication"
+      ],
+      "minimum_trust_tier": "STANDARDS_BODY",
+      "min_independent_publishers": 1,
+      "max_age_days": null
+    },
+    "regulatory_requirement": {
+      "allowed_source_types": [
+        "regulator_publication",
+        "official_standard"
+      ],
+      "minimum_trust_tier": "STANDARDS_BODY",
+      "min_independent_publishers": 1,
+      "max_age_days": null
+    },
+    "performance": {
+      "allowed_source_types": [
+        "reproducible_benchmark",
+        "independent_benchmark",
+        "peer_reviewed_research"
+      ],
+      "minimum_trust_tier": "INDEPENDENT_EXPERT",
+      "min_independent_publishers": 2,
+      "max_age_days": 365
+    },
+    "accuracy_quality": {
+      "allowed_source_types": [
+        "reproducible_benchmark",
+        "independent_benchmark",
+        "peer_reviewed_research",
+        "test_report"
+      ],
+      "minimum_trust_tier": "INDEPENDENT_EXPERT",
+      "min_independent_publishers": 2,
+      "max_age_days": 365
+    },
+    "maintenance": {
+      "allowed_source_types": [
+        "maintainer_activity",
+        "release_notes",
+        "official_support_policy"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 180
+    },
+    "maturity": {
+      "allowed_source_types": [
+        "maintainer_activity",
+        "release_notes",
+        "independent_benchmark",
+        "official_support_policy"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 365
+    },
+    "pricing": {
+      "allowed_source_types": [
+        "official_pricing",
+        "cost_model"
+      ],
+      "minimum_trust_tier": "OFFICIAL",
+      "min_independent_publishers": 1,
+      "max_age_days": 30
+    },
+    "privacy": {
+      "allowed_source_types": [
+        "official_policy",
+        "independent_audit",
+        "test_report"
+      ],
+      "minimum_trust_tier": "OFFICIAL",
+      "min_independent_publishers": 2,
+      "max_age_days": 365
+    },
+    "resource_requirements": {
+      "allowed_source_types": [
+        "official_documentation",
+        "release_notes",
+        "test_report"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 180
+    },
+    "support_lifecycle": {
+      "allowed_source_types": [
+        "official_support_policy",
+        "release_notes",
+        "maintainer_activity"
+      ],
+      "minimum_trust_tier": "MAINTAINER",
+      "min_independent_publishers": 1,
+      "max_age_days": 180
+    },
+    "bom_metadata_standard": {
+      "allowed_source_types": [
+        "official_standard"
+      ],
+      "minimum_trust_tier": "STANDARDS_BODY",
+      "min_independent_publishers": 1,
+      "max_age_days": null
+    },
+    "secure_development_practice": {
+      "allowed_source_types": [
+        "official_standard",
+        "regulator_publication",
+        "peer_reviewed_research"
+      ],
+      "minimum_trust_tier": "STANDARDS_BODY",
+      "min_independent_publishers": 1,
+      "max_age_days": null
+    },
+    "security_assessment_methodology": {
+      "allowed_source_types": [
+        "security_assessment_methodology",
+        "official_standard"
+      ],
+      "minimum_trust_tier": "INDEPENDENT_EXPERT",
+      "min_independent_publishers": 1,
+      "max_age_days": 730
+    },
+    "vulnerability_interchange_format": {
+      "allowed_source_types": [
+        "vulnerability_schema",
+        "official_standard"
+      ],
+      "minimum_trust_tier": "OFFICIAL",
+      "min_independent_publishers": 1,
+      "max_age_days": 365
+    }
+  },
+  "curated_references": [
+    {
+      "reference_id": "REF-SPDX-LICENSES-2026-09",
+      "title": "SPDX License List",
+      "publisher": "SPDX / Linux Foundation",
+      "source_type": "license_registry",
+      "version": "3.29.0",
+      "publication_date": "2026-09-16",
+      "checked_at": "2026-12-01",
+      "uri": "https://spdx.org/licenses/",
+      "supports_claim_types": [
+        "licensing"
+      ],
+      "limitations": [
+        "Identifies standardized license identifiers and texts; it does not establish which license a product actually applies.",
+        "A license identifier is not legal advice and does not resolve all usage obligations."
+      ]
+    },
+    {
+      "reference_id": "REF-ISO-IEC-5962-2026",
+      "title": "ISO/IEC 5962:2026 — SPDX Specification V3.0",
+      "publisher": "ISO/IEC",
+      "source_type": "official_standard",
+      "version": "ISO/IEC 5962:2026",
+      "publication_date": "2026-12-01",
+      "checked_at": "2026-12-01",
+      "status": "PUBLISHED",
+      "uri": "https://www.iso.org/standard/93810.html",
+      "supports_claim_types": [
+        "bom_metadata_standard"
+      ],
+      "limitations": [
+        "The standard defines a metadata/interchange format; it does not verify a specific product's SBOM or provenance.",
+        "Implementation conformance must be tested against the specification."
+      ]
+    },
+    {
+      "reference_id": "REF-OSV-SCHEMA-2026-11",
+      "title": "Open Source Vulnerability (OSV) Schema",
+      "publisher": "OpenSSF / Google",
+      "source_type": "vulnerability_schema",
+      "version": "1.9.3",
+      "publication_date": "2026-11-30",
+      "checked_at": "2026-12-01",
+      "uri": "https://github.com/ossf/osv-schema/blob/main/docs/schema.md",
+      "supports_claim_types": [
+        "vulnerability_interchange_format"
+      ],
+      "limitations": [
+        "The schema standardizes vulnerability records; it is not itself a current vulnerability finding or proof that a candidate is free of vulnerabilities.",
+        "Actual package/version coverage must be checked in a vulnerability database and its upstream advisories."
+      ]
+    },
+    {
+      "reference_id": "REF-OPENSSF-SCORECARD-ROADMAP-2026",
+      "title": "OpenSSF Scorecard Roadmap — 2026",
+      "publisher": "OpenSSF",
+      "source_type": "security_assessment_methodology",
+      "version": "2026 roadmap / Scorecard v6 theme",
+      "publication_date": null,
+      "checked_at": "2026-12-01",
+      "uri": "https://github.com/ossf/scorecard/blob/main/docs/ROADMAP.md",
+      "supports_claim_types": [
+        "security_assessment_methodology"
+      ],
+      "limitations": [
+        "A roadmap is methodology context, not an assessment of a particular repository or candidate.",
+        "Scores and conformance outcomes must remain distinguishable; missing evidence cannot be interpreted as PASS."
+      ]
+    },
+    {
+      "reference_id": "REF-NIST-SSDF-1.1",
+      "title": "NIST SP 800-218 — Secure Software Development Framework v1.1",
+      "publisher": "NIST",
+      "source_type": "official_standard",
+      "version": "SP 800-218 v1.1 FINAL",
+      "publication_date": "2022-02-03",
+      "checked_at": "2026-12-01",
+      "status": "FINAL",
+      "uri": "https://csrc.nist.gov/pubs/sp/800/218/final",
+      "supports_claim_types": [
+        "secure_development_practice",
+        "normative_requirement"
+      ],
+      "limitations": [
+        "A framework of secure development practices; not a certification or automatic security score for a product.",
+        "Applicability depends on the project's scope and risk."
+      ]
+    },
+    {
+      "reference_id": "REF-NIST-SSDF-1.2-DRAFT",
+      "title": "NIST SP 800-218 Rev. 1 — SSDF v1.2 Initial Public Draft",
+      "publisher": "NIST",
+      "source_type": "draft_standard",
+      "version": "SP 800-218 Rev. 1 IPD",
+      "publication_date": "2025-12-17",
+      "checked_at": "2026-12-01",
+      "status": "DRAFT_PUBLIC_COMMENT_CLOSED",
+      "uri": "https://csrc.nist.gov/pubs/sp/800/218/r1/ipd",
+      "supports_claim_types": [],
+      "limitations": [
+        "Draft only; not a final standard and excluded from claims requiring final normative authority.",
+        "Use for change tracking and future reassessment, not for claiming current mandatory conformance."
+      ]
+    }
+  ]
+}
