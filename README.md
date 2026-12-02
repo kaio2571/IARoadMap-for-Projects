@@ -55,6 +55,9 @@ O contrato mestre encaminha para as normas específicas; não as substitui. Em c
 - [Conecta — exemplo de rede social](examples/social-network/index.html) — interface independente com feed, stories, interações locais, temas e navegação responsiva.
 - [Documentação e limites do exemplo](examples/social-network/README.md) — perfil de tarefa, funcionalidades, evidências de validação e lacunas conhecidas.
 
+- [Gerador de Currículos — editor de currículo em etapas](examples/resume-generator/index.html) — formulário progressivo com scroll snap, navegação por âncoras, temas, prévia A4, exportação e backup local.
+- [Documentação e testes do Gerador de Currículos](examples/resume-generator/README.md) — funcionalidades, privacidade, proveniência de bibliotecas, limitações e contrato de validação.
+
 ## Arcade interativo
 
 - [Abrir página de jogos](games/index.html) — arcade estático com Snake, 2048, Jogo da Memória e Jogo da Velha. Executa localmente no navegador, sem dependências externas.
