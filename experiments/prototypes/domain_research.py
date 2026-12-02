@@ -109,6 +109,9 @@ class EvidenceSource:
     independence_group: str
     source_type: str
     trust_tier: str
+    publisher_identity_verified: bool
+    trust_verification_method: str
+    trust_verification_ref: str
     published_at: str | None
     updated_at: str | None
     retrieved_at: str
@@ -477,8 +480,16 @@ class ResearchEvidenceLedger:
         trust_tier = str(metadata.get("trust_tier", "")).strip().upper()
         algorithm = str(metadata.get("hash_algorithm", "sha256")).strip().lower()
         expected_hash = str(metadata.get("content_hash", "")).strip().lower()
+        publisher_identity_verified = metadata.get("publisher_identity_verified") is True
+        trust_verification_method = str(metadata.get("trust_verification_method", "")).strip()
+        trust_verification_ref = str(metadata.get("trust_verification_ref", "")).strip()
         if not all((source_id, uri, title, publisher, independence_group, source_type, trust_tier, expected_hash)):
             raise ResearchError("source requires id, URI, title, publisher, independence group, type, trust tier and hash")
+        if not publisher_identity_verified or not trust_verification_method or not trust_verification_ref:
+            raise ResearchError(
+                "publisher identity and trust tier must be attested by the trusted adapter "
+                "with a verification method and reference"
+            )
         if source_type not in self.policy.source_type_trust:
             raise ResearchError(f"unregistered source type: {source_type}")
         if trust_tier not in TRUST_RANK:
@@ -512,6 +523,9 @@ class ResearchEvidenceLedger:
             independence_group=independence_group,
             source_type=source_type,
             trust_tier=trust_tier,
+            publisher_identity_verified=publisher_identity_verified,
+            trust_verification_method=trust_verification_method,
+            trust_verification_ref=trust_verification_ref,
             published_at=str(published_at) if published_at else None,
             updated_at=str(updated_at) if updated_at else None,
             retrieved_at=retrieved_at,
