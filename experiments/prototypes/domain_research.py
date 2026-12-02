@@ -190,6 +190,7 @@ class DiscoveryQuery:
     required_trust_tier: str
     max_age_days: int | None
     reason: str
+    reference_hints: tuple[Mapping[str, Any], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -249,6 +250,17 @@ class TechnologyCandidate:
     tradeoffs: tuple[str, ...]
     valid_for_environment: tuple[str, ...]
     assessed_environment: Mapping[str, Any]
+
+
+@dataclass(frozen=True)
+class CatalogCandidateProposal:
+    proposal_id: str
+    catalog_version: str
+    candidate_id: str
+    candidate_payload: Mapping[str, Any]
+    evidence_refs: tuple[str, ...]
+    reason: str
+    status: str = "PROPOSED_REQUIRES_REVIEW"
 
 
 @dataclass(frozen=True)
@@ -379,6 +391,13 @@ class ResearchPolicy:
 
     def allowed_source_types(self, claim_type: str) -> tuple[str, ...]:
         return tuple(self.claim_policy(claim_type)["allowed_source_types"])
+
+    def reference_hints(self, claim_type: str, source_type: str) -> tuple[Mapping[str, Any], ...]:
+        return tuple(
+            ref for ref in self.curated_references
+            if ref.get("source_type") == source_type
+            and claim_type in ref.get("supports_claim_types", [])
+        )
 
 
 def _canonical_json(value: Any) -> str:
@@ -579,7 +598,8 @@ class ResearchEvidenceLedger:
         age_days = requirement.max_age_days
         if age_days is None:
             age_days = config.get("max_age_days")
-        if age_days is not None and retrieved and now - retrieved > timedelta(days=int(age_days)):
+        freshness_anchor = updated or retrieved
+        if age_days is not None and freshness_anchor and now - freshness_anchor > timedelta(days=int(age_days)):
             return False, "SOURCE_STALE"
         # A source marked as a draft cannot satisfy a final-standard or final-regulation claim.
         if source.version and "DRAFT" in source.version.upper() and requirement.claim_type in {"regulatory_requirement", "normative_requirement"}:
@@ -852,6 +872,7 @@ class ResearchGapPlanner:
                     required_trust_tier=str(config.get("minimum_trust_tier", trust)),
                     max_age_days=config.get("max_age_days"),
                     reason=f"Claim {gap.claim_id} requires source type {source_type} for {gap.claim_type}.",
+                    reference_hints=self.ledger.policy.reference_hints(gap.claim_type, source_type),
                 ))
         return tuple(queries)
 
