@@ -504,6 +504,13 @@ def evaluate(
             CalibrationObservation(calibrator.predict(item.confidence), item.correct)
             for item in raw_test_samples
         ]
+        raw_test_calibration = calibration_metrics(raw_test_samples)
+        calibrated_test_calibration = calibration_metrics(calibrated_test_samples)
+        brier_improved = (
+            raw_test_calibration["brier_score"] is not None
+            and calibrated_test_calibration["brier_score"] is not None
+            and calibrated_test_calibration["brier_score"] < raw_test_calibration["brier_score"]
+        )
         calibrator_payload = {
             "status": "FITTED_ON_CALIBRATION_SPLIT",
             "method": calibrator.method,
@@ -516,9 +523,16 @@ def evaluate(
             "test_cases_without_candidate": len(test_cases) - len(raw_test_samples),
             "blocks": [asdict(item) for item in calibrator.blocks],
             "held_out_test": {
-                "before": calibration_metrics(raw_test_samples),
-                "after": calibration_metrics(calibrated_test_samples),
+                "before": raw_test_calibration,
+                "after": calibrated_test_calibration,
+                "brier_improved": brier_improved,
+                "decision": (
+                    "NOT_ACCEPTED_BRIER_REGRESSION"
+                    if not brier_improved
+                    else "DIAGNOSTIC_ONLY_REQUIRES_INDEPENDENT_VALIDATION"
+                ),
             },
+            "deployment_eligible": False,
             "warning": "calibrator is diagnostic; do not deploy without independent labels, larger sample and per-domain validation",
         }
     else:
