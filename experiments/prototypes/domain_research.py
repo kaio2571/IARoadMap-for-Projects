@@ -8,7 +8,7 @@ Experimental DISS Phase 3 reference implementation.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta, timezone
 from enum import Enum
 import hashlib
@@ -655,7 +655,29 @@ class ResearchEvidenceLedger:
     def supported_assertions(self, claim_id: str, refs: Sequence[str], result: ClaimEvidenceResult) -> bool:
         required = set(refs)
         accepted = set(result.accepted_support_refs)
-        return bool(required) and required.issubset(accepted)
+        if not required or not required.issubset(accepted):
+            return False
+        if any(
+            ref not in self.assertions
+            or self.assertions[ref].claim_id != claim_id
+            or self.assertions[ref].stance != "SUPPORTS"
+            for ref in required
+        ):
+            return False
+        groups = {
+            self.sources[self.assertions[ref].source_id].independence_group
+            for ref in required
+        }
+        return len(groups) >= result.required_independent_publishers
+
+    def supported_fact(
+        self, claim_id: str, refs: Sequence[str], value: Any,
+        result: ClaimEvidenceResult,
+    ) -> bool:
+        if not self.supported_assertions(claim_id, refs, result):
+            return False
+        # Prevent a cited assertion from being reused to support a different value.
+        return all(self.assertions[ref].observed_value == value for ref in refs)
 
 
 class ResearchConnector(Protocol):
@@ -847,25 +869,34 @@ class DiscoveryCoordinator:
                 continue
             source_ids: list[str] = []
             assertion_ids: list[str] = []
+            source_snapshot = dict(self.ledger.sources)
+            assertion_snapshot = dict(self.ledger.assertions)
             try:
                 for envelope in adapter.search(query):
-                    source = self.ledger.register_source(envelope.metadata, envelope.content)
-                    if source.source_type != query.source_type:
+                    metadata_type = str(envelope.metadata.get("source_type", ""))
+                    if metadata_type != query.source_type:
                         raise ResearchError("adapter returned a source type different from the requested type")
+                    for assertion_payload in envelope.assertions:
+                        if str(assertion_payload.get("claim_id", "")) != query.claim_id:
+                            raise ResearchError("adapter assertion references a claim different from its query")
+                        if str(assertion_payload.get("source_id", "")) != str(envelope.metadata.get("source_id", "")):
+                            raise ResearchError("adapter assertion does not reference its source envelope")
+                    source = self.ledger.register_source(envelope.metadata, envelope.content)
                     source_ids.append(source.source_id)
                     for assertion_payload in envelope.assertions:
                         assertion = self.ledger.add_assertion(assertion_payload)
-                        if assertion.claim_id != query.claim_id or assertion.source_id != source.source_id:
-                            raise ResearchError("adapter assertion does not match its query/source envelope")
                         assertion_ids.append(assertion.assertion_id)
                 results.append(DiscoveryQueryResult(
                     query.query_id, query.source_type, "COMPLETED",
                     tuple(source_ids), tuple(assertion_ids),
                 ))
             except Exception as exc:
+                # Each source envelope is treated as an atomic ingestion unit.
+                self.ledger.sources = source_snapshot
+                self.ledger.assertions = assertion_snapshot
                 results.append(DiscoveryQueryResult(
-                    query.query_id, query.source_type, "REJECTED", tuple(source_ids),
-                    tuple(assertion_ids), f"{type(exc).__name__}: {exc}",
+                    query.query_id, query.source_type, "REJECTED", (), (),
+                    f"{type(exc).__name__}: {exc}",
                 ))
         if any(x.status == "REJECTED" for x in results):
             status = "COMPLETED_WITH_REJECTIONS"
@@ -1007,6 +1038,9 @@ class TechnologyEvaluator:
             raise ResearchError("candidate_id values must be unique")
         if len({x.constraint_id for x in hard_constraints}) != len(hard_constraints):
             raise ResearchError("constraint IDs must be unique")
+        valid_operators = {"eq", "ne", "in", "not_in", "gte", "lte", "gt", "lt", "contains", "not_contains", "exists"}
+        if any(x.operator not in valid_operators for x in hard_constraints):
+            raise ResearchError("hard constraint uses an unsupported operator")
         if len({x.criterion_id for x in criteria}) != len(criteria):
             raise ResearchError("criterion IDs must be unique")
         if any(not math.isfinite(x.weight) or x.weight <= 0 for x in criteria):
@@ -1018,6 +1052,7 @@ class TechnologyEvaluator:
         current = _clock(now)
         claim_results = {claim_id: self.ledger.evaluate_claim(claim_id, current) for claim_id in self.ledger.requirements}
         total_weight = sum(x.weight for x in criteria)
+        required_weight = sum(x.weight for x in criteria if x.required)
         assessments: list[CandidateAssessment] = []
 
         for candidate in candidates:
@@ -1040,7 +1075,7 @@ class TechnologyEvaluator:
                 result = claim_results.get(fact.claim_id)
                 valid_fact = bool(
                     result and result.status == EvidenceStatus.SUPPORTED
-                    and self.ledger.supported_assertions(fact.claim_id, fact.evidence_refs, result)
+                    and self.ledger.supported_fact(fact.claim_id, fact.evidence_refs, fact.value, result)
                 )
                 requirement = self.ledger.requirements.get(fact.claim_id)
                 if not valid_fact or (requirement and requirement.claim_type != constraint.claim_type):
@@ -1082,6 +1117,7 @@ class TechnologyEvaluator:
                 valid = bool(
                     claim_result and claim_result.status == EvidenceStatus.SUPPORTED
                     and self.ledger.supported_assertions(observed.claim_id, observed.evidence_refs, claim_result)
+                    and observed.method.strip() and observed.benchmark_ref.strip()
                 )
                 if not valid:
                     criterion_outcomes.append(CriterionOutcome(
@@ -1102,7 +1138,18 @@ class TechnologyEvaluator:
                     "Score is retained with the declared measurement method and evidence references.",
                 ))
 
-            coverage = covered_weight / total_weight if total_weight else 0.0
+            required_covered_weight = sum(
+                spec.weight for spec in criteria
+                if spec.required and any(
+                    outcome.criterion_id == spec.criterion_id and outcome.status == "SUPPORTED"
+                    for outcome in criterion_outcomes
+                )
+            )
+            coverage_denominator = required_weight if required_weight else total_weight
+            coverage = (
+                required_covered_weight / coverage_denominator
+                if required_weight else (covered_weight / total_weight if total_weight else 0.0)
+            )
             weighted_score = weighted_sum / covered_weight if covered_weight else None
             if failed:
                 candidate_status = AssessmentStatus.REJECTED
@@ -1160,10 +1207,9 @@ class TechnologyEvaluator:
                 recommended_id = first.candidate_id
                 shortlist_ids = tuple(x.candidate_id for x in eligible[1:])
                 assessments = [
-                    CandidateAssessment(**{
-                        **asdict(x),
-                        "status": AssessmentStatus.RECOMMENDED if x.candidate_id == recommended_id else x.status,
-                    }) if x.candidate_id == recommended_id else x for x in assessments
+                    replace(x, status=AssessmentStatus.RECOMMENDED)
+                    if x.candidate_id == recommended_id else x
+                    for x in assessments
                 ]
                 decision = DecisionStatus.RECOMMENDED
             else:
