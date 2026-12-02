@@ -84,6 +84,17 @@ class DomainProfileRegistryTests(unittest.TestCase):
                 "frontend", "0.1.0", [], "No evidence", []
             )
 
+    def test_profile_proposal_rejects_unregistered_evidence(self):
+        with self.assertRaises(RegistryError):
+            self.registry.propose_profile_change(
+                "frontend", "0.1.0", [{
+                    "entry_id": "frontend.proposed",
+                    "section": "concepts",
+                    "text": "Evidence must resolve to a registered source.",
+                    "source_id": "aivp",
+                }], "Unregistered evidence reference.", ["missing-source"]
+            )
+
     def test_profile_registry_rejects_bad_version(self):
         payload = self._payload()
         payload["profiles"][0]["version"] = "vNext"
@@ -140,6 +151,25 @@ class DomainProfileRegistryTests(unittest.TestCase):
             with self.assertRaises(ProfileAccessDenied):
                 registry_b.get_profile("backend")
             self.assertEqual(registry_b.list_profiles(), ())
+
+    def test_workspace_profile_overrides_global_only_inside_its_workspace(self):
+        payload = self._payload()
+        global_profile = next(x for x in payload["profiles"] if x["domain_id"] == "backend")
+        workspace_profile = json.loads(json.dumps(global_profile))
+        workspace_profile["version"] = "0.2.0"
+        workspace_profile["scope"] = "workspace"
+        workspace_profile["workspace_id"] = "workspace-A"
+        workspace_profile["name"] = "Backend workspace A"
+        payload["profiles"].append(workspace_profile)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "registry.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            registry_a = DomainProfileRegistry(path, workspace_id="workspace-A")
+            registry_b = DomainProfileRegistry(path, workspace_id="workspace-B")
+            self.assertEqual(registry_a.get_profile("backend").version, "0.2.0")
+            self.assertEqual(registry_a.get_profile("backend").name, "Backend workspace A")
+            self.assertEqual(registry_b.get_profile("backend").version, "0.1.0")
+            self.assertEqual(registry_b.get_profile("backend").name, global_profile["name"])
 
     def test_workspace_scoped_registry_cannot_build_for_another_workspace(self):
         payload = self._payload()
@@ -338,12 +368,32 @@ class DomainProfileRegistryTests(unittest.TestCase):
             task = "Explique PostgreSQL e transações."
             resolution = self.resolver.resolve(task)
             b1 = self._build(task)
+            resolution = self.resolver.resolve(task, task_id="TASK-PHASE-2")
             b2 = DomainContextBuilder(registry2).build(
                 task, resolution, workspace_id="workspace-A",
                 snapshot_id="git:commit-001", input_window_tokens=4096,
                 reserved_tokens=512, now=NOW,
             )
             self.assertNotEqual(b1.bundle_id, b2.bundle_id)
+
+    def test_source_stamp_change_changes_bundle_identity(self):
+        task = "Explique PostgreSQL e transações."
+        resolution = self.resolver.resolve(task, task_id="TASK-PHASE-2")
+        stamps = {
+            key: {"revision": value.revision, "content_hash": value.content_hash}
+            for key, value in self.registry.sources.items()
+        }
+        builder = DomainContextBuilder(self.registry)
+        first = builder.build(
+            task, resolution, workspace_id="w", snapshot_id="s",
+            input_window_tokens=6000, current_source_stamps=stamps, now=NOW,
+        )
+        stamps["core_contracts"] = {"revision": "new-revision", "content_hash": "new-hash"}
+        second = builder.build(
+            task, resolution, workspace_id="w", snapshot_id="s",
+            input_window_tokens=6000, current_source_stamps=stamps, now=NOW,
+        )
+        self.assertNotEqual(first.bundle_id, second.bundle_id)
 
     def test_cache_reuses_identical_bundle(self):
         cache = ContextBundleCache()
