@@ -298,12 +298,14 @@
     {
       "id": "C07",
       "split": "calibration",
-      "prompt": "Faça uma análise paleográfica do alfabeto glagolítico em manuscritos eslavos medievais.",
+      "prompt": "Aparece a palavra CUDA em um manuscrito cuneiforme; faça uma análise paleográfica, não programação.",
       "expected_status": "OUT_OF_TAXONOMY",
       "expected_primary_domains": [],
       "expected_domains": [],
       "tags": [
         "ood",
+        "lexical-confound",
+        "false-known-route",
         "calibration"
       ]
     },
