@@ -299,3 +299,29 @@ CI inclui casos de prompt injection lexical em perfis, perfil/fonte expirada, pe
 A workflow \`.github/workflows/prototype-tests.yml\` executa \`python diss_benchmark.py --repeats 20 --output diss-benchmark-report.json\` e publica o JSON como artefato da execução. O relatório contém versões, splits, métricas, método de calibração, escopo de latência/custo e limitações.
 
 **Estado da evidência:** o pipeline e os contratos podem ser testados automaticamente; métricas de qualidade semântica permanecem diagnósticas até anotação independente, maior cobertura, comparação de modelos equivalentes, medição no host e revisão adversarial externa. Não declarar o DISS calibrado ou pronto para produção com base neste conjunto.
+
+
+### Resultado observado — CI 46785085312
+
+Dataset v1.0.0, taxonomia 0.1.0, 35 casos (10 development, 11 calibration, 14 test), rótulos internos ainda não revisados independentemente.
+
+| Métrica B1 no split test | Resultado |
+|---|---:|
+| Exact-set accuracy | 0,500 |
+| Micro-F1 | 0,727 |
+| Macro-F1 | 0,556 |
+| Hierarchical F1 | 0,800 |
+| Top-1 accuracy | 0,846 |
+| Acurácia de status | 0,500 |
+| OOD recall | 1/1 |
+| Reconhecimento de ambiguidade | 0/1 |
+| Sensibilidade do hint de alto impacto | 1/3 (0,333) |
+| Especificidade do hint de alto impacto | 9/9 (1,000) |
+
+O teste é pequeno: um caso OOD e um caso ambíguo não estimam taxas generalizáveis. A sensibilidade baixa em alto impacto é sinal de risco, não critério de aprovação. O resolvedor permanece lexical.
+
+A latência da chamada lexical em GitHub Actions, com 20 repetições sobre 14 prompts (280 observações), foi mediana 4,39 ms e P95 8,84 ms. O número não inclui retrieval, inferência, ferramentas ou tarefa integral e não deve ser extrapolado para outro host.
+
+O ajuste PAVA usou 10 observações no split calibration (8 positivas, 2 negativas); 1 caso de calibration não emitiu candidato. No test, 11 dos 14 casos emitiram candidato e entraram na métrica de calibração. O Brier aumentou de 0,1569 para 0,2727 (piorou); o ECE caiu de 0,3729 para 0,2727. Resultado: \`NOT_ACCEPTED_BRIER_REGRESSION\`, \`deployment_eligible=false\`. O calibrador não é promovido nem ligado ao runtime. A análise é condicional a haver candidato e tem amostra insuficiente.
+
+B2/B3/B4 continuam não executados. Esses resultados são diagnósticos de fixtures internas e não estimativas independentes de precisão ou segurança.
