@@ -99,3 +99,5 @@ Do not declare production conformance until:
 5. Hard-constraint false-pass rate is zero on the accepted adversarial suite.
 6. Recommendations are compared with independent domain evaluators in reproducible environments.
 7. The workflow is integrated with Retrieval Policy, Context Engine, AIVP and Policy Gate without granting new authority.
+
+- Trust tier e identidade do publicador exigem atestação pelo adapter confiável (método e referência verificável); uma página não pode declarar a própria autoridade.
