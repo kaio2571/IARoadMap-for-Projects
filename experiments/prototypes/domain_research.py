@@ -961,6 +961,52 @@ class TechnologyCatalog:
         if len({x.candidate_id for x in self.candidates}) != len(self.candidates):
             raise ResearchError("duplicate candidate_id in technology catalog")
 
+    def propose_candidate(
+        self,
+        candidate: TechnologyCandidate,
+        ledger: ResearchEvidenceLedger,
+        reason: str,
+    ) -> CatalogCandidateProposal:
+        """Prepare a candidate for review without mutating the catalog."""
+        if not reason.strip():
+            raise ResearchError("candidate proposal requires a reason")
+        if candidate.candidate_id in {x.candidate_id for x in self.candidates}:
+            raise ResearchError(f"candidate already exists in catalog: {candidate.candidate_id}")
+        if not candidate.facts or not candidate.criteria:
+            raise ResearchError("candidate proposal requires sourced facts and measured criteria")
+        refs: set[str] = set()
+        for fact in candidate.facts:
+            result = ledger.evaluate_claim(fact.claim_id)
+            if result.status != EvidenceStatus.SUPPORTED or not ledger.supported_fact(
+                fact.claim_id, fact.evidence_refs, fact.value, result
+            ):
+                raise ResearchError(f"candidate fact lacks supported evidence: {fact.field}")
+            refs.update(fact.evidence_refs)
+        for item in candidate.criteria:
+            result = ledger.evaluate_claim(item.claim_id)
+            if (
+                result.status != EvidenceStatus.SUPPORTED
+                or not ledger.supported_assertions(item.claim_id, item.evidence_refs, result)
+                or not item.method.strip() or not item.benchmark_ref.strip()
+            ):
+                raise ResearchError(f"candidate criterion lacks supported benchmark evidence: {item.criterion_id}")
+            refs.update(item.evidence_refs)
+        payload = asdict(candidate)
+        proposal_material = {
+            "catalog_version": self.catalog_version,
+            "candidate": payload,
+            "evidence_refs": sorted(refs),
+            "reason": reason,
+        }
+        return CatalogCandidateProposal(
+            proposal_id=_digest(proposal_material)[:24],
+            catalog_version=self.catalog_version,
+            candidate_id=candidate.candidate_id,
+            candidate_payload=payload,
+            evidence_refs=tuple(sorted(refs)),
+            reason=reason,
+        )
+
     @staticmethod
     def _parse_candidate(raw: Mapping[str, Any]) -> TechnologyCandidate:
         candidate_id = str(raw.get("candidate_id", "")).strip()
