@@ -268,3 +268,10 @@ Nova camada transversal proposta: inferir o domínio e a intenção da solicita�
 **Atualização Fase 2 — 2026-12-02:** Registry versionado e builder de Domain Context Bundle adicionados como protótipos experimentais. A validação automatizada e os gates de produção permanecem sujeitos à CI e revisão.
 
 **Atualização Fase 3 — 2026-12-01:** adicionados Evidence Ledger, Research Gap Planner, contrato de conectores externos e Technology Evaluator. O núcleo não realiza chamadas de rede por conta própria; o catálogo começa vazio e não há tecnologia recomendada até existir evidência verificável. A licença do repositório continua **não definida**; não presumir permissão de reutilização.
+
+
+## DISS Phase 4 — Planejamento interdisciplinar
+
+O protótipo \`experiments/prototypes/interdisciplinary_planner.py\` transforma entradas estruturadas em um TaskGraph com dependências, contratos entre domínios, verificação específica por disciplina e verificação integrada. Requisitos secundários permanecem rastreáveis até a entrega. Conflitos não resolvidos bloqueiam o plano; work packages multidisciplinares não são fragmentadas artificialmente; delegação apenas pode ser sinalizada como candidata após benefício mensurado.
+
+**Limite:** a implementação é experimental e não está conectada ao Task Planner/Verification Engine de produção. Não extrai automaticamente todos os requisitos, não despacha agentes e não autoriza execução. Consulte o [roadmap DISS](roadmap/domain-intelligence.md), a [arquitetura](architecture/domain-intelligence-and-specialization.md) e o [ADR-0007](decisions/ADR-0007-interdisciplinary-task-planning.md).

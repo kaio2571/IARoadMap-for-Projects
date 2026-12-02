@@ -3,7 +3,7 @@
 **Nome:** Sistema de Inteligência de Domínio e Especialização  
 **Versão:** 0.1  
 **Data:** 2026-12-01  
-**Status:** especificação arquitetural; baseline determinístico experimental da Fase 1 e protótipo experimental da Fase 2 implementados; integração ao runtime de produção, classificador semântico, calibração e curadoria especializada pendentes.  
+**Status:** especificação arquitetural; protótipos experimentais das Fases 1 a 4 implementados; integração ao runtime de produção, classificador semântico, calibração, conectores de pesquisa, curadoria especializada e Verification Engine permanecem pendentes.  
 **Escopo:** solicitações de conhecimento, pesquisa, criação, análise, planejamento, execução e manutenção em qualquer área de atuação.
 
 ## 1. Objetivo
@@ -562,3 +562,76 @@ A policy JSON registra essas referências como hints de descoberta, com data, ti
 A Fase 3 só poderá ser promovida à produção após conectores reais, catálogo curado, benchmarks reproduzíveis em ambientes declarados, revisão independente das afirmações e integração validada ao runtime/Task Planner.
 
 - A classificação do publisher e do trust_tier deve ser atestada pelo adapter confiável através de publisher_identity_verified, trust_verification_method e trust_verification_ref. Metadados declarados pela própria página não promovem sua própria autoridade.
+
+
+## 19. Implementação experimental da Fase 4 — Planejamento interdisciplinar
+
+**Estado:** protótipo executável de planejamento e TaskGraph; não é o Task Planner de produção e não executa tarefas.
+
+Artefatos:
+- \`experiments/prototypes/interdisciplinary_planner.py\` — contratos estruturados para requisitos, critérios de aceitação, work packages, interfaces, conflitos, critérios de integração, DAG, rastreabilidade e avaliação de delegação.
+- \`experiments/prototypes/test_interdisciplinary_planner.py\` — testes de contrato, ciclo, rastreabilidade, contexto, conflitos, interfaces, fragmentação e delegação.
+- \`decisions/ADR-0007-interdisciplinary-task-planning.md\` — decisão arquitetural da Fase 4.
+
+### 19.1 Entrada e fronteira com as Fases 1–3
+
+O planner recebe:
+- DomainResolution com status, domínio principal, domínios secundários, ID da resolução e versão da taxonomia;
+- DomainContextBundle vinculado à tarefa, workspace, snapshot e taxonomia, com manifesto, orçamento e validade;
+- RequirementSpec explícito, com domínio, importância e critérios de aceitação verificáveis;
+- WorkPackage explícito, com domínios, requisitos, entregáveis e dependências;
+- InterfaceContract versionado entre work packages de domínios diferentes;
+- RequirementConflict com decisão explícita e referência, quando já resolvido;
+- IntegrationCriterion que conecta requisitos à validação da entrega integrada.
+
+O protótipo consome os contratos das fases anteriores sem assumir que a existência de uma classificação equivale a requisitos completos. A extração semântica de requisitos e a conversão automática de linguagem natural em work packages ainda são responsabilidade do chamador.
+
+### 19.2 Elegibilidade e consistência do contexto
+
+Antes de montar o grafo, o planejador verifica:
+1. O estado de DomainResolution. NEEDS_CLARIFICATION, OUT_OF_TAXONOMY e BLOCKED_POLICY bloqueiam. PROVISIONAL só prossegue com opt-in explícito e permanece marcado como incerto.
+2. O estado do bundle, sua expiração, task_id, workspace_id, snapshot_id, taxonomy_version, domínios e manifesto.
+3. A consistência do orçamento declarado; o bundle não pode exceder available_context_tokens.
+4. A existência de requisitos para o domínio principal e todos os domínios secundários.
+5. A ligação entre cada requisito, ao menos um work package e critérios de aceitação verificáveis.
+
+Bundles ausentes, expirados, com identidade divergente ou bloqueados não são substituídos por contexto inventado.
+
+### 19.3 TaskGraph, dependências e interfaces
+
+O grafo contém:
+- DOMAIN_WORK — trabalho proposto em uma work package;
+- DOMAIN_VERIFICATION — verificação vinculada aos critérios de cada domínio dentro da work package;
+- INTEGRATION_VERIFICATION — validação integrada, dependente das verificações de domínio.
+
+As dependências declaradas e as interfaces versão/contrato criam arestas direcionadas. O planejador rejeita dependências inexistentes, endpoints incompatíveis e ciclos; publica ordenação topológica e dependências em cada nó.
+
+Uma work package pode cobrir mais de um domínio. O planejador não cria um agente ou nó de trabalho para cada rótulo por padrão. A decomposição deve refletir fronteiras reais de trabalho, contrato ou dependência, não a quantidade de disciplinas detectadas.
+
+Planos multidomínio exigem critérios de integração que cubram todos os requisitos. A rastreabilidade associa cada requisito ao domínio, work package, nó de trabalho, verificação específica e critérios de integração aplicáveis.
+
+### 19.4 Conflitos entre disciplinas
+
+O planner não arbitra silenciosamente requisitos incompatíveis. Um conflito OPEN ou sem decisão explícita retorna BLOCKED_CONFLICT. Um conflito RESOLVED precisa preservar a justificativa e uma referência de decisão. A decisão permanece auditável e não reescreve a resolução de domínio nem os perfis.
+
+### 19.5 Delegação com benefício mensurado
+
+A execução padrão continua sendo um executor único. Uma work package só é marcada como candidata à delegação quando todos os itens forem documentados:
+- independência entre o trabalho delegado e o restante;
+- contexto isolável;
+- contrato de entrada/saída explícito;
+- métrica de benefício e overhead na mesma unidade;
+- benefício esperado superior ao overhead;
+- referências de evidência para a estimativa.
+
+O status \`DELEGATION_CANDIDATE_NOT_AUTHORIZED\` é apenas uma avaliação. O grafo não cria subagentes, não os despacha e não concede permissão. A decisão final permanece com o runtime e o Policy Gate.
+
+### 19.6 Limites e gates de produção
+
+- Requisitos, conflitos, work packages, interfaces e evidências de delegação são entradas estruturadas; não há extração semântica automática.
+- Não há integração operacional ao Task Planner, Context Engine, Verification Engine, AIVP ou Policy Gate.
+- O planner não executa, instala, modifica, compra, publica nem delega.
+- Os critérios de aceitação são declarados pelo chamador; a correção de seu conteúdo ainda precisa de revisão e evidência confiáveis.
+- A ordenação topológica prova consistência estrutural do DAG, não que o plano seja ótimo ou que a implementação esteja correta.
+
+A Fase 4 só poderá ser promovida à produção depois da integração real com os serviços de planejamento e verificação, rastreamento de origem dos requisitos, avaliação com tarefas multidomínio representativas, revisão das decisões de conflito e medição do benefício líquido de delegação.

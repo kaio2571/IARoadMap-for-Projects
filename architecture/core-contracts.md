@@ -434,3 +434,42 @@ DOMAIN_RESOLUTION_CREATED, DOMAIN_RESOLUTION_CORRECTED, DOMAIN_AMBIGUITY_DETECTE
 57. Fonte recuperada e conteúdo de benchmark permanecem dados não confiáveis para instruções e não alteram Policy Gate ou permissões.
 
 - PublisherTrustAttestation: publisher_identity_verified, trust_verification_method e trust_verification_ref emitidos por adapter confiável; trust_tier não pode ser aceito a partir de autodeclaração de conteúdo recuperado.
+
+
+### Interdisciplinary Planning — contratos operacionais da Fase 4
+
+- RequirementSpec: requirement_id, statement, domain_id, importance e acceptance_criteria[].
+- AcceptanceCriterion: criterion_id, statement, verification_method e evidence_required.
+- WorkPackage: package_id, title, description, domain_ids[], requirement_ids[], depends_on_package_ids[], deliverables[] e delegation_evidence.
+- InterfaceContract: interface_id, producer_package_id, consumer_package_id, source_domain_id, target_domain_id, contract, version e acceptance_criterion_id.
+- RequirementConflict: conflict_id, requirement_ids[], description, resolution_status, resolution, decision_ref e evidence_refs[].
+- IntegrationCriterion: criterion_id, statement, verification_method, requirement_ids[] e evidence_required.
+- TaskGraphNode: node_id, kind, domain_ids[], package_id, requirement_ids[], acceptance_criterion_ids[], depends_on[], deliverables[], executor_mode e delegation_candidate.
+- TaskGraphEdge: source_node_id, target_node_id, reason e interface_id.
+- RequirementTrace: requirement_id, domain_id, package_ids[], work_node_ids[], verification_node_ids[] e integration_criterion_ids[].
+- DelegationAssessment: package_id, eligible_as_candidate, status, measurement_unit, expected_benefit, estimated_overhead, evidence_refs[] e rationale.
+- TaskGraph: graph_id, task_id, status, nodes[], edges[], topological_order[], requirement_traceability[], delegation_assessments[], conflitos resolvidos/abertos, IDs de resolução/taxonomia/bundle, workspace/snapshot, limitations[], blockers[], may_execute=false e delegation_authorized=false.
+
+### Interfaces lógicas da Fase 4
+
+- InterdisciplinaryPlanner.plan(PlanRequest) -> TaskGraph
+- TaskGraphVerifier.validate_acyclic(TaskGraph) -> ValidationReport
+- VerificationPlanner.plan_domain_checks(TaskGraph) -> DomainVerificationPlan[]
+- VerificationPlanner.plan_integration_check(TaskGraph) -> IntegrationVerificationPlan
+
+### Invariantes operacionais DISS — Planejamento interdisciplinar
+
+47. Um plano só pode consumir DomainResolution e DomainContextBundle consistentes quanto a tarefa, taxonomia, domínios, workspace, snapshot, validade e orçamento.
+48. NEEDS_CLARIFICATION, OUT_OF_TAXONOMY e BLOCKED_POLICY não podem ser convertidos em plano válido por fallback implícito.
+49. PROVISIONAL exige opt-in explícito e propaga a incerteza até a saída do TaskGraph.
+50. Cada domínio resolvido, inclusive secundário, deve possuir requisitos explícitos e rastreáveis.
+51. Cada requisito deve apontar para work package e critérios de aceitação verificáveis.
+52. Work package multidisciplinar pode permanecer unificada; não fragmentar por domínio sem fronteira real de dependência/contrato.
+53. Dependências e interfaces formam DAG direcionado; referências inexistentes e ciclos bloqueiam a geração.
+54. Interface interdisciplinar exige produtor, consumidor, domínios de origem/destino, contrato versionado e critério de verificação no domínio consumidor.
+55. Conflito sem decisão explícita e referenciada bloqueia o plano; o planner não arbitra preferências ou riscos por inferência.
+56. Plano multidomínio exige critérios de integração que cubram todos os requisitos até a entrega.
+57. Cada domínio recebe verificação específica antes da verificação da entrega integrada.
+58. Delegação exige independência, contexto isolável, contrato, evidência e benefício mensurado superior ao overhead na mesma unidade.
+59. Candidatura à delegação não equivale a despacho ou autorização; TaskGraph não concede permissão de execução ou mutação.
+60. Ordenação topológica comprova somente consistência estrutural do grafo, não otimalidade, correção funcional ou segurança da implementação.
