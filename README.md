@@ -36,6 +36,9 @@ O foco não é prometer geração perfeita. O foco é maximizar confiabilidade o
 
 ## Exemplos de interfaces web
 
+- [Local Studio — painel de IA local](examples/local-ai/index.html) — dashboard minimalista para catálogo de modelos, hardware, runtime, playground e atividade; exemplo de navegação por áreas e detalhes sob demanda.
+- [Documentação do exemplo Local Studio](examples/local-ai/README.md) — escopo, regras aplicadas, limitações e validação.
+
 - [Glass UI — exemplo de glassmorphism cinematográfico](examples/glassmorphism/index.html) — perfil opcional com header fixo, brilho contido nos cards, temas, animações e indicadores semânticos.
 - [Regras Glass UI G-01 a G-17](architecture/glassmorphism-visual-profile.md) e [documentação/limites do exemplo](examples/glassmorphism/README.md).
 
