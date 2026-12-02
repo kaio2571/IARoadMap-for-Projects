@@ -219,10 +219,14 @@ Auditorias estáticas parciais foram registradas para Web MCP Bridge, PierCode e
 
 Lucide está integrado como submódulo Git fixado na versão 1.85.0; clone com `--recurse-submodules` ou inicialize-o conforme as instruções do catálogo. Os 11 SVGs do DevKit ChatGPT/OpenAI estão versionados em `resources/icon-libraries/openai-chatgpt/`; esses ativos de marca não são cobertos pela licença não comercial do código do DevKit e exigem observância das diretrizes oficiais. A coleção Provider Icons e o pacote Font Awesome continuam catalogados com seus estados de inclusão física indicados nos respectivos READMEs. Os pesos do Kokoro não estão armazenados neste repositório.
 
-## Norma obrigatória de construção de sites
+## Engenharia e criação de sites
 
-- [Padrão-base e protocolo de fidelidade visual baseada em evidências](architecture/web-design-standard.md) — norma obrigatória para inspecionar e reproduzir a composição observável da referência.
-- [HTML de referência original](references/web-design/exemplo.html) — artefato-base versionado; deve ser aberto diretamente antes de construir novos sites.
+- [Padrão-base de engenharia web](architecture/web-design-standard.md) — contrato canônico para sites novos, reprodução por referência e manutenção.
+- [Especificação visual e funcional da referência](architecture/web-design-reference-spec.md) — anatomia e matriz detalhada aplicáveis à reprodução/adaptação explícita.
+- [Roadmap de engenharia web](roadmap/web-engineering.md) — fases, gates e lacunas de browser, acessibilidade, performance e regressão visual.
+- [HTML de referência](references/web-design/exemplo.html) — linguagem visual-base fornecida pelo usuário, não um wireframe universal nem licença para reutilização de código/ativos.
+- [Validador estático HTML/CSS](experiments/prototypes/web_site_validator.py) e [testes](experiments/prototypes/test_web_site_validator.py) — subconjunto estrutural executado na CI.
+- [Matriz operacional de qualidade](experiments/web-site-quality-gates.md) — evidência exigida por etapa.
 
 
 ## Norma transversal — eficiência de geração e manipulação de código (2026-12-01)
