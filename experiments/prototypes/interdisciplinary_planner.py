@@ -274,8 +274,16 @@ def _empty_graph(request: PlanRequest, status: GraphStatus, blockers: Sequence[s
         "resolution_id": resolution_id,
         "bundle_id": bundle_id,
     })
+    resolved_conflicts = tuple(
+        item.conflict_id for item in request.conflicts
+        if item.resolution_status.upper() == "RESOLVED"
+    )
+    unresolved_conflicts = tuple(
+        item.conflict_id for item in request.conflicts
+        if item.resolution_status.upper() != "RESOLVED"
+    )
     return TaskGraph(
-        graph_id, request.task_id, status.value, (), (), (), (), (), (), (),
+        graph_id, request.task_id, status.value, (), (), (), (), (), resolved_conflicts, unresolved_conflicts,
         resolution_id, taxonomy, bundle_id, manifest_hash, workspace, snapshot,
         PLANNER_VERSION, (), tuple(blockers), False, False,
     )
@@ -511,7 +519,7 @@ class InterdisciplinaryPlanner:
                 blockers.append(
                     f"Work package {package.package_id} domain labels must exactly match its requirement domains."
                 )
-        if len(request.work_packages) > 1 and len(domains) > 1:
+        if len(domains) > 1:
             if not request.integration_criteria:
                 blockers.append("Cross-domain plans require explicit integration acceptance criteria.")
             else:
