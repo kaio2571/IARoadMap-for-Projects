@@ -181,6 +181,25 @@ class TaxonomyValidationTests(unittest.TestCase):
             with self.assertRaises(TaxonomyError):
                 load_taxonomy(path)
 
+
+    def test_duplicate_normalized_signals_are_not_double_counted(self):
+        payload = {
+            "version": "test",
+            "domains": [{
+                "domain_id": "sample", "name": "Sample", "parent_domain_id": None,
+                "signals": [
+                    {"phrase": "fine tuning", "weight": 2.0},
+                    {"phrase": "fine-tuning", "weight": 3.0},
+                ],
+            }],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "taxonomy.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            resolver = DomainResolver(path)
+            result = resolver.resolve("Preciso de fine-tuning.")
+            self.assertEqual(result.candidates[0].rank_score, 2.2)
+
     def test_unknown_parent_is_rejected(self):
         self._load_bad_taxonomy([{
             "domain_id": "child", "name": "Child", "parent_domain_id": "missing",
