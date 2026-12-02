@@ -53,6 +53,7 @@ jobs:
           examples/social-network/index.html
           examples/glassmorphism/index.html
           examples/local-ai/index.html
+          examples/resume-generator/index.html
           --json artifacts/web-site-validation.json
       - name: Upload web validation report
         uses: actions/upload-artifact@v4
@@ -66,6 +67,8 @@ jobs:
         run: python examples/glassmorphism/test_page.py
       - name: Validate Local Studio example contracts
         run: python examples/local-ai/test_page.py
+      - name: Validate Resume Generator example contracts
+        run: python examples/resume-generator/test_page.py
       - name: Validate Arcade page
         run: python games/test_games_page.py
       - name: Run unit tests

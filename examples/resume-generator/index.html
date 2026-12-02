@@ -1,0 +1,1861 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Crie, visualize e exporte seu currículo diretamente no navegador. Seus dados permanecem no dispositivo.">
+  <title>Currículo — Gerador de currículos</title>
+  <style>
+    :root,
+    [data-theme="light"] {
+      color-scheme: light;
+      --color-bg: #f2f5f9;
+      --color-surface: rgba(255, 255, 255, .78);
+      --color-surface-solid: #ffffff;
+      --color-surface-muted: rgba(235, 240, 247, .86);
+      --color-text: #111827;
+      --color-text-muted: #5f6b7a;
+      --color-border: rgba(15, 23, 42, .12);
+      --color-accent: #2563eb;
+      --color-accent-hover: #1d4ed8;
+      --color-accent-soft: rgba(37, 99, 235, .10);
+      --color-success: #18794e;
+      --color-danger: #b42318;
+      --color-warning-bg: rgba(255, 247, 224, .92);
+      --color-warning-text: #754c00;
+      --glass-1: rgba(255, 255, 255, .60);
+      --glass-2: rgba(255, 255, 255, .74);
+      --glass-3: rgba(255, 255, 255, .86);
+      --glass-border: rgba(255, 255, 255, .78);
+      --blur-panel: 26px;
+      --shadow-panel: 0 20px 55px rgba(15, 23, 42, .09), 0 2px 9px rgba(15, 23, 42, .035);
+      --ambient-blue: rgba(37, 99, 235, .12);
+      --ambient-slate: rgba(100, 116, 139, .08);
+      --story-topbar-height: 68px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --color-bg: #080c13;
+      --color-surface: rgba(16, 23, 35, .78);
+      --color-surface-solid: #101722;
+      --color-surface-muted: rgba(22, 31, 46, .88);
+      --color-text: #f8fafc;
+      --color-text-muted: #a7b3c4;
+      --color-border: rgba(226, 232, 240, .13);
+      --color-accent: #60a5fa;
+      --color-accent-hover: #93c5fd;
+      --color-accent-soft: rgba(96, 165, 250, .15);
+      --color-success: #6fd3a2;
+      --color-danger: #ff8b82;
+      --color-warning-bg: rgba(65, 49, 18, .82);
+      --color-warning-text: #f4d58b;
+      --glass-1: rgba(15, 23, 36, .62);
+      --glass-2: rgba(13, 20, 32, .76);
+      --glass-3: rgba(10, 16, 27, .88);
+      --glass-border: rgba(255, 255, 255, .10);
+      --blur-panel: 28px;
+      --shadow-panel: 0 22px 60px rgba(0, 0, 0, .34), 0 2px 12px rgba(0, 0, 0, .18);
+      --ambient-blue: rgba(37, 99, 235, .19);
+      --ambient-slate: rgba(148, 163, 184, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html {
+      scroll-behavior: smooth;
+      scroll-snap-type: y mandatory;
+      scroll-padding-block-start: var(--story-topbar-height);
+    }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(ellipse at 12% 0%, var(--ambient-blue), transparent 35%),
+        radial-gradient(ellipse at 92% 22%, var(--ambient-slate), transparent 32%),
+        var(--color-bg);
+      color: var(--color-text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    ::selection { background: var(--color-accent-soft); }
+    ::-moz-selection { background: var(--color-accent-soft); }
+    button, input, textarea, select { font: inherit; }
+    .icon { display: inline-block; width: 16px; height: 16px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
+    .icon-lg { width: 20px; height: 20px; }
+    .icon-empty { width: 34px; height: 34px; margin-bottom: 12px; color: var(--color-accent); }
+    .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    button { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    a { color: inherit; }
+    :focus-visible {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 3px;
+    }
+
+    .topbar {
+      position: sticky;
+      z-index: 10;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 68px;
+      padding: 12px clamp(16px, 4vw, 56px);
+      border-bottom: 1px solid var(--color-border);
+      background: var(--glass-3);
+      backdrop-filter: blur(22px) saturate(145%);
+      -webkit-backdrop-filter: blur(22px) saturate(145%);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border-radius: 11px;
+      background: linear-gradient(145deg, var(--color-accent-soft), rgba(255,255,255,.06));
+      border: 1px solid var(--color-border);
+      color: var(--color-accent);
+      font-weight: 800;
+      letter-spacing: -.04em;
+    }
+    .brand-name { margin: 0; font-size: 15px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-caption { margin: 1px 0 0; color: var(--color-text-muted); font-size: 12px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Navegação por âncoras: acesso direto a qualquer card, sem depender do scroll guiado. */
+    .story-nav {
+      position: fixed;
+      z-index: 20;
+      top: 50%;
+      right: clamp(12px, 1.6vw, 24px);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: min(82vh, 640px);
+      padding: 8px;
+      overflow-y: auto;
+      scrollbar-width: none;
+      overscroll-behavior: contain;
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      background: var(--glass-3);
+      box-shadow: var(--shadow-panel);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      transform: translateY(-50%);
+    }
+    .story-nav::-webkit-scrollbar { display: none; }
+    .story-nav-link {
+      position: relative;
+      display: grid;
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--color-text-muted);
+      text-decoration: none;
+      transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+    .story-nav-link:hover { color: var(--color-accent); border-color: var(--color-border); background: var(--color-accent-soft); }
+    .story-nav-link[aria-current="step"] {
+      color: var(--color-accent);
+      border-color: color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
+      background: var(--color-accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, .06), 0 5px 16px rgba(37, 99, 235, .09);
+    }
+    .story-nav-link .icon { width: 17px; height: 17px; }
+    .story-nav-index {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      display: grid;
+      min-width: 16px;
+      height: 16px;
+      padding-inline: 3px;
+      place-items: center;
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      background: var(--color-surface-solid);
+      color: var(--color-text-muted);
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .story-nav-link[aria-current="step"] .story-nav-index { background: var(--color-accent); color: #fff; border-color: var(--color-accent); }
+    .story-nav-label {
+      position: absolute;
+      top: 50%;
+      right: calc(100% + 10px);
+      z-index: 2;
+      padding: 7px 10px;
+      border: 1px solid var(--glass-border);
+      border-radius: 9px;
+      background: var(--glass-3);
+      box-shadow: var(--shadow-panel);
+      color: var(--color-text);
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: translate(5px, -50%);
+      transition: opacity 150ms ease, transform 150ms ease, visibility 150ms ease;
+      pointer-events: none;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .story-nav-link:hover .story-nav-label,
+    .story-nav-link:focus-visible .story-nav-label {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(0, -50%);
+    }
+    .step-card-navigation {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin-top: clamp(18px, 3vh, 30px);
+      padding-top: 14px;
+      border-top: 1px solid var(--color-border);
+    }
+    .step-card-navigation .step-jump { max-width: 44%; min-width: 0; }
+    .step-card-navigation .step-jump .step-jump-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .step-card-navigation .step-jump.next { margin-left: auto; }
+    .step-nav-progress {
+      color: var(--color-text-muted);
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .step-jump .jump-arrow { color: var(--color-accent); font-size: 15px; line-height: 1; }
+
+    .page-intro {
+      position: relative;
+      display: flex;
+      height: calc(100svh - var(--story-topbar-height));
+      min-height: calc(100svh - var(--story-topbar-height));
+      max-height: calc(100svh - var(--story-topbar-height));
+      width: min(1040px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 72px 24px 92px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      isolation: isolate;
+      overflow-y: auto;
+      overscroll-behavior-y: auto;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      scroll-margin-block-start: 0;
+    }
+    .page-intro::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      width: min(58vw, 560px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--ambient-blue), transparent 68%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+    .eyebrow {
+      margin: 0 0 13px;
+      color: var(--color-accent);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .page-intro h1 {
+      max-width: 900px;
+      margin: 0;
+      font-size: clamp(38px, 6.3vw, 76px);
+      line-height: 1.02;
+      letter-spacing: -.065em;
+      text-wrap: balance;
+    }
+    .page-intro p:last-of-type {
+      max-width: 670px;
+      margin: 20px 0 0;
+      color: var(--color-text-muted);
+      font-size: clamp(14px, 1.3vw, 17px);
+    }
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 32px;
+      padding: 10px 15px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      background: var(--glass-1);
+      color: var(--color-text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: border-color .2s ease, color .2s ease, background-color .2s ease;
+    }
+    .scroll-cue:hover { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-accent-soft); }
+    .scroll-cue .icon { color: var(--color-accent); }
+
+    .workspace {
+      display: flex;
+      width: 100%;
+      margin: 0 auto;
+      flex-direction: column;
+      gap: 0;
+    }
+    .editor {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    .editor::before, .panel-heading, .editor > .panel-heading { display: none !important; }
+    .section-block,
+    .editor-footer[data-story-step] {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      width: min(960px, calc(100% - 40px));
+      height: calc(100svh - var(--story-topbar-height));
+      min-height: 0;
+      max-height: calc(100svh - var(--story-topbar-height));
+      margin: 0 auto;
+      padding: clamp(28px, 4.2vw, 48px);
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      background: var(--glass-2);
+      box-shadow: var(--shadow-panel);
+      backdrop-filter: blur(var(--blur-panel)) saturate(140%);
+      -webkit-backdrop-filter: blur(var(--blur-panel)) saturate(140%);
+      overflow-y: auto;
+      overscroll-behavior-y: auto;
+      scrollbar-width: thin;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      scroll-margin-block-start: 0;
+    }
+    .section-block::before,
+    .editor-footer[data-story-step]::before,
+    .preview-panel::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 0;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,255,255,.18), transparent 34%, transparent 72%, rgba(59,130,246,.055));
+      pointer-events: none;
+    }
+    .section-block > *, .editor-footer[data-story-step] > *, .preview-panel > * { position: relative; z-index: 1; }
+    .section-block::after,
+    .editor-footer[data-story-step]::after,
+    .preview-panel[data-story-step]::after {
+      content: "ETAPA " attr(data-step);
+      position: absolute;
+      top: 19px;
+      right: 24px;
+      color: var(--color-text-muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      opacity: .7;
+      pointer-events: none;
+    }
+    .story-step.is-active.section-block,
+    .story-step.is-active.editor-footer,
+    .story-step.is-active.preview-panel,
+    .story-step.is-current.section-block,
+    .story-step.is-current.editor-footer,
+    .story-step.is-current.preview-panel {
+      border-color: color-mix(in srgb, var(--color-accent) 42%, var(--glass-border));
+      box-shadow: 0 26px 74px rgba(15, 23, 42, .15), 0 0 0 1px var(--color-accent-soft);
+    }
+    .preview-panel[data-story-step]::after {
+      top: auto;
+      right: 28px;
+      bottom: 9px;
+      z-index: 2;
+      padding: 2px 7px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      background: var(--glass-1);
+      opacity: .58;
+    }
+    .preview-panel {
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      width: min(1120px, calc(100% - 40px));
+      min-width: 0;
+      height: calc(100svh - var(--story-topbar-height));
+      min-height: 0;
+      max-height: calc(100svh - var(--story-topbar-height));
+      margin: 0 auto;
+      padding: 18px;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      background: var(--glass-2);
+      box-shadow: var(--shadow-panel);
+      backdrop-filter: blur(var(--blur-panel)) saturate(140%);
+      -webkit-backdrop-filter: blur(var(--blur-panel)) saturate(140%);
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      scroll-margin-block-start: 0;
+    }
+    .panel-heading {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .panel-heading h2 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
+    .panel-heading p { margin: 4px 0 0; color: var(--color-text-muted); font-size: 12px; }
+    .section-block { gap: 0; }
+    .section-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+    .section-title-row h3 { display: flex; align-items: center; gap: 9px; margin: 0; font-size: 14px; font-weight: 750; letter-spacing: -.01em; }
+    .section-title-row h3 .icon { width: 17px; height: 17px; color: var(--color-accent); }
+    .section-help { margin: 3px 0 0; color: var(--color-text-muted); font-size: 12px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 5px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: var(--color-text); font-size: 12px; font-weight: 650; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      min-height: 42px;
+      padding: 10px 11px;
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      background: var(--color-surface-solid);
+      color: var(--color-text);
+      outline-offset: 1px;
+    }
+    .field textarea { min-height: 96px; resize: vertical; }
+    .field input::placeholder, .field textarea::placeholder { color: var(--color-text-muted); opacity: .72; }
+    .field small { color: var(--color-text-muted); font-size: 11px; }
+    .entry-list { display: grid; gap: 11px; }
+    .entry-card {
+      padding: 13px;
+      border: 1px solid var(--color-border);
+      border-radius: 13px;
+      background: var(--glass-1);
+      backdrop-filter: blur(12px) saturate(125%);
+      -webkit-backdrop-filter: blur(12px) saturate(125%);
+      transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+    .entry-card:focus-within { border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); box-shadow: 0 8px 22px rgba(37,99,235,.07); }
+    @media (hover: hover) and (pointer: fine) {
+      .entry-card:hover { border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border)); box-shadow: 0 8px 22px rgba(37,99,235,.07); transform: translateY(-1px); }
+    }
+    .entry-card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .entry-card-head strong { font-size: 12px; }
+    .entry-card .field-grid { gap: 10px; }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 39px;
+      padding: 8px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 9px;
+      background: var(--color-surface);
+      color: var(--color-text);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+    .button .icon { width: 15px; height: 15px; }
+    .button:hover { border-color: var(--color-accent); background: var(--color-accent-soft); }
+    .button:active { transform: translateY(1px); }
+    .button.primary { border-color: var(--color-accent); background: var(--color-accent); color: #fff; box-shadow: 0 5px 14px rgba(37,99,235,.16); }
+    [data-theme="dark"] .button.primary { color: #071321; }
+    .button.primary:hover { border-color: var(--color-accent-hover); background: var(--color-accent-hover); }
+    .button.ghost { border-color: transparent; background: transparent; }
+    .button.danger { color: var(--color-danger); }
+    .button.small { min-height: 31px; padding: 5px 8px; font-size: 11px; }
+    .button.full-width { width: 100%; }
+    .remove-button { min-height: 29px; padding: 4px 8px; color: var(--color-danger); font-size: 11px; }
+
+    .editor-footer { display: grid; gap: 12px; padding-top: 17px; border-top: 1px solid var(--color-border); }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .privacy-note {
+      margin: 0;
+      padding: 10px 11px;
+      border-radius: 9px;
+      background: var(--color-warning-bg);
+      color: var(--color-warning-text);
+      font-size: 11px;
+    }
+    .storage-row { display: flex; align-items: flex-start; gap: 9px; color: var(--color-text-muted); font-size: 11px; }
+    .storage-row input { margin: 2px 0 0; accent-color: var(--color-accent); }
+    .status { min-height: 18px; margin: 0; color: var(--color-success); font-size: 11px; }
+    details.advanced { border-top: 1px solid var(--color-border); padding-top: 13px; }
+    details.advanced summary { width: fit-content; color: var(--color-text-muted); cursor: pointer; font-size: 11px; font-weight: 650; }
+    details.advanced[open] summary { margin-bottom: 12px; color: var(--color-text); }
+    .advanced-content { display: grid; gap: 12px; }
+    .preview-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--color-border);
+      background: var(--glass-1);
+      backdrop-filter: blur(14px) saturate(130%);
+      -webkit-backdrop-filter: blur(14px) saturate(130%);
+    }
+    .preview-heading { display: inline-flex; align-items: center; gap: 8px; }
+    .preview-heading .icon { color: var(--color-accent); }
+    .preview-toolbar label { display: flex; align-items: center; gap: 8px; color: var(--color-text-muted); font-size: 11px; font-weight: 650; }
+    .preview-toolbar select {
+      min-height: 34px;
+      padding: 6px 27px 6px 9px;
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 11px;
+    }
+    .preview-hint { color: var(--color-text-muted); font-size: 10px; }
+    .preview-footnote { margin: 8px 4px 0; color: var(--color-text-muted); font-size: 10px; text-align: center; }
+    .paper-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 26px; background: var(--color-surface-muted); border-radius: 14px; overscroll-behavior: contain; }
+    .paper {
+      width: 210mm;
+      min-height: 297mm;
+      max-width: none;
+      margin: 0 auto;
+      padding: 14mm;
+      background: #fff;
+      color: #25242b;
+      box-shadow: 0 12px 42px rgba(10, 16, 28, .20);
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 10.5pt;
+      line-height: 1.48;
+      overflow-wrap: anywhere;
+    }
+    .resume-header { padding-bottom: 20px; border-bottom: 2px solid var(--resume-accent, #2563eb); }
+    .resume-name { margin: 0; color: #1f1e25; font-size: 28pt; font-weight: 750; line-height: 1.06; letter-spacing: -.045em; }
+    .resume-title { margin: 7px 0 0; color: var(--resume-accent, #2563eb); font-size: 12pt; font-weight: 700; }
+    .resume-contact { display: flex; flex-wrap: wrap; gap: 5px 13px; margin-top: 12px; color: #5c5963; font-size: 8.5pt; }
+    .resume-contact a { color: inherit; text-decoration: none; }
+    .resume-section { margin-top: 19px; break-inside: avoid; }
+    .resume-section h2 {
+      margin: 0 0 9px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid #dedce4;
+      color: var(--resume-accent, #2563eb);
+      font-size: 10pt;
+      font-weight: 800;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+    .resume-section p { margin: 0 0 6px; white-space: pre-line; }
+    .resume-item { margin: 0 0 13px; break-inside: avoid; }
+    .resume-item:last-child { margin-bottom: 0; }
+    .resume-item-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .resume-item h3 { margin: 0; color: #292731; font-size: 10.5pt; font-weight: 750; }
+    .resume-period { flex: 0 0 auto; color: #6e6a76; font-size: 8.5pt; text-align: right; }
+    .resume-place { margin: 2px 0 5px !important; color: #625f69; font-size: 9pt; }
+    .resume-description { color: #403e47; font-size: 9.5pt; }
+    .resume-skills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .resume-skill { padding: 3px 8px; border: 1px solid #dedbe8; border-radius: 20px; color: #3f3b4b; font-size: 8.5pt; }
+    .resume-empty { display: grid; min-height: 500px; place-items: center; color: #898590; text-align: center; }
+    .resume-empty strong { display: block; color: #55515e; font-size: 13pt; }
+    .resume-empty p { max-width: 250px; margin: 7px auto 0; font-size: 9pt; }
+    .paper[data-template="classic"] .resume-header { border-bottom-width: 1px; }
+    .paper[data-template="classic"] .resume-section h2 { letter-spacing: .04em; }
+    .paper[data-template="compact"] { padding: 38px 43px; font-size: 9.5pt; }
+    .paper[data-template="compact"] .resume-name { font-size: 24pt; }
+    .paper[data-template="compact"] .resume-section { margin-top: 14px; }
+    .paper[data-template="compact"] .resume-item { margin-bottom: 9px; }
+    .footer-note { width: min(1420px, calc(100% - 40px)); margin: -24px auto 30px; color: var(--color-text-muted); font-size: 11px; text-align: center; }
+
+
+    @media (max-width: 1100px) {
+      body { padding-bottom: 0; }
+      .section-block, .editor-footer[data-story-step] { padding-bottom: 88px; }
+      .preview-panel { padding-bottom: 86px; }
+      .story-nav {
+        max-height: none;
+        overflow-y: hidden;
+        top: auto;
+        right: auto;
+        bottom: max(10px, env(safe-area-inset-bottom));
+        left: 50%;
+        width: min(760px, calc(100vw - 20px));
+        max-width: calc(100vw - 20px);
+        flex-direction: row;
+        align-items: center;
+        gap: 5px;
+        padding: 7px;
+        overflow-x: auto;
+        border-radius: 16px;
+        transform: translateX(-50%);
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+      }
+      .story-nav::-webkit-scrollbar { display: none; }
+      .story-nav-link {
+        display: inline-flex;
+        width: auto;
+        height: 38px;
+        min-width: 38px;
+        flex: 0 0 auto;
+        justify-content: center;
+        gap: 7px;
+        padding: 0 10px;
+        border-radius: 11px;
+      }
+      .story-nav-link .icon { width: 15px; height: 15px; }
+      .story-nav-index { display: none; }
+      .story-nav-label {
+        position: static;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: inherit;
+        font-size: 10px;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+    }
+    @media (max-width: 980px) {
+      .section-block, .editor-footer[data-story-step] { width: min(900px, calc(100% - 28px)); }
+      .preview-panel { width: calc(100% - 28px); }
+    }
+    @media (max-width: 560px) {
+      .topbar { min-height: 60px; padding-inline: 15px; }
+      .brand-caption { display: none; }
+      .top-actions { gap: 6px; }
+      .top-actions .button { min-height: 36px; padding-inline: 9px; }
+      .top-actions .button span { display: none; }
+      :root { --story-topbar-height: 61px; }
+      .page-intro { width: calc(100% - 24px); height: calc(100svh - var(--story-topbar-height)); min-height: calc(100svh - var(--story-topbar-height)); max-height: calc(100svh - var(--story-topbar-height)); padding: 56px 10px 86px; }
+      .page-intro h1 { font-size: clamp(37px, 11vw, 56px); }
+      .page-intro p:last-of-type { font-size: 14px; }
+      .section-block, .editor-footer[data-story-step] { width: calc(100% - 24px); height: calc(100svh - var(--story-topbar-height)); min-height: 0; max-height: calc(100svh - var(--story-topbar-height)); padding: 64px 18px 88px; border-radius: 19px; }
+      .field-grid { grid-template-columns: minmax(0, 1fr); }
+      .field.full { grid-column: auto; }
+      .action-grid { grid-template-columns: 1fr; }
+      .preview-panel { width: calc(100% - 24px); height: calc(100svh - var(--story-topbar-height)); max-height: calc(100svh - var(--story-topbar-height)); padding: 10px 10px 86px; border-radius: 19px; }
+      .paper-wrap { padding: 12px; }
+      .paper { margin-left: 0; margin-right: 0; }
+      .resume-item-top { display: block; }
+      .resume-period { display: block; margin-top: 2px; text-align: left; }
+      .preview-hint { display: none; }
+      .preview-footnote { font-size: 9px; }
+    }
+
+    /* A camada nativa garante a revelação mesmo se a CDN da GSAP não responder. */
+    html.story-native .story-step {
+      opacity: .24;
+      filter: blur(12px);
+      transform: translate3d(0, 26px, 0) scale(.985);
+      transition: opacity .72s ease, filter .72s ease, transform .72s cubic-bezier(.2,.7,.2,1), border-color .3s ease, box-shadow .3s ease;
+      will-change: opacity, filter, transform;
+    }
+    html.story-native .story-step.is-active {
+      opacity: 1;
+      filter: blur(0);
+      transform: none;
+    }
+    html.story-motion-static .story-step {
+      opacity: 1 !important;
+      filter: none !important;
+      transform: none !important;
+      transition: none !important;
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .topbar, .story-nav, .story-nav-label, .section-block, .editor-footer[data-story-step], .preview-panel, .entry-card, .preview-toolbar { background: var(--color-surface-solid); }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .topbar, .story-nav, .story-nav-label, .section-block, .editor-footer[data-story-step], .preview-panel, .entry-card, .preview-toolbar {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: var(--color-surface-solid) !important;
+      }
+      .section-block::before, .editor-footer[data-story-step]::before, .preview-panel::before { display: none; }
+    }
+    @media (max-height: 520px) and (hover: none) {
+      .section-block, .editor-footer[data-story-step] { justify-content: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .story-nav-link, .story-nav-label, .step-jump { transition: none !important; }
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      .entry-card:hover, .entry-card:focus-within { transform: none; }
+    }
+
+
+
+    /* Visual composition v2 — telas guiadas com superfície interna focal */
+    .section-block,
+    .editor-footer[data-story-step] {
+      width: 100%;
+      height: calc(100svh - var(--story-topbar-height));
+      min-height: calc(100svh - var(--story-topbar-height));
+      max-height: calc(100svh - var(--story-topbar-height));
+      margin: 0;
+      padding: clamp(18px, 3.2vh, 34px) clamp(14px, 3.2vw, 42px) clamp(82px, 10vh, 104px);
+      align-items: center;
+      justify-content: safe center;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+    }
+    .section-block::before,
+    .section-block::after,
+    .editor-footer[data-story-step]::before,
+    .editor-footer[data-story-step]::after { display: none; }
+    .section-block::before {
+      content: "";
+      display: block;
+      position: absolute;
+      z-index: 0;
+      top: 12%;
+      left: 50%;
+      width: min(78vw, 900px);
+      height: min(62vh, 540px);
+      border: 0;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, var(--ambient-blue), transparent 68%);
+      filter: blur(34px);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .step-content {
+      position: relative;
+      z-index: 1;
+      isolation: isolate;
+      display: flex;
+      width: min(820px, 100%);
+      min-width: 0;
+      margin: auto;
+      padding: clamp(58px, 5vw, 68px) clamp(28px, 4.2vw, 52px) clamp(28px, 4.2vw, 52px);
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid color-mix(in srgb, var(--glass-border) 78%, var(--color-accent) 22%);
+      border-radius: 28px;
+      background:
+        linear-gradient(145deg, color-mix(in srgb, var(--glass-3) 88%, var(--color-accent-soft)), var(--glass-2) 48%, var(--glass-1));
+      box-shadow: 0 28px 86px rgba(0, 0, 0, .14), 0 2px 0 rgba(255,255,255,.08) inset, 0 0 0 1px rgba(96,165,250,.035);
+      backdrop-filter: blur(var(--blur-panel)) saturate(148%);
+      -webkit-backdrop-filter: blur(var(--blur-panel)) saturate(148%);
+      overflow: visible;
+    }
+    [data-theme="dark"] .step-content {
+      border-color: rgba(148, 183, 226, .18);
+      background: linear-gradient(145deg, rgba(23, 34, 52, .93), rgba(12, 19, 31, .91) 58%, rgba(14, 24, 40, .88));
+      box-shadow: 0 30px 90px rgba(0,0,0,.38), 0 1px 0 rgba(255,255,255,.08) inset, 0 0 46px rgba(59,130,246,.045);
+    }
+    .step-content::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: inherit;
+      background: linear-gradient(135deg, rgba(255,255,255,.14), transparent 30%, transparent 74%, rgba(59,130,246,.075));
+      pointer-events: none;
+    }
+    .step-content::after {
+      content: "ETAPA " attr(data-step) " / 11";
+      position: absolute;
+      top: 16px;
+      left: 24px;
+      right: auto;
+      padding: 6px 10px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      background: var(--glass-1);
+      color: var(--color-text-muted);
+      font-size: 9px;
+      font-weight: 850;
+      letter-spacing: .13em;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .section-title-row {
+      align-items: flex-start;
+      gap: 18px;
+      margin-bottom: 26px;
+      padding: 0 0 22px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .section-title-row > div:first-child { min-width: 0; }
+    .section-title-row h3 {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin: 0;
+      font-size: clamp(23px, 3vw, 31px);
+      font-weight: 780;
+      line-height: 1.12;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+    .section-title-row h3 .icon {
+      width: 48px;
+      height: 48px;
+      padding: 12px;
+      border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-border));
+      border-radius: 15px;
+      background: linear-gradient(145deg, var(--color-accent-soft), var(--glass-2));
+      color: var(--color-accent);
+      box-shadow: 0 8px 24px rgba(37,99,235,.10), 0 1px 0 rgba(255,255,255,.10) inset;
+    }
+    .section-help {
+      margin: 9px 0 0 62px;
+      max-width: 58ch;
+      color: var(--color-text-muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .field-grid { gap: 17px 16px; }
+    .field { gap: 7px; }
+    .field label { font-size: 12px; font-weight: 740; letter-spacing: .005em; }
+    .field input,
+    .field textarea,
+    .field select {
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border-color: color-mix(in srgb, var(--color-border) 78%, var(--color-accent) 22%);
+      background: color-mix(in srgb, var(--color-surface-solid) 90%, var(--color-accent-soft));
+      box-shadow: 0 1px 2px rgba(0,0,0,.035) inset;
+      transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+    .field input:focus,
+    .field textarea:focus,
+    .field select:focus {
+      border-color: var(--color-accent);
+      background: var(--color-surface-solid);
+      box-shadow: 0 0 0 4px var(--color-accent-soft);
+      outline: none;
+    }
+    .field textarea { min-height: 170px; padding: 15px 16px; line-height: 1.65; }
+    #summary { min-height: 190px; }
+    #skills { min-height: 150px; }
+    .field small {
+      display: block;
+      margin-top: 3px;
+      padding-left: 10px;
+      border-left: 2px solid color-mix(in srgb, var(--color-accent) 50%, transparent);
+      color: var(--color-text-muted);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .entry-list { gap: 14px; }
+    .entry-card {
+      padding: 17px;
+      border-radius: 16px;
+      background: color-mix(in srgb, var(--glass-1) 78%, var(--color-surface-solid));
+      box-shadow: 0 8px 28px rgba(0,0,0,.045), 0 1px 0 rgba(255,255,255,.08) inset;
+    }
+    .entry-card-head { margin-bottom: 15px; }
+    .entry-card-head strong { font-size: 13px; }
+    .entry-card .field-grid { gap: 13px; }
+    #experience-list:empty::before,
+    #education-list:empty::before,
+    #certification-list:empty::before,
+    #language-list:empty::before,
+    #project-list:empty::before {
+      display: grid;
+      min-height: 116px;
+      padding: 22px;
+      place-items: center;
+      border: 1px dashed color-mix(in srgb, var(--color-accent) 38%, var(--color-border));
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--color-accent-soft), var(--glass-1));
+      color: var(--color-text-muted);
+      font-size: 12px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    #experience-list:empty::before { content: "Sua trajetória profissional começa aqui. Adicione o cargo mais recente e destaque resultados concretos."; }
+    #education-list:empty::before { content: "Inclua sua formação mais relevante. Você pode adicionar graduação, curso técnico ou formação complementar."; }
+    #certification-list:empty::before { content: "Mostre cursos e certificações que tenham relação com a oportunidade desejada."; }
+    #language-list:empty::before { content: "Informe os idiomas que utiliza e o nível real de domínio em cada um."; }
+    #project-list:empty::before { content: "Adicione projetos que comprovem suas habilidades, resultados ou capacidade de execução."; }
+    .button { min-height: 43px; padding: 10px 14px; border-radius: 11px; }
+    .button.small { min-height: 38px; padding: 8px 12px; font-size: 11px; }
+    .button.primary { box-shadow: 0 9px 24px rgba(37,99,235,.22), 0 1px 0 rgba(255,255,255,.18) inset; }
+    .editor-footer[data-story-step] .step-content-actions {
+      display: grid;
+      gap: 17px;
+    }
+    .editor-footer[data-story-step] .step-content-actions .action-grid { gap: 11px; }
+    .editor-footer[data-story-step] .step-content-actions .privacy-note { padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--color-warning-text) 20%, transparent); border-radius: 13px; line-height: 1.6; }
+    .preview-panel { border-radius: 28px; }
+    .preview-toolbar { padding: 17px 20px; border-radius: 18px 18px 0 0; }
+    .preview-heading { font-size: 16px; font-weight: 800; }
+    .preview-hint { margin-top: 4px; font-size: 11px; }
+    .paper-wrap { padding: clamp(14px, 3vw, 30px); }
+
+    @media (max-width: 980px) {
+      .section-block, .editor-footer[data-story-step] { padding-inline: 18px; }
+      .step-content { width: min(760px, 100%); }
+    }
+    @media (max-width: 560px) {
+      .section-block, .editor-footer[data-story-step] {
+        padding: 24px 12px 96px;
+        justify-content: safe center;
+      }
+      .step-content {
+        width: 100%;
+        padding: 42px 20px 24px;
+        border-radius: 22px;
+      }
+      .step-content::after { top: 14px; left: 17px; right: auto; font-size: 8px; }
+      .section-title-row { gap: 10px; margin-bottom: 20px; padding-bottom: 17px; }
+      .section-title-row h3 { gap: 11px; font-size: 23px; }
+      .section-title-row h3 .icon { width: 42px; height: 42px; padding: 10px; border-radius: 13px; }
+      .section-help { margin: 7px 0 0 53px; font-size: 12px; }
+      .field-grid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+      .field.full { grid-column: auto; }
+      .field textarea, #summary { min-height: 155px; }
+      #skills { min-height: 130px; }
+      .entry-card { padding: 14px; }
+      .section-title-row > .button { flex: 0 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .field input, .field textarea, .field select { transition: none !important; }
+    }
+    @media (prefers-reduced-transparency: reduce) {
+      .step-content { background: var(--color-surface-solid) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+      .step-content::before { display: none; }
+    }
+
+    @page { size: A4; margin: 0; }
+    @media print {
+      html, body { width: 210mm; min-width: 0; margin: 0; padding: 0 !important; background: #fff !important; }
+      body { color: #222 !important; }
+      .topbar, .story-nav, .step-card-navigation, .page-intro, .editor, .preview-toolbar, .footer-note { display: none !important; }
+      .workspace { display: block; width: 210mm; margin: 0; }
+      .preview-panel { display: block; width: 210mm; height: auto; min-height: 0; max-height: none; margin: 0; padding: 0; position: static; overflow: visible; border: 0; border-radius: 0; box-shadow: none; background: #fff !important; backdrop-filter: none !important; }
+      .preview-panel::before, .preview-panel::after { display: none !important; }
+      .preview-footnote { display: none !important; }
+      .paper-wrap { display: block; flex: none; min-height: 0; height: auto; overflow: visible; padding: 0; background: #fff !important; border-radius: 0; }
+      .paper { width: 210mm; max-width: none; min-height: 297mm; margin: 0; padding: 14mm; box-shadow: none; font-size: 10.5pt; }
+      .story-step { opacity: 1 !important; visibility: visible !important; filter: none !important; transform: none !important; }
+      .resume-section, .resume-item { break-inside: avoid; }
+      a { color: inherit !important; text-decoration: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ícones Lucide 1.85.0, commit a05d1700c9aad259b076faa696107d303823bec5. SVGs incorporados; sem dependência runtime. -->
+  <!-- ISC License: Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. -->
+  <!-- MIT License for Feather-derived icons used here (download, moon, plus, trash, upload): Copyright (c) 2013-present Cole Bemis. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. -->
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-user-round" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+    <symbol id="icon-briefcase-business" viewBox="0 0 24 24"><path d="M12 12h.01"/><path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M22 13a18.15 18.15 0 0 1-20 0"/><rect width="20" height="14" x="2" y="6" rx="2"/></symbol>
+    <symbol id="icon-graduation-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+    <symbol id="icon-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+    <symbol id="icon-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z"/></symbol>
+    <symbol id="icon-award" viewBox="0 0 24 24"><path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/></symbol>
+    <symbol id="icon-languages" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></symbol>
+    <symbol id="icon-folder-code" viewBox="0 0 24 24"><path d="M10 10.5 8 13l2 2.5"/><path d="m14 10.5 2 2.5-2 2.5"/><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+    <symbol id="icon-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="icon-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="brand" aria-label="Gerador de currículos">
+      <div class="brand-mark" aria-hidden="true"><svg class="icon icon-lg"><use href="#icon-file-text"></use></svg></div>
+      <div>
+        <p class="brand-name">Currículo</p>
+        <p class="brand-caption">Gerador profissional</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="button ghost" id="theme-toggle" type="button" aria-label="Ativar tema escuro"><svg class="icon"><use href="#icon-moon"></use></svg><span>Tema escuro</span></button>
+      <button class="button primary" id="print-top" type="button"><svg class="icon"><use href="#icon-printer"></use></svg><span>Exportar PDF</span></button>
+    </div>
+  </header>
+
+  <nav class="story-nav" id="story-nav" aria-label="Navegação direta entre etapas do currículo">
+    <a class="story-nav-link" href="#step-intro" data-story-link data-label="Apresentação" aria-label="Ir para Apresentação" title="Apresentação"><svg class="icon" aria-hidden="true"><use href="#icon-sparkles"></use></svg><span class="story-nav-label">Apresentação</span><span class="story-nav-index" aria-hidden="true">01</span></a>
+    <a class="story-nav-link" href="#step-personal" data-story-link data-label="Informações pessoais" aria-label="Ir para Informações pessoais" title="Informações pessoais"><svg class="icon" aria-hidden="true"><use href="#icon-user-round"></use></svg><span class="story-nav-label">Pessoal</span><span class="story-nav-index" aria-hidden="true">02</span></a>
+    <a class="story-nav-link" href="#step-summary" data-story-link data-label="Resumo profissional" aria-label="Ir para Resumo profissional" title="Resumo profissional"><svg class="icon" aria-hidden="true"><use href="#icon-file-text"></use></svg><span class="story-nav-label">Resumo</span><span class="story-nav-index" aria-hidden="true">03</span></a>
+    <a class="story-nav-link" href="#step-experience" data-story-link data-label="Experiência profissional" aria-label="Ir para Experiência profissional" title="Experiência profissional"><svg class="icon" aria-hidden="true"><use href="#icon-briefcase-business"></use></svg><span class="story-nav-label">Experiência</span><span class="story-nav-index" aria-hidden="true">04</span></a>
+    <a class="story-nav-link" href="#step-education" data-story-link data-label="Formação acadêmica" aria-label="Ir para Formação acadêmica" title="Formação acadêmica"><svg class="icon" aria-hidden="true"><use href="#icon-graduation-cap"></use></svg><span class="story-nav-label">Formação</span><span class="story-nav-index" aria-hidden="true">05</span></a>
+    <a class="story-nav-link" href="#step-skills" data-story-link data-label="Competências" aria-label="Ir para Competências" title="Competências"><svg class="icon" aria-hidden="true"><use href="#icon-wrench"></use></svg><span class="story-nav-label">Habilidades</span><span class="story-nav-index" aria-hidden="true">06</span></a>
+    <a class="story-nav-link" href="#step-certifications" data-story-link data-label="Certificações e cursos" aria-label="Ir para Certificações e cursos" title="Certificações e cursos"><svg class="icon" aria-hidden="true"><use href="#icon-award"></use></svg><span class="story-nav-label">Cursos</span><span class="story-nav-index" aria-hidden="true">07</span></a>
+    <a class="story-nav-link" href="#step-languages" data-story-link data-label="Idiomas" aria-label="Ir para Idiomas" title="Idiomas"><svg class="icon" aria-hidden="true"><use href="#icon-languages"></use></svg><span class="story-nav-label">Idiomas</span><span class="story-nav-index" aria-hidden="true">08</span></a>
+    <a class="story-nav-link" href="#step-projects" data-story-link data-label="Projetos relevantes" aria-label="Ir para Projetos relevantes" title="Projetos relevantes"><svg class="icon" aria-hidden="true"><use href="#icon-folder-code"></use></svg><span class="story-nav-label">Projetos</span><span class="story-nav-index" aria-hidden="true">09</span></a>
+    <a class="story-nav-link" href="#step-final" data-story-link data-label="Finalizar e exportar" aria-label="Ir para Finalizar e exportar" title="Finalizar e exportar"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg><span class="story-nav-label">Finalizar</span><span class="story-nav-index" aria-hidden="true">10</span></a>
+    <a class="story-nav-link" href="#step-preview" data-story-link data-label="Pré-visualização do currículo" aria-label="Ir para Pré-visualização do currículo" title="Pré-visualização do currículo"><svg class="icon" aria-hidden="true"><use href="#icon-eye"></use></svg><span class="story-nav-label">Prévia</span><span class="story-nav-index" aria-hidden="true">11</span></a>
+  </nav>
+
+  <section class="page-intro story-step" id="step-intro" data-story-step aria-labelledby="page-title">
+    <p class="eyebrow">Criação de currículo</p>
+    <h1 id="page-title">Seu próximo passo começa com uma boa apresentação.</h1>
+    <p>Preencha cada etapa com calma. O currículo ganha forma enquanto você avança e a prévia final usa a mesma folha A4 da exportação em PDF.</p>
+    <a class="scroll-cue" href="#step-personal"><span>Começar meu currículo</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M19 12l-7 7-7-7"/></svg></a>
+  </section>
+
+  <main class="workspace">
+    <form class="editor" id="resume-form" novalidate>
+      <div class="panel-heading">
+        <div>
+          <h2>Seus dados</h2>
+          <p>Comece pelo essencial. As seções vazias não aparecem no currículo.</p>
+        </div>
+      </div>
+
+      <section class="section-block story-step" id="step-personal" data-story-step aria-labelledby="personal-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row">
+          <div>
+            <h3 id="personal-heading"><svg class="icon"><use href="#icon-user-round"></use></svg><span>Informações pessoais</span></h3>
+            <p class="section-help">Como recrutadores podem entrar em contato com você.</p>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field full"><label for="full-name">Nome completo *</label><input id="full-name" name="fullName" autocomplete="name" maxlength="100" placeholder="Ex.: Ana Silva" required></div>
+          <div class="field full"><label for="professional-title">Cargo ou área desejada</label><input id="professional-title" name="professionalTitle" maxlength="100" placeholder="Ex.: Desenvolvedora Front-end"></div>
+          <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="ana@email.com"></div>
+          <div class="field"><label for="phone">Telefone</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="(35) 99999-9999"></div>
+          <div class="field"><label for="city">Cidade / Estado</label><input id="city" name="city" autocomplete="address-level2" maxlength="80" placeholder="Alfenas, MG"></div>
+          <div class="field"><label for="linkedin">LinkedIn</label><input id="linkedin" name="linkedin" type="url" inputmode="url" maxlength="240" placeholder="https://linkedin.com/in/usuario"></div>
+          <div class="field full"><label for="portfolio">Portfólio ou site</label><input id="portfolio" name="portfolio" type="url" inputmode="url" maxlength="240" placeholder="https://seusite.com"></div>
+        </div>
+      
+        </div>
+      </section>
+
+      <section class="section-block story-step" id="step-summary" data-story-step aria-labelledby="summary-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row">
+          <div>
+            <h3 id="summary-heading"><svg class="icon"><use href="#icon-file-text"></use></svg><span>Resumo profissional</span></h3>
+            <p class="section-help">Apresente sua experiência, especialidade e objetivo em poucas linhas.</p>
+          </div>
+        </div>
+        <div class="field full"><label for="summary">Sobre você</label><textarea id="summary" name="summary" maxlength="1200" placeholder="Profissional com experiência em... Destaque suas competências, resultados e o tipo de oportunidade que procura."></textarea><small>Prefira informações concretas e evite dados pessoais que não sejam relevantes para a vaga.</small></div>
+      
+        </div>
+      </section>
+
+      <section class="section-block story-step" id="step-experience" data-story-step aria-labelledby="experience-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row">
+          <div><h3 id="experience-heading"><svg class="icon"><use href="#icon-briefcase-business"></use></svg><span>Experiência profissional</span></h3><p class="section-help">Comece pela experiência mais recente.</p></div>
+          <button class="button small" type="button" data-add="experience"><svg class="icon"><use href="#icon-plus"></use></svg><span>Adicionar</span></button>
+        </div>
+        <div class="entry-list" id="experience-list"></div>
+      
+        </div>
+      </section>
+
+      <section class="section-block story-step" id="step-education" data-story-step aria-labelledby="education-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row">
+          <div><h3 id="education-heading"><svg class="icon"><use href="#icon-graduation-cap"></use></svg><span>Formação acadêmica</span></h3><p class="section-help">Inclua cursos técnicos, graduação e outras formações relevantes.</p></div>
+          <button class="button small" type="button" data-add="education"><svg class="icon"><use href="#icon-plus"></use></svg><span>Adicionar</span></button>
+        </div>
+        <div class="entry-list" id="education-list"></div>
+      
+        </div>
+      </section>
+
+      <section class="section-block story-step" id="step-skills" data-story-step aria-labelledby="skills-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row"><div><h3 id="skills-heading"><svg class="icon"><use href="#icon-wrench"></use></svg><span>Competências</span></h3><p class="section-help">Separe cada competência por vírgula.</p></div></div>
+        <div class="field full"><label for="skills">Habilidades e ferramentas</label><textarea id="skills" name="skills" maxlength="1000" placeholder="JavaScript, atendimento ao cliente, liderança, Excel..."></textarea></div>
+      
+        </div>
+      </section>
+
+      <section class="section-block story-step" id="step-certifications" data-story-step aria-labelledby="certification-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row"><div><h3 id="certification-heading"><svg class="icon"><use href="#icon-award"></use></svg><span>Certificações e cursos</span></h3><p class="section-help">Destaque aprendizados relevantes para a oportunidade.</p></div><button class="button small" type="button" data-add="certification"><svg class="icon"><use href="#icon-plus"></use></svg><span>Adicionar</span></button></div>
+        <div class="entry-list" id="certification-list"></div>
+      
+        </div>
+      </section>
+
+      <section class="section-block story-step" id="step-languages" data-story-step aria-labelledby="language-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row"><div><h3 id="language-heading"><svg class="icon"><use href="#icon-languages"></use></svg><span>Idiomas</span></h3><p class="section-help">Informe o idioma e seu nível de domínio.</p></div><button class="button small" type="button" data-add="language"><svg class="icon"><use href="#icon-plus"></use></svg><span>Adicionar</span></button></div>
+        <div class="entry-list" id="language-list"></div>
+      
+        </div>
+      </section>
+
+      <section class="section-block story-step" id="step-projects" data-story-step aria-labelledby="project-heading">
+        <div class="step-content" data-step-content>
+
+        <div class="section-title-row"><div><h3 id="project-heading"><svg class="icon"><use href="#icon-folder-code"></use></svg><span>Projetos relevantes</span></h3><p class="section-help">Inclua trabalhos que demonstrem sua capacidade de execução.</p></div><button class="button small" type="button" data-add="project"><svg class="icon"><use href="#icon-plus"></use></svg><span>Adicionar</span></button></div>
+        <div class="entry-list" id="project-list"></div>
+      
+        </div>
+      </section>
+
+      <div class="editor-footer story-step" id="step-final" data-story-step>
+        <div class="step-content step-content-actions" data-step-content>
+
+        <label class="storage-row" for="save-locally"><input id="save-locally" type="checkbox"><svg class="icon" aria-hidden="true"><use href="#icon-shield-check"></use></svg><span><strong>Salvar neste navegador.</strong> Quando ativado, seus dados serão guardados localmente para continuar depois neste mesmo navegador.</span></label>
+        <p class="privacy-note">Privacidade: este arquivo funciona sem servidor e não envia seu currículo pela internet. Em computadores compartilhados, não ative o salvamento local e limpe os dados ao terminar.</p>
+        <div class="action-grid">
+          <button class="button primary" id="print-button" type="button"><svg class="icon"><use href="#icon-printer"></use></svg><span>Imprimir / salvar PDF</span></button>
+          <button class="button" id="export-json" type="button"><svg class="icon"><use href="#icon-download"></use></svg><span>Baixar backup JSON</span></button>
+          <button class="button" id="import-json" type="button"><svg class="icon"><use href="#icon-upload"></use></svg><span>Importar backup JSON</span></button>
+          <button class="button danger" id="clear-button" type="button"><svg class="icon"><use href="#icon-trash"></use></svg><span>Limpar currículo</span></button>
+        </div>
+        <input id="import-file" type="file" accept="application/json,.json" hidden aria-label="Selecionar arquivo de backup JSON">
+        <p class="status" id="status-message" role="status" aria-live="polite"></p>
+      
+        </div>
+      </div>
+    </form>
+
+    <section class="preview-panel story-step" id="step-preview" data-story-step aria-labelledby="preview-heading">
+      <div class="preview-toolbar">
+        <div>
+          <strong id="preview-heading" class="preview-heading"><svg class="icon"><use href="#icon-eye"></use></svg><span>Pré-visualização</span></strong>
+          <div class="preview-hint">Atualizada enquanto você digita</div>
+        </div>
+        <label for="template-select">Modelo
+          <select id="template-select" name="template">
+            <option value="professional">Profissional</option>
+            <option value="classic">Clássico</option>
+            <option value="compact">Compacto</option>
+          </select>
+        </label>
+      </div>
+      <div class="paper-wrap">
+        <article class="paper" id="resume-preview" data-template="professional" aria-label="Pré-visualização do currículo">
+          <div class="resume-empty"><div><strong>Seu currículo aparecerá aqui</strong><p>Adicione seu nome e as informações que deseja apresentar.</p></div></div>
+        </article>
+      </div>
+      <p class="preview-footnote">Dica: adapte o resumo e as competências à vaga. Revise datas, contatos e ortografia antes de enviar.</p>
+    </section>
+  </main>
+
+  <script>
+    "use strict";
+
+    const STORAGE_KEY = "curriculo-gerador-dados-v1";
+    const THEME_KEY = "curriculo-gerador-tema-v1";
+    let entryIdCounter = 0;
+    const form = document.getElementById("resume-form");
+    const preview = document.getElementById("resume-preview");
+    const statusMessage = document.getElementById("status-message");
+    const saveLocally = document.getElementById("save-locally");
+    const repeaters = {
+      experience: { root: "experience-list", title: "Experiência", fields: [
+        ["position", "Cargo", "Ex.: Analista de suporte", true],
+        ["company", "Empresa", "Nome da empresa", true],
+        ["location", "Local", "Cidade / Estado", false],
+        ["start", "Início", "Ex.: 03/2023", false],
+        ["end", "Término", "Ex.: Atual", false],
+        ["description", "Atividades e resultados", "Descreva responsabilidades, projetos e resultados. Uma ideia por linha.", false, true]
+      ]},
+      education: { root: "education-list", title: "Formação", fields: [
+        ["course", "Curso / formação", "Ex.: Análise e Desenvolvimento de Sistemas", true],
+        ["institution", "Instituição", "Nome da instituição", true],
+        ["period", "Período", "Ex.: 2021–2024", false],
+        ["status", "Situação", "Ex.: Concluído, cursando", false]
+      ]},
+      certification: { root: "certification-list", title: "Certificação", fields: [
+        ["name", "Curso / certificação", "Nome", true],
+        ["issuer", "Instituição", "Quem emitiu", false],
+        ["year", "Ano", "Ex.: 2025", false]
+      ]},
+      language: { root: "language-list", title: "Idioma", fields: [
+        ["name", "Idioma", "Ex.: Inglês", true],
+        ["level", "Nível", "Ex.: Intermediário", false]
+      ]},
+      project: { root: "project-list", title: "Projeto", fields: [
+        ["name", "Nome do projeto", "Nome", true],
+        ["link", "Link", "https://...", false],
+        ["description", "Descrição", "Objetivo, tecnologias e resultado.", false, true]
+      ]}
+    };
+
+    function iconNode(name, className = "icon") {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", className);
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.setAttribute("focusable", "false");
+      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      use.setAttribute("href", `#icon-${name}`);
+      svg.append(use);
+      return svg;
+    }
+
+    function updateThemeButton() {
+      const button = document.getElementById("theme-toggle");
+      const isDark = document.documentElement.dataset.theme === "dark";
+      button.replaceChildren(iconNode(isDark ? "sun" : "moon"), createNode("span", "", isDark ? "Tema claro" : "Tema escuro"));
+      button.setAttribute("aria-label", isDark ? "Ativar tema claro" : "Ativar tema escuro");
+      button.title = isDark ? "Mudar para tema claro" : "Mudar para tema escuro";
+    }
+
+    function setStatus(message, isError = false) {
+      statusMessage.textContent = message;
+      statusMessage.style.color = isError ? "var(--color-danger)" : "var(--color-success)";
+    }
+
+    function makeField(definition, kind, index) {
+      const [key, labelText, placeholder, required, multiline] = definition;
+      const wrapper = document.createElement("div");
+      wrapper.className = "field" + (multiline ? " full" : "");
+      const id = `${kind}-${index}-${key}`;
+      const label = document.createElement("label");
+      label.htmlFor = id;
+      label.textContent = labelText + (required ? " *" : "");
+      const control = document.createElement(multiline ? "textarea" : "input");
+      control.id = id;
+      control.name = key;
+      control.dataset.field = key;
+      control.maxLength = multiline ? 1000 : 180;
+      control.placeholder = placeholder;
+      if (!multiline) control.type = key === "link" ? "url" : "text";
+      if (required) control.required = true;
+      wrapper.append(label, control);
+      return wrapper;
+    }
+
+    function addEntry(kind, values = {}) {
+      const definition = repeaters[kind];
+      if (!definition) return;
+      const root = document.getElementById(definition.root);
+      const index = root.children.length + 1;
+      const uniqueId = ++entryIdCounter;
+      const card = document.createElement("div");
+      card.className = "entry-card";
+      card.dataset.kind = kind;
+      const head = document.createElement("div");
+      head.className = "entry-card-head";
+      const title = document.createElement("strong");
+      title.textContent = `${definition.title} ${index}`;
+      const remove = document.createElement("button");
+      remove.className = "button remove-button";
+      remove.type = "button";
+      remove.append(iconNode("trash"), createNode("span", "", "Remover"));
+      remove.setAttribute("aria-label", `Remover ${definition.title.toLowerCase()} ${index}`);
+      remove.title = `Remover ${definition.title.toLowerCase()} ${index}`;
+      remove.addEventListener("click", () => {
+        card.remove();
+        renumberEntries(kind);
+        renderPreview();
+        persistIfEnabled();
+        refreshStoryLayout();
+      });
+      head.append(title, remove);
+      const grid = document.createElement("div");
+      grid.className = "field-grid";
+      definition.fields.forEach(field => {
+        const fieldNode = makeField(field, kind, uniqueId);
+        const control = fieldNode.querySelector("input, textarea");
+        if (Object.prototype.hasOwnProperty.call(values, field[0])) control.value = String(values[field[0]] ?? "").slice(0, control.maxLength);
+        grid.append(fieldNode);
+      });
+      card.append(head, grid);
+      root.append(card);
+    }
+
+    function renumberEntries(kind) {
+      const root = document.getElementById(repeaters[kind].root);
+      [...root.children].forEach((card, index) => {
+        const number = index + 1;
+        card.querySelector("strong").textContent = `${repeaters[kind].title} ${number}`;
+        card.querySelector("button").setAttribute("aria-label", `Remover ${repeaters[kind].title.toLowerCase()} ${number}`);
+      });
+    }
+
+    function getFormData() {
+      const data = {};
+      new FormData(form).forEach((value, key) => {
+        if (key === "template") return;
+        data[key] = String(value).trim();
+      });
+      for (const kind of Object.keys(repeaters)) {
+        const root = document.getElementById(repeaters[kind].root);
+        data[kind] = [...root.children].map(card => {
+          const item = {};
+          card.querySelectorAll("[data-field]").forEach(control => { item[control.dataset.field] = control.value.trim(); });
+          return item;
+        });
+      }
+      data.template = document.getElementById("template-select").value;
+      return data;
+    }
+
+    function createNode(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    }
+
+    function safeWebUrl(value) {
+      if (!value) return "";
+      try {
+        const url = new URL(value);
+        return url.protocol === "https:" || url.protocol === "http:" ? url.href : "";
+      } catch {
+        return "";
+      }
+    }
+
+    function appendContact(container, label, value, href = "") {
+      if (!value) return;
+      const item = createNode("span", "contact-item");
+      if (href) {
+        const link = createNode("a", "", value);
+        link.href = href;
+        link.rel = "noopener noreferrer";
+        item.append(link);
+      } else {
+        item.textContent = value;
+      }
+      container.append(item);
+    }
+
+    function section(title, content) {
+      const wrapper = createNode("section", "resume-section");
+      wrapper.append(createNode("h2", "", title), content);
+      return wrapper;
+    }
+
+    function appendRepeatSection(title, entries, buildItem) {
+      const validEntries = entries.filter(item => Object.values(item).some(value => String(value || "").trim()));
+      if (!validEntries.length) return;
+      const content = document.createDocumentFragment();
+      validEntries.forEach(item => content.append(buildItem(item)));
+      preview.append(section(title, content));
+    }
+
+    function renderPreview() {
+      const data = getFormData();
+      preview.replaceChildren();
+      preview.dataset.template = data.template || "professional";
+      preview.style.setProperty("--resume-accent", data.template === "classic" ? "#334155" : "#2563eb");
+
+      const hasContent = Boolean(data.fullName || data.professionalTitle || data.summary || data.email || data.phone || data.city || data.linkedin || data.portfolio || data.skills || Object.keys(repeaters).some(kind => data[kind].some(item => Object.values(item).some(Boolean))));
+      if (!hasContent) {
+        const empty = createNode("div", "resume-empty");
+        const inner = document.createElement("div");
+        inner.append(iconNode("file-text", "icon icon-empty"), createNode("strong", "", "Seu currículo aparecerá aqui"), createNode("p", "", "Adicione seu nome e as informações que deseja apresentar."));
+        empty.append(inner);
+        preview.append(empty);
+        return;
+      }
+
+      const header = createNode("header", "resume-header");
+      header.append(createNode("h2", "resume-name", data.fullName || "Seu nome"));
+      if (data.professionalTitle) header.append(createNode("p", "resume-title", data.professionalTitle));
+      const contact = createNode("div", "resume-contact");
+      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email || "");
+      appendContact(contact, "E-mail", data.email, validEmail ? `mailto:${data.email}` : "");
+      appendContact(contact, "Telefone", data.phone, data.phone ? `tel:${data.phone.replace(/[^+\d]/g, "")}` : "");
+      appendContact(contact, "Local", data.city);
+      appendContact(contact, "LinkedIn", data.linkedin, safeWebUrl(data.linkedin));
+      appendContact(contact, "Portfólio", data.portfolio, safeWebUrl(data.portfolio));
+      if (contact.childNodes.length) header.append(contact);
+      preview.append(header);
+
+      if (data.summary) preview.append(section("Resumo profissional", createNode("p", "", data.summary)));
+
+      appendRepeatSection("Experiência profissional", data.experience, item => {
+        const block = createNode("div", "resume-item");
+        const top = createNode("div", "resume-item-top");
+        top.append(createNode("h3", "", item.position || item.company || "Experiência"));
+        const period = [item.start, item.end].filter(Boolean).join(" — ");
+        if (period) top.append(createNode("span", "resume-period", period));
+        block.append(top);
+        const place = [item.company, item.location].filter(Boolean).join(" · ");
+        if (place) block.append(createNode("p", "resume-place", place));
+        if (item.description) block.append(createNode("p", "resume-description", item.description));
+        return block;
+      });
+
+      appendRepeatSection("Formação acadêmica", data.education, item => {
+        const block = createNode("div", "resume-item");
+        const top = createNode("div", "resume-item-top");
+        top.append(createNode("h3", "", item.course || item.institution || "Formação"));
+        const period = [item.period, item.status].filter(Boolean).join(" · ");
+        if (period) top.append(createNode("span", "resume-period", period));
+        block.append(top);
+        if (item.institution) block.append(createNode("p", "resume-place", item.institution));
+        return block;
+      });
+
+      const skillList = [...new Set((data.skills || "").split(/[,;\n]/).map(skill => skill.trim()).filter(Boolean))];
+      if (skillList.length) {
+        const content = createNode("div", "resume-skills");
+        skillList.forEach(skill => content.append(createNode("span", "resume-skill", skill)));
+        preview.append(section("Competências", content));
+      }
+
+      appendRepeatSection("Certificações e cursos", data.certification, item => {
+        const block = createNode("div", "resume-item");
+        const top = createNode("div", "resume-item-top");
+        top.append(createNode("h3", "", item.name || item.issuer || "Certificação"));
+        if (item.year) top.append(createNode("span", "resume-period", item.year));
+        block.append(top);
+        if (item.issuer) block.append(createNode("p", "resume-place", item.issuer));
+        return block;
+      });
+
+      appendRepeatSection("Idiomas", data.language, item => {
+        const block = createNode("div", "resume-item");
+        const text = [item.name, item.level].filter(Boolean).join(" — ");
+        block.append(createNode("p", "", text));
+        return block;
+      });
+
+      appendRepeatSection("Projetos relevantes", data.project, item => {
+        const block = createNode("div", "resume-item");
+        const top = createNode("div", "resume-item-top");
+        top.append(createNode("h3", "", item.name || "Projeto"));
+        const link = safeWebUrl(item.link);
+        if (link) {
+          const anchor = createNode("a", "resume-period", "Abrir projeto");
+          anchor.href = link;
+          anchor.rel = "noopener noreferrer";
+          top.append(anchor);
+        }
+        block.append(top);
+        if (item.description) block.append(createNode("p", "resume-description", item.description));
+        return block;
+      });
+    }
+
+    function persistIfEnabled() {
+      if (!saveLocally.checked) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getFormData()));
+        setStatus("Salvo neste navegador.");
+      } catch {
+        setStatus("Não foi possível salvar localmente. Verifique as permissões de armazenamento.", true);
+      }
+    }
+
+    function applyData(data) {
+      const simpleFields = ["fullName", "professionalTitle", "email", "phone", "city", "linkedin", "portfolio", "summary", "skills"];
+      simpleFields.forEach(key => {
+        const control = form.elements.namedItem(key);
+        if (control) control.value = typeof data[key] === "string" ? data[key].slice(0, control.maxLength || 1200) : "";
+      });
+      Object.keys(repeaters).forEach(kind => {
+        const root = document.getElementById(repeaters[kind].root);
+        root.replaceChildren();
+        const values = Array.isArray(data[kind]) ? data[kind] : [];
+        values.slice(0, 30).forEach(item => addEntry(kind, item && typeof item === "object" ? item : {}));
+      });
+      document.getElementById("template-select").value = ["professional", "classic", "compact"].includes(data.template) ? data.template : "professional";
+      renderPreview();
+      refreshStoryLayout();
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.hidden = true;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function printResume() {
+      const name = document.getElementById("full-name");
+      if (!name.value.trim()) {
+        setStatus("Informe seu nome antes de exportar o currículo.", true);
+        name.focus();
+        return;
+      }
+      renderPreview();
+      window.print();
+    }
+
+    form.addEventListener("focusin", event => {
+      const step = event.target.closest("[data-story-step]");
+      if (!step || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const rect = step.getBoundingClientRect();
+      const outsideFocusBand = rect.top > window.innerHeight * .34 || rect.bottom < window.innerHeight * .66;
+      if (outsideFocusBand) step.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    form.addEventListener("input", () => {
+      renderPreview();
+      persistIfEnabled();
+    });
+    form.addEventListener("change", () => {
+      renderPreview();
+      persistIfEnabled();
+    });
+
+    document.querySelectorAll("[data-add]").forEach(button => {
+      button.addEventListener("click", () => {
+        addEntry(button.dataset.add);
+        renderPreview();
+        persistIfEnabled();
+        refreshStoryLayout();
+      });
+    });
+
+    document.getElementById("template-select").addEventListener("change", () => {
+      renderPreview();
+      persistIfEnabled();
+    });
+    document.getElementById("print-button").addEventListener("click", printResume);
+    document.getElementById("print-top").addEventListener("click", printResume);
+
+    document.getElementById("export-json").addEventListener("click", () => {
+      const data = getFormData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+      downloadBlob(blob, "meu-curriculo-backup.json");
+      setStatus("Backup JSON preparado para download.");
+    });
+
+    document.getElementById("import-json").addEventListener("click", () => document.getElementById("import-file").click());
+    document.getElementById("import-file").addEventListener("change", async event => {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (file.size > 1024 * 1024) {
+        setStatus("O arquivo excede o limite de 1 MB.", true);
+        event.target.value = "";
+        return;
+      }
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("Formato inválido");
+        applyData(parsed);
+        persistIfEnabled();
+        setStatus("Backup importado. Confira os dados antes de exportar.");
+      } catch {
+        setStatus("Não foi possível importar. Selecione um backup JSON válido deste gerador.", true);
+      }
+      event.target.value = "";
+    });
+
+    document.getElementById("clear-button").addEventListener("click", () => {
+      const confirmed = window.confirm("Limpar todos os dados do currículo? Esta ação não pode ser desfeita.");
+      if (!confirmed) return;
+      form.reset();
+      Object.keys(repeaters).forEach(kind => document.getElementById(repeaters[kind].root).replaceChildren());
+      if (saveLocally.checked) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* armazenamento pode estar bloqueado */ }
+      }
+      saveLocally.checked = false;
+      renderPreview();
+      setStatus("Currículo limpo. Nenhum dado foi mantido nesta página.");
+    });
+
+    saveLocally.addEventListener("change", () => {
+      if (saveLocally.checked) {
+        persistIfEnabled();
+        if (!statusMessage.textContent) setStatus("Salvamento local ativado.");
+      } else {
+        try { localStorage.removeItem(STORAGE_KEY); } catch { /* armazenamento pode estar bloqueado */ }
+        setStatus("Salvamento local desativado e cópia local removida.");
+      }
+    });
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const current = document.documentElement.dataset.theme;
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      updateThemeButton();
+      try { localStorage.setItem(THEME_KEY, next); } catch { /* tema permanece nesta sessão */ }
+    });
+
+
+    function setStoryStepNumbers() {
+      document.querySelectorAll("[data-story-step]").forEach((step, index) => {
+        step.dataset.step = String(index + 1).padStart(2, "0");
+        const content = step.querySelector(":scope > [data-step-content]");
+        if (content) content.dataset.step = step.dataset.step;
+        step.classList.add("story-step");
+      });
+    }
+
+    function setupStoryAnchorControls(steps) {
+      const nav = document.getElementById("story-nav");
+      if (!nav) return;
+      nav.addEventListener("click", event => {
+        const link = event.target.closest("a[data-story-link]");
+        if (!link) return;
+        const id = decodeURIComponent(link.hash.slice(1));
+        const target = steps.find(step => step.id === id);
+        if (!target) return;
+        event.preventDefault();
+        try { history.pushState(null, "", `#${encodeURIComponent(id)}`); } catch { /* a âncora continua navegável sem histórico */ }
+        target.scrollIntoView({
+          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+          block: "start"
+        });
+        if (nav.scrollWidth > nav.clientWidth) {
+          const left = link.offsetLeft - (nav.clientWidth - link.clientWidth) / 2;
+          nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+        }
+      });
+      window.addEventListener("popstate", () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = steps.find(step => step.id === id);
+        if (target) target.scrollIntoView({ behavior: "auto", block: "start" });
+      });
+    }
+
+    function setupStoryNavigationTracking(steps) {
+      const links = [...document.querySelectorAll("[data-story-link]")];
+      const linkById = new Map(links.map(link => [link.hash.slice(1), link]));
+      const ratios = new Map(steps.map(step => [step, 0]));
+      let current = null;
+      const setCurrent = step => {
+        if (!step || current === step) return;
+        current = step;
+        steps.forEach(item => item.classList.toggle("is-current", item === step));
+        links.forEach(link => {
+          if (link.hash === `#${step.id}`) link.setAttribute("aria-current", "step");
+          else link.removeAttribute("aria-current");
+        });
+        const activeLink = linkById.get(step.id);
+        const nav = document.getElementById("story-nav");
+        if (activeLink && nav && nav.scrollWidth > nav.clientWidth) {
+          const left = activeLink.offsetLeft - (nav.clientWidth - activeLink.clientWidth) / 2;
+          nav.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+        }
+      };
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+          entries.forEach(entry => ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0));
+          let selected = null;
+          let highest = 0;
+          ratios.forEach((ratio, step) => {
+            if (ratio > highest) { highest = ratio; selected = step; }
+          });
+          if (highest >= .25) setCurrent(selected);
+        }, { threshold: [0, .12, .25, .4, .55, .7, .85, 1] });
+        steps.forEach(step => observer.observe(step));
+        return observer;
+      }
+      const update = () => {
+        const targetY = Math.min(window.innerHeight - 1, Math.max(0, parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) + (window.innerHeight - (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0)) / 2;
+        let selected = null;
+        let distance = Infinity;
+        steps.forEach(step => {
+          const rect = step.getBoundingClientRect();
+          const next = Math.abs((rect.top + rect.bottom) / 2 - targetY);
+          if (next < distance) { distance = next; selected = step; }
+        });
+        setCurrent(selected);
+      };
+      window.addEventListener("scroll", update, { passive: true });
+      window.addEventListener("resize", update);
+      update();
+      return { disconnect() { window.removeEventListener("scroll", update); window.removeEventListener("resize", update); } };
+    }
+
+    function setupNativeStoryFallback(steps) {
+      const root = document.documentElement;
+      root.classList.add("story-native");
+      if (!("IntersectionObserver" in window)) {
+        root.classList.remove("story-native");
+        root.classList.add("story-motion-static");
+        return null;
+      }
+      const ratios = new Map(steps.map(step => [step, 0]));
+      const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0));
+        let selected = null;
+        let highest = 0;
+        ratios.forEach((ratio, step) => {
+          if (ratio > highest) { highest = ratio; selected = step; }
+        });
+        steps.forEach(step => step.classList.toggle("is-active", step === selected && highest >= .28));
+      }, { threshold: [0, .18, .28, .42, .58, .72] });
+      steps.forEach(step => observer.observe(step));
+      return observer;
+    }
+
+    /* GSAP 3.15.0 + ScrollTrigger 3.15.0: versões fixadas e SHA-384 SRI.
+       © 2008-2026 GreenSock. Licença Standard No-Charge: https://gsap.com/standard-license/.
+       O editor não depende destas bibliotecas para funcionar; a animação nativa é o fallback. */
+    function loadPinnedScript(src, integrity) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.integrity = integrity;
+        script.crossOrigin = "anonymous";
+        script.referrerPolicy = "no-referrer";
+        const timeout = window.setTimeout(() => {
+          script.remove();
+          reject(new Error("Tempo limite ao carregar a biblioteca de animação."));
+        }, 4500);
+        script.onload = () => { window.clearTimeout(timeout); resolve(); };
+        script.onerror = () => { window.clearTimeout(timeout); script.remove(); reject(new Error("GSAP indisponível; usando a animação nativa.")); };
+        document.head.append(script);
+      });
+    }
+
+    function setupGsapStory(steps, fallbackObserver) {
+      if (!window.gsap || !window.ScrollTrigger) throw new Error("GSAP ou ScrollTrigger não foi carregado.");
+      const gsap = window.gsap;
+      const ScrollTrigger = window.ScrollTrigger;
+      gsap.registerPlugin(ScrollTrigger);
+      gsap.set(steps, {
+        autoAlpha: .22,
+        filter: "blur(12px)",
+        y: 28,
+        scale: .985,
+        transformOrigin: "50% 50%"
+      });
+
+      try {
+        steps.forEach(step => {
+          const timeline = gsap.timeline({
+            scrollTrigger: {
+              trigger: step,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: .85,
+              invalidateOnRefresh: true,
+              onUpdate(self) {
+                const focused = self.progress >= .28 && self.progress <= .76;
+                step.classList.toggle("is-active", focused);
+              },
+              onLeaveBack() { step.classList.remove("is-active"); },
+              onLeave() { step.classList.remove("is-active"); }
+            }
+          });
+          timeline
+            .to(step, { autoAlpha: 1, filter: "blur(0px)", y: 0, scale: 1, duration: .5, ease: "none" })
+            .to(step, { autoAlpha: .2, filter: "blur(13px)", y: -26, scale: .985, duration: .5, ease: "none" });
+        });
+        ScrollTrigger.refresh();
+      } catch (error) {
+        steps.forEach(step => ["opacity", "visibility", "filter", "transform", "transform-origin"].forEach(property => step.style.removeProperty(property)));
+        throw error;
+      }
+
+      if (fallbackObserver) fallbackObserver.disconnect();
+      document.documentElement.classList.remove("story-native");
+      document.documentElement.classList.add("story-gsap-ready");
+    }
+
+    function refreshStoryLayout() {
+      if (window.ScrollTrigger) window.requestAnimationFrame(() => window.ScrollTrigger.refresh());
+    }
+
+    async function initializeScrollStory() {
+      setStoryStepNumbers();
+      const steps = [...document.querySelectorAll("[data-story-step]")];
+      setupStoryAnchorControls(steps);
+      setupStoryNavigationTracking(steps);
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion) {
+        document.documentElement.classList.add("story-motion-static");
+        return;
+      }
+
+      const fallbackObserver = setupNativeStoryFallback(steps);
+      try {
+        await loadPinnedScript(
+          "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js",
+          "sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly"
+        );
+        await loadPinnedScript(
+          "https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js",
+          "sha384-wl5TeDVvOWt30Pbf8aSo2ZrzsOjddu3avOBvHe+p+OhJt9gP6w9YXmDkN5DK2/dF"
+        );
+        setupGsapStory(steps, fallbackObserver);
+      } catch (error) {
+        console.info(error.message);
+        if (!fallbackObserver) document.documentElement.classList.add("story-motion-static");
+      }
+    }
+
+    (function initialize() {
+      try {
+        const storedTheme = localStorage.getItem(THEME_KEY);
+        if (storedTheme === "light" || storedTheme === "dark") document.documentElement.dataset.theme = storedTheme;
+      } catch { /* usa tema claro inicial quando armazenamento não está disponível */ }
+      updateThemeButton();
+
+      try {
+        const storedData = localStorage.getItem(STORAGE_KEY);
+        if (storedData) {
+          const parsed = JSON.parse(storedData);
+          if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+            applyData(parsed);
+            saveLocally.checked = true;
+            setStatus("Currículo recuperado do armazenamento local deste navegador.");
+          }
+        }
+      } catch {
+        setStatus("O salvamento local anterior não pôde ser recuperado.", true);
+      }
+      if (!document.getElementById("experience-list").children.length) addEntry("experience");
+      if (!document.getElementById("education-list").children.length) addEntry("education");
+      renderPreview();
+    })();
+
+    initializeScrollStory();
+  </script>
+</body>
+</html>
