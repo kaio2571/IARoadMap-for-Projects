@@ -245,5 +245,7 @@ Nova camada transversal proposta: inferir o domínio e a intenção da solicita�
 - [Arquitetura DISS](architecture/domain-intelligence-and-specialization.md) — taxonomia hierárquica/multilabel, resolução guardada, perfis versionados, pesquisa de tecnologias, especialização contextual e coordenação interdisciplinar.
 - [Roadmap DISS](roadmap/domain-intelligence.md) — fases, gates de aceitação e dependências.
 - [Benchmark Domain Routing & Specialization](experiments/domain-routing-benchmark.md) — protocolo para classificação, incerteza, OOD, pesquisa, qualidade e eficiência.
+- [ADR-0005 — DISS](decisions/ADR-0005-domain-intelligence-specialization.md) — decisão arquitetural proposta e alternativas consideradas.
+
 
 **Estado:** especificação documental proposta; implementação no runtime pendente. A existência dos documentos não significa que a classificação automática, os perfis ou a pesquisa especializada já estejam ativos.
