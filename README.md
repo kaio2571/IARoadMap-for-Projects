@@ -245,7 +245,13 @@ Nova camada transversal proposta: inferir o domínio e a intenção da solicita�
 - [Arquitetura DISS](architecture/domain-intelligence-and-specialization.md) — taxonomia hierárquica/multilabel, resolução guardada, perfis versionados, pesquisa de tecnologias, especialização contextual e coordenação interdisciplinar.
 - [Roadmap DISS](roadmap/domain-intelligence.md) — fases, gates de aceitação e dependências.
 - [Benchmark Domain Routing & Specialization](experiments/domain-routing-benchmark.md) — protocolo para classificação, incerteza, OOD, pesquisa, qualidade e eficiência.
+- [Domain Resolver experimental](experiments/prototypes/domain_resolver.py) — baseline determinístico hierárquico/multilabel da Fase 1.
+- [Taxonomia inicial](experiments/prototypes/domain_taxonomy.json) — 26 nós de domínio, versionados e extensíveis.
+- [Testes e avaliação smoke](experiments/prototypes/test_domain_resolver.py) — contratos e fixture inicial de 19 prompts.
 - [ADR-0005 — DISS](decisions/ADR-0005-domain-intelligence-specialization.md) — decisão arquitetural proposta e alternativas consideradas.
 
 
 **Estado:** especificação documental proposta; implementação no runtime pendente. A existência dos documentos não significa que a classificação automática, os perfis ou a pesquisa especializada já estejam ativos.
+
+
+**Atualização Fase 1 — 2026-12-01:** o baseline lexical experimental e seus testes foram adicionados na branch de trabalho. Ele ainda não é o classificador de produção: comparação com embeddings/ML/LLM, calibração, perfis especializados e integração ao runtime permanecem pendentes.
