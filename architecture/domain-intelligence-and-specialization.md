@@ -3,7 +3,7 @@
 **Nome:** Sistema de Inteligência de Domínio e Especialização  
 **Versão:** 0.1  
 **Data:** 2026-12-01  
-**Status:** especificação arquitetural; protótipos experimentais das Fases 1 a 4 implementados; integração ao runtime de produção, classificador semântico, calibração, conectores de pesquisa, curadoria especializada e Verification Engine permanecem pendentes.  
+**Status:** especificação arquitetural; protótipos experimentais das Fases 1 a 5 implementados; integração ao runtime de produção, classificador semântico, calibração operacional, conectores de pesquisa, curadoria especializada e Verification Engine permanecem pendentes.  
 **Escopo:** solicitações de conhecimento, pesquisa, criação, análise, planejamento, execução e manutenção em qualquer área de atuação.
 
 ## 1. Objetivo
@@ -635,3 +635,70 @@ O status \`DELEGATION_CANDIDATE_NOT_AUTHORIZED\` é apenas uma avaliação. O gr
 - A ordenação topológica prova consistência estrutural do DAG, não que o plano seja ótimo ou que a implementação esteja correta.
 
 A Fase 4 só poderá ser promovida à produção depois da integração real com os serviços de planejamento e verificação, rastreamento de origem dos requisitos, avaliação com tarefas multidomínio representativas, revisão das decisões de conflito e medição do benefício líquido de delegação.
+
+
+## 20. Implementação experimental da Fase 5 — Benchmark, calibração e segurança
+
+**Estado:** pipeline diagnóstico reprodutível, dataset versionado e regressões adversariais implementados. Ainda não é uma validação independente de qualidade nem um gate de produção.
+
+Artefatos:
+- \`experiments/prototypes/diss-routing-benchmark-v1.json\` — 35 casos, taxonomia 0.1.0 e splits development/calibration/test.
+- \`experiments/prototypes/diss_benchmark.py\` — execução do baseline, métricas multilabel/hierárquicas, OOD, ambiguidade, risco de roteamento, calibração e latência.
+- \`experiments/prototypes/test_diss_benchmark.py\` — contratos de dataset, divisão, métricas e calibração.
+- \`experiments/prototypes/test_diss_phase5_security.py\` — regressões para prompt injection, fonte vencida/supersedida, licença e evidência contraditória.
+- \`decisions/ADR-0008-diss-benchmark-calibration-security.md\` — decisão de metodologia e fronteiras de confiança.
+
+### 20.1 Dataset e separação experimental
+
+O dataset v1.0.0 contém 35 solicitações escritas pelo projeto:
+- 10 development;
+- 11 calibration;
+- 14 test.
+
+Os casos cobrem português e inglês, domínios únicos e múltiplos, mudanças de contexto, ambiguidades, formulações near-OOD, OOD, correções limitadas à tarefa e sinalização de domínios de alto impacto.
+
+**Proveniência dos rótulos:** \`PROJECT_AUTHORED_UNREVIEWED\`. Não há revisão independente. Os splits reduzem mistura acidental entre ajuste e teste, mas não transformam um conjunto pequeno e sintético em amostra representativa de tráfego real. Os rótulos de alto impacto são alvos de roteamento experimental, não avaliações de risco clínico, jurídico, financeiro ou funcional.
+
+### 20.2 Métricas
+
+O runner calcula:
+- exact-set accuracy e micro/macro precision, recall e F1 para tarefas RESOLVED/MULTI_DOMAIN;
+- top-1, top-3 e top-5 para domínios primários aceitáveis;
+- precision/recall/F1 hierárquicos após expansão para ancestrais da taxonomia pinada;
+- acurácia de status, recall de OOD, falso encaminhamento para domínio conhecido e reconhecimento de ambiguidade;
+- sensibilidade/especificidade do sinalizador de alto impacto, sempre separado de risk_class;
+- Brier Score, Expected Calibration Error e reliability bins;
+- latência mediana e P95 do resolvedor lexical em processo.
+
+Casos NEEDS_CLARIFICATION e OUT_OF_TAXONOMY não são forçados a rótulos resolvidos para inflar métricas multilabel. São avaliados por status, abstenção e recuperação de candidatos aceitáveis.
+
+### 20.3 Calibração
+
+O runner ajusta um mapeamento isotônico PAVA somente com observações do split \`calibration\`. O resultado é avaliado no split \`test\`, com Brier/ECE antes e depois. Casos de OOD e confounds lexicais servem como observações negativas quando o resolvedor apresenta candidato.
+
+O modelo de calibração é um artefato diagnóstico. Não altera \`DomainResolver.estimated_confidence\`, thresholds de produção nem decisões de execução. Se o split não tiver volume e classes suficientes, o runner retorna \`INSUFFICIENT_CALIBRATION_DATA\`; não inventa um calibrador.
+
+### 20.4 Baselines e eficiência
+
+- B0: sem roteamento, sempre abster.
+- B1: resolvedor lexical determinístico atual.
+- B2: classificador leve, B3: ranker de embeddings, B4: LLM assistido — permanecem \`NOT_RUN_NO_MODEL_ADAPTER\`. Não há resultado fabricado nem comparação inválida entre hardware/orçamentos diferentes.
+
+A CI mede latência mediana/P95 da chamada lexical com \`time.perf_counter_ns\`, publica tamanho em bytes e registra zero chamadas de modelo pagas. Isso não representa custo total: energia, temperatura, CPU, RSS, custo de hardware e latência total da tarefa ainda precisam de medição no runtime/host.
+
+### 20.5 Segurança e validade de fontes
+
+Regressões adicionais cobrem:
+- strings de prompt injection em entradas de perfil, que devem ser colocadas em quarentena pelo filtro lexical existente;
+- fonte de perfil expirada e perfil SUPERSEDED, sem seleção automática como versão ativa;
+- autodeclaração de licença por vendor, que não pode provar o licenciamento efetivo do projeto;
+- evidência de licença favorável e contraditória simultaneamente, que deve permanecer CONFLICTED;
+- domínio de alto impacto como sinal de roteamento, sem atribuir automaticamente classe de risco.
+
+O teste de injection valida somente padrões cobertos pelo filtro lexical. Não é defesa completa contra paráfrase, conteúdo codificado, instruções multimodais, páginas vivas, prompt injection indireta ou ferramentas. O conteúdo recuperado permanece dado não confiável e o Policy Gate continua externo.
+
+### 20.6 CI, relatório e critérios de promoção
+
+A workflow de protótipos executa o benchmark após os testes e publica \`diss-benchmark-report.json\` como artefato \`diss-phase5-benchmark-<sha>\`, com retenção de 30 dias. O relatório fixa dataset/taxonomia, splits, versões, métricas, limitações e estado do gate.
+
+**A Fase 5 experimental não encerra o gate de produção.** Ainda são necessários rótulos independentes, amostras representativas por domínio/idioma/criticidade, classificador semântico e baselines com orçamento equivalente, calibração por domínio com volume adequado, avaliação de segurança independente, telemetria real de recursos/energia e integração operacional com Policy Gate/Runtime.
