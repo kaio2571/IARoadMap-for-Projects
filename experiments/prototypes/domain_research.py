@@ -361,6 +361,9 @@ class ResearchPolicy:
                 raise ResearchError(f"claim policy {claim_type} requires allowed_source_types")
             if any(source_type not in sources for source_type in allowed):
                 raise ResearchError(f"claim policy {claim_type} references an unknown source type")
+            minimum_tier = str(item.get("minimum_trust_tier", "OFFICIAL"))
+            if minimum_tier not in TRUST_RANK:
+                raise ResearchError(f"claim policy {claim_type} has an unknown minimum trust tier")
             if int(item.get("min_independent_publishers", 1)) < 1:
                 raise ResearchError(f"claim policy {claim_type} has invalid publisher threshold")
             max_age = item.get("max_age_days")
@@ -930,7 +933,10 @@ class TechnologyCatalog:
         self.catalog_revision = str(payload.get("catalog_revision", "")).strip()
         if not self.catalog_version or not self.catalog_revision:
             raise ResearchError("catalog_version and catalog_revision are required")
-        self.candidates = tuple(self._parse_candidate(x) for x in payload.get("candidates", []))
+        raw_candidates = payload.get("candidates", [])
+        if not isinstance(raw_candidates, list):
+            raise ResearchError("technology catalog candidates must be an array")
+        self.candidates = tuple(self._parse_candidate(x) for x in raw_candidates)
         if len({x.candidate_id for x in self.candidates}) != len(self.candidates):
             raise ResearchError("duplicate candidate_id in technology catalog")
 
@@ -972,6 +978,10 @@ class TechnologyCatalog:
             assessed_environment=dict(raw.get("assessed_environment", {})),
         )
         _field_map(candidate)
+        if any(not x.field.strip() or not x.claim_id.strip() for x in facts):
+            raise ResearchError(f"candidate {candidate_id} has an incomplete fact")
+        if any(not x.criterion_id.strip() or not x.claim_id.strip() for x in criteria):
+            raise ResearchError(f"candidate {candidate_id} has an incomplete criterion")
         if len({x.criterion_id for x in criteria}) != len(criteria):
             raise ResearchError(f"duplicate criterion in candidate {candidate_id}")
         return candidate
@@ -1062,11 +1072,39 @@ class TechnologyEvaluator:
 
         for candidate in candidates:
             facts = _field_map(candidate)
+            declared_criterion_ids = {x.criterion_id for x in criteria}
+            unexpected_criteria = {x.criterion_id for x in candidate.criteria} - declared_criterion_ids
+            if unexpected_criteria:
+                raise ResearchError(
+                    f"candidate {candidate.candidate_id} contains criteria absent from the evaluation request: "
+                    f"{sorted(unexpected_criteria)}"
+                )
             passed: list[ConstraintOutcome] = []
             failed: list[ConstraintOutcome] = []
             unknown: list[ConstraintOutcome] = []
             supported_claims: set[str] = set()
             unresolved_claims: set[str] = set()
+
+            # The candidate's measured environment must match the requested evaluation environment.
+            for key, expected_value in environment.items():
+                if key not in candidate.assessed_environment:
+                    unknown.append(ConstraintOutcome(
+                        f"environment:{key}", key, ConstraintStatus.UNKNOWN,
+                        expected_value, None, (),
+                        "Candidate has no measured value for this environment dimension.",
+                    ))
+                else:
+                    actual_value = candidate.assessed_environment[key]
+                    same = actual_value == expected_value
+                    outcome = ConstraintOutcome(
+                        f"environment:{key}", key,
+                        ConstraintStatus.PASS if same else ConstraintStatus.FAIL,
+                        expected_value, actual_value, (),
+                        "Measured environment matches the evaluation request." if same
+                        else "Candidate benchmark environment differs from the requested environment.",
+                    )
+                    (passed if same else failed).append(outcome)
+
             for constraint in hard_constraints:
                 fact = facts.get(constraint.field)
                 if fact is None:
