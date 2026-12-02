@@ -1154,23 +1154,42 @@ class TechnologyEvaluator:
 
             # The candidate's measured environment must match the requested evaluation environment.
             for key, expected_value in environment.items():
-                if key not in candidate.assessed_environment:
+                fact = facts.get(f"environment.{key}")
+                if key not in candidate.assessed_environment or fact is None:
                     unknown.append(ConstraintOutcome(
                         f"environment:{key}", key, ConstraintStatus.UNKNOWN,
-                        expected_value, None, (),
-                        "Candidate has no measured value for this environment dimension.",
+                        expected_value, candidate.assessed_environment.get(key), (),
+                        "Candidate environment value or its evidence-linked fact is missing.",
                     ))
-                else:
-                    actual_value = candidate.assessed_environment[key]
-                    same = actual_value == expected_value
-                    outcome = ConstraintOutcome(
-                        f"environment:{key}", key,
-                        ConstraintStatus.PASS if same else ConstraintStatus.FAIL,
-                        expected_value, actual_value, (),
-                        "Measured environment matches the evaluation request." if same
-                        else "Candidate benchmark environment differs from the requested environment.",
+                    continue
+                environment_claim = claim_results.get(fact.claim_id)
+                verified = bool(
+                    environment_claim
+                    and environment_claim.status == EvidenceStatus.SUPPORTED
+                    and self.ledger.supported_fact(
+                        fact.claim_id, fact.evidence_refs, fact.value, environment_claim
                     )
-                    (passed if same else failed).append(outcome)
+                )
+                if not verified:
+                    unknown.append(ConstraintOutcome(
+                        f"environment:{key}", key, ConstraintStatus.UNKNOWN,
+                        expected_value, candidate.assessed_environment.get(key),
+                        fact.evidence_refs,
+                        "Environment metadata lacks supported, claim-specific evidence.",
+                    ))
+                    unresolved_claims.add(fact.claim_id)
+                    continue
+                supported_claims.add(fact.claim_id)
+                actual_value = candidate.assessed_environment[key]
+                same = actual_value == expected_value and fact.value == expected_value
+                outcome = ConstraintOutcome(
+                    f"environment:{key}", key,
+                    ConstraintStatus.PASS if same else ConstraintStatus.FAIL,
+                    expected_value, actual_value, fact.evidence_refs,
+                    "Measured environment matches the evaluation request." if same
+                    else "Evidence-backed benchmark environment differs from the requested environment.",
+                )
+                (passed if same else failed).append(outcome)
 
             for constraint in hard_constraints:
                 fact = facts.get(constraint.field)
