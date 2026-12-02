@@ -34,6 +34,11 @@ O foco não é prometer geração perfeita. O foco é maximizar confiabilidade o
 - `architecture/initial-architecture.md` — arquitetura inicial proposta.
 - `decisions/ADR-0001-research-direction.md` — decisão inicial e premissas.
 
+## Exemplos de interfaces web
+
+- [Conecta — exemplo de rede social](examples/social-network/index.html) — interface independente com feed, stories, interações locais, temas e navegação responsiva.
+- [Documentação e limites do exemplo](examples/social-network/README.md) — perfil de tarefa, funcionalidades, evidências de validação e lacunas conhecidas.
+
 ## Arcade interativo
 
 - [Abrir página de jogos](games/index.html) — arcade estático com Snake, 2048, Jogo da Memória e Jogo da Velha. Executa localmente no navegador, sem dependências externas.
