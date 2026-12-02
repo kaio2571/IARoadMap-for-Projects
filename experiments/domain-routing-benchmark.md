@@ -2,7 +2,7 @@
 
 **Versão:** 0.1  
 **Data:** 2026-12-01  
-**Status:** protocolo proposto; sem resultados experimentais.
+**Status:** protocolo proposto; baseline lexical possui execução smoke local inicial; comparação experimental completa pendente.
 
 ## 1. Perguntas
 
@@ -169,3 +169,21 @@ Não aprovar o DISS apenas porque aumenta acurácia média. Exigir:
 - reprodução independente dos resultados.
 
 Não declarar um algoritmo universalmente vencedor antes de avaliação própria.
+
+
+## 8. Registro do primeiro smoke run — baseline lexical v0.1.0
+
+O script \`experiments/prototypes/evaluate_domain_resolver.py\` executa o fixture \`experiments/prototypes/domain-routing-cases.json\`.
+
+Resultado observado na execução local do baseline:
+| Métrica do fixture | Resultado |
+|---|---:|
+| Casos | 19 |
+| Domínio principal avaliado | 16/16 corretos |
+| Estado de resolução | 19/19 corretos |
+| Labels de domínio esperados | 21/21 recuperados |
+| Sinalização dos casos de alto impacto | 3/3 |
+
+**Interpretação obrigatória:** esses números são somente um smoke test contra 19 prompts escritos pelo próprio projeto, em português, com padrões conhecidos inseridos na taxonomia. Não representam precisão esperada em tráfego real, não medem generalização semântica, não foram revisados independentemente e não servem para calibrar confiança. A pontuação de confiança do protótipo continua explicitamente não calibrada.
+
+Os próximos experimentos devem adicionar exemplos difíceis e formulações não vistas, revisão de rótulos por especialistas de domínio, português/inglês, polissemia, mudança de assunto e OOD. Em seguida, comparar B1 (regras), B2 (classificador leve), B3 (embeddings com classificador/ranker) e B4 (LLM assistido), mantendo orçamento e conjunto de avaliação controlados. Nenhum vencedor foi declarado.
