@@ -347,6 +347,22 @@ Não usar “acessível”, “WCAG 2.2 AA”, “fiel”, “responsivo”, “
 - [ ] Evidências, testes não executados, limitações e desvios documentados.
 - [ ] Nenhuma declaração excede o nível real de validação.
 
+## Exemplo de produto — painel de IA local (Local Studio)
+
+O exemplo [Local Studio](../examples/local-ai/index.html) demonstra como aplicar esta norma a um painel técnico de gerenciamento de modelos locais sem transformar a interface em uma tela única e excessivamente densa.
+
+Regras observáveis no exemplo:
+
+1. **Separação por tarefas:** visão geral, modelos, hardware, playground e atividade ficam em áreas distintas, com navegação persistente e rótulos objetivos.
+2. **Densidade progressiva:** apresentar primeiro os dados necessários à tarefa atual; metadados, requisitos e configurações avançadas iniciam recolhidos.
+3. **Expansão sob demanda:** usar transições curtas de opacidade/deslocamento para revelar navegação e detalhes; hover é um aprimoramento de ponteiro, nunca o único mecanismo. Foco de teclado e clique/toque devem oferecer acesso equivalente.
+4. **Paleta funcional:** preto, branco e cinzas formam a base; amarelo indica atenção, vermelho indica risco e verde indica sucesso/benefício. Estados devem conter ícone ou texto, não depender apenas da cor.
+5. **Minimalismo visual:** reduzir brilho, blur, gradientes e sombras; profundidade visual deve ajudar a hierarquia, não competir com os dados.
+6. **Feedback honesto:** diferenciar visualmente dados demonstrativos, detecção real, conexão ativa e operação concluída. Não simular telemetria ou integração como se fossem reais.
+7. **Responsividade e preferência de movimento:** manter as tarefas essenciais em telas estreitas e respeitar `prefers-reduced-motion`; controles expansíveis devem funcionar por teclado e toque.
+
+O exemplo é uma referência de composição e interação, não um template obrigatório. Reutilizar sua arquitetura somente quando ela corresponder às tarefas do produto. Consultar [README do Local Studio](../examples/local-ai/README.md) para conhecer o escopo demonstrativo e os limites de integração.
+
 ## Aplicação
 
 Este padrão deve ser consultado obrigatoriamente ao iniciar novos sites, landing pages, catálogos, painéis e interfaces web do ecossistema. Agentes de programação devem tratá-lo como contrato de engenharia, não como sugestão estética. Em projetos existentes, aplicar por escopo e preservar o baseline; não fazer reformulação ampla sem aprovação e evidências próprias. Consulte também o [roadmap de engenharia web](../roadmap/web-engineering.md) para os gates de maturidade e o [validador estático](../experiments/prototypes/web_site_validator.py) para o subconjunto automatizado.
