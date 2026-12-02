@@ -26,6 +26,16 @@ O foco não é prometer geração perfeita. O foco é maximizar confiabilidade o
 9. **Segurança e reversibilidade:** isolar execução, limitar permissões e preservar checkpoints.
 10. **Adaptação baseada em experimentos:** nenhuma técnica será adotada como universal sem avaliação comparativa.
 
+## Contrato obrigatório para agentes
+
+**O IA Roadmap é o referencial normativo de engenharia para toda tarefa abrangida por seus padrões.** Agentes devem consultar e cumprir todos os contratos aplicáveis ao escopo, mesmo quando o usuário não os mencionar novamente. A ausência de uma regra no prompt da tarefa não constitui dispensa.
+
+O ponto de entrada operacional é o [Contrato Operacional Mestre para Agentes](AGENTS.md). Antes de agir, o agente deve inspecionar o estado atual, identificar normas especializadas, requisitos, permissões, riscos e critérios de aceitação. Durante a execução, deve preservar o baseline, aplicar mudanças focadas e reversíveis, respeitar interfaces, proveniência, segurança e licenças. Antes de concluir, deve reinspecionar os artefatos, executar verificações proporcionais e apresentar evidências, limitações e itens não verificados.
+
+**Nenhuma conclusão pode exceder as evidências disponíveis.** Especificação, protótipo, implementação, integração, validação e operação em produção são estados distintos. CI verde comprova somente os jobs e testes executados naquele commit. Falhas, conflitos, capacidades desconhecidas e verificações não executadas devem ser declarados — nunca ocultados ou convertidos em sucesso presumido.
+
+O contrato mestre encaminha para as normas específicas; não as substitui. Em conflito, aplicar a hierarquia de autoridade documentada em `AGENTS.md`, preservar o estado e solicitar decisão humana quando não houver resolução segura. Instruções de segurança, limites de autorização e aprovações necessárias nunca podem ser contornados.
+
 ## Estrutura
 
 - `research/repositories.md` — repositórios e mecanismos a investigar.
