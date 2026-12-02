@@ -387,6 +387,14 @@ class TechnologyEvaluationTests(EvidenceLedgerTests):
             ledger, candidate_id, "vram", "hardware_compatibility", vram,
             "test_report", [candidate_id + "-lab"],
         )
+        os_claim, os_refs = self.add_candidate_evidence(
+            ledger, candidate_id, "environment.os", "hardware_compatibility", "Linux",
+            "test_report", [candidate_id + "-os-lab"],
+        )
+        gpu_claim, gpu_refs = self.add_candidate_evidence(
+            ledger, candidate_id, "environment.gpu", "hardware_compatibility", "test-device",
+            "test_report", [candidate_id + "-gpu-lab"],
+        )
         perf_claim, perf_refs = self.add_candidate_evidence(
             ledger, candidate_id, "performance", "performance", {"latency_ms": 10 if score >= 85 else 16},
             "independent_benchmark", [candidate_id + "-bench-A", candidate_id + "-bench-B"],
@@ -397,7 +405,11 @@ class TechnologyEvaluationTests(EvidenceLedgerTests):
             category="local_inference",
             version="1.0.0",
             vendor_or_maintainer="Maintainer " + candidate_id,
-            facts=(CandidateFact("vram_gb", vram, vram_claim, vram_refs),),
+            facts=(
+                CandidateFact("vram_gb", vram, vram_claim, vram_refs),
+                CandidateFact("environment.os", "Linux", os_claim, os_refs),
+                CandidateFact("environment.gpu", "test-device", gpu_claim, gpu_refs),
+            ),
             criteria=(CandidateCriterion(
                 "performance", score, perf_claim, perf_refs, 0.1,
                 "repeated local benchmark", "BENCH-" + candidate_id,
@@ -569,7 +581,10 @@ class TechnologyEvaluationTests(EvidenceLedgerTests):
             [HardConstraint("min-vram", "vram_gb", "gte", 8, "hardware_compatibility", "At least 8GB VRAM.")],
             [], environment={"os": "Linux"}, now=NOW,
         )
-        self.assertEqual(result.assessments[0].hard_constraints_unknown[0].status, ConstraintStatus.UNKNOWN)
+        self.assertTrue(any(
+            item.field == "vram_gb" and item.status == ConstraintStatus.UNKNOWN
+            for item in result.assessments[0].hard_constraints_unknown
+        ))
 
     def test_unsupported_or_missing_critical_claim_prevents_recommendation(self):
         ledger = self.make_ledger(ClaimRequirement(
