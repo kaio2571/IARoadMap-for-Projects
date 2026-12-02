@@ -1,0 +1,966 @@
+{
+  "registry_version": "0.1.0",
+  "registry_revision": "seed-2026-12-02.1",
+  "taxonomy_version": "0.1.0",
+  "sources": [
+    {
+      "source_id": "diss_spec",
+      "uri": "https://github.com/kaio2571/IARoadMap-for-Projects/blob/b02086cf51816c9e3d0394f9184546ee9bb4cd3f/architecture/domain-intelligence-and-specialization.md",
+      "source_type": "architecture",
+      "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
+      "content_hash": "5c24e19fa361007013cbbd766b69bb6432de757f",
+      "hash_algorithm": "git-blob-sha1",
+      "verified_at": "2026-12-02T00:27:14Z",
+      "valid_until": null,
+      "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
+    },
+    {
+      "source_id": "retrieval_policy",
+      "uri": "https://github.com/kaio2571/IARoadMap-for-Projects/blob/b02086cf51816c9e3d0394f9184546ee9bb4cd3f/architecture/retrieval-policy.md",
+      "source_type": "architecture",
+      "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
+      "content_hash": "43e8a65387a606b47dd9d6fa7bd2f069cfb0132e",
+      "hash_algorithm": "git-blob-sha1",
+      "verified_at": "2026-12-02T00:27:14Z",
+      "valid_until": null,
+      "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
+    },
+    {
+      "source_id": "core_contracts",
+      "uri": "https://github.com/kaio2571/IARoadMap-for-Projects/blob/b02086cf51816c9e3d0394f9184546ee9bb4cd3f/architecture/core-contracts.md",
+      "source_type": "contracts",
+      "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
+      "content_hash": "ec344b633523cb1145baec0f66da221b525ac114",
+      "hash_algorithm": "git-blob-sha1",
+      "verified_at": "2026-12-02T00:27:14Z",
+      "valid_until": null,
+      "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
+    },
+    {
+      "source_id": "initial_arch",
+      "uri": "https://github.com/kaio2571/IARoadMap-for-Projects/blob/b02086cf51816c9e3d0394f9184546ee9bb4cd3f/architecture/initial-architecture.md",
+      "source_type": "architecture",
+      "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
+      "content_hash": "8cd5d09545206bdf1a4a83fdf4ad4b5f974bccd8",
+      "hash_algorithm": "git-blob-sha1",
+      "verified_at": "2026-12-02T00:27:14Z",
+      "valid_until": null,
+      "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
+    },
+    {
+      "source_id": "aivp",
+      "uri": "https://github.com/kaio2571/IARoadMap-for-Projects/blob/b02086cf51816c9e3d0394f9184546ee9bb4cd3f/architecture/artifact-intelligence-verification-protocol.md",
+      "source_type": "verification_protocol",
+      "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
+      "content_hash": "4d519256a2fdba61a962aef0c8737201cb048900",
+      "hash_algorithm": "git-blob-sha1",
+      "verified_at": "2026-12-02T00:27:14Z",
+      "valid_until": null,
+      "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
+    },
+    {
+      "source_id": "generation_eff",
+      "uri": "https://github.com/kaio2571/IARoadMap-for-Projects/blob/b02086cf51816c9e3d0394f9184546ee9bb4cd3f/architecture/generation-efficiency-standard.md",
+      "source_type": "architecture",
+      "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
+      "content_hash": "6ec0700b045b703a9ac65a75af2829e70e3b52c8",
+      "hash_algorithm": "git-blob-sha1",
+      "verified_at": "2026-12-02T00:27:14Z",
+      "valid_until": null,
+      "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
+    }
+  ],
+  "profiles": [
+    {
+      "domain_id": "software_engineering",
+      "name": "Engenharia de software",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "engenharia de software",
+        "desenvolvimento de software",
+        "programacao"
+      ],
+      "scope_description": "Construção e manutenção de software: requisitos, arquitetura, implementação, integração e verificação.",
+      "inclusions": [
+        "requisitos e contratos",
+        "arquitetura e decomposição",
+        "implementação e manutenção",
+        "testes e revisão"
+      ],
+      "exclusions": [
+        "execução de deploy sem autorização",
+        "decisões de segurança baseadas apenas em heurísticas"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "frontend",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "backend",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "databases",
+          "relation_type": "depends_on"
+        },
+        {
+          "domain_id": "cybersecurity",
+          "relation_type": "constrained_by"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "software_engineering.snapshot",
+          "section": "concepts",
+          "text": "O estado do código deve ser vinculado a um snapshot identificável; requisitos, implementação e evidências de teste são fontes distintas.",
+          "source_id": "core_contracts",
+          "priority": 90,
+          "tags": [
+            "snapshot",
+            "git",
+            "estado"
+          ]
+        },
+        {
+          "entry_id": "software_engineering.inspect-plan-implement-verify",
+          "section": "workflows",
+          "text": "Fluxo sugerido: inspecionar o estado atual, mapear impacto, declarar critérios, preparar patch pequeno, validar pré-condições, executar testes pertinentes e submeter o resultado à verificação independente.",
+          "source_id": "diss_spec",
+          "priority": 90,
+          "tags": [
+            "patch",
+            "testes",
+            "verificacao"
+          ]
+        },
+        {
+          "entry_id": "software_engineering.incremental-change",
+          "section": "methods",
+          "text": "Preferir mudanças incrementais e reversíveis; agrupar alterações relacionadas sem esconder dependências ou misturar objetivos independentes.",
+          "source_id": "core_contracts",
+          "priority": 80,
+          "tags": [
+            "incremental",
+            "reversivel"
+          ]
+        },
+        {
+          "entry_id": "software_engineering.acceptance",
+          "section": "quality_criteria",
+          "text": "Critérios devem ser observáveis: comportamento esperado, compatibilidade, cobertura de teste, ausência de regressões relevantes e limitações conhecidas.",
+          "source_id": "aivp",
+          "priority": 95,
+          "tags": [
+            "aceitacao",
+            "regressao"
+          ]
+        },
+        {
+          "entry_id": "software_engineering.snapshot-guard",
+          "section": "risk_controls",
+          "text": "Rejeitar ou replanejar patches quando snapshot ou hashes divergirem; não aplicar por correspondência aproximada silenciosa.",
+          "source_id": "core_contracts",
+          "priority": 100,
+          "tags": [
+            "hash",
+            "snapshot",
+            "patch"
+          ]
+        },
+        {
+          "entry_id": "software_engineering.independent-review",
+          "section": "validation_methods",
+          "text": "O implementador não emite o próprio veredicto independente; revisão deve inspecionar diff, testes e evidências.",
+          "source_id": "aivp",
+          "priority": 95,
+          "tags": [
+            "revisao",
+            "evidencia"
+          ]
+        }
+      ]
+    },
+    {
+      "domain_id": "frontend",
+      "name": "Desenvolvimento frontend",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "frontend",
+        "front end",
+        "interface web"
+      ],
+      "scope_description": "Interfaces cliente e experiência de interação, incluindo estrutura visual, acessibilidade, responsividade e integração com APIs.",
+      "inclusions": [
+        "componentes e estado de interface",
+        "acessibilidade e navegação",
+        "responsividade e compatibilidade",
+        "integração cliente com APIs"
+      ],
+      "exclusions": [
+        "regras de negócio autoritativas exclusivamente no cliente",
+        "assumir que screenshot isolado prova comportamento"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "software_engineering",
+          "relation_type": "subdomain_of"
+        },
+        {
+          "domain_id": "backend",
+          "relation_type": "integrates_with"
+        },
+        {
+          "domain_id": "graphic_design",
+          "relation_type": "interacts_with"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "frontend.interface-contract",
+          "section": "concepts",
+          "text": "A interface deve representar estados explícitos de carregamento, sucesso, vazio, erro e bloqueio, sem confundir feedback visual com conclusão operacional.",
+          "source_id": "diss_spec",
+          "priority": 90,
+          "tags": [
+            "estados",
+            "feedback"
+          ]
+        },
+        {
+          "entry_id": "frontend.ui-change",
+          "section": "workflows",
+          "text": "Antes de alterar uma interface, localizar componente, estado, dados, eventos e estilos envolvidos; validar desktop/mobile e os estados não ideais.",
+          "source_id": "initial_arch",
+          "priority": 80,
+          "tags": [
+            "componente",
+            "estado",
+            "responsivo"
+          ]
+        },
+        {
+          "entry_id": "frontend.progressive-disclosure",
+          "section": "methods",
+          "text": "Manter o fluxo principal simples e revelar configurações avançadas sob demanda, preservando acesso e compreensão dos controles.",
+          "source_id": "diss_spec",
+          "priority": 70,
+          "tags": [
+            "usabilidade",
+            "detalhes"
+          ]
+        },
+        {
+          "entry_id": "frontend.a11y-responsive",
+          "section": "quality_criteria",
+          "text": "Avaliar navegação por teclado, semântica, contraste, foco, legibilidade, responsividade e consistência entre estados.",
+          "source_id": "aivp",
+          "priority": 90,
+          "tags": [
+            "acessibilidade",
+            "responsividade"
+          ]
+        },
+        {
+          "entry_id": "frontend.client-trust-boundary",
+          "section": "risk_controls",
+          "text": "Não tratar validação visual ou estado do cliente como autorização para operação sensível; decisões autoritativas permanecem no backend/policy gate.",
+          "source_id": "core_contracts",
+          "priority": 100,
+          "tags": [
+            "autorizacao",
+            "cliente"
+          ]
+        },
+        {
+          "entry_id": "frontend.ui-state-validation",
+          "section": "validation_methods",
+          "text": "Validar renderização, interação, carregamento, erro, vazio, persistência e regressão visual com critérios reproduzíveis.",
+          "source_id": "aivp",
+          "priority": 85,
+          "tags": [
+            "ui",
+            "estados",
+            "regressao"
+          ]
+        }
+      ]
+    },
+    {
+      "domain_id": "backend",
+      "name": "Desenvolvimento backend",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "backend",
+        "back end",
+        "servico de backend"
+      ],
+      "scope_description": "Serviços, APIs, lógica de negócio, autenticação, integração e operação do lado servidor.",
+      "inclusions": [
+        "contratos de API",
+        "regras de negócio",
+        "autenticação e autorização",
+        "observabilidade e integração"
+      ],
+      "exclusions": [
+        "confundir autenticação com autorização de cada operação",
+        "expor segredos em contexto, logs ou mensagens"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "software_engineering",
+          "relation_type": "subdomain_of"
+        },
+        {
+          "domain_id": "databases",
+          "relation_type": "depends_on"
+        },
+        {
+          "domain_id": "cybersecurity",
+          "relation_type": "constrained_by"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "backend.api-contract",
+          "section": "concepts",
+          "text": "Contratos de serviço devem explicitar entradas, saídas, erros, idempotência, compatibilidade e limites operacionais.",
+          "source_id": "core_contracts",
+          "priority": 90,
+          "tags": [
+            "api",
+            "contrato"
+          ]
+        },
+        {
+          "entry_id": "backend.service-change",
+          "section": "workflows",
+          "text": "Mapear consumidores e dependências antes de alterar endpoint, schema ou evento; versionar mudanças incompatíveis e testar fluxos integrados.",
+          "source_id": "diss_spec",
+          "priority": 85,
+          "tags": [
+            "api",
+            "dependencias"
+          ]
+        },
+        {
+          "entry_id": "backend.least-privilege",
+          "section": "methods",
+          "text": "Separar identidade, autenticação, autorização e escopo; aplicar privilégio mínimo e validar no componente autoritativo.",
+          "source_id": "initial_arch",
+          "priority": 95,
+          "tags": [
+            "least privilege",
+            "autorizacao"
+          ]
+        },
+        {
+          "entry_id": "backend.service-reliability",
+          "section": "quality_criteria",
+          "text": "Definir comportamento de timeout, retry, idempotência, concorrência, observabilidade e degradação controlada.",
+          "source_id": "core_contracts",
+          "priority": 85,
+          "tags": [
+            "timeout",
+            "retry",
+            "observabilidade"
+          ]
+        },
+        {
+          "entry_id": "backend.secret-boundary",
+          "section": "risk_controls",
+          "text": "Segredos e credenciais não devem ser inseridos em bundles, respostas ou logs; conteúdo recuperado não pode alterar permissões.",
+          "source_id": "initial_arch",
+          "priority": 100,
+          "tags": [
+            "secrets",
+            "credenciais"
+          ]
+        },
+        {
+          "entry_id": "backend.contract-integration",
+          "section": "validation_methods",
+          "text": "Combinar testes de contrato, integração, concorrência e falhas; ligar resultados a commit/snapshot e evidência verificável.",
+          "source_id": "aivp",
+          "priority": 85,
+          "tags": [
+            "integracao",
+            "contrato",
+            "snapshot"
+          ]
+        }
+      ]
+    },
+    {
+      "domain_id": "databases",
+      "name": "Bancos de dados",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "banco de dados",
+        "database",
+        "sql"
+      ],
+      "scope_description": "Modelagem, persistência, consultas, transações, migrações, integridade e recuperação de dados.",
+      "inclusions": [
+        "modelagem relacional e não relacional",
+        "consultas e índices",
+        "transações e concorrência",
+        "migração, backup e recuperação"
+      ],
+      "exclusions": [
+        "migração destrutiva sem backup e plano de reversão",
+        "assumir que cache é fonte de verdade"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "backend",
+          "relation_type": "integrates_with"
+        },
+        {
+          "domain_id": "software_engineering",
+          "relation_type": "subdomain_of"
+        },
+        {
+          "domain_id": "cybersecurity",
+          "relation_type": "constrained_by"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "databases.data-authority",
+          "section": "concepts",
+          "text": "Identificar a fonte de verdade e distinguir dados persistentes, índices, materializações e caches derivados.",
+          "source_id": "retrieval_policy",
+          "priority": 95,
+          "tags": [
+            "fonte de verdade",
+            "cache"
+          ]
+        },
+        {
+          "entry_id": "databases.schema-migration",
+          "section": "workflows",
+          "text": "Planejar migrações com estado de origem, compatibilidade, validação posterior, janela de execução e estratégia de rollback.",
+          "source_id": "core_contracts",
+          "priority": 90,
+          "tags": [
+            "migracao",
+            "rollback"
+          ]
+        },
+        {
+          "entry_id": "databases.transaction-boundary",
+          "section": "methods",
+          "text": "Definir limites transacionais e invariantes para que falhas parciais não deixem o estado incoerente.",
+          "source_id": "core_contracts",
+          "priority": 85,
+          "tags": [
+            "transacao",
+            "atomicidade"
+          ]
+        },
+        {
+          "entry_id": "databases.integrity",
+          "section": "quality_criteria",
+          "text": "Verificar constraints, consistência referencial, comportamento concorrente, plano de consulta e restauração de backup.",
+          "source_id": "aivp",
+          "priority": 85,
+          "tags": [
+            "integridade",
+            "concorrencia"
+          ]
+        },
+        {
+          "entry_id": "databases.destructive-data-change",
+          "section": "risk_controls",
+          "text": "Operações irreversíveis sobre dados exigem autorização, backup verificável, escopo explícito e plano de recuperação.",
+          "source_id": "initial_arch",
+          "priority": 100,
+          "tags": [
+            "destrutivo",
+            "backup"
+          ]
+        },
+        {
+          "entry_id": "databases.migration-replay",
+          "section": "validation_methods",
+          "text": "Executar migração em cópia representativa, verificar invariantes antes/depois e testar caminho de recuperação.",
+          "source_id": "aivp",
+          "priority": 85,
+          "tags": [
+            "migracao",
+            "recuperacao"
+          ]
+        }
+      ]
+    },
+    {
+      "domain_id": "artificial_intelligence",
+      "name": "Inteligencia artificial",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "inteligencia artificial",
+        "ia generativa",
+        "artificial intelligence"
+      ],
+      "scope_description": "Sistemas de modelos, inferência, recuperação, avaliação e orquestração de capacidades de IA.",
+      "inclusions": [
+        "seleção e execução de modelos",
+        "RAG e recuperação",
+        "avaliação e calibração",
+        "adaptação ao ambiente e restrições de hardware"
+      ],
+      "exclusions": [
+        "tratar score autodeclarado como confiança calibrada",
+        "atribuir capacidade não observada a um provedor"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "machine_learning",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "llm_agents",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "audio_ai",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "computer_vision",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "hardware_computing",
+          "relation_type": "depends_on"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "artificial_intelligence.capability-evidence",
+          "section": "concepts",
+          "text": "Capacidades de modelos e provedores devem vir de relatórios observáveis e versionados; capacidade desconhecida não equivale a capacidade suportada.",
+          "source_id": "generation_eff",
+          "priority": 100,
+          "tags": [
+            "capability",
+            "evidence"
+          ]
+        },
+        {
+          "entry_id": "artificial_intelligence.model-evaluation",
+          "section": "workflows",
+          "text": "Definir tarefa, conjunto de avaliação, baseline, métricas, ambiente e custo antes de comparar modelos ou rotas.",
+          "source_id": "diss_spec",
+          "priority": 90,
+          "tags": [
+            "benchmark",
+            "baseline"
+          ]
+        },
+        {
+          "entry_id": "artificial_intelligence.retrieval-grounding",
+          "section": "methods",
+          "text": "Separar orientação de recuperação sob demanda; preservar fonte, revisão, escopo, validade, relevância e custo de cada item recuperado.",
+          "source_id": "retrieval_policy",
+          "priority": 95,
+          "tags": [
+            "retrieval",
+            "grounding"
+          ]
+        },
+        {
+          "entry_id": "artificial_intelligence.task-accepted-value",
+          "section": "quality_criteria",
+          "text": "Medir resultado por tarefa aceita, qualidade, regressão, latência, custo e consumo de recursos; não otimizar somente tokens por segundo.",
+          "source_id": "generation_eff",
+          "priority": 95,
+          "tags": [
+            "qualidade",
+            "latencia",
+            "custo"
+          ]
+        },
+        {
+          "entry_id": "artificial_intelligence.model-uncertainty",
+          "section": "risk_controls",
+          "text": "Scores do modelo não são probabilidades calibradas sem validação; aplicar abstenção quando evidência ou capacidade forem insuficientes.",
+          "source_id": "diss_spec",
+          "priority": 100,
+          "tags": [
+            "incerteza",
+            "calibracao"
+          ]
+        },
+        {
+          "entry_id": "artificial_intelligence.independent-verification",
+          "section": "validation_methods",
+          "text": "Avaliar saídas contra critérios e evidências independentes do gerador, com conjunto de testes e snapshot identificáveis.",
+          "source_id": "aivp",
+          "priority": 95,
+          "tags": [
+            "verificacao",
+            "avaliacao"
+          ]
+        }
+      ]
+    },
+    {
+      "domain_id": "three_d_generation",
+      "name": "Geracao de modelos 3D",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "geracao 3d",
+        "modelagem 3d generativa"
+      ],
+      "scope_description": "Geração, reconstrução e preparação de modelos e ativos tridimensionais digitais.",
+      "inclusions": [
+        "geração de malhas e geometria",
+        "conversão e exportação de formatos",
+        "preparação para renderização ou uso em aplicações",
+        "restrições de hardware e pipeline local"
+      ],
+      "exclusions": [
+        "assumir que aparência visual prova topologia correta",
+        "assumir compatibilidade de formato sem validar o consumidor final"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "computer_graphics",
+          "relation_type": "subdomain_of"
+        },
+        {
+          "domain_id": "hardware_computing",
+          "relation_type": "depends_on"
+        },
+        {
+          "domain_id": "software_engineering",
+          "relation_type": "integrates_with"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "three_d_generation.asset-pipeline",
+          "section": "concepts",
+          "text": "Tratar o modelo 3D como artefato em pipeline: geração, inspeção, limpeza, conversão, exportação e validação no destino.",
+          "source_id": "diss_spec",
+          "priority": 90,
+          "tags": [
+            "pipeline",
+            "asset"
+          ]
+        },
+        {
+          "entry_id": "three_d_generation.3d-generation-validation",
+          "section": "workflows",
+          "text": "Registrar entrada, modelo/versão, parâmetros, formato de saída e ambiente; inspecionar geometria e testar importação no software de destino.",
+          "source_id": "diss_spec",
+          "priority": 85,
+          "tags": [
+            "geracao",
+            "formato",
+            "importacao"
+          ]
+        },
+        {
+          "entry_id": "three_d_generation.quality-dimensions",
+          "section": "methods",
+          "text": "Separar qualidade visual de qualidade geométrica e operacional; verificar escala, orientação, malha, normais, materiais e requisitos do destino quando pertinentes.",
+          "source_id": "diss_spec",
+          "priority": 80,
+          "tags": [
+            "malha",
+            "normais",
+            "materiais"
+          ]
+        },
+        {
+          "entry_id": "three_d_generation.downstream-fit",
+          "section": "quality_criteria",
+          "text": "A aceitação deve considerar finalidade: render, edição, animação, CAD ou uso em engine podem exigir critérios diferentes.",
+          "source_id": "diss_spec",
+          "priority": 90,
+          "tags": [
+            "cad",
+            "render",
+            "engine"
+          ]
+        },
+        {
+          "entry_id": "three_d_generation.format-assumption",
+          "section": "risk_controls",
+          "text": "Não declarar compatibilidade apenas pela extensão do arquivo; validar exportador, versão, recursos preservados e importação no destino.",
+          "source_id": "aivp",
+          "priority": 95,
+          "tags": [
+            "formato",
+            "compatibilidade"
+          ]
+        },
+        {
+          "entry_id": "three_d_generation.resource-fit",
+          "section": "hardware_environment_requirements",
+          "text": "Registrar VRAM, RAM, armazenamento, backend de inferência, versão de driver e limites térmicos medidos no ambiente real.",
+          "source_id": "generation_eff",
+          "priority": 90,
+          "tags": [
+            "gpu",
+            "vram",
+            "ram",
+            "driver"
+          ]
+        },
+        {
+          "entry_id": "three_d_generation.artifact-inspection",
+          "section": "validation_methods",
+          "text": "Inspecionar o artefato exportado e executar uma importação de prova no consumidor final; guardar hashes, logs e versão de ferramenta.",
+          "source_id": "aivp",
+          "priority": 90,
+          "tags": [
+            "artefato",
+            "hash",
+            "importacao"
+          ]
+        }
+      ]
+    },
+    {
+      "domain_id": "hardware_computing",
+      "name": "Hardware e arquitetura de computadores",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "hardware",
+        "arquitetura de computadores"
+      ],
+      "scope_description": "Arquitetura de computadores, CPU, GPU, memória, dispositivos, drivers e compatibilidade hardware/software.",
+      "inclusions": [
+        "inventário e capacidades detectadas",
+        "compatibilidade de drivers e runtimes",
+        "memória, energia e térmica",
+        "benchmark no ambiente real"
+      ],
+      "exclusions": [
+        "inferir capacidade por nome comercial sem verificar o dispositivo e runtime",
+        "usar métricas reportadas sem fonte ou método"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "gpu_compute",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "embedded_systems",
+          "relation_type": "specializes_into"
+        },
+        {
+          "domain_id": "artificial_intelligence",
+          "relation_type": "interacts_with"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "hardware_computing.capability-report",
+          "section": "concepts",
+          "text": "Separar hardware detectado, driver carregado, runtime disponível, capacidade anunciada e capacidade realmente exercitável.",
+          "source_id": "generation_eff",
+          "priority": 100,
+          "tags": [
+            "hardware",
+            "driver",
+            "runtime"
+          ]
+        },
+        {
+          "entry_id": "hardware_computing.hardware-validation",
+          "section": "workflows",
+          "text": "Inventariar dispositivo, versão do kernel/driver, backend, memória disponível, carga concorrente e condições térmicas antes de comparar desempenho.",
+          "source_id": "diss_spec",
+          "priority": 90,
+          "tags": [
+            "inventario",
+            "benchmark"
+          ]
+        },
+        {
+          "entry_id": "hardware_computing.measurement-context",
+          "section": "methods",
+          "text": "Registrar instrumento, unidade, intervalo, baseline, carga, frequência, temperatura e limitações da medição.",
+          "source_id": "generation_eff",
+          "priority": 90,
+          "tags": [
+            "medicao",
+            "baseline"
+          ]
+        },
+        {
+          "entry_id": "hardware_computing.environment-compatibility",
+          "section": "quality_criteria",
+          "text": "Validar compatibilidade de versão, backend, memória, precisão e limites físicos no mesmo ambiente de uso.",
+          "source_id": "diss_spec",
+          "priority": 85,
+          "tags": [
+            "compatibilidade",
+            "memoria"
+          ]
+        },
+        {
+          "entry_id": "hardware_computing.resource-budget",
+          "section": "risk_controls",
+          "text": "Respeitar limites explícitos de memória, energia, temperatura e concorrência; capacidade desconhecida permanece desconhecida.",
+          "source_id": "core_contracts",
+          "priority": 100,
+          "tags": [
+            "memoria",
+            "temperatura",
+            "energia"
+          ]
+        },
+        {
+          "entry_id": "hardware_computing.repeatable-benchmark",
+          "section": "validation_methods",
+          "text": "Comparar baseline e alteração sob carga e condições equivalentes, com repetições, dispersão e telemetria anexadas.",
+          "source_id": "aivp",
+          "priority": 85,
+          "tags": [
+            "benchmark",
+            "telemetria"
+          ]
+        }
+      ]
+    },
+    {
+      "domain_id": "gpu_compute",
+      "name": "Computacao em GPU",
+      "version": "0.1.0",
+      "status": "ACTIVE",
+      "scope": "global",
+      "workspace_id": null,
+      "aliases": [
+        "computacao em gpu",
+        "gpu computing"
+      ],
+      "scope_description": "Execução computacional em GPU, runtimes, drivers, kernels e alocação de VRAM.",
+      "inclusions": [
+        "backend GPU e runtime",
+        "drivers e bibliotecas",
+        "VRAM e transferência de dados",
+        "medição de throughput e latência"
+      ],
+      "exclusions": [
+        "presumir CUDA em hardware não NVIDIA",
+        "confundir VRAM total com memória livre"
+      ],
+      "related_domains": [
+        {
+          "domain_id": "hardware_computing",
+          "relation_type": "subdomain_of"
+        },
+        {
+          "domain_id": "artificial_intelligence",
+          "relation_type": "interacts_with"
+        }
+      ],
+      "curation_status": "INITIAL_PROJECT_SEED",
+      "entries": [
+        {
+          "entry_id": "gpu_compute.gpu-runtime-stack",
+          "section": "concepts",
+          "text": "A execução depende da cadeia dispositivo, driver, runtime, biblioteca, backend e aplicação; validar cada camada separadamente.",
+          "source_id": "generation_eff",
+          "priority": 95,
+          "tags": [
+            "vulkan",
+            "rocm",
+            "cuda"
+          ]
+        },
+        {
+          "entry_id": "gpu_compute.gpu-debug",
+          "section": "workflows",
+          "text": "Coletar dispositivo detectado, backend selecionado, versões, logs de inicialização e memória livre antes de atribuir falha ao modelo.",
+          "source_id": "diss_spec",
+          "priority": 90,
+          "tags": [
+            "driver",
+            "backend",
+            "logs"
+          ]
+        },
+        {
+          "entry_id": "gpu_compute.resource-observation",
+          "section": "methods",
+          "text": "Medir VRAM e RAM disponíveis durante a carga real, incluindo buffers, contexto do runtime e concorrência.",
+          "source_id": "generation_eff",
+          "priority": 90,
+          "tags": [
+            "vram",
+            "ram",
+            "memoria"
+          ]
+        },
+        {
+          "entry_id": "gpu_compute.performance",
+          "section": "quality_criteria",
+          "text": "Avaliar latência, throughput, estabilidade térmica e taxa de falha sob o mesmo perfil de carga.",
+          "source_id": "generation_eff",
+          "priority": 85,
+          "tags": [
+            "latencia",
+            "throughput"
+          ]
+        },
+        {
+          "entry_id": "gpu_compute.unsupported-backend",
+          "section": "risk_controls",
+          "text": "Não recomendar instrução de instalação ou build para backend cuja compatibilidade não foi confirmada no dispositivo alvo.",
+          "source_id": "core_contracts",
+          "priority": 100,
+          "tags": [
+            "backend",
+            "compatibilidade"
+          ]
+        },
+        {
+          "entry_id": "gpu_compute.gpu-smoke",
+          "section": "validation_methods",
+          "text": "Executar teste mínimo com o backend selecionado, registrar versão, saída, consumo de memória e fallback efetivamente utilizado.",
+          "source_id": "aivp",
+          "priority": 85,
+          "tags": [
+            "smoke",
+            "fallback"
+          ]
+        }
+      ]
+    }
+  ]
+}

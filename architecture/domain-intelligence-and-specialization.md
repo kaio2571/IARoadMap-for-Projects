@@ -3,7 +3,7 @@
 **Nome:** Sistema de Inteligência de Domínio e Especialização  
 **Versão:** 0.1  
 **Data:** 2026-12-01  
-**Status:** especificação arquitetural proposta; baseline determinístico experimental da Fase 1 implementado; integração de produção, classificador semântico e calibração pendentes.  
+**Status:** especificação arquitetural; baseline determinístico experimental da Fase 1 e protótipo experimental da Fase 2 implementados; integração ao runtime de produção, classificador semântico, calibração e curadoria especializada pendentes.  
 **Escopo:** solicitações de conhecimento, pesquisa, criação, análise, planejamento, execução e manutenção em qualquer área de atuação.
 
 ## 1. Objetivo
@@ -419,3 +419,55 @@ Capacidades efetivamente implementadas:
 **Limitações deliberadas:** a implementação é lexical/determinística, não uma inferência semântica geral. Os scores são sinais de ranqueamento, não probabilidades calibradas. O campo \`risk_class\` permanece \`UNASSESSED\`; sinalização de alto impacto não autoriza nem bloqueia operações. A taxonomia é inicial e incompleta. Não há ainda classificador ML, embeddings, roteamento para LLM, Domain Profile Registry, pesquisa automática nem integração com o Task Planner de produção.
 
 O protótipo é uma baseline mensurável para comparar mecanismos na próxima rodada. Não deve ser usado como única autoridade de domínio em produção.
+
+
+## 17. Implementação experimental da Fase 2 — Registry e Context Bundle
+
+**Estado:** protótipo executável em Python/JSON; não é serviço de produção.
+
+Artefatos:
+- experiments/prototypes/domain_profile_registry.py — Registry versionado, propostas de alteração, builder e cache derivado.
+- experiments/prototypes/domain_profiles.json — oito perfis-semente, seis referências internas e revisão fixada.
+- experiments/prototypes/test_domain_profile_registry.py — testes de contrato, isolamento, orçamento, validade, invalidação e segurança.
+
+### 17.1 Registry
+
+O Registry lê perfis versionados e mantém separados:
+- identidade/versão/estado do perfil;
+- escopo global ou workspace;
+- aliases, inclusões, exclusões e relações;
+- entradas tipadas por seção;
+- referências de fonte com URI, revisão, hash Git, tipo, confiança, data de verificação e validade.
+
+Somente perfis ACTIVE são selecionados por padrão. Versões SUPERSEDED podem ser consultadas explicitamente para auditoria. Alterações geram uma proposta com versão seguinte e referências de evidência; o protótipo não promove alterações automaticamente.
+
+A ausência de perfil não cria conhecimento fictício. O builder pode usar o perfil de um ancestral conhecido, mas registra o fallback e a lacuna de especialização.
+
+### 17.2 Domain Context Bundle
+
+O bundle fica vinculado a tarefa, resolução, workspace, snapshot, versão da taxonomia, hashes/versões dos perfis e stamps de fontes. Cada entrada preserva seção, razão de relevância, URI, revisão, hash, estado de inspeção e fronteira de confiança.
+
+O orçamento utiliza janela de entrada menos reservas explícitas e limite adicional opcional. A estimativa atual é deliberadamente identificada como heurística por bytes UTF-8; não representa tokenizer de provedor nem garantia de cabimento. Omissões por limite ficam registradas em exclusions.
+
+Resoluções NEEDS_CLARIFICATION, OUT_OF_TAXONOMY e BLOCKED_POLICY não recebem conteúdo especializado. PROVISIONAL pode receber contexto, mas o estado incerto segue explícito.
+
+### 17.3 Validade, cache e segurança
+
+- Stamps atuais podem ser fornecidos pelo chamador confiável; divergência de revisão/hash exclui a fonte.
+- Fontes expiradas ou ainda não verificadas são excluídas.
+- Snapshot, perfil, revisão/hash de fonte, workspace, orçamento e política fazem parte da identidade do bundle.
+- Cache é apenas dado derivado, com TTL, chave determinística e invalidação por perfil/fonte/snapshot/workspace.
+- Perfis de workspace só são visíveis ao workspace correspondente.
+- Conteúdo recuperado é marcado como dado de referência, nunca instrução. Sinais lexicais de prompt injection são colocados em quarentena.
+
+### 17.4 Limitações e gates ainda abertos
+
+- Os oito perfis são sementes internas de arquitetura; não representam cobertura especializada completa das 26 áreas da taxonomia.
+- As referências iniciais são documentos internos do projeto, não substituem documentação oficial, legislação, normas ou literatura externa do domínio.
+- A validação atual de fontes depende de stamps fornecidos por um componente confiável; o builder não lê nem autentica sozinho o checkout.
+- A triagem de prompt injection é lexical e auxiliar, não uma defesa semântica completa.
+- O armazenamento é JSON versionado e somente leitura durante a execução; não há serviço transacional, curadoria autenticada ou concorrência multi-processo.
+- A cache é em memória.
+- Não existe integração funcional com um Context Engine/Task Planner de produção nesta etapa.
+
+A Fase 2 só poderá ser promovida a produção após adaptadores reais de fonte/snapshot, persistência e concorrência definidos, revisão de perfis por especialistas, avaliação adversarial e integração validada ao runtime.

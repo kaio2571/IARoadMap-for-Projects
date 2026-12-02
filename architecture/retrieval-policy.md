@@ -128,3 +128,19 @@ Regras:
 8. Domain Context Bundle e caches precisam ser invalidados quando a tarefa, taxonomia, perfil, versão da fonte, snapshot ou restrições mudarem.
 
 O DISS não altera a hierarquia de autoridade, não transforma perfil em fonte normativa e não concede permissão para ações.
+
+
+## Contrato operacional — Domain Context Bundle
+
+O protótipo DISS Phase 2 em experiments/prototypes/domain_profile_registry.py aplica estas regras em modo experimental:
+
+1. Cada entrada do perfil referencia um source_id registrado; a referência preserva URI, revisão, hash, algoritmo, tipo, confiança, verificação e validade.
+2. O bundle vincula tarefa, workspace, snapshot, resolução, taxonomia, revisões/hash dos perfis, stamps das fontes, orçamento, estimador e versão da política.
+3. Se current_source_stamps for fornecido pelo chamador confiável, revisão e hash precisam corresponder ao pin do Registry. Ausência ou divergência exclui o item; a cache key também muda.
+4. Fonte expirada ou com verificação futura em relação ao relógio da construção é excluída.
+5. NEEDS_CLARIFICATION, OUT_OF_TAXONOMY e BLOCKED_POLICY não podem gerar conteúdo especializado. PROVISIONAL mantém a incerteza no bundle.
+6. Conteúdo de perfil e fonte é dado de referência não confiável para fins de instrução. Não pode alterar system prompt, política, permissões ou objetivo. Sinais lexicais de injection são colocados em quarentena; isso é defesa auxiliar, não garantia completa.
+7. O orçamento é calculado depois das reservas. Itens não incluídos por orçamento, validade ou inspeção permanecem em exclusions, sem truncamento silencioso.
+8. Cache é derivada, possui TTL e deve ser invalidada por alteração de perfil, fonte, workspace ou snapshot. Nunca é fonte de verdade nem permissão.
+
+**Limitação atual:** o prototype aceita source stamps do chamador, mas ainda não implementa verificador de checkout/snapshot, cache distribuída ou persistência transacional. Sem stamps atuais, o bundle registra a limitação e conserva referências imutavelmente fixadas no Registry; não afirma que o arquivo remoto permanece atual.

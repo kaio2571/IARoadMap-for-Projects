@@ -357,3 +357,34 @@ DOMAIN_RESOLUTION_CREATED, DOMAIN_RESOLUTION_CORRECTED, DOMAIN_AMBIGUITY_DETECTE
 36. Subagentes/especialistas não são obrigatórios; delegação exige contexto isolável, contrato e benefício medido.
 37. Contexto especializado deve ser proporcional à tarefa e ao orçamento; não inserir a totalidade do domínio por padrão.
 38. Mudança de taxonomia, perfil ou fontes deve invalidar bundles afetados e disparar reavaliação.
+
+
+### Domain Profile Registry — contrato operacional
+
+- registry_version, registry_revision e taxonomy_version.
+- DomainProfile: domain_id, version, status, scope, workspace_id, aliases, scope_description, inclusions[], exclusions[], related_domains[], entries[] e profile_hash.
+- ProfileEntry: entry_id, section, text, source_id, priority e tags[].
+- SourceRecord: source_id, uri, source_type, revision, content_hash, hash_algorithm, verified_at, valid_until e trust_level.
+- ProfileChangeProposal: proposal_id, domain_id, current_version, proposed_version, reason, evidence_refs[], replacement_entries[] e status PROPOSED_REQUIRES_REVIEW.
+
+### DomainContextBundle — campos operacionais adicionais
+
+- bundle_id e manifest_hash determinísticos.
+- status (READY, NO_PROFILE, NO_PROFILE_CONTENT, BLOCKED_CLARIFICATION, OUT_OF_TAXONOMY, BLOCKED_POLICY ou NO_DOMAIN).
+- workspace_id, snapshot_id, task_id, taxonomy_version e policy_version.
+- profile_refs[] com domínio solicitado, domínio do perfil (permite fallback ancestral), versão, hash e escopo.
+- source_stamps[] com URI, revisão, hash e algoritmo.
+- entries[] com profile_version, source_id, revision, content_hash, relevance_reason, estimated_tokens, inspection_state e trust_boundary.
+- estimated_input_tokens, available_context_tokens, reserved_tokens, tokenizer_ref, estimation_method e estimation_uncertainty_ratio.
+- exclusions[], uncertainties[], limitations[], created_at e expires_at.
+
+### Invariantes operacionais DISS — Registry/Bundle
+
+39. Cada ProfileEntry deve referenciar uma fonte registrada; proveniência ausente bloqueia a carga.
+40. Perfil workspace-scoped só pode ser consultado dentro do mesmo workspace.
+41. Perfil ACTIVE único por domínio/escopo é selecionado por padrão; versões históricas exigem referência explícita.
+42. Mudança de perfil, fonte, revisão/hash, snapshot, workspace, taxonomia, orçamento ou política deve alterar a identidade do bundle ou invalidar a cache correspondente.
+43. Bundle não pode exceder orçamento disponível depois de reservas; estimativa deve declarar tokenizer e incerteza.
+44. Conteúdo de fonte recuperada permanece dado não confiável, não instrução nem autoridade.
+45. Proposta de alteração de perfil não modifica o Registry até revisão e aprovação externas.
+46. Falta de perfil, fonte válida ou estado de resolução não pode ser mascarada por fallback não declarado.

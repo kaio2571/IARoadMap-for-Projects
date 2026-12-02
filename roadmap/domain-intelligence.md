@@ -1,7 +1,7 @@
 # Roadmap — Domain Intelligence & Specialization System (DISS)
 
 **Data:** 2026-12-01  
-**Status geral:** arquitetura e critérios propostos; implementação pendente.
+**Status geral:** Fase 1 e Fase 2 possuem protótipos experimentais integrados; gates de produção e validação especializada continuam pendentes.
 
 ## Objetivo
 
@@ -63,15 +63,29 @@ Artefatos:
 
 ## Fase 2 — Domain Profile Registry e Context Bundle
 
-- [ ] Implementar registry versionado de perfis.
-- [ ] Implementar aliases, relações, inclusões e exclusões.
-- [ ] Recuperar conceitos, fluxos, padrões, critérios e riscos relevantes.
-- [ ] Montar Domain Context Bundle com proveniência e orçamento.
-- [ ] Integrar com Context Engine e Retrieval Policy.
-- [ ] Invalidar pacotes quando perfil, fonte, revisão, escopo ou snapshot mudar.
-- [ ] Testar isolamento entre usuários/workspaces e prevenção contra prompt injection.
+**Estado:** protótipo executável experimental implementado; gate de produção permanece aberto.
 
-**Gate:** nenhum pacote especializado usa fonte sem proveniência/validade; contexto irrelevante e obsoleto é controlado.
+- [x] Implementar Registry JSON versionado com perfis ativos e versões supersedidas.
+- [x] Implementar aliases, relações, inclusões e exclusões por perfil.
+- [x] Representar conceitos, vocabulário, workflows, métodos, padrões, critérios, riscos e validação.
+- [x] Montar Domain Context Bundle com proveniência, revisão/hash, validade, estado de inspeção e orçamento.
+- [x] Definir contrato de integração com Context Engine e Retrieval Policy; runtime real ainda pendente.
+- [x] Incluir identidade do snapshot, perfil, fontes, política, workspace e orçamento na chave do bundle.
+- [x] Implementar TTL e invalidação derivada por perfil, fonte, snapshot e workspace.
+- [x] Testar isolamento global/workspace, estados incertos, fontes obsoletas e conteúdo com sinais de prompt injection.
+- [ ] Implementar adaptadores confiáveis para verificar source stamps e snapshots do runtime.
+- [ ] Definir persistência transacional, concorrência e operação multi-processo.
+- [ ] Expandir cobertura com perfis revisados por especialistas e fontes externas adequadas a cada domínio.
+- [ ] Integrar o builder ao Context Engine/Task Planner real e validar ponta a ponta.
+
+Artefatos:
+- experiments/prototypes/domain_profile_registry.py
+- experiments/prototypes/domain_profiles.json
+- experiments/prototypes/test_domain_profile_registry.py
+
+**Limites:** oito perfis-semente internos; JSON versionado e cache em memória; estimativa de tokens heurística; verificação de fonte atual depende do chamador; filtragem de injection lexical. O protótipo não é uma integração de produção.
+
+**Gate:** nenhum pacote especializado usa fonte sem proveniência/validade; contexto irrelevante e obsoleto é controlado; workspace isolado; bundle reproduzível e limitado por orçamento. O gate de produção permanece pendente até adaptadores, persistência, revisão especializada, avaliação adversarial e integração runtime.
 
 ## Fase 3 — Domain Research e Technology Evaluator
 

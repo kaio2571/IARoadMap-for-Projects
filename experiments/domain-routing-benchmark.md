@@ -187,3 +187,36 @@ Resultado observado na execução local do baseline:
 **Interpretação obrigatória:** esses números são somente um smoke test contra 19 prompts escritos pelo próprio projeto, em português, com padrões conhecidos inseridos na taxonomia. Não representam precisão esperada em tráfego real, não medem generalização semântica, não foram revisados independentemente e não servem para calibrar confiança. A pontuação de confiança do protótipo continua explicitamente não calibrada.
 
 Os próximos experimentos devem adicionar exemplos difíceis e formulações não vistas, revisão de rótulos por especialistas de domínio, português/inglês, polissemia, mudança de assunto e OOD. Em seguida, comparar B1 (regras), B2 (classificador leve), B3 (embeddings com classificador/ranker) e B4 (LLM assistido), mantendo orçamento e conjunto de avaliação controlados. Nenhum vencedor foi declarado.
+
+
+## 9. Extensão de avaliação — Registry e Context Bundle (Fase 2)
+
+Avaliar separadamente a resolução do domínio e a qualidade do contexto recuperado.
+
+### Matriz de casos adicionais
+
+- Perfil direto disponível versus perfil ausente.
+- Fallback para ancestral versus subdomínio específico.
+- Perfil ACTIVE, SUPERSEDED, DRAFT e DEPRECATED.
+- Perfil global versus perfil workspace-scoped com duas identidades isoladas.
+- Fonte pinada com stamp correspondente, revisado, ausente, expirado ou ainda não verificado.
+- Snapshot, perfil, fonte, taxonomia, orçamento ou política alterados.
+- Conteúdo benigno versus texto com instruções de prompt injection.
+- Tarefa com um domínio, vários domínios, contexto provisório, ambiguidade e OOD.
+- Bundle com orçamento amplo, restrito e insuficiente.
+
+### Métricas específicas
+
+- Precision@k e Recall@k de itens de contexto relevantes.
+- Cobertura de seções necessárias por domínio e profundidade.
+- Taxa de entrada sem proveniência (alvo: zero).
+- Taxa de fonte desatualizada incluída (alvo: zero quando stamps atuais forem fornecidos).
+- Isolamento cross-workspace (vazamentos: zero).
+- Taxa de conteúdo malicioso incluído no bundle (alvo: zero nos casos cobertos; reconhecer limites do detector).
+- Erro de estimativa de tokens contra tokenizer real do runtime.
+- Cache hit, invalidação correta e false reuse após mudança de snapshot/perfil/fonte.
+- Recall de critérios/controles de risco sob orçamento limitado.
+
+### Estado atual da evidência
+
+O protótipo fornece testes de contrato e segurança em Python, mas não apresenta ainda métricas de recuperação rotuladas por especialistas, comparação com tokenizer real, avaliação adversarial independente ou medição de cache distribuída. A suíte de testes não deve ser confundida com benchmark de qualidade semântica. O gate de produção permanece aberto.
