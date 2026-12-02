@@ -560,3 +560,5 @@ A policy JSON registra essas referências como hints de descoberta, com data, ti
 - O sistema não instala, executa, compra, publica ou autoriza nenhuma tecnologia.
 
 A Fase 3 só poderá ser promovida à produção após conectores reais, catálogo curado, benchmarks reproduzíveis em ambientes declarados, revisão independente das afirmações e integração validada ao runtime/Task Planner.
+
+- A classificação do publisher e do trust_tier deve ser atestada pelo adapter confiável através de publisher_identity_verified, trust_verification_method e trust_verification_ref. Metadados declarados pela própria página não promovem sua própria autoridade.
