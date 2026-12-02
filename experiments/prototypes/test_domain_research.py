@@ -31,7 +31,7 @@ from domain_research import (
 NOW = datetime(2026, 12, 1, 12, 0, tzinfo=timezone.utc)
 
 
-def source_metadata(source_id, source_type, trust_tier, independence_group, retrieved_at=None):
+def source_metadata(source_id, source_type, trust_tier, independence_group, retrieved_at=None, updated_at=None):
     content = f"verified source body for {source_id}"
     return {
         "source_id": source_id,
@@ -42,7 +42,7 @@ def source_metadata(source_id, source_type, trust_tier, independence_group, retr
         "source_type": source_type,
         "trust_tier": trust_tier,
         "published_at": "2026-11-20T00:00:00Z",
-        "updated_at": "2026-11-30T00:00:00Z",
+        "updated_at": updated_at or "2026-11-30T00:00:00Z",
         "retrieved_at": retrieved_at or NOW.isoformat(),
         "version": "1.0.0",
         "revision": "rev-" + source_id,
@@ -82,10 +82,10 @@ class EvidenceLedgerTests(unittest.TestCase):
     def add_evidence(
         self, ledger, claim_id, source_id, source_type, trust_tier,
         group, *, stance="SUPPORTS", observed_value=None,
-        retrieved_at=None, valid_until=None, published_at="2026-11-20T00:00:00Z",
+        retrieved_at=None, updated_at=None, valid_until=None, published_at="2026-11-20T00:00:00Z",
         excerpt=None,
     ):
-        metadata, content = source_metadata(source_id, source_type, trust_tier, group, retrieved_at)
+        metadata, content = source_metadata(source_id, source_type, trust_tier, group, retrieved_at, updated_at)
         if valid_until:
             metadata["valid_until"] = valid_until
         if published_at:
@@ -168,10 +168,21 @@ class EvidenceLedgerTests(unittest.TestCase):
         requirement = ClaimRequirement("vuln", "Current vulnerability status", "security_vulnerability")
         ledger = self.make_ledger(requirement)
         old = (NOW - timedelta(days=60)).isoformat()
-        self.add_evidence(ledger, "vuln", "old", "vulnerability_database", "OFFICIAL", "db-A", retrieved_at=old)
+        self.add_evidence(ledger, "vuln", "old", "vulnerability_database", "OFFICIAL", "db-A", retrieved_at=old, updated_at=old)
         result = ledger.evaluate_claim("vuln", NOW)
         self.assertEqual(result.status, EvidenceStatus.STALE)
         self.assertIn("assert-old:SOURCE_STALE", result.rejected_refs)
+
+    def test_recent_retrieval_does_not_refresh_old_source_content(self):
+        requirement = ClaimRequirement("vuln", "Current vulnerability status", "security_vulnerability")
+        ledger = self.make_ledger(requirement)
+        old_update = (NOW - timedelta(days=60)).isoformat()
+        self.add_evidence(
+            ledger, "vuln", "old-content", "vulnerability_database", "OFFICIAL", "db-A",
+            retrieved_at=NOW.isoformat(), updated_at=old_update,
+        )
+        result = ledger.evaluate_claim("vuln", NOW)
+        self.assertEqual(result.status, EvidenceStatus.STALE)
 
     def test_expired_evidence_is_not_accepted(self):
         requirement = ClaimRequirement("feature", "Feature is available", "feature_support")
