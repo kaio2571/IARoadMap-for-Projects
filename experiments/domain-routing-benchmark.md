@@ -259,3 +259,43 @@ A avaliação deve usar fixtures separadas por tipo de claim, domínio e risco. 
 ### Gate e evidência atual
 
 A suíte de contratos não mede sozinha precisão semântica ou qualidade das fontes no mundo real. A Fase 3 ainda requer conectores reais, dataset de claims rotulados, revisão independente de publisher groups, catálogo de candidatos curados e benchmarks repetidos no ambiente declarado. Não publicar taxa de precisão de recomendação antes dessa validação.
+
+
+## 11. Fase 5 — benchmark versionado, calibração e segurança
+
+### Dataset executável
+
+O fixture de execução é \`experiments/prototypes/diss-routing-benchmark-v1.json\`:
+- versão 1.0.0;
+- taxonomia 0.1.0;
+- development: 10 casos;
+- calibration: 11 casos;
+- test: 14 casos;
+- proveniência dos rótulos: \`PROJECT_AUTHORED_UNREVIEWED\`.
+
+O conjunto inclui português/inglês, multilabel, near-OOD, ambiguidade, mudança de contexto, follow-up contextual, domínios críticos e correções limitadas à tarefa. A distribuição é pequena e sintética; não é representativa. A revisão independente por especialistas continua pendente.
+
+### Métricas implementadas
+
+O runner calcula exact-set accuracy, micro/macro-F1, top-1/top-3/top-5, precision/recall/F1 hierárquicos, acurácia de status, recall OOD, falso encaminhamento conhecido, reconhecimento de ambiguidade e sensibilidade/especificidade do hint de alto impacto. Casos sem resolução não são convertidos artificialmente em labels de domínio para melhorar F1.
+
+### Calibração sem vazamento
+
+O ajuste isotônico PAVA utiliza exclusivamente o split calibration. Brier Score, ECE e reliability bins são medidos no split test antes e depois do mapeamento. O calibrador não altera o DomainResolver nem thresholds de produção. Uma amostra pequena pode produzir um ajuste instável; o status do gate permanece NOT_MET até validação independente e por domínio.
+
+### Eficiência e baselines
+
+- B0 (sem roteamento) e B1 (resolvedor lexical) são executados no mesmo test split.
+- B2 (classificador leve), B3 (embeddings/ranker) e B4 (LLM) aparecem como NOT_RUN_NO_MODEL_ADAPTER.
+- Latência mediana/P95 é medida com \`perf_counter_ns\` por resolução lexical, excluindo retrieval, inferência e tarefa total.
+- Zero chamadas pagas de modelo não é custo computacional zero. Energia, CPU/RSS do host e custo de hardware ainda não são medidos.
+
+### Segurança regressiva
+
+CI inclui casos de prompt injection lexical em perfis, perfil/fonte expirada, perfil SUPERSEDED, claim de licença baseado em vendor claim inadequado e evidência contraditória sobre licença. A política espera quarentena/exclusão/CONFLICTED, nunca aceitação silenciosa. São fixtures de regressão; não provam resistência a todas as famílias de ataque nem a fontes externas ao vivo.
+
+### Reprodutibilidade
+
+A workflow \`.github/workflows/prototype-tests.yml\` executa \`python diss_benchmark.py --repeats 20 --output diss-benchmark-report.json\` e publica o JSON como artefato da execução. O relatório contém versões, splits, métricas, método de calibração, escopo de latência/custo e limitações.
+
+**Estado da evidência:** o pipeline e os contratos podem ser testados automaticamente; métricas de qualidade semântica permanecem diagnósticas até anotação independente, maior cobertura, comparação de modelos equivalentes, medição no host e revisão adversarial externa. Não declarar o DISS calibrado ou pronto para produção com base neste conjunto.
