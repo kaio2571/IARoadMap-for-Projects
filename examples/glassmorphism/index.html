@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<!--
+  PROVENIÊNCIA DOS ÍCONES: os desenhos lineares usados nos estados derivam de
+  Lucide Icons 1.85.0, fixado no IA Roadmap pelo commit
+  a05d1700c9aad259b076faa696107d303823bec5. Foram incorporadas versões inline
+  de triangle.svg, shield-x.svg, shield-check.svg e info.svg; o ponto de
+  exclamação sobre o triângulo é composição local para explicitar atenção.
+  Licença da coleção Lucide: ISC. Não há carregamento remoto de ativos.
+-->
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0b0e14">
+<meta name="description" content="Especificação visual de glassmorphism neutro e semântica de estados para interfaces orientadas pelo IA Roadmap.">
+<title>Glass UI — Especificação visual | IA Roadmap</title>
+<style>
+/* =====================================================================
+   IA ROADMAP · CONTRATO VISUAL — GLASSMORPHISM CINEMÁTICO
+   Esta página documenta e demonstra uma proposta de tema. Os comentários
+   HTML/CSS registram as regras de implementação e devem acompanhar futuras
+   adaptações. Os tokens são a fonte única das cores e superfícies.
+   ===================================================================== */
+
+/* REGRA IA ROADMAP G-01: neutralidade é a base; cores semânticas são reservadas aos estados.
+   Glassmorphism deve criar profundidade, não reduzir legibilidade. */
+:root {
+  color-scheme: light;
+  --bg: #eef0f2;
+  --bg-raised: #f6f7f8;
+  --text: #202329;
+  --text-muted: #626a75;
+  --text-soft: #7b838d;
+  --line: rgba(43, 49, 58, .12);
+  --line-strong: rgba(43, 49, 58, .2);
+  --glass-1: rgba(255, 255, 255, .64);
+  --glass-2: rgba(255, 255, 255, .78);
+  --glass-3: rgba(255, 255, 255, .9);
+  --glass-border: rgba(255, 255, 255, .78);
+  --shadow-soft: 0 10px 32px rgba(32, 39, 49, .07);
+  --shadow-raised: 0 18px 48px rgba(32, 39, 49, .12);
+  --blur: 18px;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 26px;
+  --neutral-chip: rgba(91, 101, 114, .09);
+  --neutral-icon: #5b6572;
+  /* REGRA SEMÂNTICA: amarelo = atenção / cautela / pendência acionável. */
+  --attention: #8b6500;
+  --attention-bg: rgba(218, 166, 42, .13);
+  --attention-line: rgba(180, 130, 20, .29);
+  /* REGRA SEMÂNTICA: vermelho = risco / falha / ação destrutiva ou perigosa. */
+  --risk: #b53e43;
+  --risk-bg: rgba(204, 70, 78, .105);
+  --risk-line: rgba(181, 62, 67, .25);
+  /* REGRA SEMÂNTICA: verde = benefício / sucesso / resultado positivo confirmado. */
+  --benefit: #1f7657;
+  --benefit-bg: rgba(43, 145, 105, .105);
+  --benefit-line: rgba(31, 118, 87, .24);
+  --content-width: 1160px;
+}
+
+/* REGRA IA ROADMAP G-02: o tema escuro mantém os mesmos significados semânticos. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141619;
+  --bg-raised: #1a1d21;
+  --text: #f0f2f4;
+  --text-muted: #b4bbc4;
+  --text-soft: #8b949f;
+  --line: rgba(235, 240, 246, .1);
+  --line-strong: rgba(235, 240, 246, .19);
+  --glass-1: rgba(34, 38, 43, .66);
+  --glass-2: rgba(38, 42, 48, .8);
+  --glass-3: rgba(43, 47, 54, .92);
+  --glass-border: rgba(255, 255, 255, .12);
+  --shadow-soft: 0 10px 32px rgba(0, 0, 0, .2);
+  --shadow-raised: 0 18px 48px rgba(0, 0, 0, .32);
+  --neutral-chip: rgba(210, 218, 228, .09);
+  --neutral-icon: #c1c9d3;
+  --attention: #f0c45b;
+  --attention-bg: rgba(218, 166, 42, .13);
+  --attention-line: rgba(240, 196, 91, .28);
+  --risk: #ff858a;
+  --risk-bg: rgba(204, 70, 78, .13);
+  --risk-line: rgba(255, 133, 138, .27);
+  --benefit: #75d2a9;
+  --benefit-bg: rgba(43, 145, 105, .14);
+  --benefit-line: rgba(117, 210, 169, .26);
+}
+
+/* REGRA: reset previsível; preservar seleção de texto e controles nativos. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 116px; }
+/* REGRA: destinos de navegação devem ficar visíveis abaixo do header persistente. */
+section[id], main[id] { scroll-margin-top: 116px; }
+body {
+  margin: 0; min-width: 320px; color: var(--text); background: var(--bg);
+  font: 15px/1.58 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  transition: background-color .2s ease, color .2s ease;
+}
+button, a { font: inherit; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 4px; }
+::selection { background: rgba(130, 143, 158, .28); color: var(--text); }
+
+/* REGRA: a atmosfera decorativa fica atrás do conteúdo e nunca comunica status. */
+.ambient { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: -1; }
+.ambient::before, .ambient::after {
+  content: ""; position: absolute; width: 42vw; height: 42vw; min-width: 260px; min-height: 260px;
+  border-radius: 50%; filter: blur(70px); opacity: .22;
+}
+.ambient::before { top: -18vw; right: -8vw; background: #aeb8c3; }
+.ambient::after { bottom: -20vw; left: -12vw; background: #c4c8ce; opacity: .18; }
+html[data-theme="dark"] .ambient::before { background: #59616d; opacity: .18; }
+html[data-theme="dark"] .ambient::after { background: #464d57; opacity: .16; }
+
+/* REGRA IA ROADMAP G-03: glass = superfície translúcida + borda fina + blur controlado + fallback opaco.
+   Nunca aplicar blur ao texto; somente à superfície atrás do conteúdo. */
+.glass {
+  background: var(--glass-1); border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft); backdrop-filter: blur(var(--blur)) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(125%);
+}
+.glass-solid { background: var(--glass-3); border: 1px solid var(--line); box-shadow: var(--shadow-soft); }
+/* REGRA IA ROADMAP G-17: sem suporte a blur, degradar para superfície opaca sem remover hierarquia ou controles. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: var(--bg-raised); }
+}
+
+/* REGRA: container fluido, alinhamento consistente e largura confortável. */
+.wrap { width: min(var(--content-width), calc(100% - 48px)); margin-inline: auto; }
+/* REGRA IA ROADMAP G-13: header persistente acompanha a viewport. A largura é limitada ao conteúdo,
+   permanece centralizada e usa uma camada de vidro elevada sem cobrir o conteúdo. */
+.topbar {
+  position: fixed; top: 14px; left: 50%; transform: translateX(-50%); z-index: 50;
+  margin: 0; width: min(var(--content-width), calc(100% - 28px));
+  min-height: 66px; border-radius: 18px; display: flex; align-items: center; justify-content: space-between;
+  gap: 22px; padding: 10px 18px;
+}
+.brand { display: flex; align-items: center; gap: 11px; font-weight: 760; letter-spacing: -.04em; }
+.brand-mark { width: 34px; height: 34px; border: 1px solid var(--line-strong); border-radius: 11px; display: grid; place-items: center; background: var(--glass-2); }
+.brand small { color: var(--text-soft); font-size: 10px; letter-spacing: .13em; text-transform: uppercase; font-weight: 680; display: block; line-height: 1.1; }
+.nav { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.nav a { color: var(--text-muted); font-size: 12px; padding: 8px 11px; border-radius: 9px; }
+.nav a:hover { color: var(--text); background: var(--neutral-chip); }
+.theme-btn, .button {
+  border: 1px solid var(--line-strong); background: var(--glass-2); border-radius: 11px;
+  padding: 8px 12px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  transition: background-color .18s ease, transform .18s ease, border-color .18s ease;
+}
+.theme-btn { font-size: 12px; white-space: nowrap; }
+.button { font-size: 12px; font-weight: 670; }
+.button:hover, .theme-btn:hover { transform: translateY(-1px); border-color: var(--line-strong); }
+.button.primary { background: var(--text); color: var(--bg); border-color: transparent; }
+.button.secondary { color: var(--text-muted); }
+.button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+/* Header fixo sai do fluxo; reservar seu espaço para evitar sobreposição no primeiro paint. */
+main { padding: 112px 0 90px; }
+.eyebrow { color: var(--text-soft); font-size: 11px; text-transform: uppercase; letter-spacing: .16em; font-weight: 750; }
+.hero { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(280px, .88fr); gap: 38px; align-items: end; margin-bottom: 34px; }
+h1, h2, h3, p { margin-top: 0; }
+h1 { margin: 12px 0 16px; font-size: clamp(2.4rem, 5vw, 4.8rem); line-height: .99; letter-spacing: -.065em; font-weight: 760; max-width: 720px; }
+h1 span { color: var(--text-muted); font-weight: 520; }
+.lead { color: var(--text-muted); max-width: 660px; font-size: clamp(15px, 1.7vw, 18px); margin-bottom: 20px; }
+.hero-note { border-radius: var(--radius-lg); padding: 22px; }
+.hero-note strong { display: block; font-size: 13px; margin-bottom: 7px; }
+.hero-note p { color: var(--text-muted); font-size: 12px; margin: 0; }
+.hero-note .rule-id { color: var(--text-soft); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; margin-bottom: 12px; display: block; }
+
+/* REGRA IA ROADMAP G-04: estados possuem ícone + rótulo + texto. Cor nunca é o único sinal. */
+.status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 20px 0 54px; }
+.status-card { border-radius: var(--radius-md); padding: 20px; min-height: 178px; position: relative; overflow: hidden; }
+.status-card::after { content: ""; position: absolute; width: 110px; height: 110px; border-radius: 50%; right: -52px; bottom: -55px; background: currentColor; opacity: .045; }
+.status-card.warning { --state: var(--attention); --state-bg: var(--attention-bg); --state-line: var(--attention-line); color: var(--text); }
+.status-card.danger { --state: var(--risk); --state-bg: var(--risk-bg); --state-line: var(--risk-line); color: var(--text); }
+.status-card.success { --state: var(--benefit); --state-bg: var(--benefit-bg); --state-line: var(--benefit-line); color: var(--text); }
+.status-top { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+.status-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: var(--state); background: var(--state-bg); border: 1px solid var(--state-line); flex: 0 0 auto; }
+.status-label { color: var(--state); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; }
+.status-card h3 { font-size: 17px; margin: 0 0 6px; letter-spacing: -.025em; }
+.status-card p { color: var(--text-muted); font-size: 12px; margin: 0; max-width: 360px; }
+
+/* REGRA: títulos de seção e descrições seguem dois níveis claros, sem excesso editorial. */
+.section { margin-top: 58px; scroll-margin-top: 104px; }
+.section-head { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 18px; }
+.section-head h2 { font-size: clamp(1.55rem, 3vw, 2.15rem); line-height: 1.1; letter-spacing: -.05em; margin: 6px 0 0; }
+.section-head p { max-width: 510px; color: var(--text-muted); font-size: 12px; margin: 0; }
+
+/* REGRA: cards irmãos mantêm mesmo padding, raio, hierarquia e linguagem visual. */
+.card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.demo-card { border-radius: var(--radius-md); padding: 20px; min-width: 0; transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+.demo-card:hover, .demo-card:focus-within { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+.card-head h3 { margin: 0; font-size: 14px; }
+.card-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--neutral-chip); color: var(--neutral-icon); }
+.card-copy { color: var(--text-muted); font-size: 12px; margin: 0 0 16px; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 9px; border: 1px solid var(--line); color: var(--text-muted); background: var(--neutral-chip); font-size: 10px; font-weight: 740; letter-spacing: .035em; }
+.pill.warning { color: var(--attention); background: var(--attention-bg); border-color: var(--attention-line); }
+.pill.danger { color: var(--risk); background: var(--risk-bg); border-color: var(--risk-line); }
+.pill.success { color: var(--benefit); background: var(--benefit-bg); border-color: var(--benefit-line); }
+.state-list { display: grid; gap: 10px; }
+.state-row { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--glass-1); }
+.state-row .state-icon { flex: 0 0 auto; margin-top: 1px; }
+.state-row strong { display: block; font-size: 12px; margin-bottom: 2px; }
+.state-row small { display: block; color: var(--text-muted); font-size: 11px; line-height: 1.45; }
+.state-row.warning .state-icon { color: var(--attention); }
+.state-row.danger .state-icon { color: var(--risk); }
+.state-row.success .state-icon { color: var(--benefit); }
+
+/* REGRA: exemplos de superfície distinguem elevação, não prioridade semântica. */
+.surface-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
+.surface-sample { border-radius: var(--radius-md); min-height: 178px; padding: 18px; position: relative; overflow: hidden; }
+.surface-sample::before { content: ""; position: absolute; width: 125px; height: 125px; border-radius: 50%; right: -32px; top: -48px; background: linear-gradient(135deg, rgba(140,150,163,.2), rgba(255,255,255,.04)); }
+.surface-sample .surface-kicker { display: block; color: var(--text-soft); text-transform: uppercase; letter-spacing: .12em; font-size: 9px; font-weight: 800; margin-bottom: 27px; }
+.surface-sample strong { display: block; font-size: 15px; margin-bottom: 5px; }
+.surface-sample p { color: var(--text-muted); font-size: 11px; max-width: 240px; margin: 0; }
+.surface-sample.level-1 { background: var(--glass-1); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.surface-sample.level-2 { background: var(--glass-2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.surface-sample.level-3 { background: var(--glass-3); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+
+/* REGRA IA ROADMAP G-05: tokens de estado e superfície devem ser medidos por contraste nos fundos reais; texto continua selecionável. */
+.token-layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 16px; align-items: start; }
+.token-panel { border-radius: var(--radius-md); padding: 20px; }
+.token-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.token-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px; border-radius: 11px; background: var(--glass-1); border: 1px solid var(--line); }
+.swatch { width: 28px; height: 28px; border-radius: 9px; border: 1px solid rgba(0,0,0,.12); flex: 0 0 auto; }
+.token-item b { display: block; font-size: 10px; overflow-wrap: anywhere; }
+.token-item small { color: var(--text-soft); font-size: 9px; }
+.token-note { border-radius: var(--radius-md); padding: 20px; }
+.token-note h3 { font-size: 14px; margin-bottom: 8px; }
+.token-note p, .token-note li { color: var(--text-muted); font-size: 11px; }
+.token-note ul { padding-left: 18px; margin: 12px 0 0; }
+.token-note li + li { margin-top: 7px; }
+
+/* REGRA: detalhes secundários recolhidos; informação essencial continua visível. */
+details { border: 1px solid var(--line); border-radius: 13px; background: var(--glass-1); padding: 12px 14px; }
+details + details { margin-top: 9px; }
+summary { cursor: pointer; color: var(--text); font-size: 12px; font-weight: 720; }
+summary::marker { color: var(--text-soft); }
+details p { margin: 10px 0 2px; color: var(--text-muted); font-size: 11px; }
+
+/* REGRA: matriz deixa claro quando usar ou não cada semântica. */
+.rule-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.rule-card { border-radius: var(--radius-md); padding: 18px; }
+.rule-card h3 { font-size: 13px; margin: 0 0 8px; }
+.rule-card p { color: var(--text-muted); font-size: 11px; margin: 0; }
+.rule-card .rule-index { color: var(--text-soft); font-size: 9px; font-weight: 800; letter-spacing: .14em; display: block; margin-bottom: 10px; }
+.rule-card.avoid { border-style: dashed; }
+
+/* REGRA: rodapé mantém proveniência, escopo e nível de validação explícitos. */
+.footer { margin-top: 62px; border-top: 1px solid var(--line); padding: 22px 0 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: var(--text-soft); font-size: 10px; }
+
+/* REGRA IA ROADMAP G-16: reflow por conteúdo; não esconder semântica nem ações essenciais em mobile. */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: 1fr; gap: 20px; }
+  .hero-note { max-width: 620px; }
+  .status-grid, .card-grid, .surface-grid { grid-template-columns: 1fr 1fr; }
+  .token-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .wrap { width: min(100% - 28px, var(--content-width)); }
+  .topbar, .topbar.glass { width: calc(100% - 20px); top: 8px; left: 50%; transform: translateX(-50%); padding: 9px 12px; gap: 8px; min-height: 54px; }
+  .nav { display: none; }
+  .brand { font-size: 13px; }
+  .theme-btn { font-size: 10px; padding: 7px 9px; }
+  /* Header móvel é mais baixo; manter a mesma distância visual antes do hero. */
+  main { padding-top: 88px; }
+  .status-grid, .card-grid, .surface-grid, .rule-grid { grid-template-columns: 1fr; }
+  .status-card { min-height: 0; }
+  .section-head { display: block; }
+  .section-head p { margin-top: 9px; }
+  .token-list { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 360px) {
+  .token-list { grid-template-columns: 1fr; }
+  .theme-btn span { display: none; }
+}
+/* REGRA: movimento reduzido remove animações não essenciais. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+
+/* =====================================================================
+   CAMADA VISUAL INTENSIFICADA · GLASSMORPHISM CINEMÁTICO
+   REGRA IA ROADMAP G-08: aumentar a profundidade do vidro sem sacrificar
+   leitura. A intensidade vem de transparência, blur, reflexo, contorno e
+   luz ambiental neutra — nunca de estados semânticos usados como decoração.
+   REGRA G-09: animações devem ser curtas ou lentas, previsíveis e removíveis
+   por prefers-reduced-motion. Nenhuma animação pode ser necessária à tarefa.
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #090c12;
+  --bg-raised: #121720;
+  --text: #f2f5fa;
+  --text-muted: #b4bfce;
+  --text-soft: #8592a3;
+  --line: rgba(225,235,248,.13);
+  --line-strong: rgba(225,235,248,.25);
+  --glass-1: rgba(210,224,244,.075);
+  --glass-2: rgba(210,224,244,.115);
+  --glass-3: rgba(210,224,244,.17);
+  --glass-border: rgba(242,247,255,.27);
+  --shadow-soft: 0 18px 55px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);
+  --shadow-raised: 0 28px 78px rgba(0,0,0,.42), 0 0 32px rgba(177,197,224,.09), inset 0 1px 0 rgba(255,255,255,.2);
+  --blur: 32px;
+  --neutral-chip: rgba(215,226,240,.095);
+  --neutral-icon: #d0d9e5;
+  --attention: #ffd36a;
+  --attention-bg: rgba(255,197,75,.13);
+  --attention-line: rgba(255,211,106,.38);
+  --risk: #ff7f8a;
+  --risk-bg: rgba(255,87,105,.13);
+  --risk-line: rgba(255,127,138,.36);
+  --benefit: #78e0b2;
+  --benefit-bg: rgba(72,211,150,.12);
+  --benefit-line: rgba(120,224,178,.34);
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #dfe4eb;
+  --bg-raised: #eef2f7;
+  --text: #19212c;
+  --text-muted: #475465;
+  --text-soft: #68778a;
+  --line: rgba(47,61,79,.14);
+  --line-strong: rgba(47,61,79,.25);
+  --glass-1: rgba(255,255,255,.43);
+  --glass-2: rgba(255,255,255,.59);
+  --glass-3: rgba(255,255,255,.76);
+  --glass-border: rgba(255,255,255,.78);
+  --shadow-soft: 0 18px 55px rgba(41,56,76,.12), inset 0 1px 0 rgba(255,255,255,.9);
+  --shadow-raised: 0 28px 78px rgba(41,56,76,.19), 0 0 32px rgba(255,255,255,.38), inset 0 1px 0 rgba(255,255,255,.95);
+  --neutral-chip: rgba(76,91,111,.085);
+  --neutral-icon: #526174;
+  --attention: #885d00;
+  --attention-bg: rgba(231,170,35,.16);
+  --attention-line: rgba(167,112,0,.34);
+  --risk: #b52f42;
+  --risk-bg: rgba(215,59,81,.12);
+  --risk-line: rgba(181,47,66,.3);
+  --benefit: #126e4d;
+  --benefit-bg: rgba(29,154,103,.12);
+  --benefit-line: rgba(18,110,77,.3);
+}
+html { background: var(--bg); }
+body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(157,180,211,.17), transparent 30%),
+    radial-gradient(ellipse at 88% 19%, rgba(208,219,235,.10), transparent 26%),
+    radial-gradient(ellipse at 54% 78%, rgba(111,132,159,.12), transparent 35%),
+    var(--bg);
+  background-attachment: fixed;
+  transition: background-color .55s ease, color .35s ease;
+}
+html[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse at 12% 8%, rgba(255,255,255,.95), transparent 31%),
+    radial-gradient(ellipse at 88% 18%, rgba(177,193,214,.42), transparent 30%),
+    radial-gradient(ellipse at 56% 80%, rgba(255,255,255,.65), transparent 36%),
+    var(--bg);
+  background-attachment: fixed;
+}
+/* Grid muito sutil adiciona escala e profundidade sem competir com o texto. */
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:-1; opacity:.16;
+  background-image:linear-gradient(rgba(210,225,244,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(210,225,244,.08) 1px,transparent 1px);
+  background-size:56px 56px; mask-image:linear-gradient(to bottom,black,transparent 80%);
+}
+.ambient { z-index:0; opacity:1; }
+.ambient::before,.ambient::after { width:58vw; height:58vw; filter:blur(110px); opacity:.25; }
+.ambient::before { top:-25vw; right:-15vw; background:#9cacc0; animation:orbFloatA 22s ease-in-out infinite alternate; }
+.ambient::after { bottom:-26vw; left:-20vw; background:#6f8098; opacity:.2; animation:orbFloatB 27s ease-in-out infinite alternate; }
+html[data-theme="light"] .ambient::before { background:#fff; opacity:.72; }
+html[data-theme="light"] .ambient::after { background:#9eafc4; opacity:.34; }
+.ambient-orb { position:absolute; display:block; border-radius:50%; filter:blur(68px); mix-blend-mode:screen; opacity:.14; }
+.orb-a { width:34vw;height:34vw;min-width:260px;min-height:260px;left:35%;top:16%;background:#c8d5e6;animation:orbFloatC 19s ease-in-out infinite alternate; }
+.orb-b { width:24vw;height:24vw;min-width:180px;min-height:180px;right:8%;top:48%;background:#8192aa;animation:orbFloatB 24s ease-in-out infinite alternate-reverse; }
+.orb-c { width:28vw;height:28vw;min-width:220px;min-height:220px;left:8%;bottom:8%;background:#aab8c9;animation:orbFloatA 28s ease-in-out infinite alternate-reverse; }
+html[data-theme="light"] .ambient-orb { mix-blend-mode:multiply;opacity:.10; }
+.cursor-light { position:fixed;z-index:1;left:0;top:0;width:360px;height:360px;border-radius:50%;pointer-events:none;opacity:0;transform:translate3d(-50%,-50%,0);background:radial-gradient(circle,rgba(221,233,248,.105),rgba(221,233,248,.035) 35%,transparent 70%);transition:opacity .3s ease;will-change:transform; }
+html[data-theme="light"] .cursor-light { background:radial-gradient(circle,rgba(255,255,255,.48),rgba(255,255,255,.14) 36%,transparent 72%); }
+.scroll-progress { position:fixed;top:0;left:0;width:0;height:3px;z-index:100;background:linear-gradient(90deg,#8796aa,#e4edf8,#9eafc4);box-shadow:0 0 18px rgba(200,220,244,.55); }
+.topbar { z-index:20; background:linear-gradient(125deg,rgba(255,255,255,.13),rgba(255,255,255,.035) 42%,rgba(255,255,255,.09)); border-color:rgba(243,248,255,.25); backdrop-filter:blur(38px) saturate(190%);-webkit-backdrop-filter:blur(38px) saturate(190%);box-shadow:0 20px 70px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.055); }
+html[data-theme="light"] .topbar { background:linear-gradient(125deg,rgba(255,255,255,.76),rgba(255,255,255,.34) 45%,rgba(255,255,255,.63));border-color:rgba(255,255,255,.82); }
+.brand-mark { background:linear-gradient(145deg,rgba(255,255,255,.31),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 20px rgba(0,0,0,.16); }
+.nav a { transition:background .25s ease,color .25s ease,transform .25s ease; }
+.nav a:hover { transform:translateY(-2px);background:rgba(255,255,255,.11); }
+.theme-btn,.button { background:linear-gradient(140deg,rgba(255,255,255,.2),rgba(255,255,255,.065));border-color:rgba(255,255,255,.26);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 8px 22px rgba(0,0,0,.12);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px); }
+html[data-theme="light"] .theme-btn,html[data-theme="light"] .button { background:linear-gradient(140deg,rgba(255,255,255,.88),rgba(255,255,255,.4));border-color:rgba(255,255,255,.88); }
+.button.primary { background:linear-gradient(135deg,#e8edf3,#aebdce);color:#101721;box-shadow:0 8px 28px rgba(183,202,224,.22),inset 0 1px 0 white; }
+.button.primary:hover { box-shadow:0 12px 34px rgba(183,202,224,.34),inset 0 1px 0 white; }
+main { position:relative;z-index:2; }
+.hero { perspective:1200px; }
+h1 { text-shadow:0 12px 44px rgba(197,215,238,.12);animation:titleArrive .9s cubic-bezier(.16,1,.3,1) both; }
+h1 span { color:transparent;background:linear-gradient(100deg,var(--text-muted),#eef3f8 50%,#8494a9);background-clip:text;-webkit-background-clip:text; }
+html[data-theme="light"] h1 span { background-image:linear-gradient(100deg,#6b7a8d,#263444 55%,#8a9aaf); }
+.eyebrow { animation:eyebrowArrive .9s .12s both; }
+.hero-note { position:relative;overflow:hidden;min-height:218px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(135deg,rgba(240,247,255,.19),rgba(205,220,238,.06) 48%,rgba(255,255,255,.13));border:1px solid rgba(245,249,255,.32);box-shadow:0 28px 90px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -1px 0 rgba(255,255,255,.08);transform-style:preserve-3d;animation:heroHover 9s ease-in-out 1s infinite; }
+.hero-note::before { content:"";position:absolute;width:260px;height:260px;right:-42px;top:-116px;border-radius:50%;border:1px solid rgba(243,248,255,.35);box-shadow:0 0 0 18px rgba(231,239,249,.045),0 0 0 42px rgba(231,239,249,.035),0 0 65px rgba(202,220,242,.13); }
+.hero-note::after { content:"";position:absolute;right:42px;top:27px;width:84px;height:84px;border-radius:26px;transform:rotate(28deg);background:linear-gradient(145deg,rgba(255,255,255,.23),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.23);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.38),0 14px 34px rgba(0,0,0,.12); }
+.hero-note > * { position:relative;z-index:1; }
+.hero-note .rule-id { font-size:9px;letter-spacing:.18em; }
+.hero-note strong { max-width:390px;font-size:16px; }
+.hero-note p { max-width:440px;font-size:12px; }
+.hero-signals { display:flex;align-items:center;gap:10px;margin-top:22px;color:var(--text-soft);font-size:9px;font-weight:800;letter-spacing:.14em; }
+.hero-signals i { width:3px;height:3px;border-radius:50%;background:var(--text-soft);opacity:.6; }
+.signal-dot { width:7px;height:7px;border-radius:50%;background:#dce8f5;box-shadow:0 0 0 4px rgba(220,232,245,.12),0 0 18px rgba(220,232,245,.75);animation:signalPulse 2.3s ease-in-out infinite; }
+.glass { position:relative;background:linear-gradient(135deg,rgba(230,239,250,.135),rgba(197,213,234,.045) 44%,rgba(255,255,255,.085));border:1px solid rgba(237,245,255,.23);box-shadow:0 22px 65px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.24),inset 0 -1px 0 rgba(255,255,255,.055);backdrop-filter:blur(34px) saturate(185%) contrast(1.04);-webkit-backdrop-filter:blur(34px) saturate(185%) contrast(1.04); }
+html[data-theme="light"] .glass { background:linear-gradient(135deg,rgba(255,255,255,.76),rgba(255,255,255,.28) 44%,rgba(255,255,255,.58));border-color:rgba(255,255,255,.77);box-shadow:0 22px 65px rgba(48,64,86,.13),inset 0 1px 0 rgba(255,255,255,.94),inset 0 -1px 0 rgba(255,255,255,.46); }
+/* REGRA: .glass declara position:relative para ancorar reflexos internos.
+   A variante específica mantém o header fixo, sem ser sobrescrita pela base glass. */
+.topbar.glass { position:fixed; top:14px; left:50%; transform:translateX(-50%); margin:0; z-index:50; }
+/* REGRA IA ROADMAP G-14: o brilho fica geometricamente contido na silhueta do card.
+   O pseudo-elemento ocupa a caixa interna e herda o raio; não ultrapassa
+   o contorno, não depende de overflow:hidden no conteúdo e preserva o foco. */
+.glass.glass-sheen::after {
+  content:""; position:absolute; inset:0; width:auto; border-radius:inherit; pointer-events:none; z-index:0;
+  background:linear-gradient(112deg,transparent 24%,rgba(255,255,255,.015) 38%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.025) 62%,transparent 76%);
+  background-size:240% 100%; background-position:140% 0; opacity:.76;
+  animation:glassSweep 8.5s ease-in-out infinite;
+}
+/* Conteúdo sempre permanece acima do reflexo; foco e texto não perdem contraste. */
+.glass.glass-sheen > * { position:relative; z-index:1; }
+.status-card,.demo-card,.surface-sample,.token-panel,.token-note,.rule-card,.hero-note { transform-style:preserve-3d;will-change:transform; }
+.status-card { box-shadow:0 20px 64px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.25),inset 0 -1px 0 rgba(255,255,255,.07); }
+.status-card.warning .status-icon { box-shadow:0 0 0 5px rgba(255,203,92,.055),0 0 25px rgba(255,203,92,.17),inset 0 1px 0 rgba(255,255,255,.2); }
+.status-card.danger .status-icon { box-shadow:0 0 0 5px rgba(255,108,125,.055),0 0 25px rgba(255,108,125,.18),inset 0 1px 0 rgba(255,255,255,.2); }
+.status-card.success .status-icon { box-shadow:0 0 0 5px rgba(104,222,171,.055),0 0 25px rgba(104,222,171,.16),inset 0 1px 0 rgba(255,255,255,.2); }
+.status-label { text-shadow:0 0 18px currentColor; }
+.demo-card,.surface-sample,.token-panel,.token-note,.rule-card { background-color:rgba(230,240,252,.035); }
+.demo-card:hover,.demo-card:focus-within,.surface-sample:hover,.rule-card:hover { border-color:rgba(245,249,255,.42); }
+.surface-sample.level-1 { background:linear-gradient(145deg,rgba(230,239,250,.09),rgba(230,239,250,.025));backdrop-filter:blur(24px) saturate(175%);-webkit-backdrop-filter:blur(24px) saturate(175%); }
+.surface-sample.level-2 { background:linear-gradient(145deg,rgba(230,239,250,.15),rgba(230,239,250,.05));backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%); }
+.surface-sample.level-3 { background:linear-gradient(145deg,rgba(230,239,250,.22),rgba(230,239,250,.075));backdrop-filter:blur(46px) saturate(205%);-webkit-backdrop-filter:blur(46px) saturate(205%); }
+.pill { box-shadow:inset 0 1px 0 rgba(255,255,255,.12); }
+.pill.warning { box-shadow:0 0 20px rgba(255,197,75,.07),inset 0 1px 0 rgba(255,255,255,.12); }
+.pill.danger { box-shadow:0 0 20px rgba(255,87,105,.07),inset 0 1px 0 rgba(255,255,255,.12); }
+.pill.success { box-shadow:0 0 20px rgba(72,211,150,.07),inset 0 1px 0 rgba(255,255,255,.12); }
+.state-row { background:linear-gradient(120deg,rgba(235,243,252,.105),rgba(235,243,252,.035));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px); }
+details { background:linear-gradient(120deg,rgba(235,243,252,.10),rgba(235,243,252,.035));backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px); }
+details[open] { border-color:rgba(240,247,255,.34);box-shadow:0 14px 38px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.2); }
+.token-item { background:rgba(215,228,245,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px); }
+.footer { border-color:rgba(230,240,252,.16); }
+/* Revelação progressiva respeita a ordem de leitura; não desloca o layout. */
+html.motion-ready .reveal { opacity:0;transform:translateY(26px) scale(.985);filter:blur(7px);transition:opacity .8s cubic-bezier(.2,.75,.2,1),transform .8s cubic-bezier(.2,.75,.2,1),filter .8s ease; }
+html.motion-ready .reveal.is-visible { opacity:1;transform:translateY(0) scale(1);filter:blur(0); }
+.status-card.reveal:nth-child(2),.demo-card.reveal:nth-child(2),.surface-sample.reveal:nth-child(2),.rule-card.reveal:nth-child(even) { transition-delay:.09s; }
+.status-card.reveal:nth-child(3),.demo-card.reveal:nth-child(3),.surface-sample.reveal:nth-child(3) { transition-delay:.18s; }
+/* Movimento de cards controlado pelo cursor; em toque permanece estático. */
+.tilt-card { transition:transform .28s cubic-bezier(.2,.75,.2,1),box-shadow .28s ease,border-color .28s ease; }
+.tilt-card:hover,.tilt-card:focus-within { box-shadow:var(--shadow-raised); }
+@keyframes orbFloatA { from{transform:translate3d(-3vw,-2vh,0) scale(.92)} to{transform:translate3d(5vw,4vh,0) scale(1.08)} }
+@keyframes orbFloatB { from{transform:translate3d(3vw,2vh,0) scale(1.06)} to{transform:translate3d(-4vw,-5vh,0) scale(.94)} }
+@keyframes orbFloatC { from{transform:translate3d(-2vw,4vh,0)} to{transform:translate3d(4vw,-3vh,0)} }
+@keyframes titleArrive { from{opacity:0;transform:translateY(24px);filter:blur(10px)} to{opacity:1;transform:translateY(0);filter:blur(0)} }
+@keyframes eyebrowArrive { from{opacity:0;letter-spacing:.3em} to{opacity:1;letter-spacing:.16em} }
+@keyframes heroHover { 0%,100%{transform:translateY(0) rotateX(0deg)} 50%{transform:translateY(-8px) rotateX(1deg)} }
+@keyframes signalPulse { 0%,100%{box-shadow:0 0 0 4px rgba(220,232,245,.10),0 0 14px rgba(220,232,245,.45)} 50%{box-shadow:0 0 0 8px rgba(220,232,245,.025),0 0 24px rgba(220,232,245,.9)} }
+@keyframes glassSweep { 0%,20%{background-position:140% 0;opacity:0} 34%{opacity:.76} 68%{background-position:-140% 0;opacity:.42} 100%{background-position:-140% 0;opacity:0} }
+@media (hover:hover) and (pointer:fine) { body.has-pointer .cursor-light { opacity:1; } }
+@media (max-width:900px) { .ambient::before,.ambient::after { width:80vw;height:80vw;filter:blur(85px); } }
+@media (max-width:640px) {
+  .topbar { backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%); }
+  .hero-note { min-height:190px; }
+  .hero-note::before { width:210px;height:210px;right:-76px; }
+  .hero-signals { flex-wrap:wrap;font-size:8px;gap:7px; }
+  .ambient-orb { opacity:.09; }
+  .cursor-light { display:none; }
+}
+/* REGRA CRÍTICA: movimento não pode ser requisito de compreensão ou uso. */
+@media (prefers-reduced-motion: reduce) {
+  .ambient::before,.ambient::after,.ambient-orb,.hero-note,h1,.eyebrow,.signal-dot,.glass.glass-sheen::after { animation:none !important; }
+  .glass.glass-sheen::after { background-position:50% 0 !important; opacity:.12 !important; }
+  html.motion-ready .reveal,html.motion-ready .reveal.is-visible { opacity:1 !important;transform:none !important;filter:none !important;transition:none !important; }
+  .tilt-card,.tilt-card:hover,.tilt-card:focus-within { transform:none !important;transition:none !important; }
+  .scroll-progress { display:none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,.topbar,.state-row,details,.token-item,.surface-sample.level-1,.surface-sample.level-2,.surface-sample.level-3 {
+    backdrop-filter:none !important;-webkit-backdrop-filter:none !important;background:var(--bg-raised) !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class="ambient" aria-hidden="true">
+  <span class="ambient-orb orb-a"></span>
+  <span class="ambient-orb orb-b"></span>
+  <span class="ambient-orb orb-c"></span>
+</div>
+<div class="cursor-light" aria-hidden="true"></div>
+<div class="scroll-progress" aria-hidden="true"></div>
+
+<!-- REGRA IA ROADMAP: header compacto, navegação essencial e controle de tema acessível. -->
+<header class="topbar glass wrap" aria-label="Cabeçalho da especificação">
+  <a class="brand" href="#inicio" aria-label="Glass UI, início">
+    <span class="brand-mark" aria-hidden="true"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 21 8v8l-9 5-9-5V8z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+    <span>GLASS UI<small>IA ROADMAP · VISUAL STANDARD</small></span>
+  </a>
+  <nav class="nav" aria-label="Navegação principal">
+    <a href="#semantica">Semântica</a><a href="#superficies">Superfícies</a><a href="#tokens">Tokens</a><a href="#regras">Regras</a>
+  </nav>
+  <button class="theme-btn" id="themeToggle" type="button" aria-pressed="false" aria-label="Ativar tema escuro">◐ <span>Alternar tema</span></button>
+</header>
+
+<main id="inicio" class="wrap">
+  <!-- REGRA EDITORIAL: mensagem principal, contexto curto e aprofundamento em áreas distintas. -->
+  <section class="hero" aria-labelledby="pageTitle">
+    <div>
+      <span class="eyebrow">Especificação de linguagem visual · 01</span>
+      <h1 id="pageTitle">Transparência.<br><span>Sem ruído.</span></h1>
+      <p class="lead">Um sistema de superfícies em vidro sobre uma base neutra, com cores reservadas para comunicar atenção, risco e benefício — nunca apenas para decorar.</p>
+      <div class="hero-signals" aria-label="Características visuais">
+        <span class="signal-dot"></span><span>GLASS ENGINE</span><i></i><span>3 CAMADAS</span><i></i><span>MOTION ENABLED</span>
+      </div>
+    </div>
+    <aside class="hero-note glass" aria-label="Princípio central">
+      <span class="rule-id">Regra central · G-01</span>
+      <strong>O conteúdo lidera. O vidro organiza. A cor orienta.</strong>
+      <p>Transparência, blur e sombra estabelecem profundidade. A hierarquia continua sendo definida por tipografia, espaçamento, contraste e significado.</p>
+    </aside>
+  </section>
+
+  <!-- REGRA SEMÂNTICA: estes três estados são distintos e não podem ser trocados por conveniência estética. -->
+  <section id="semantica" aria-labelledby="semanticTitle">
+    <div class="section-head">
+      <div><span class="eyebrow">Sistema de estados · 02</span><h2 id="semanticTitle">Uma cor, um significado.</h2></div>
+      <p>Use o mesmo significado em todos os módulos do produto. Sempre combine ícone, rótulo e explicação textual.</p>
+    </div>
+    <div class="status-grid">
+      <article class="status-card warning glass">
+        <div class="status-top"><span class="status-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4m0 4h.01"/></svg></span><span class="status-label">Atenção · Amarelo</span></div>
+        <h3>Requer observação</h3><p>Pendências, avisos, limites próximos ou condições que precisam de revisão antes de prosseguir.</p>
+      </article>
+      <article class="status-card danger glass">
+        <div class="status-top"><span class="status-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9.5 9.5 5 5m0-5-5 5"/></svg></span><span class="status-label">Risco · Vermelho</span></div>
+        <h3>Possível dano ou falha</h3><p>Risco de perda, ação destrutiva, erro crítico, violação de segurança ou condição que exige bloqueio/intervenção.</p>
+      </article>
+      <article class="status-card success glass">
+        <div class="status-top"><span class="status-icon" aria-hidden="true"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="status-label">Benefício · Verde</span></div>
+        <h3>Resultado positivo</h3><p>Benefício confirmado, operação concluída, proteção ativa, melhoria mensurável ou condição segura verificada.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- REGRA: exemplos práticos usam mensagens explícitas; ícones sem rótulo não são suficientes. -->
+  <section class="section" aria-labelledby="examplesTitle">
+    <div class="section-head"><div><span class="eyebrow">Aplicação em componentes · 03</span><h2 id="examplesTitle">O estado deve ser inequívoco.</h2></div><p>Os cartões mantêm estrutura neutra. A cor aparece em pontos pequenos e semanticamente justificados.</p></div>
+    <div class="card-grid">
+      <article class="demo-card glass">
+        <div class="card-head"><h3>Informação operacional</h3><span class="card-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg></span></div>
+        <p class="card-copy">Estado normal ou contextual. Não requer ação imediata e não deve ser confundido com risco.</p>
+        <span class="pill">Informação · Neutro</span>
+      </article>
+      <article class="demo-card glass">
+        <div class="card-head"><h3>Limite próximo</h3><span class="card-icon" style="color:var(--attention);background:var(--attention-bg)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13.73 4a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4m0 4h.01"/></svg></span></div>
+        <p class="card-copy">O volume de armazenamento está próximo do limite configurado. A operação ainda pode continuar.</p>
+        <span class="pill warning">Atenção · Revisar capacidade</span>
+      </article>
+      <article class="demo-card glass">
+        <div class="card-head"><h3>Proteção confirmada</h3><span class="card-icon" style="color:var(--benefit);background:var(--benefit-bg)" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
+        <p class="card-copy">A verificação terminou e o mecanismo de proteção está ativo, conforme a evidência apresentada.</p>
+        <span class="pill success">Benefício · Verificado</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- REGRA: glass tem níveis de elevação; níveis não representam gravidade nem prioridade. -->
+  <section id="superficies" class="section" aria-labelledby="surfaceTitle">
+    <div class="section-head"><div><span class="eyebrow">Construção de superfícies · 04</span><h2 id="surfaceTitle">Profundidade sem excesso.</h2></div><p>Três níveis de vidro organizam a interface: 24 px no ambiente, 34 px na superfície principal e até 46 px em camadas elevadas. Aumentar blur não significa aumentar importância.</p></div>
+    <div class="surface-grid">
+      <article class="surface-sample level-1 glass"><span class="surface-kicker">Glass · Nível 01</span><strong>Superfície ambiente</strong><p>Blocos amplos, áreas de apoio e agrupamentos de conteúdo.</p></article>
+      <article class="surface-sample level-2 glass"><span class="surface-kicker">Glass · Nível 02</span><strong>Superfície principal</strong><p>Cards, painéis de trabalho, formulários e conteúdo prioritário.</p></article>
+      <article class="surface-sample level-3 glass"><span class="surface-kicker">Glass · Nível 03</span><strong>Superfície elevada</strong><p>Menus, diálogos, popovers e elementos temporariamente sobrepostos.</p></article>
+    </div>
+  </section>
+
+  <!-- REGRA: tokens semânticos centralizam valores; componentes não inventam cores isoladas. -->
+  <section id="tokens" class="section" aria-labelledby="tokenTitle">
+    <div class="section-head"><div><span class="eyebrow">Tokens de interface · 05</span><h2 id="tokenTitle">A cor tem contrato.</h2></div><p>Os valores abaixo são uma proposta inicial para este tema. Devem ser medidos e refinados por contraste no produto final.</p></div>
+    <div class="token-layout">
+      <div class="token-panel glass">
+        <div class="token-list">
+          <div class="token-item"><span class="swatch" style="background:#090c12"></span><span><b>--bg</b><small>Fundo neutro</small></span></div>
+          <div class="token-item"><span class="swatch" style="background:#ffffff;opacity:.8"></span><span><b>--glass-2</b><small>Vidro principal</small></span></div>
+          <div class="token-item"><span class="swatch" style="background:#b4bfce"></span><span><b>--text-muted</b><small>Texto secundário</small></span></div>
+          <div class="token-item"><span class="swatch" style="background:#ffd36a"></span><span><b>--attention</b><small>Atenção / amarelo</small></span></div>
+          <div class="token-item"><span class="swatch" style="background:#ff7f8a"></span><span><b>--risk</b><small>Risco / vermelho</small></span></div>
+          <div class="token-item"><span class="swatch" style="background:#78e0b2"></span><span><b>--benefit</b><small>Benefício / verde</small></span></div>
+        </div>
+      </div>
+      <aside class="token-note glass">
+        <h3>Regras de uso dos tokens</h3>
+        <p>Os nomes semânticos permanecem estáveis entre temas. Apenas os valores mudam para preservar legibilidade.</p>
+        <ul>
+          <li>Não codificar amarelo, vermelho ou verde diretamente em componentes; usar os tokens de estado.</li>
+          <li>O fundo do estado deve ser translúcido e sutil; o ícone e o rótulo carregam a identificação.</li>
+          <li>Texto longo permanece em neutros, salvo quando a própria palavra indicar o estado.</li>
+          <li>Não usar blur para esconder texto, bordas ou controles.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- REGRA: documentação longa inicia recolhida e usa controle nativo acessível. -->
+  <section class="section" aria-labelledby="advancedTitle">
+    <div class="section-head"><div><span class="eyebrow">Detalhamento sob demanda · 06</span><h2 id="advancedTitle">Mostrar detalhes.</h2></div><p>As regras avançadas ficam disponíveis sem ocupar a primeira camada da leitura.</p></div>
+    <details><summary>Mostrar detalhes · Especificação de glassmorphism</summary><p>Usar transparência em camadas com alpha entre 0,05–0,18, borda luminosa discreta e blur entre 24–36 px nas superfícies principais. Níveis elevados podem chegar a 46 px apenas em menus e diálogos. Evitar fundir painéis adjacentes ou reduzir contraste. O efeito fica na superfície, nunca diretamente no texto.</p></details>
+    <details><summary>Mostrar detalhes · Semântica de atenção, risco e benefício</summary><p><b>Atenção/amarelo:</b> situação que merece observação ou ação preventiva, mas não representa necessariamente falha. <b>Risco/vermelho:</b> possibilidade de dano, falha crítica ou ação destrutiva; explicar o impacto e o próximo passo. <b>Benefício/verde:</b> resultado positivo que foi concluído ou verificado; não usar para promessas, estimativas otimistas ou elementos meramente decorativos.</p></details>
+    <details><summary>Mostrar detalhes · Fallback e compatibilidade</summary><p>Quando <code>backdrop-filter</code> não existir ou estiver desabilitado, usar uma superfície quase opaca com borda e sombra neutras. A informação, os controles e a hierarquia devem permanecer íntegros sem transparência.</p></details>
+  </section>
+
+  <!-- REGRA: exemplos negativos documentam limites e impedem deriva estética/semântica. -->
+  <section id="regras" class="section" aria-labelledby="rulesTitle">
+    <div class="section-head"><div><span class="eyebrow">Critérios de adoção · 07</span><h2 id="rulesTitle">O que manter. O que evitar.</h2></div><p>Este sistema deve ser aplicado com intenção, não como uma camada de efeitos por cima de qualquer layout.</p></div>
+    <div class="rule-grid">
+      <article class="rule-card glass"><span class="rule-index">FAZER · G-02</span><h3>Preservar a base neutra</h3><p>Fundo, tipografia, divisórias e controles permanecem neutros. As cores semânticas entram apenas onde existe um estado real a comunicar.</p></article>
+      <article class="rule-card glass"><span class="rule-index">FAZER · G-03</span><h3>Usar vidro com hierarquia</h3><p>Aplicar blur e transparência de modo consistente nos níveis de superfície. Manter bordas discretas e sombra suficiente para separar planos.</p></article>
+      <article class="rule-card glass"><span class="rule-index">FAZER · G-04</span><h3>Reforçar significado com texto</h3><p>Todo indicador amarelo, vermelho ou verde apresenta ícone, rótulo e explicação. O estado continua compreensível em monocromia e leitor de tela.</p></article>
+      <article class="rule-card glass"><span class="rule-index">FAZER · G-05</span><h3>Validar o contraste</h3><p>Medir texto, ícones e limites em ambos os temas, considerando a composição real por trás da superfície translúcida.</p></article>
+      <article class="rule-card glass avoid"><span class="rule-index">EVITAR · G-06</span><h3>Colorir grandes áreas sem motivo</h3><p>Não transformar toda a interface em amarelo, vermelho ou verde. Isso reduz o valor semântico dos estados e cria ruído.</p></article>
+      <article class="rule-card glass avoid"><span class="rule-index">EVITAR · G-07</span><h3>Usar vidro como decoração obrigatória</h3><p>Não aplicar blur em toda superfície, reduzir opacidade do texto ou depender de reflexos e gradientes para separar conteúdo.</p></article>
+    </div>
+  </section>
+
+  <!-- REGRA: checklist visível separa norma documentada de validação efetivamente executada. -->
+  <section class="section" aria-labelledby="acceptTitle">
+    <div class="section-head"><div><span class="eyebrow">Gate visual · 08</span><h2 id="acceptTitle">Critérios antes de aprovar.</h2></div><p>Esta página é uma demonstração da proposta, não certifica automaticamente outros produtos.</p></div>
+    <div class="demo-card glass">
+      <div class="state-list">
+        <div class="state-row success"><span class="state-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Tokens semânticos centralizados</strong><small>Base neutra, superfícies e três estados semânticos têm variáveis próprias.</small></div></div>
+        <div class="state-row success"><span class="state-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg></span><div><strong>Fallback sem backdrop-filter</strong><small>O conteúdo continua legível com superfícies opacas.</small></div></div>
+        <div class="state-row warning"><span class="state-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 2 18.2A1.8 1.8 0 0 0 3.6 21h16.8a1.8 1.8 0 0 0 1.6-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span><div><strong>Contraste ainda requer medição no contexto</strong><small>Valores de cor são tokens de referência; testar sobre a composição real de cada produto.</small></div></div>
+        <div class="state-row warning"><span class="state-icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01"/><path d="M10.3 3.9 2 18.2A1.8 1.8 0 0 0 3.6 21h16.8a1.8 1.8 0 0 0 1.6-2.8L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg></span><div><strong>Teste em navegador/tecnologia assistiva por produto</strong><small>Não declarar conformidade WCAG com base apenas nesta página ou em validação estática.</small></div></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>IA Roadmap · Especificação de tema Glassmorphism neutro</span>
+    <span>Ícones: Lucide 1.85.0 · ISC · Perfil visual opcional do IA Roadmap; ativado por requisito explícito</span>
+  </footer>
+</main>
+
+<!-- REGRA: ações reais em controles nativos; estado do tema sincronizado com ARIA. -->
+<script>
+(() => {
+  const button = document.getElementById('themeToggle');
+  const root = document.documentElement;
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const saved = (() => { try { return localStorage.getItem('glass-ui-theme'); } catch { return null; } })();
+  if (saved === 'dark' || saved === 'light') root.dataset.theme = saved;
+  else if (prefersDark) root.dataset.theme = 'dark';
+  const sync = () => {
+    const dark = root.dataset.theme === 'dark';
+    button.setAttribute('aria-pressed', String(dark));
+    button.setAttribute('aria-label', dark ? 'Ativar tema claro' : 'Ativar tema escuro');
+    button.querySelector('span').textContent = dark ? 'Tema escuro' : 'Alternar tema';
+  };
+  button.addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('glass-ui-theme', root.dataset.theme); } catch { /* REGRA: falha de armazenamento não pode bloquear o tema em memória. */ }
+    sync();
+  });
+  sync();
+
+  /* REGRA G-10: a persistência do tema é opcional; falhas não bloqueiam a interface. */
+  /* REGRA G-11: ativar movimento somente quando IntersectionObserver existir; fallback = conteúdo visível. */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceTransparency = window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+  const revealTargets = document.querySelectorAll('.hero, .hero-note, .status-card, .demo-card, .surface-sample, .token-panel, .token-note, details, .rule-card, .section-head, .footer');
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    revealTargets.forEach(el => el.classList.add('reveal'));
+    document.documentElement.classList.add('motion-ready');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
+    revealTargets.forEach(el => observer.observe(el));
+  }
+
+  /* REGRA G-12: inclinação máxima pequena; controles continuam utilizáveis e cards não refluem. */
+  if (!reduceMotion && !window.matchMedia('(pointer: coarse)').matches) {
+    const tiltTargets = document.querySelectorAll('.status-card, .demo-card, .surface-sample, .token-panel, .token-note, .rule-card');
+    tiltTargets.forEach(el => {
+      el.classList.add('tilt-card', 'glass-sheen');
+      el.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') return;
+        const rect = el.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        el.style.transform = `perspective(1100px) rotateX(${-y * 2.4}deg) rotateY(${x * 2.4}deg) translateY(-3px)`;
+      });
+      el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      el.addEventListener('focusout', event => { if (!el.contains(event.relatedTarget)) el.style.transform = ''; });
+    });
+  }
+  /* Reflexo do cursor é apenas ambiental; desabilitado para toque e redução de movimento. */
+  const cursorLight = document.querySelector('.cursor-light');
+  if (cursorLight && !reduceMotion && !window.matchMedia('(pointer: coarse)').matches) {
+    document.body.classList.add('has-pointer');
+    let pointerFrame = 0, pointerX = innerWidth / 2, pointerY = innerHeight / 2;
+    window.addEventListener('pointermove', event => {
+      if (event.pointerType !== 'mouse') return;
+      pointerX = event.clientX; pointerY = event.clientY;
+      if (pointerFrame) return;
+      pointerFrame = requestAnimationFrame(() => {
+        cursorLight.style.transform = `translate3d(${pointerX - 180}px,${pointerY - 180}px,0)`;
+        pointerFrame = 0;
+      });
+    }, { passive: true });
+  }
+  /* Barra fina torna a rolagem perceptível sem introduzir outro componente de navegação. */
+  const progress = document.querySelector('.scroll-progress');
+  if (progress && !reduceMotion) {
+    let progressFrame = 0;
+    const updateProgress = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      progress.style.width = `${max > 0 ? (scrollY / max) * 100 : 0}%`;
+      progressFrame = 0;
+    };
+    window.addEventListener('scroll', () => {
+      if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+    }, { passive: true });
+    updateProgress();
+  }
+  /* REGRA IA ROADMAP G-15: transparência reduzida troca vidro por superfícies sólidas quando o recurso é suportado. */
+  if (reduceTransparency) document.documentElement.classList.add('reduced-transparency');
+})();
+</script>
+</body>
+</html>
