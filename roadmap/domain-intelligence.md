@@ -119,14 +119,27 @@ Artefatos:
 
 ## Fase 4 — Planejamento interdisciplinar
 
-- [ ] Integrar DomainResolution e DomainContextBundle ao Task Planner.
-- [ ] Mapear dependências e interfaces entre domínios.
-- [ ] Decompor tarefas em TaskGraph sem fragmentação artificial.
-- [ ] Resolver conflito entre requisitos de disciplinas.
-- [ ] Definir verificação por domínio e por integração.
-- [ ] Delegar somente quando houver independência e benefício comprovado.
+**Estado:** protótipo experimental do planejador e do TaskGraph implementado; integração ao Task Planner/Verification Engine de produção pendente.
 
-**Gate:** critérios de domínios secundários permanecem rastreáveis até a entrega integrada.
+- [x] Definir entrada estruturada que associa DomainResolution e DomainContextBundle à tarefa, workspace, snapshot e taxonomia.
+- [x] Validar estado, validade temporal, identidade, orçamento e consistência do DomainContextBundle antes do planejamento.
+- [x] Mapear dependências explícitas entre work packages e contratos versionados entre domínios.
+- [x] Produzir TaskGraph acíclico com ordenação topológica, nós de trabalho, verificações por domínio e verificação da entrega integrada.
+- [x] Preservar uma work package multidisciplinar quando a divisão não for necessária; não fragmentar por domínio apenas para criar especialistas.
+- [x] Exigir requisito e critério de aceitação rastreáveis para cada domínio resolvido, inclusive domínios secundários.
+- [x] Registrar conflitos explicitamente; conflitos sem decisão referenciada bloqueiam o plano em vez de serem resolvidos por inferência silenciosa.
+- [x] Exigir critérios de integração que cubram todos os requisitos em planos multidomínio.
+- [x] Avaliar elegibilidade para delegação somente com independência, contexto isolável, contrato, evidência e benefício mensurado superior ao overhead.
+- [x] Manter execução e delegação desautorizadas; o resultado é apenas uma proposta de planejamento.
+
+Artefatos:
+- `experiments/prototypes/interdisciplinary_planner.py`
+- `experiments/prototypes/test_interdisciplinary_planner.py`
+- `decisions/ADR-0007-interdisciplinary-task-planning.md`
+
+**Limites:** os requisitos e work packages são entradas estruturadas do chamador; extração semântica automática e integração ao Task Planner real ainda não existem. O protótipo não resolve conflitos humanos, despacha agentes, executa ferramentas nem autoriza mudanças. O status da Fase 4 é experimental, não produção.
+
+**Gate:** critérios de todos os domínios permanecem rastreáveis até a entrega integrada; cada interface é versionada e verificada; o DAG é acíclico; conflitos não resolvidos bloqueiam; delegação não ocorre sem benefício medido e autorização independente. A promoção para produção depende de integração real com Task Planner e Verification Engine, proveniência confiável dos requisitos e avaliação com tarefas representativas.
 
 ## Fase 5 — Benchmark, calibração e segurança
 
