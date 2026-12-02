@@ -248,10 +248,16 @@ Nova camada transversal proposta: inferir o domínio e a intenção da solicita�
 - [Domain Resolver experimental](experiments/prototypes/domain_resolver.py) — baseline determinístico hierárquico/multilabel da Fase 1.
 - [Taxonomia inicial](experiments/prototypes/domain_taxonomy.json) — 26 nós de domínio, versionados e extensíveis.
 - [Testes e avaliação smoke](experiments/prototypes/test_domain_resolver.py) — contratos e fixture inicial de 19 prompts.
+- [Domain Profile Registry](experiments/prototypes/domain_profile_registry.py) — Registry versionado, isolamento por workspace e propostas de atualização.
+- [Perfis-semente](experiments/prototypes/domain_profiles.json) — oito perfis com referências internas fixadas por revisão/hash.
+- [Testes do Registry e Context Bundle](experiments/prototypes/test_domain_profile_registry.py) — proveniência, orçamento, validade, cache, isolamento e injection.
 - [ADR-0005 — DISS](decisions/ADR-0005-domain-intelligence-specialization.md) — decisão arquitetural proposta e alternativas consideradas.
 
 
-**Estado:** especificação documental proposta; implementação no runtime pendente. A existência dos documentos não significa que a classificação automática, os perfis ou a pesquisa especializada já estejam ativos.
+**Estado:** protótipos experimentais das Fases 1 e 2 disponíveis; integração real no runtime, classificador semântico, calibração e cobertura especializada completa permanecem pendentes.
 
 
 **Atualização Fase 1 — 2026-12-01:** o baseline lexical experimental e seus testes foram adicionados na branch de trabalho. Ele ainda não é o classificador de produção: comparação com embeddings/ML/LLM, calibração, perfis especializados e integração ao runtime permanecem pendentes.
+
+
+**Atualização Fase 2 — 2026-12-02:** Registry versionado e builder de Domain Context Bundle adicionados como protótipos experimentais. A validação automatizada e os gates de produção permanecem sujeitos à CI e revisão.
