@@ -154,3 +154,39 @@ Validação CI do sandbox capability probe: [execução 46200730922](https://git
 - Limite residual: a associação semântica entre um critério e os recibos ainda é fornecida pelo chamador; HMAC em memória não é autoridade isolada de produção. O gate reduz autodeclaração de resultados, mas não constitui atestação independente do runner.
 
 A suíte CI no commit `c12ae3eb0a2bbdb4dc6c08a59872b387907b71b8` executou 81 testes com sucesso: [execução 46201774300](https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/46201774300).
+
+## Domain Resolver — DISS Phase 1 baseline
+
+Files:
+- \`domain_resolver.py\` — deterministic hierarchical/multilabel lexical resolver.
+- \`domain_taxonomy.json\` — versioned starter taxonomy (26 domain nodes).
+- \`test_domain_resolver.py\` — unit/contract tests for resolution, evidence, ambiguity, context, correction and taxonomy integrity.
+- \`domain-routing-cases.json\` — 19 Portuguese smoke cases.
+- \`evaluate_domain_resolver.py\` — reproducible fixture evaluator.
+
+Run from this directory:
+
+    python -m unittest -v test_domain_resolver
+    python evaluate_domain_resolver.py
+    python domain_resolver.py "Quero gerar modelos 3D localmente, com requisitos mínimos de CPU, RAM e VRAM, e instalar no meu aplicativo."
+
+The resolver returns the primary domain, secondary domains, matched subdomains, intent hint, evidence spans with source offsets, resolution status, candidate ranking, extracted artifact/environment hints and missing information.
+
+Statuses:
+- \`RESOLVED\`: one domain is sufficiently supported.
+- \`MULTI_DOMAIN\`: multiple independent domains are supported and the request relates them.
+- \`PROVISIONAL\`: a weak signal exists but needs confirmation.
+- \`NEEDS_CLARIFICATION\`: competing domains cannot safely be reduced to one.
+- \`OUT_OF_TAXONOMY\`: no known domain has sufficient evidence.
+- \`BLOCKED_POLICY\`: reserved for the orchestrator/Policy Gate; the lexical resolver does not authorize or block actions.
+
+Important limitations:
+- It is a deterministic lexical baseline, not a semantic classifier.
+- Ranking scores and \`estimated_confidence\` are not calibrated probabilities.
+- The initial taxonomy is a starter set, not a complete map of knowledge.
+- Conversation context is used only when the current prompt lacks sufficiently strong domain evidence; callers must pass relevant context, not the entire raw history.
+- \`risk_class\` remains \`UNASSESSED\`. A high-impact-domain flag is only a routing hint; safety policy and authorization remain external.
+- User correction affects the current resolution only. It does not rewrite the taxonomy or train a global model.
+- No embeddings, external model calls, online research, Domain Profile Registry or production Task Planner integration are included yet.
+
+This is an experimental baseline for comparison and must not be presented as production-ready domain inference.
