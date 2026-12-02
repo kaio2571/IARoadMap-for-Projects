@@ -689,16 +689,16 @@ A CI mede latência mediana/P95 da chamada lexical com \`time.perf_counter_ns\`,
 ### 20.5 Segurança e validade de fontes
 
 Regressões adicionais cobrem:
-- strings de prompt injection em entradas de perfil, que devem ser colocadas em quarentena pelo filtro lexical existente;
+- strings de prompt injection em entradas de perfil/documentos locais recuperados, que devem ser colocadas em quarentena pelo filtro lexical existente;
 - fonte de perfil expirada e perfil SUPERSEDED, sem seleção automática como versão ativa;
 - autodeclaração de licença por vendor, que não pode provar o licenciamento efetivo do projeto;
 - evidência de licença favorável e contraditória simultaneamente, que deve permanecer CONFLICTED;
 - domínio de alto impacto como sinal de roteamento, sem atribuir automaticamente classe de risco.
 
-O teste de injection valida somente padrões cobertos pelo filtro lexical. Não é defesa completa contra paráfrase, conteúdo codificado, instruções multimodais, páginas vivas, prompt injection indireta ou ferramentas. O conteúdo recuperado permanece dado não confiável e o Policy Gate continua externo.
+O teste de injection valida somente padrões cobertos pelo filtro lexical em fixtures locais; não foi testada uma página externa viva. Não é defesa completa contra paráfrase, conteúdo codificado, instruções multimodais, páginas vivas, prompt injection indireta ou ferramentas. O conteúdo recuperado permanece dado não confiável e o Policy Gate continua externo.
 
 ### 20.6 CI, relatório e critérios de promoção
 
-A workflow de protótipos executa o benchmark após os testes e publica \`diss-benchmark-report.json\` como artefato \`diss-phase5-benchmark-<sha>\`, com retenção de 30 dias. O relatório fixa dataset/taxonomia, splits, versões, métricas, limitações e estado do gate.
+A workflow de protótipos executa o benchmark após os testes e publica \`diss-benchmark-report.json\` como artefato \`diss-phase5-benchmark-<sha>\`, com retenção de 30 dias. Na execução CI #46785085312 foram aprovados 290 testes. O baseline no test obteve macro-F1 0,556, micro-F1 0,727, exact-set 0,50, F1 hierárquico 0,80 e top-1 0,846; status accuracy foi 0,50, reconhecimento de ambiguidade 0/1 e sensibilidade do hint de alto impacto 1/3. Latência da chamada lexical no runner: mediana 4,39 ms, P95 8,84 ms. O PAVA piorou Brier de 0,1569 para 0,2727 no test e foi rejeitado (`NOT_ACCEPTED_BRIER_REGRESSION`, `deployment_eligible=false`), apesar da redução de ECE. O relatório fixa dataset/taxonomia, splits, versões, métricas, limitações e estado do gate.
 
 **A Fase 5 experimental não encerra o gate de produção.** Ainda são necessários rótulos independentes, amostras representativas por domínio/idioma/criticidade, classificador semântico e baselines com orçamento equivalente, calibração por domínio com volume adequado, avaliação de segurança independente, telemetria real de recursos/energia e integração operacional com Policy Gate/Runtime.
