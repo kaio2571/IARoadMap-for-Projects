@@ -1,12 +1,16 @@
 # Especificação de referência visual e funcional — exemplo.html
 
-**Status:** norma complementar obrigatória de architecture/web-design-standard.md.  
+**Status:** norma complementar obrigatória para tarefas de reprodução/adaptação baseada em referência (Perfil A) definido em architecture/web-design-standard.md.  
 **Artefato primário:** references/web-design/exemplo.html.  
-**Objetivo:** converter a inspeção da referência em contrato verificável de estrutura, aparência, comportamento e validação.
+**Objetivo:** converter a inspeção da referência em contrato verificável de estrutura, aparência, comportamento e validação. Não é um wireframe universal para todo produto do ecossistema.
 
 > Esta especificação descreve padrões observados e contratos para reconstrução independente. Não autoriza copiar código, classes internas, bundles, marcas, textos editoriais, imagens ou ativos de terceiros. A captura HTML não prova, por si só, o comportamento executável da página.
 
-## 1. Classificação obrigatória das decisões
+## 1. Escopo, precedência e classificação das decisões
+
+Esta especificação detalha a página-fonte e seus componentes. Para um site original, reutilizar os princípios/tokens relevantes, mas projetar cada área segundo a função do produto. Não reproduzir hero, catálogo, painel de instruções ou CTA flutuante apenas porque existem na referência. Se o usuário fornecer outra referência para a tarefa, ela prevalece visualmente sobre este arquivo; os requisitos de semântica, acessibilidade, segurança e validação permanecem.
+
+## 1.1 Classificação obrigatória das decisões
 
 Toda afirmação deve ser classificada como:
 - **E — Evidência direta:** elemento, atributo, texto, valor inline ou regra presente no HTML/CSS.
@@ -616,14 +620,15 @@ Testar obrigatoriamente 320, 375, 480, 576, 768, 992, 1200 e 1440 px, além de z
 6. Respeitar requisitos offline/local do produto.
 
 ### Fase D — validação
-1. Validar HTML, CSS e JavaScript.
-2. Testar funcionalmente cada controle.
-3. Testar teclado, toque, foco e leitor de tela quando disponível.
-4. Testar temas e persistência.
-5. Capturar screenshots em viewports equivalentes.
-6. Comparar regiões lado a lado e registrar diferenças.
-7. Corrigir overflow, alinhamento, densidade, contraste e hierarquia.
-8. Registrar ferramentas e testes não executados.
+1. Executar a validação estática de HTML/CSS disponível em `experiments/prototypes/web_site_validator.py` e validar sintaxe/build aplicável.
+2. Validar HTML/CSS/JavaScript no navegador real; o parser estático não substitui o DOM renderizado.
+3. Testar funcionalmente cada controle.
+4. Testar teclado, toque, foco e leitor de tela quando disponível.
+5. Testar temas e persistência.
+6. Capturar screenshots em viewports equivalentes.
+7. Comparar regiões lado a lado e registrar diferenças.
+8. Corrigir overflow, alinhamento, densidade, contraste e hierarquia.
+9. Registrar ferramentas e testes não executados.
 
 ### Fase E — relatório obrigatório
 Toda entrega deve informar:
@@ -636,7 +641,7 @@ Toda entrega deve informar:
 - testes de acessibilidade e pendências;
 - origem/licença dos ativos;
 - lacunas restantes;
-- nível de validação: **não avaliado**, **estrutura conferida**, **visual comparado** ou **visual e funcional validados**.
+- nível de validação: **V0 não avaliado**, **V1 estrutura estática conferida**, **V2 visual/funcional em navegador** ou **V3 auditoria ampliada**; declarar ferramentas, versões e escopo.
 
 É proibido declarar “fiel”, “idêntico”, “completo” ou “validado” sem as evidências correspondentes.
 
@@ -671,6 +676,10 @@ Toda entrega deve informar:
 - [ ] Movimento reduzido.
 - [ ] Sem ativos externos não autorizados ou dependências não declaradas.
 
+## 9.1 Gate universal de HTML e interface
+
+Além dos itens específicos desta referência, toda página deve satisfazer os contratos universais de `web-design-standard.md`: DOCTYPE, idioma, charset, viewport, title, um landmark main, IDs únicos, labels/nome acessível, imagens com alt, links locais íntegros, foco visível, segurança de URLs, movimento reduzido e ausência de `transition: all`. A CI executa o subconjunto estático por `web_site_validator.py`; os critérios de browser, responsividade, contraste e operação assistiva exigem verificações adicionais.
+
 ## 10. Limitações conhecidas da fonte
 
 A captura HTML contém markup renderizado, atributos e referências a recursos externos. Ela não garante acesso integral ao código original, backend, handlers executáveis ou estados após interação. Portanto:
@@ -684,9 +693,13 @@ A captura HTML contém markup renderizado, atributos e referências a recursos e
 ## 11. Referências técnicas complementares
 
 Estas fontes orientam interação e acessibilidade, mas não substituem a referência visual primária:
-- WAI — WCAG 2.2: https://www.w3.org/TR/WCAG22/
+- WAI — WCAG 2.2 (referência normativa): https://www.w3.org/TR/WCAG22/
 - WAI-ARIA Authoring Practices Guide: https://www.w3.org/WAI/ARIA/apg/
+- Playwright — emulação de viewport/dispositivo: https://playwright.dev/docs/emulation
+- Playwright — testes de acessibilidade com axe: https://playwright.dev/docs/accessibility-testing
 - Web Interface Guidelines: https://github.com/vercel-labs/web-interface-guidelines/
+
+Testes automatizados de acessibilidade detectam somente uma parte dos problemas. Eles não substituem revisão manual, uso real de teclado/leitor de tela nem avaliação por pessoas com diferentes necessidades.
 
 ## 12. Governança
 
