@@ -190,3 +190,6 @@ Important limitations:
 - No embeddings, external model calls, online research, Domain Profile Registry or production Task Planner integration are included yet.
 
 This is an experimental baseline for comparison and must not be presented as production-ready domain inference.
+
+
+O conjunto inicial possui 32 testes unitários de contrato. A execução local reportada pelo mantenedor não substitui a confirmação da CI remota; verifique o status da PR antes de promover o protótipo.
