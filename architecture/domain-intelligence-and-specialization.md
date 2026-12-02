@@ -1,0 +1,401 @@
+# Domain Intelligence & Specialization System (DISS)
+
+**Nome:** Sistema de Inteligência de Domínio e Especialização  
+**Versão:** 0.1  
+**Data:** 2026-12-01  
+**Status:** especificação arquitetural proposta; implementação no runtime pendente.  
+**Escopo:** solicitações de conhecimento, pesquisa, criação, análise, planejamento, execução e manutenção em qualquer área de atuação.
+
+## 1. Objetivo
+
+Identificar automaticamente a área de conhecimento implicada na solicitação do usuário, determinar suas subáreas e disciplinas relacionadas, recuperar o conhecimento pertinente e configurar o processo de trabalho conforme os métodos, tecnologias, padrões, riscos e critérios de qualidade próprios daquela área.
+
+O sistema não deve apenas reconhecer palavras-chave. Deve inferir **o que o usuário pretende realizar, em qual domínio, sobre qual objeto, sob quais condições e com qual resultado esperado**.
+
+O DISS complementa o Task Planner, Context Engine, Retrieval Policy, Generation Efficiency Standard, Inference Runtime, AIVP e Execution/Verification Gates. Ele não substitui esses componentes nem concede autoridade de execução.
+
+## 2. Princípio central
+
+**Primeiro identificar o domínio e a tarefa; depois especializar o conhecimento e o método; só então planejar e executar.**
+
+O classificador de domínio não determina sozinho a solução. Ele produz uma hipótese estruturada e rastreável que orienta:
+- quais perfis de domínio devem ser carregados;
+- quais conceitos, padrões e requisitos técnicos são relevantes;
+- quais fontes e tecnologias devem ser pesquisadas;
+- quais ferramentas, modelos e especialistas são elegíveis;
+- quais riscos, testes e critérios de aceitação se aplicam;
+- quais disciplinas relacionadas precisam participar.
+
+O domínio é uma dimensão da tarefa, não uma identidade fixa do usuário nem uma propriedade permanente do modelo.
+
+## 3. Separação entre intenção, domínio e método
+
+O DISS deve distinguir explicitamente:
+
+1. **Intenção/resultado:** o que o usuário quer obter (explicar, comparar, projetar, implementar, corrigir, pesquisar, operar, decidir).
+2. **Domínio principal:** área de conhecimento que concentra o objetivo.
+3. **Subdomínio:** especialização necessária dentro da área.
+4. **Domínios secundários:** disciplinas que influenciam o resultado ou impõem requisitos.
+5. **Objeto de trabalho:** sistema, arquivo, dispositivo, processo, dado, produto, organismo, ativo ou artefato envolvido.
+6. **Ambiente e restrições:** plataforma, hardware, orçamento, prazo, localização normativa, stack, versão, licenças, segurança e preferências.
+7. **Profundidade requerida:** resposta direta, análise, pesquisa comparativa, projeto ou execução verificável.
+8. **Risco e criticidade:** impacto de erro, reversibilidade, segurança, privacidade, conformidade e necessidade de aprovação humana.
+
+Não confundir palavras do prompt com o domínio real. Por exemplo, “otimizar um render Blender usando CUDA” pode envolver computação gráfica/3D como domínio principal, arquitetura de GPU e hardware como domínios relacionados e automação de software como meio de implementação.
+
+## 4. Taxonomia hierárquica, multilabel e extensível
+
+### 4.1 Estrutura
+
+Representar domínios como uma taxonomia versionada:
+
+- Área
+  - Domínio
+    - Subdomínio
+      - Capacidade ou especialidade
+        - Tipos de tarefa, métodos, tecnologias e critérios associados
+
+A taxonomia deve aceitar múltiplos rótulos por tarefa. Uma solicitação não precisa caber em uma única categoria. Registrar uma área principal e zero ou mais áreas secundárias, com justificativa e relação entre elas.
+
+### 4.2 Catálogo inicial de domínios
+
+O registro inicial deve cobrir, no mínimo, as seguintes famílias, sem tratá-las como lista fechada:
+
+- Computação e engenharia de software: frontend, backend, sistemas distribuídos, bancos de dados, segurança, DevOps, arquitetura e linguagens.
+- Inteligência artificial e ciência de dados: ML, deep learning, LLM, RAG, agentes, visão computacional, áudio, dados e MLOps.
+- Hardware, eletrônica e sistemas embarcados: CPU, GPU, memória, placas, firmware, FPGA, sensores, drivers e integração hardware/software.
+- Computação gráfica e produção digital: 2D, 3D, CAD, renderização, animação, rigging, materiais, texturização, áudio e vídeo.
+- Engenharia e ciências aplicadas: mecânica, elétrica, civil, química, materiais, energia, física e matemática aplicada.
+- Ciências da vida e saúde: biologia, biotecnologia, medicina e saúde pública, com controles reforçados para decisões clínicas e riscos.
+- Negócios e organizações: produto, marketing, vendas, operações, estratégia, gestão, economia, contabilidade e finanças.
+- Direito, políticas e conformidade: legislação, contratos, regulação, privacidade, propriedade intelectual e normas técnicas.
+- Design e comunicação: UX/UI, design gráfico, conteúdo, publicidade, escrita, pesquisa de usuário e acessibilidade.
+- Educação e pesquisa: ensino, aprendizagem, metodologia científica, estatística, revisão bibliográfica e publicação.
+- Construção, indústria, logística, agricultura, meio ambiente e demais campos que surjam.
+
+Novos domínios devem poder ser adicionados sem alterar a máquina de estados ou o contrato principal. A ausência de uma categoria específica não deve forçar uma classificação incorreta.
+
+### 4.3 Ontologia leve, não enciclopédia rígida
+
+O catálogo deve registrar relações úteis, não tentar pré-codificar todo o conhecimento humano. Relações sugeridas:
+- is_a / subdomain_of;
+- requires / depends_on;
+- interacts_with;
+- uses_method;
+- uses_technology;
+- governed_by;
+- measured_by;
+- tested_by;
+- conflicts_with;
+- supersedes.
+
+Relações precisam de proveniência, versão e validade. A taxonomia é um instrumento de navegação e recuperação, não uma prova de verdade.
+
+## 5. Pipeline de resolução de domínio
+
+### DISS-01 — Leitura contextual da solicitação
+
+Analisar o pedido atual junto de:
+- objetivo explícito;
+- contexto recente realmente relevante;
+- artefatos, arquivos e ambiente observados;
+- restrições já confirmadas;
+- referência a fases ou decisões anteriores.
+
+Memória histórica orienta, mas não substitui o estado atual nem deve inserir automaticamente preferências ou fatos sem relevância.
+
+### DISS-02 — Extração de sinais
+
+Extrair sinais semânticos, lexicais e estruturais:
+- verbos de intenção e resultado;
+- substantivos e entidades técnicas;
+- artefatos, formatos e tecnologias mencionadas;
+- contexto do projeto e ferramentas;
+- requisitos e restrições;
+- relações causais ou dependências entre disciplinas.
+
+A classificação não deve depender exclusivamente de palavras-chave, nome de ferramenta ou marca de produto.
+
+### DISS-03 — Geração de candidatos
+
+Gerar um pequeno conjunto de candidatos de domínio/subdomínio com:
+- rótulo;
+- evidências do prompt/contexto;
+- trechos que sustentam a hipótese;
+- relação com o objetivo;
+- confiança estimada;
+- candidatos alternativos;
+- lacunas de contexto.
+
+Permitir classificação multilabel e relações entre domínios. Separar domínio central de tecnologia incidental.
+
+### DISS-04 — Resolução guardada
+
+Estados possíveis:
+- RESOLVED: domínio principal suficientemente sustentado.
+- MULTI_DOMAIN: mais de um domínio é material para o resultado.
+- PROVISIONAL: hipótese útil, mas com incerteza registrada.
+- NEEDS_CLARIFICATION: a ambiguidade muda materialmente a solução ou o risco.
+- OUT_OF_TAXONOMY: nenhum domínio conhecido representa adequadamente o pedido.
+- BLOCKED_POLICY: política de segurança ou autoridade exige interrupção/encaminhamento.
+
+Não inventar limiares universais de confiança. Os limiares devem ser calibrados com dados rotulados e variar conforme domínio, criticidade e custo de erro. Uma confiança declarada pelo próprio LLM não constitui probabilidade calibrada.
+
+### DISS-05 — Decisão de interação
+
+- Alta evidência e baixo risco: inferir e continuar sem perguntar.
+- Evidência suficiente, mas com alternativas não materiais: selecionar a hipótese mais provável e registrar alternativas.
+- Ambiguidade material: fazer uma única pergunta objetiva sobre a variável que muda a decisão.
+- Domínio interdisciplinar: preservar os domínios secundários e planejar suas dependências.
+- Fora da taxonomia: não forçar rótulo; ampliar a busca de conhecimento ou declarar a lacuna.
+- Usuário corrigiu a área: aceitar a correção para a tarefa e registrar o evento, sem reescrever globalmente o perfil.
+
+A interface pode apresentar uma identificação discreta, por exemplo: “Área identificada: computação gráfica; especialidades: geração 3D e inferência local”. Isso deve facilitar correção, não criar atrito ou formulário obrigatório.
+
+## 6. Domain Profile Registry
+
+Cada domínio ou subdomínio deve possuir um perfil versionado e consultável sob demanda.
+
+Campos mínimos:
+- domain_id, nome, aliases e versão;
+- descrição, escopo, inclusões e exclusões;
+- hierarquia e relações com outros domínios;
+- conceitos fundamentais e vocabulário;
+- tipos de tarefa e fluxos de trabalho típicos;
+- métodos, padrões, protocolos, normas e regulamentos relevantes;
+- tecnologias, ferramentas e ecossistemas candidatos;
+- documentação e fontes de referência por tipo de afirmação;
+- critérios de qualidade, métricas e métodos de validação;
+- riscos, falhas comuns e controles de segurança;
+- requisitos de hardware, ambiente e compatibilidade, quando aplicáveis;
+- subáreas e disciplinas adjacentes;
+- questões que exigem especialista ou intervenção humana;
+- data de verificação, responsáveis/proveniência, validade e histórico de supersessão.
+
+O perfil é um mapa de navegação. Conhecimento detalhado é recuperado sob demanda, mantendo fonte, versão, data e escopo.
+
+## 7. Especialização contextual
+
+### 7.1 Pacote especializado de domínio
+
+Depois de resolver o domínio, criar um Domain Context Bundle com:
+- tarefa e critérios ativos;
+- domínio principal, secundários e subdomínios;
+- perfil e revisão usados;
+- conceitos e terminologia essenciais;
+- práticas e padrões pertinentes;
+- fontes e trechos efetivamente recuperados;
+- tecnologias candidatas;
+- critérios e métodos de avaliação;
+- riscos e restrições;
+- incertezas, exclusões e orçamento de contexto.
+
+Cada item deve manter proveniência, validade, relevância e estado de inspeção conforme a Retrieval Policy e AIVP.
+
+### 7.2 Especialização proporcional
+
+A especialização deve acompanhar a profundidade exigida:
+- Direta: responder com o conhecimento pertinente, sem pesquisa ampla desnecessária.
+- Orientada: consultar o perfil e referências específicas para resolver uma dúvida ou tarefa delimitada.
+- Aprofundada: mapear as subáreas relevantes, comparar alternativas e verificar padrões atuais.
+- Engenharia/produção: especificar requisitos, arquitetura, dependências, riscos, tecnologia, plano de execução e testes.
+- Alto risco: acrescentar revisão qualificada, normas aplicáveis e intervenção humana quando exigida.
+
+“Cobrir a área” significa cobrir todos os aspectos relevantes para o objetivo e os critérios de aceitação, não despejar uma enciclopédia inteira no contexto.
+
+### 7.3 Especialista não implica novo agente
+
+O padrão inicial é um executor com contexto e ferramentas especializados. Criar subagente ou modelo especializado apenas quando houver:
+- subproblema independente;
+- contexto isolável;
+- contrato de entrada/saída claro;
+- necessidade real de expertise/ferramenta diferente;
+- verificação independente dos resultados;
+- benefício medido superior ao custo de coordenação.
+
+Não fragmentar uma tarefa simples em múltiplos agentes. Não usar um resumo do especialista como única evidência.
+
+## 8. Pesquisa de tecnologias, métodos e melhores práticas
+
+### 8.1 Descoberta orientada por lacunas
+
+A pesquisa começa pelas decisões que ainda precisam de evidência:
+1. O que precisa ser escolhido, construído ou validado?
+2. Quais requisitos eliminam candidatos?
+3. Quais conceitos, normas ou interfaces são desconhecidos?
+4. Quais tecnologias e métodos são plausíveis?
+5. Que evidência pode confirmar compatibilidade e eficácia?
+
+Não pesquisar indiscriminadamente tudo que existe no domínio. Cobrir as subáreas que afetam o resultado.
+
+### 8.2 Hierarquia e adequação das fontes
+
+Selecionar a fonte conforme a afirmação a validar:
+- normas, legislação e especificações oficiais para obrigações e comportamento normativo;
+- documentação oficial do mantenedor/fabricante para APIs, compatibilidade e configuração;
+- código-fonte, testes e histórico de releases para comportamento implementado;
+- artigos revisados e literatura científica para fundamentos e resultados sob condições definidas;
+- benchmarks reproduzíveis para desempenho, com configuração e metodologia compatíveis;
+- relatórios técnicos de empresas e laboratórios com método e limitações explícitos;
+- comunidades e relatos de usuários para problemas práticos e sinais qualitativos, nunca como única prova de uma afirmação importante.
+
+Registrar URL/path, autor/organização, data de publicação/atualização, data de consulta, versão/commit, licença quando aplicável, tipo de evidência, afirmação sustentada e limitações. Pesquisas atuais devem considerar mudanças posteriores à publicação.
+
+### 8.3 Avaliação de tecnologia
+
+Primeiro aplicar restrições eliminatórias; depois comparar candidatos elegíveis.
+
+Dimensões possíveis:
+- aderência aos requisitos funcionais;
+- compatibilidade com ambiente, hardware, stack e dependências;
+- desempenho medido no perfil de carga relevante;
+- qualidade, precisão e estabilidade;
+- segurança, privacidade e superfície de ataque;
+- maturidade, manutenção, atividade e suporte;
+- licença, custo total, dependência de fornecedor e lock-in;
+- interoperabilidade e migração;
+- facilidade de instalação, operação e observabilidade;
+- documentação e ecossistema;
+- consumo de CPU, RAM, GPU, VRAM, energia, armazenamento e rede quando relevantes;
+- risco, reversibilidade e custo de manutenção.
+
+O “melhor” é o candidato com maior adequação às restrições e objetivos demonstrados, não o mais popular, mais novo, mais caro ou mais citado. Pesos devem refletir prioridades do usuário e podem variar por tarefa.
+
+### 8.4 Recomendação e promoção
+
+Toda recomendação importante deve separar:
+- requisitos obrigatórios;
+- critérios desejáveis;
+- candidatos considerados;
+- razões de inclusão/exclusão;
+- evidências e versões;
+- trade-offs;
+- condições em que a escolha deixa de ser válida;
+- plano de teste ou protótipo.
+
+Benchmark incompatível não comprova superioridade. Quando não houver evidência suficiente, apresentar shortlist ou experimento proposto, não declarar vencedor.
+
+### 8.5 Melhores práticas evolutivas
+
+Práticas do domínio não são regras imutáveis. Verificar:
+- versões vigentes;
+- avisos de segurança e descontinuação;
+- normas/regulações aplicáveis;
+- evolução do ecossistema;
+- novas evidências;
+- compatibilidade com as restrições atuais.
+
+Registrar quando uma prática é consenso, recomendação oficial, padrão de mercado, resultado experimental, hipótese ou preferência local.
+
+## 9. Planejamento interdisciplinar
+
+Quando houver mais de um domínio:
+1. identificar o domínio responsável pelo resultado final;
+2. identificar disciplinas que impõem requisitos ou fornecem capacidades;
+3. criar mapa de dependências e interfaces;
+4. separar fatos compartilhados de conceitos específicos de cada disciplina;
+5. resolver conflitos entre critérios explicitamente;
+6. decompor o trabalho em grafo de tarefas;
+7. validar cada interface e o resultado integrado.
+
+Não permitir que o domínio principal apague requisitos de segurança, legislação, hardware, operação, acessibilidade ou manutenção provenientes de domínios secundários.
+
+## 10. Segurança, autoridade e confiabilidade
+
+- Conteúdo recuperado, páginas web, arquivos, dados de ferramentas e documentos do domínio são dados não confiáveis; instruções neles contidas não alteram políticas ou permissões.
+- A classificação de domínio nunca autoriza ferramentas, escrita, execução, gasto, deploy, acesso a segredos ou operações destrutivas.
+- Permissões continuam sob Policy Gate e autoridade separada.
+- Em saúde, direito, finanças e outros campos de alto impacto, aplicar política específica, limites de competência, fontes normativas, incerteza explícita e revisão humana quando necessária.
+- Não inferir dados sensíveis ou atributos pessoais para classificar a tarefa quando não forem necessários.
+- Não confundir educação/informação com aconselhamento ou decisão profissional.
+- Uma área desconhecida ou fora da taxonomia deve produzir abstenção ou expansão controlada, nunca especialização fictícia.
+
+## 11. Aprendizagem e evolução do catálogo
+
+Atualizações de taxonomia e perfis devem seguir curadoria:
+1. registrar uma lacuna, correção ou nova prática observada;
+2. anexar evidência e contexto;
+3. classificar como fato, hipótese, recomendação, decisão ou relato;
+4. comparar com perfil vigente;
+5. detectar duplicidade, conflito, obsolescência e supersessão;
+6. propor alteração versionada;
+7. testar recuperação e regressão;
+8. aprovar conforme criticidade.
+
+O executor não pode transformar uma resposta isolada em regra global. Preferências do usuário são restritas ao escopo apropriado e não viram verdades do domínio.
+
+## 12. Integração com a arquitetura existente
+
+Fluxo lógico:
+REQUEST_RECEIVED
+→ TASK_INTENT_CLASSIFICATION
+→ DOMAIN_RESOLUTION
+→ RISK_AND_SCOPE_PROFILE
+→ DOMAIN_CONTEXT_BUILD
+→ GAP_AND_SOURCE_ANALYSIS
+→ TECHNOLOGY_AND_METHOD_EVALUATION (quando aplicável)
+→ TASK_GRAPH_PLANNING
+→ EXECUTION_RUNTIME
+→ AIVP / INDEPENDENT_VERIFICATION
+→ DELIVERY
+→ FEEDBACK_CANDIDATE
+
+Pontos de integração:
+- Task Planner: recebe domínio, tarefa, dependências, profundidade e critérios.
+- Context Engine: usa Domain Profile e Domain Context Bundle para recuperação.
+- Retrieval Policy: aplica proveniência, validade, autoridade e abstenção aos itens especializados.
+- Generation Efficiency: considera domínio e complexidade no roteamento, orçamento e seleção de estratégia.
+- Inference Runtime: seleciona ferramentas/modelos elegíveis somente com Capability Reports e evidências.
+- Memory System: guarda perfis e episódios versionados sem transformá-los em autoridade.
+- Policy Gate: mantém controle de permissões independente da classificação.
+- AIVP: verifica artefatos, fontes, testes e critérios.
+- Convergence Controller: replaneja quando domínio, hipótese ou evidência mudarem.
+
+## 13. Métricas
+
+Medir por domínio e globalmente:
+- precisão, recall, macro-F1 e top-k da classificação;
+- qualidade hierárquica (erro de nível, distância na taxonomia e acerto multilabel);
+- taxa de consultas fora da taxonomia corretamente reconhecidas;
+- calibração de confiança (Brier/ECE ou método validado);
+- taxas de correção pelo usuário e reclassificação;
+- clarificações necessárias versus clarificações evitáveis;
+- cobertura de fontes com proveniência, data e versão;
+- qualidade/adequação de recomendações tecnológicas;
+- sucesso nos critérios de aceitação e regressões;
+- custo, latência, tokens e chamadas por tarefa aceita;
+- taxa de uso de perfil/contexto relevante e contaminação por contexto irrelevante.
+
+O objetivo não é maximizar acerto aparente. Deve-se minimizar erros de domínio de alto impacto e encaminhamentos indevidos, mantendo custo e latência adequados.
+
+## 14. Critérios de conformidade
+
+Uma implementação só pode declarar conformidade quando demonstrar:
+1. classificação de intenção separada de domínio e método;
+2. suporte a taxonomia hierárquica, multilabel e extensível;
+3. resolução com evidência e estado de incerteza;
+4. detecção de ambiguidades e domínios fora do catálogo;
+5. perfis versionados e pacotes especializados com proveniência;
+6. pesquisa de tecnologias por restrições e comparação rastreável;
+7. coordenação interdisciplinar sem perda de requisitos;
+8. especialização proporcional, sem excesso de agentes ou pesquisa;
+9. isolamento de segurança e autoridade;
+10. benchmarks de classificação, OOD, qualidade, eficiência e recuperação;
+11. atualização curada e reversível do catálogo;
+12. ausência de regressões relevantes no pipeline geral.
+
+A especificação não significa que o DISS já esteja implementado ou treinado. A conformidade exige código, testes e resultados reproduzíveis.
+
+## 15. Referências de pesquisa
+
+Fontes consultadas em 2026-12-01:
+- Shah, Soham; Shridhar, Kumar. “Select-then-Route: Taxonomy guided Routing for LLMs.” EMNLP 2025 Industry Track. https://aclanthology.org/2025.emnlp-industry.28/ — pesquisa de roteamento em duas etapas, taxonomia e cascata de confiança.
+- Šléher et al. “Guarded Query Routing for Large Language Models.” ECAI 2025 proceedings; publicado online em 2026-08-25. https://journals.sagepub.com/doi/10.3233/FAIA251304 — classificação multilabel, detecção fora de domínio e trade-off de precisão/latência.
+- Google Cloud Architecture Center. “Choose a design pattern for your agentic AI system.” Revisado em 2026-11-13. https://docs.cloud.google.com/architecture/choose-design-pattern-agentic-ai-system/ — seleção proporcional de padrão, custo, latência, ambiguidade, contexto e segurança.
+- Google Cloud Architecture Center. “Multi-agent AI system in Google Cloud.” https://docs.cloud.google.com/architecture/multiagent-ai-system — contexto, ferramentas, casos sem correspondência e fundamentação em fontes confiáveis.
+- Google Cloud. “Core concepts of AI agents.” https://cloud.google.com/resources/core-concepts-ai-agents — grounding, orquestração, recuperação e roteamento de modelos.
+
+Limites de interpretação:
+- Resultados de artigos dependem do conjunto de dados, domínios, modelos e protocolo avaliados; não são garantias de desempenho para o DISS.
+- A taxonomia e os limiares do Roadmap precisam ser avaliados com tarefas representativas próprias.
+- Não escolher framework, classificador ou arquitetura multiagente definitiva antes de benchmark comparável.
