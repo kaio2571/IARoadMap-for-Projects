@@ -137,6 +137,25 @@ Este arquivo é um roteador e contrato transversal. Os documentos especializados
 
 Quando a tarefa tocar múltiplos domínios, combinar os contratos aplicáveis e adicionar critérios de integração. A aprovação em um domínio não comprova a conformidade do sistema integrado.
 
+## 8.1. Procedimento obrigatório para tarefas web
+
+Ao criar ou alterar HTML, CSS, JavaScript, landing pages, catálogos, dashboards ou interfaces:
+
+1. Consultar [Padrão de design e engenharia web](architecture/web-design-standard.md), [Roadmap de engenharia web](roadmap/web-engineering.md) e os contratos AIVP, eficiência e manipulação de código.
+2. Se a tarefa reproduzir ou adaptar explicitamente `references/web-design/exemplo.html`, consultar também [Especificação de referência visual](architecture/web-design-reference-spec.md). Essa referência não é um wireframe universal.
+3. Consultar [instruções da biblioteca de ícones](resources/icon-libraries/AGENTS.md), pesquisar o ativo exato na coleção local e preservar proveniência/licença. Não substituir logos de marcas por emoji, ícones aproximados ou ativos de outra entidade.
+4. Executar o validador estático sobre todas as páginas first-party tocadas pela mudança, a partir da raiz do repositório:
+
+   ```bash
+   python experiments/prototypes/web_site_validator.py --root . --json /tmp/ia-roadmap-web-report.json caminho/da-pagina.html
+   ```
+
+   Repetir os caminhos para todas as páginas alteradas. Corrigir erros; revisar e justificar avisos. Se o validador não puder ser executado, registrar NOT_RUN e a razão.
+5. Não interpretar V1 estático como prova de renderização, funcionamento, acessibilidade WCAG ou fidelidade visual. Para interfaces interativas, seguir os níveis V0–V3 e os gates definidos no roadmap; declarar somente o nível realmente executado.
+6. Preservar as regras de composição, navegação minimalista, detalhes avançados sob demanda com “Mostrar detalhes”, hierarquia editorial, composição adequada à função e uniformidade entre blocos equivalentes, sem transformar princípios em quotas rígidas ou layouts repetitivos.
+
+Este procedimento preserva as instruções web específicas que existiam neste arquivo; os critérios completos permanecem nos documentos canônicos.
+
 ## 8. Índice obrigatório de contratos e recursos
 
 ### Núcleo, arquitetura e execução
