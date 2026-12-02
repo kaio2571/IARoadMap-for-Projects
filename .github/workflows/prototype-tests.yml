@@ -44,3 +44,12 @@ jobs:
       - name: Run unit tests
         working-directory: experiments/prototypes
         run: python -m unittest -v
+      - name: Run DISS Phase 5 benchmark
+        working-directory: experiments/prototypes
+        run: python diss_benchmark.py --repeats 20 --output diss-benchmark-report.json
+      - name: Upload DISS benchmark report
+        uses: actions/upload-artifact@v4
+        with:
+          name: diss-phase5-benchmark-${{ github.sha }}
+          path: experiments/prototypes/diss-benchmark-report.json
+          retention-days: 30
