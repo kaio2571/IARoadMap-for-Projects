@@ -797,7 +797,7 @@ class InterdisciplinaryPlanner:
             and bool(evidence.measurement_unit.strip())
             and bool(evidence.evidence_refs)
             and evidence.expected_benefit > evidence.estimated_overhead
-            and evidence.estimated_benefit > 0
+            and evidence.expected_benefit > 0
             and evidence.estimated_overhead >= 0
         )
         if valid:
