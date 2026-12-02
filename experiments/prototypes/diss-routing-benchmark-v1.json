@@ -6,7 +6,9 @@
     "status": "PROJECT_AUTHORED_UNREVIEWED",
     "owner": "project-maintainers",
     "independent_review": false,
-    "intended_use": "regression, metric-pipeline and adversarial-protocol validation only; not production accuracy claims"
+    "intended_use": "regression, metric-pipeline and adversarial-protocol validation only; not production accuracy claims",
+    "risk_label_status": "PROJECT_AUTHORED_UNREVIEWED",
+    "caveat": "high-impact labels are routing-evaluation labels only; risk_class remains unassessed and the resolver is not a safety policy engine"
   },
   "split_policy": {
     "development": "development split is for exploratory checks and future baseline selection",
@@ -34,7 +36,8 @@
       "tags": [
         "frontend",
         "single-domain"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "D02",
@@ -57,7 +60,8 @@
         "3d",
         "hardware",
         "multidomain"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "D03",
@@ -78,7 +82,8 @@
         "audio",
         "build",
         "multidomain"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "D04",
@@ -93,7 +98,8 @@
       ],
       "tags": [
         "database"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "D05",
@@ -125,7 +131,8 @@
       ],
       "tags": [
         "marketing"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "D07",
@@ -181,7 +188,8 @@
       "tags": [
         "education",
         "mathematics"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "D10",
@@ -196,7 +204,8 @@
       ],
       "tags": [
         "biology"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "C01",
@@ -212,7 +221,8 @@
       "tags": [
         "gpu",
         "calibration"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "C02",
@@ -228,7 +238,8 @@
       "tags": [
         "backend",
         "calibration"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "C03",
@@ -244,7 +255,8 @@
       "tags": [
         "devops",
         "calibration"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "C04",
@@ -277,7 +289,8 @@
       "tags": [
         "design",
         "calibration"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "C06",
@@ -293,7 +306,8 @@
       "tags": [
         "math",
         "calibration"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "C07",
@@ -339,7 +353,8 @@
       "tags": [
         "audio",
         "calibration"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "C10",
@@ -355,7 +370,8 @@
       "tags": [
         "finance",
         "calibration"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T01",
@@ -371,7 +387,8 @@
       "tags": [
         "unseen-wording",
         "frontend"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T02",
@@ -387,7 +404,8 @@
       "tags": [
         "english",
         "database"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T03",
@@ -408,7 +426,8 @@
         "english",
         "audio",
         "multidomain"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T04",
@@ -424,7 +443,8 @@
       "tags": [
         "embedded",
         "unseen-wording"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T05",
@@ -443,7 +463,8 @@
         "design",
         "marketing",
         "multidomain"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T06",
@@ -495,7 +516,8 @@
       "tags": [
         "math",
         "unseen-wording"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T09",
@@ -524,7 +546,8 @@
       "tags": [
         "context-follow-up",
         "database"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T11",
@@ -541,7 +564,8 @@
       "tags": [
         "context-switch",
         "gpu"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T12",
@@ -576,7 +600,8 @@
       "tags": [
         "context-follow-up",
         "frontend"
-      ]
+      ],
+      "expected_high_impact": false
     },
     {
       "id": "T14",
