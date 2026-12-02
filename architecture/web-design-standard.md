@@ -1,15 +1,28 @@
 # Padrão-base de design para sites
 
-**Status:** norma obrigatória de referência para novos sites e interfaces web dos projetos do ecossistema.  
-**Referência visual primária:** [`references/web-design/exemplo.html`](../references/web-design/exemplo.html), HTML fornecido pelo usuário e capturado da página [LobeHub — Coleção de ícones](https://lobehub.com/pt-BR/icons).  
-**Regra central:** construir por evidências extraídas da referência; não criar uma interpretação visual livre.  
-**Natureza:** reconstrução independente dos padrões observados, sem copiar código, marca, logotipo, conteúdo proprietário ou identidade do LobeHub.
+**Status:** norma canônica obrigatória para engenharia, composição visual e validação de sites do ecossistema.  
+**Referência visual-base:** [`references/web-design/exemplo.html`](../references/web-design/exemplo.html), HTML fornecido pelo usuário e capturado da página [LobeHub — Coleção de ícones](https://lobehub.com/pt-BR/icons).  
+**Regra central:** aplicar a linguagem visual do ecossistema com decisões rastreáveis; exigir fidelidade estrutural estrita somente quando a tarefa for reproduzir uma referência.  
+**Natureza:** reconstrução independente de padrões observados, sem copiar código, marca, logotipo, conteúdo proprietário ou identidade de terceiros.
 
 ## Objetivo
 
-Estabelecer uma linguagem visual consistente, moderna, legível e responsiva para sites do ecossistema. O HTML de referência é a fonte de verdade visual e estrutural para a implementação. O resultado deve demonstrar que os padrões do exemplo foram efetivamente analisados e aplicados, e não apenas que o agente produziu um site que considera bonito.
+Estabelecer uma linguagem visual consistente, legível, responsiva, acessível e verificável para sites do ecossistema. A referência versionada define a linguagem visual-base, mas não é um wireframe universal nem determina que todo produto tenha catálogo, hero, painel lateral ou rodapé idênticos. O resultado deve ser adequado à tarefa, ao conteúdo e às restrições reais do produto.
 
-## Norma obrigatória: fidelidade baseada em evidências
+## Escopo e precedência
+
+Aplicar esta norma a todo HTML, CSS, JavaScript e interface web criado ou alterado no ecossistema. Antes da implementação, classificar a tarefa:
+
+1. **Reprodução baseada em referência:** quando o usuário solicitar reconstrução, equivalência visual ou uso explícito de uma referência, aplicar integralmente o perfil de fidelidade e a matriz de `web-design-reference-spec.md`.
+2. **Novo site ou produto:** aplicar os princípios visuais, tokens, acessibilidade, interação e qualidade desta norma. Usar `exemplo.html` como linguagem visual-base, mas escolher a composição das áreas conforme as funções reais do produto; não copiar a anatomia da página-fonte por obrigação.
+3. **Manutenção de site existente:** preservar o baseline funcional e visual aprovado. Alterar somente o escopo solicitado; registrar regressões e não introduzir redesign não solicitado.
+4. **Referência explícita do usuário:** uma referência de design fornecida ou escolhida para a tarefa prevalece sobre a referência-base do repositório quanto à composição visual. Os contratos de acessibilidade, segurança, proveniência e validação continuam obrigatórios.
+
+Em todos os perfis, separar evidência, requisito funcional, adaptação, hipótese e lacuna. Uma preferência estética do agente nunca substitui um requisito documentado.
+
+## Perfil A — reconstrução baseada em evidências
+
+Aplicar esta seção quando a tarefa exigir reproduzir ou adaptar uma referência visual específica. Não usar este perfil para impor um layout de catálogo a produtos cuja função não o exige.
 
 Esta seção tem prioridade sobre preferências estéticas próprias do agente ou do desenvolvedor.
 
@@ -229,9 +242,24 @@ body {
 
 Os valores de superfícies e texto acima são uma base de implementação proposta para o ecossistema, não uma extração literal dos tokens internos do LobeHub. Ajustar os valores após teste visual e auditoria de contraste.
 
+## Contrato universal de engenharia HTML/CSS/JavaScript
+
+Estes requisitos se aplicam a qualquer página do ecossistema, independentemente do perfil visual:
+
+1. **HTML semântico:** declarar `<!doctype html>`, idioma em `html[lang]`, `charset`, `viewport`, título único e landmark `main`. Usar headings em ordem lógica; links navegam, botões executam ações e controles nativos têm nomes acessíveis.
+2. **Acessibilidade desde a estrutura:** texto alternativo para imagens informativas; `alt=""` para imagens decorativas; labels programáticos para controles; nomes para links/botões; foco visível; operação por teclado; estados ARIA sincronizados com o estado real; não depender apenas de cor ou hover.
+3. **CSS previsível:** tokens semânticos, layout fluido, breakpoints orientados ao conteúdo, ausência de overflow horizontal em 320 CSS px, zoom de 200% e texto longo. Não usar `transition: all`; limitar `user-select: none` ao chrome não textual; respeitar `prefers-reduced-motion`.
+4. **JavaScript robusto:** controles com estado explícito, feedback de loading/sucesso/erro/vazio quando aplicável, prevenção de duplo envio, cancelamento/timeout para operações assíncronas, tratamento de falha e ausência de dependência de hover.
+5. **Segurança:** rejeitar URLs `javascript:`; escapar dados não confiáveis antes de inserir HTML; preferir APIs DOM seguras; não inserir secrets no cliente; justificar scripts/estilos externos, fixar versões e usar SRI quando aplicável; links `target="_blank"` devem proteger a relação com a janela de origem.
+6. **Ativos e licenças:** priorizar bibliotecas locais canônicas, verificar correspondência, origem, versão e licença; não hotlinkar ativos locais nem copiar recursos da referência sem autorização.
+7. **Desempenho:** evitar trabalho síncrono desnecessário, imagens sem dimensões/alternativas, dependências redundantes, bundles excessivos e animações que causem layout shift. Medir no navegador; não estimar performance a partir do tamanho do HTML.
+8. **Resiliência:** a página deve preservar conteúdo e tarefas essenciais em falhas de rede, armazenamento, clipboard e recursos opcionais, conforme o perfil do produto.
+
+A validação estática disponível em `experiments/prototypes/web_site_validator.py` verifica apenas parte desses contratos. Ela não substitui parser de conformidade HTML, navegador real, testes assistivos nem inspeção visual.
+
 ## Protocolo de construção para agentes
 
-A referência HTML foi versionada em `references/web-design/exemplo.html`. Ela é o artefato-base obrigatório para inspeção e comparação visual; este documento não a substitui.
+A referência HTML foi versionada em `references/web-design/exemplo.html`. Ela é a fonte visual-base obrigatória para inspeção dos padrões do ecossistema. A comparação estrutural detalhada é obrigatória quando a tarefa estiver no Perfil A; em sites originais, a inspeção serve para extrair princípios e tokens, não para copiar a arquitetura da página-fonte.
 
 Antes de iniciar:
 - abrir e inspecionar `references/web-design/exemplo.html` diretamente no checkout;
@@ -282,13 +310,38 @@ Na validação:
 - [ ] Comparação visual realizada em viewports equivalentes e diferenças registradas.
 - [ ] Marca, conteúdo e assets permanecem próprios do produto.
 
+## Níveis de validação e gate de entrega
+
+Declarar o nível efetivamente alcançado. Os níveis são cumulativos:
+
+- **V0 — Não avaliado:** arquivo localizado ou gerado, sem verificação técnica suficiente.
+- **V1 — Estrutura estática conferida:** parser/verificador estático, referências locais, semântica básica, labels, IDs, CSS crítico e sintaxe aplicável executados. Não prova comportamento em runtime.
+- **V2 — Visual e funcional em navegador:** página renderizada em navegadores/ambientes declarados; fluxos principais, estados, console, links, teclado, toque, tema, responsividade e viewports registrados.
+- **V3 — Validado por auditoria ampliada:** V2 mais contraste, acessibilidade automatizada e manual, leitor de tela quando aplicável, segurança, performance e regressões visuais avaliadas com ferramentas e escopo declarados.
+
+Não usar “acessível”, “WCAG 2.2 AA”, “fiel”, “responsivo”, “seguro” ou “validado” como afirmação absoluta a partir de V1. Ferramentas automatizadas cobrem somente uma parte dos critérios; avaliação manual continua necessária.
+
+### Gate mínimo por entrega
+
+- [ ] Baseline, escopo e snapshot registrados.
+- [ ] Perfil de tarefa (reprodução, novo produto ou manutenção) definido.
+- [ ] Semântica HTML, idioma, viewport, título, landmark principal e nomes acessíveis conferidos.
+- [ ] Referências locais, IDs e destinos verificados; nenhum caminho local fora da raiz.
+- [ ] CSS sem `transition: all`, sem bloqueio global de seleção e com movimento reduzido quando houver animação.
+- [ ] JavaScript e controles principais verificados; estados de erro/vazio/loading aplicáveis cobertos.
+- [ ] Testes em 320, 375, 480, 576, 768, 992, 1200 e 1440 CSS px e zoom 200%, quando há interface responsiva.
+- [ ] Navegação por teclado, foco, toque e tema avaliados.
+- [ ] Licenças, fontes e ativos identificados.
+- [ ] Evidências, testes não executados, limitações e desvios documentados.
+- [ ] Nenhuma declaração excede o nível real de validação.
+
 ## Aplicação
 
-Este padrão deve ser consultado obrigatoriamente ao iniciar novos sites, landing pages, painéis e interfaces web do ecossistema. Agentes de programação devem tratá-lo como instrução normativa, não como sugestão estética. Em projetos existentes, aplicar por escopo e validar cada etapa; não fazer reformulação ampla sem aprovação e evidências próprias.
+Este padrão deve ser consultado obrigatoriamente ao iniciar novos sites, landing pages, catálogos, painéis e interfaces web do ecossistema. Agentes de programação devem tratá-lo como contrato de engenharia, não como sugestão estética. Em projetos existentes, aplicar por escopo e preservar o baseline; não fazer reformulação ampla sem aprovação e evidências próprias. Consulte também o [roadmap de engenharia web](../roadmap/web-engineering.md) para os gates de maturidade e o [validador estático](../experiments/prototypes/web_site_validator.py) para o subconjunto automatizado.
 
 ## Proveniência
 
-A referência primária está versionada em [`references/web-design/exemplo.html`](../references/web-design/exemplo.html). O arquivo foi fornecido pelo usuário em 2026-12-01 e corresponde à página [LobeHub — Coleção de ícones para modelos de IA / LLM](https://lobehub.com/pt-BR/icons). A cópia versionada preserva o conteúdo HTML, com normalização de quebras de linha na ingestão pelo sistema de arquivos. O HTML é mantido como material de referência para inspeção estrutural e visual; sua presença não concede licença para reutilizar código, scripts, marcas, textos ou assets do LobeHub. A licença do conteúdo de terceiros não foi declarada nem alterada por este repositório.
+A referência primária está versionada em [`references/web-design/exemplo.html`](../references/web-design/exemplo.html), blob SHA `59243fec4037a0233974604751031253d386ea21` no baseline auditado em 2026-12-01. O arquivo foi fornecido pelo usuário em 2026-12-01 e corresponde à página [LobeHub — Coleção de ícones para modelos de IA / LLM](https://lobehub.com/pt-BR/icons). A cópia versionada preserva o conteúdo HTML, com normalização de quebras de linha na ingestão pelo sistema de arquivos. O HTML é mantido como material de referência para inspeção estrutural e visual; sua presença não concede licença para reutilizar código, scripts, marcas, textos ou assets do LobeHub. A licença do conteúdo de terceiros não foi declarada nem alterada por este repositório.
 
 
 ---
@@ -297,7 +350,7 @@ A referência primária está versionada em [`references/web-design/exemplo.html
 
 Este padrão agora é complementado por [Especificação de referência visual e funcional](web-design-reference-spec.md). O documento complementar detalha a anatomia, evidências, estados, contratos funcionais, responsividade, ativos, protocolo de reconstrução e critérios de aceitação dos componentes identificados em exemplo.html.
 
-**Regra de precedência:** a especificação complementar é obrigatória para qualquer novo site/interface que use exemplo.html como referência. A lista resumida de componentes deste documento não substitui a inspeção nem a matriz de testes do documento complementar.
+**Regra de precedência:** a especificação complementar é obrigatória para reprodução ou adaptação explicitamente baseada em `exemplo.html` (Perfil A). Para novos produtos, ela funciona como catálogo de evidências e padrões reutilizáveis; não impõe a anatomia da página-fonte. A lista resumida deste documento não substitui a inspeção nem a matriz de testes quando o Perfil A for aplicável.
 
 ### Requisitos adicionais de entrega
 

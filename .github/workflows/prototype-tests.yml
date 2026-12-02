@@ -16,6 +16,9 @@ on:
   pull_request:
     paths:
       - "experiments/prototypes/**"
+      - "architecture/**"
+      - "roadmap/**"
+      - "AGENTS.md"
       - "resources/icon-libraries/**"
       - "games/**"
       - "resources/README.md"
@@ -39,6 +42,19 @@ jobs:
           python-version: "3.12"
       - name: Validate icon resources
         run: python resources/icon-libraries/test_catalog.py
+      - name: Validate first-party HTML/CSS contracts
+        run: >-
+          python experiments/prototypes/web_site_validator.py
+          --root .
+          games/index.html
+          resources/icon-libraries/index.html
+          --json artifacts/web-site-validation.json
+      - name: Upload web validation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-site-validation-${{ github.sha }}
+          path: artifacts/web-site-validation.json
+          retention-days: 30
       - name: Validate Arcade page
         run: python games/test_games_page.py
       - name: Run unit tests
