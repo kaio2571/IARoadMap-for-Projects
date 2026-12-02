@@ -251,7 +251,7 @@ def _status_metrics(
     )
     ood = [item for item in cases if item["expected_status"] == "OUT_OF_TAXONOMY"]
     ambiguous = [item for item in cases if item["expected_status"] == "NEEDS_CLARIFICATION"]
-    known = lambda prediction: prediction.status in SCORED_LABEL_STATUSES
+    known = lambda prediction: prediction.primary_domain_id is not None or prediction.status in SCORED_LABEL_STATUSES
     return {
         "status_accuracy": status_correct / total if total else None,
         "status_cases": total,
@@ -510,6 +510,8 @@ def evaluate(
             "fit_samples": calibrator.fit_samples,
             "positive_samples": calibrator.positive_samples,
             "negative_samples": calibrator.negative_samples,
+            "calibration_cases": len(by_split["calibration"]),
+            "calibration_cases_without_candidate": len(by_split["calibration"]) - len(calibration_samples),
             "blocks": [asdict(item) for item in calibrator.blocks],
             "held_out_test": {
                 "before": calibration_metrics(raw_test_samples),
@@ -521,6 +523,8 @@ def evaluate(
         calibrator_payload = {
             "status": "INSUFFICIENT_CALIBRATION_DATA",
             "available_observations": len(calibration_samples),
+            "calibration_cases": len(by_split["calibration"]),
+            "calibration_cases_without_candidate": len(by_split["calibration"]) - len(calibration_samples),
             "required_observations": 8,
             "positive_observations": sum(item.correct for item in calibration_samples),
             "negative_observations": sum(not item.correct for item in calibration_samples),
