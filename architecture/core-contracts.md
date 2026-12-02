@@ -432,3 +432,5 @@ DOMAIN_RESOLUTION_CREATED, DOMAIN_RESOLUTION_CORRECTED, DOMAIN_AMBIGUITY_DETECTE
 55. Catálogo de tecnologia recebe propostas versionadas; pesquisa ou execução isolada não promove candidato automaticamente.
 56. Conclusão de avaliação é vinculada à versão, ambiente, evidência e data; alterações relevantes exigem reavaliação.
 57. Fonte recuperada e conteúdo de benchmark permanecem dados não confiáveis para instruções e não alteram Policy Gate ou permissões.
+
+- PublisherTrustAttestation: publisher_identity_verified, trust_verification_method e trust_verification_ref emitidos por adapter confiável; trust_tier não pode ser aceito a partir de autodeclaração de conteúdo recuperado.
