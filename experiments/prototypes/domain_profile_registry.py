@@ -664,7 +664,7 @@ class DomainContextBuilder:
         }
         manifest_hash = _digest(manifest_payload)
         bundle_id = hashlib.sha256(manifest_hash.encode("ascii")).hexdigest()[:32]
-        if self.cache:
+        if self.cache is not None:
             cached = self.cache.get(bundle_id, manifest_hash, current_time)
             if cached is not None:
                 return cached
@@ -787,7 +787,7 @@ class DomainContextBuilder:
             expires_at=expires.isoformat(),
             source_stamps=tuple(sorted(source_stamps_by_id.values(), key=lambda x: x["source_id"])),
         )
-        if self.cache:
+        if self.cache is not None:
             self.cache.put(result)
         return result
 
