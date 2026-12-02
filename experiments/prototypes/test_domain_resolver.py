@@ -157,6 +157,14 @@ class DomainResolverTests(unittest.TestCase):
         self.assertFalse(result.confidence_calibrated)
         self.assertTrue(all(0 <= x.estimated_confidence <= 1 for x in result.candidates))
 
+    def test_resolution_and_task_ids_are_stable_and_scoped(self):
+        one = self.resolver.resolve("Explique PostgreSQL.", task_id="TASK-1")
+        one_again = self.resolver.resolve("Explique PostgreSQL.", task_id="TASK-1")
+        two = self.resolver.resolve("Explique PostgreSQL.", task_id="TASK-2")
+        self.assertEqual(one.domain_resolution_id, one_again.domain_resolution_id)
+        self.assertNotEqual(one.domain_resolution_id, two.domain_resolution_id)
+        self.assertEqual(one.task_id, "TASK-1")
+
     def test_result_serializes_to_json(self):
         result = self.resolver.resolve("Explique machine learning e fine tuning.")
         payload = result.to_dict()
