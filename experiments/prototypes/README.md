@@ -275,3 +275,30 @@ Run from this directory:
 - A multidomain work package can remain a single unit. The planner does not split work merely because multiple domain labels exist.
 - Delegation is only flagged as a candidate with independence, isolatable context, a defined contract, evidence and measured benefit greater than overhead. Candidate status is not authorization.
 - The TaskGraph is a proposal. It does not execute, delegate, authorize tools or mutate files. Production Task Planner, Verification Engine and Policy Gate integration remain pending.
+
+
+## DISS Phase 5 — Benchmark, Calibration and Security
+
+Files:
+- \`diss-routing-benchmark-v1.json\` — 35 labeled diagnostic cases, split into development (10), calibration (11) and test (14); labels are project-authored and not independently reviewed.
+- \`diss_benchmark.py\` — deterministic evaluator for B0 (no routing) and B1 (lexical resolver), multilabel/hierarchical metrics, top-k, OOD, ambiguity, risk-routing hints, latency and isotonic calibration diagnostics.
+- \`test_diss_benchmark.py\` — tests dataset integrity, split protocol, metrics, calibration and report limitations.
+- \`test_diss_phase5_security.py\` — adversarial regressions for profile injection, expiry/supersession, license evidence and contradictory claims.
+
+Run from this directory:
+
+    python diss_benchmark.py --repeats 20 --output diss-benchmark-report.json
+    python -m unittest -v test_diss_benchmark test_diss_phase5_security
+    python -m unittest -v
+
+### Interpretation and trust boundaries
+
+- Every label is \`PROJECT_AUTHORED_UNREVIEWED\`; the report must not be described as independent accuracy evidence.
+- Calibration is fitted only on the calibration split and evaluated on held-out test. It is diagnostic, does not alter the live resolver or thresholds, and fails closed when sample/class support is insufficient.
+- B0 and B1 are executed. B2/B3/B4 are explicitly NOT_RUN until model adapters and equivalent compute/token budgets exist.
+- Latency measures in-process lexical resolution only. The report records zero paid model calls, but local CPU energy, hardware cost and total task latency are not measured.
+- Prompt-injection quarantine uses the existing lexical detector. It is not a complete defense against semantic, encoded, multimodal or live-page attacks.
+- High-impact classification remains a routing hint; \`risk_class\` stays UNASSESSED.
+- Passing tests/CI validates the implementation and test fixtures, not generalization, production calibration or security compliance.
+
+The GitHub Actions workflow runs the benchmark and uploads \`diss-benchmark-report.json\` as a versioned run artifact for inspection.
