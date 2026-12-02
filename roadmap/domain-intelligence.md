@@ -143,15 +143,36 @@ Artefatos:
 
 ## Fase 5 — Benchmark, calibração e segurança
 
-- [ ] Criar dataset de prompts rotulados, multilabel e versionado.
-- [ ] Criar casos de ambiguidade, polissemia, mudança de contexto, OOD e correção humana.
-- [ ] Avaliar macro-F1, top-k, métricas hierárquicas e calibração.
-- [ ] Medir latência, custo e ganho sobre baseline.
-- [ ] Testar prompt injection em documentos e páginas de domínio.
-- [ ] Testar erros de alto impacto e encaminhamento indevido.
-- [ ] Testar perfis desatualizados, licenças e fontes contraditórias.
+**Estado:** pipeline experimental versionado e testes adversariais implementados; gate de qualidade/produção continua aberto.
 
-**Gate:** métricas, limites de aceitação e cobertura de domínios são publicados; nenhuma alegação de conformidade sem evidência reproduzível.
+- [x] Criar dataset multilabel versionado `diss-routing-benchmark-v1.json`, com 35 casos: 10 development, 11 calibration e 14 test.
+- [x] Incluir formulações em português/inglês, tarefas multidomínio, termos lexicais ambíguos, mudança de contexto, OOD, near-OOD, alto impacto e abstenção.
+- [x] Manter correção humana limitada à tarefa em testes de regressão; correções não alteram o resolvedor nem a taxonomia global.
+- [x] Calcular exact-set accuracy, micro/macro-F1, top-1/top-3/top-5, métricas hierárquicas, acurácia de status, OOD, ambiguidade e sinalização de alto impacto.
+- [x] Implementar diagnóstico de calibração com Brier Score, ECE e reliability bins; ajuste isotônico PAVA treinado exclusivamente no split calibration e medido no split test.
+- [x] Medir latência mediana/P95 do resolvedor lexical com clock monotônico e publicar escopo/limitações da medição.
+- [x] Comparar B0 (sem roteamento) com B1 (resolvedor lexical); declarar B2/B3/B4 como NÃO EXECUTADOS enquanto não houver adaptadores/modelos e orçamento equivalentes.
+- [x] Registrar ausência de chamadas de modelo pagas; não inferir custo total de CPU/energia sem telemetria.
+- [x] Testar payloads de prompt injection em perfis/documentos locais recuperados e verificar quarentena lexical no bundle (fixtures).
+- [ ] Testar páginas externas vivas após existir conector real com política de rede, termos e proteção de injection.
+- [x] Testar encaminhamento incorreto/OOD/ambiguidade e sinalização de domínios de alto impacto.
+- [x] Testar fontes de perfil expiradas/supersedidas, afirmações de licença inadequadas e evidências de licença contraditórias.
+
+Artefatos:
+- `experiments/prototypes/diss-routing-benchmark-v1.json`
+- `experiments/prototypes/diss_benchmark.py`
+- `experiments/prototypes/test_diss_benchmark.py`
+- `experiments/prototypes/test_diss_phase5_security.py`
+- `decisions/ADR-0008-diss-benchmark-calibration-security.md`
+- [Protocolo canônico de benchmark](../experiments/domain-routing-benchmark.md)
+
+**Resultado observado na CI #46785085312:** 290 testes passaram; no split test do baseline lexical, exact-set accuracy 0,50, micro-F1 0,727, macro-F1 0,556, F1 hierárquico 0,80, top-1 0,846 e acurácia de status 0,50. OOD: 1/1 abstido corretamente; ambiguidade: 0/1 reconhecida; sensibilidade do hint de alto impacto: 0,333 (1/3), especificidade 1,0. Latência no runner GitHub Actions: mediana 4,39 ms e P95 8,84 ms por resolução lexical (não é latência total). PAVA foi ajustado em 10 observações (8 positivas/2 negativas), mas o Brier piorou de 0,1569 para 0,2727 no test; o calibrador recebeu NOT_ACCEPTED_BRIER_REGRESSION e deployment_eligible=false. ECE caiu de 0,3729 para 0,2727; isso não supera a regressão de Brier. Métricas de calibração são condicionais aos casos em que o resolvedor emite candidato; três casos de teste sem candidato ficaram fora.
+
+**Evidência/limites:** todos os 35 rótulos são produzidos pelo próprio projeto e ainda não foram revisados independentemente por especialistas. As métricas são diagnósticas e servem para validar o pipeline e revelar regressões; não provam precisão em produção. O baseline continua lexical e não calibrado no runtime. O ajuste isotônico é experimental e precisa ser validado em conjunto independente maior antes de qualquer uso operacional. A quarentena de injection é lexical e não cobre ataques semânticos, multimodais ou páginas externas vivas. A CI publica o relatório JSON como artefato, mas não o promove como certificado de segurança.
+
+**Gates ainda abertos:** anotação independente; cobertura representativa por domínio e idioma; adaptação e comparação real de classificador leve/embeddings/LLM sob hardware, dados e orçamento equivalentes; calibração por domínio/criticidade com volume suficiente; medição de energia/RAM/CPU e custo total; avaliação independente de injection e roteamento de alto impacto; integração ao runtime e revisão humana dos limiares.
+
+**Gate:** métricas, conjunto, versão, divisões e condições de validade precisam estar publicados e reproduzíveis. Nenhuma alegação de conformidade, precisão geral ou segurança integral é permitida somente com base em testes sintéticos ou CI.
 
 ## Fase 6 — Evolução e operação
 

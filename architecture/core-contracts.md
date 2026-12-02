@@ -473,3 +473,39 @@ DOMAIN_RESOLUTION_CREATED, DOMAIN_RESOLUTION_CORRECTED, DOMAIN_AMBIGUITY_DETECTE
 58. Delegação exige independência, contexto isolável, contrato, evidência e benefício mensurado superior ao overhead na mesma unidade.
 59. Candidatura à delegação não equivale a despacho ou autorização; TaskGraph não concede permissão de execução ou mutação.
 60. Ordenação topológica comprova somente consistência estrutural do grafo, não otimalidade, correção funcional ou segurança da implementação.
+
+
+### DISS Benchmark & Calibration — contratos operacionais da Fase 5
+
+- BenchmarkDataset: dataset_version, taxonomy_version, annotation provenance, split_policy, metric_policy e cases[].
+- BenchmarkCase: id, split (development/calibration/test), prompt, optional context, expected_status, expected_domains[], expected_primary_domains[], expected_primary_candidates[], optional expected_high_impact e tags[].
+- PredictionRecord: case_id, resolver_version, taxonomy_version, status, primary_domain_id, secondary_domain_ids[], candidate_ids[], confidence_raw e high_impact_domain_hint.
+- CalibrationObservation: confidence_raw, correct_top_candidate.
+- IsotonicCalibrator: method/version, blocks[], fit_samples, positive_samples e negative_samples.
+- BenchmarkReport: dataset_ref/hash, annotation_status, split_counts, baseline_metrics, test_metrics, calibration_diagnostics, latency, cost_scope, limitations e production_gate.
+- SecurityRegression: case_id, threat_class, input_fixture_ref, expected_control, observed_result e limitations.
+
+### Interfaces lógicas da Fase 5
+
+- BenchmarkRunner.load(dataset, taxonomy) -> BenchmarkDataset
+- BenchmarkRunner.evaluate(resolver, split) -> BenchmarkReport
+- CalibrationEvaluator.fit(calibration_split) -> IsotonicCalibrator | INSUFFICIENT_CALIBRATION_DATA
+- CalibrationEvaluator.evaluate(test_split, calibrator) -> CalibrationMetrics
+- SecurityRegressionSuite.run(fixtures) -> SecurityTestReport
+
+### Invariantes operacionais DISS — Benchmark/Calibração/Segurança
+
+61. Dataset e taxonomia são versionados e pinados; cada caso possui ID único e split explícito.
+62. Development, calibration e test são conjuntos distintos; o test split não participa do ajuste do calibrador nem de thresholds.
+63. Rótulos precisam declarar proveniência, revisão e escopo; rótulos internos não podem ser apresentados como anotação independente.
+64. Métricas multilabel não devem forçar casos NEEDS_CLARIFICATION/OOD em uma única classe resolvida.
+65. Métricas hierárquicas usam a versão de taxonomia explicitamente pinada.
+66. Confiança bruta heurística não pode ser chamada probabilidade calibrada; diagnóstico de calibração não altera automaticamente thresholds ou runtime.
+67. Calibrador insuficientemente suportado deve abster-se e declarar falta de dados.
+68. Baselines só são comparáveis sob conjunto, hardware, budget de tokens/chamadas e critérios equivalentes; adaptores ausentes resultam NOT_RUN, nunca scores sintéticos.
+69. Latência de um componente não representa latência total da tarefa; custo monetário nulo de API não significa custo energético ou computacional total nulo.
+70. Sinalizador de alto impacto é uma dica de roteamento, não uma avaliação de risco nem autorização.
+71. Testes de prompt injection cobrem somente payloads e filtros declarados; ausência de detecção em fixture não prova segurança geral.
+72. Perfis/fontes expirados, supersedidos, sem provenance ou contraditórios não podem ser promovidos silenciosamente.
+73. Relatórios precisam preservar dataset, versão, split, métricas, limitações, comando e estado do gate para reprodução.
+74. Passagem de CI valida comportamento dos testes, não precisão semântica, segurança integral ou aptidão para produção.
