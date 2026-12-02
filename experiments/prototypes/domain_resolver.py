@@ -466,7 +466,8 @@ class DomainResolver:
         )
         return DomainResolution(
             intent, primary, secondary, subdomains, status, candidates, missing, reason,
-            self.taxonomy_version, high_impact_domain=high_impact, **metadata,
+            self.taxonomy_version, high_impact_domain=high_impact,
+            domain_resolution_id=resolution_id, task_id=task_id, **metadata,
         )
 
     @staticmethod
