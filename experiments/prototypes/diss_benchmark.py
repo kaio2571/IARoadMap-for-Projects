@@ -408,6 +408,7 @@ def calibration_metrics(observations: Sequence[CalibrationObservation]) -> dict[
         "brier_score": brier / len(observations),
         "expected_calibration_error": total_error,
         "bins": bins,
+        "scope": "conditional on the resolver emitting a top candidate; abstentions without a candidate are excluded",
         "interpretation": "diagnostic only; small project-authored holdout is not evidence of calibrated production probabilities",
     }
 
@@ -512,6 +513,7 @@ def evaluate(
             "negative_samples": calibrator.negative_samples,
             "calibration_cases": len(by_split["calibration"]),
             "calibration_cases_without_candidate": len(by_split["calibration"]) - len(calibration_samples),
+            "test_cases_without_candidate": len(test_cases) - len(raw_test_samples),
             "blocks": [asdict(item) for item in calibrator.blocks],
             "held_out_test": {
                 "before": calibration_metrics(raw_test_samples),
@@ -525,6 +527,7 @@ def evaluate(
             "available_observations": len(calibration_samples),
             "calibration_cases": len(by_split["calibration"]),
             "calibration_cases_without_candidate": len(by_split["calibration"]) - len(calibration_samples),
+            "test_cases_without_candidate": len(test_cases) - len(raw_test_samples),
             "required_observations": 8,
             "positive_observations": sum(item.correct for item in calibration_samples),
             "negative_observations": sum(not item.correct for item in calibration_samples),
