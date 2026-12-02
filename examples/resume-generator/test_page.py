@@ -59,10 +59,10 @@ class ResumeGeneratorContractTests(unittest.TestCase):
         cls.parser = PageInventory()
         cls.parser.feed(cls.html)
         cls.parser.close()
-        styles = re.findall(r"<style\\b[^>]*>([\\s\\S]*?)</style>", cls.html, re.IGNORECASE)
-        scripts = re.findall(r"<script\\b[^>]*>([\\s\\S]*?)</script>", cls.html, re.IGNORECASE)
-        cls.css = "\\n".join(styles)
-        cls.js = "\\n".join(scripts)
+        styles = re.findall(r"<style\b[^>]*>([\s\S]*?)</style>", cls.html, re.IGNORECASE)
+        scripts = re.findall(r"<script\b[^>]*>([\s\S]*?)</script>", cls.html, re.IGNORECASE)
+        cls.css = "\n".join(styles)
+        cls.js = "\n".join(scripts)
 
     def test_document_landmarks_and_language(self) -> None:
         self.assertIn("<!doctype html>", self.html.lower())
@@ -91,16 +91,16 @@ class ResumeGeneratorContractTests(unittest.TestCase):
     def test_preview_templates_and_print_geometry(self) -> None:
         for template in ("professional", "classic", "compact"):
             self.assertIn(f'<option value="{template}">', self.html)
-        self.assertRegex(self.css, r"@page[\\s\\S]*?size\\s*:\\s*A4")
-        self.assertRegex(self.css, r"@media\\s+print")
+        self.assertRegex(self.css, r"@page[\s\S]*?size\s*:\s*A4")
+        self.assertRegex(self.css, r"@media\s+print")
         self.assertIn("window.print()", self.js)
 
     def test_backup_and_optional_local_resume_storage(self) -> None:
         for control in ('id="export-json"', 'id="import-json"', 'id="import-file"', 'id="clear-button"', 'id="save-locally"'):
             self.assertIn(control, self.html)
-        persist = re.search(r"function persistIfEnabled\\(\\)\\s*\\{([\\s\\S]*?)\\n\\s*\\}", self.js)
+        persist = re.search(r"function persistIfEnabled\(\)\s*\{([\s\S]*?)\n\s*\}", self.js)
         self.assertIsNotNone(persist)
-        self.assertRegex(persist.group(1), r"if\\s*\\(!saveLocally\\.checked\\)\\s*return")
+        self.assertRegex(persist.group(1), r"if\s*\(!saveLocally\.checked\)\s*return")
         self.assertIn("localStorage.setItem(STORAGE_KEY", persist.group(1))
 
     def test_visual_accessibility_and_responsive_fallbacks(self) -> None:
@@ -123,10 +123,13 @@ class ResumeGeneratorContractTests(unittest.TestCase):
         self.assertEqual(self.parser.external_scripts, [], "Não adicionar scripts remotos estáticos sem revisão de SRI")
 
     def test_dom_insertion_uses_text_nodes_and_web_urls_are_restricted(self) -> None:
-        self.assertRegex(self.js, r"function createNode\\([\\s\\S]*?node\\.textContent\\s*=\\s*text")
-        self.assertRegex(self.js, r"function safeWebUrl\\([\\s\\S]*?url\\.protocol\\s*===\\s*\\"https:\\"\\s*\\|\\|\\s*url\\.protocol\\s*===\\s*\\"http:\\"")
+        self.assertRegex(self.js, r"function createNode\([\s\S]*?node\.textContent\s*=\s*text")
+        self.assertRegex(
+            self.js,
+            r'function safeWebUrl\([\s\S]*?url\.protocol\s*===\s*"https:"\s*\|\|\s*url\.protocol\s*===\s*"http:"',
+        )
         self.assertIn('link.rel = "noopener noreferrer"', self.js)
-        self.assertNotRegex(self.js, r"\\b(?:fetch|XMLHttpRequest|WebSocket)\\s*\\(")
+        self.assertNotRegex(self.js, r"\b(?:fetch|XMLHttpRequest|WebSocket)\s*\(")
 
 
 if __name__ == "__main__":
