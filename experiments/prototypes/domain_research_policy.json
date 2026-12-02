@@ -98,7 +98,7 @@
         "license_text",
         "official_license_terms"
       ],
-      "minimum_trust_tier": "OFFICIAL",
+      "minimum_trust_tier": "MAINTAINER",
       "min_independent_publishers": 2,
       "max_age_days": 365
     },
