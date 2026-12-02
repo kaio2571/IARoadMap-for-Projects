@@ -22,6 +22,7 @@ on:
       - "AGENTS.md"
       - "resources/icon-libraries/**"
       - "games/**"
+      - "examples/**"
       - "resources/README.md"
       - "README.md"
       - ".github/workflows/prototype-tests.yml"
