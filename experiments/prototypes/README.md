@@ -243,3 +243,11 @@ Run from this directory:
 - Source independence is approximated by independence_group and requires review where publishers share ownership or editorial control.
 - The source reference catalog is not itself candidate evidence. The technology catalog starts empty and must not be populated with invented specifications.
 - The evaluator does not make legal determinations, security certifications or procurement decisions, and it does not install/execute/purchase/deploy technologies.
+
+
+### Publisher trust boundary
+
+- The external page/document cannot establish its own trust tier.
+- A trusted ResearchConnector must return an adapter attestation: publisher_identity_verified=true, trust_verification_method and trust_verification_ref.
+- The Ledger rejects sources without this attestation even when metadata says OFFICIAL or STANDARDS_BODY.
+- This is an attestation boundary, not cryptographic proof of the connector process. Production must authenticate connector identity and protect its trust registry/configuration.
