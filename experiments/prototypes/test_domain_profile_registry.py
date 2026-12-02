@@ -15,6 +15,7 @@ from domain_profile_registry import (
     ProfileAccessDenied,
     ProfileNotFoundError,
     RegistryError,
+    DEFAULT_REGISTRY_PATH,
 )
 from domain_resolver import DomainResolver, ResolutionStatus
 
@@ -282,7 +283,7 @@ class DomainProfileRegistryTests(unittest.TestCase):
 
     def test_expired_source_is_excluded(self):
         payload = self._payload()
-        payload["sources"][0]["valid_until"] = (NOW - timedelta(days=1)).isoformat()
+        next(x for x in payload["sources"] if x["source_id"] == "core_contracts")["valid_until"] = (NOW - timedelta(days=1)).isoformat()
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "registry.json"
             path.write_text(json.dumps(payload), encoding="utf-8")
