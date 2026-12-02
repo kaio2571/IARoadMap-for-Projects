@@ -363,6 +363,22 @@ Regras observáveis no exemplo:
 
 O exemplo é uma referência de composição e interação, não um template obrigatório. Reutilizar sua arquitetura somente quando ela corresponder às tarefas do produto. Consultar [README do Local Studio](../examples/local-ai/README.md) para conhecer o escopo demonstrativo e os limites de integração.
 
+## Exemplo de produto — Gerador de Currículos
+
+O [Gerador de Currículos](../examples/resume-generator/index.html) demonstra a aplicação do contrato universal a um editor de formulário em etapas, com pré-visualização A4 e exportação via impressão do navegador.
+
+Decisões e comportamentos observáveis:
+
+1. **Progressão por tarefa:** onze etapas semânticas com navegação por âncoras e scroll snap obrigatório, mantendo uma etapa encaixada por vez na área útil da tela.
+2. **Movimento como aprimoramento:** GSAP/ScrollTrigger são carregados por versão fixada e SRI; quando a rede, a CDN ou a biblioteca falha, a navegação e o conteúdo permanecem disponíveis com fallback nativo. Movimento reduzido remove as animações não essenciais.
+3. **Composição visual:** tokens neutros, acento azul e glassmorphism seletivo; campos e conteúdo denso preservam superfícies sólidas e contraste. O perfil de transparência reduzida também possui fallback.
+4. **Edição progressiva:** experiências, formação, cursos, idiomas e projetos são coleções repetíveis; os detalhes são apresentados conforme a etapa, e a prévia acompanha os dados preenchidos.
+5. **Saída e geometria:** a prévia utiliza folha A4 e compartilha regras de impressão; a paginação final ainda depende do navegador e das configurações do diálogo de impressão.
+6. **Privacidade local:** não há backend nem envio de currículo. A persistência dos dados do currículo é opcional e só ocorre quando o usuário ativa o controle correspondente; JSON e impressão são operações locais.
+7. **Proveniência:** os SVGs de interface são incorporados a partir da biblioteca Lucide catalogada; a animação externa é uma dependência opcional, fixada por versão e SRI, não uma fonte de verdade para os dados ou controles.
+
+Consultar a [documentação, limitações e proveniência](../examples/resume-generator/README.md) e os [testes de contrato](../examples/resume-generator/test_page.py). A aprovação estática da CI não equivale a teste V2/V3, certificação WCAG, garantia de compatibilidade com ATS ou prontidão de produção.
+
 ## Aplicação
 
 Este padrão deve ser consultado obrigatoriamente ao iniciar novos sites, landing pages, catálogos, painéis e interfaces web do ecossistema. Agentes de programação devem tratá-lo como contrato de engenharia, não como sugestão estética. Em projetos existentes, aplicar por escopo e preservar o baseline; não fazer reformulação ampla sem aprovação e evidências próprias. Consulte também o [roadmap de engenharia web](../roadmap/web-engineering.md) para os gates de maturidade e o [validador estático](../experiments/prototypes/web_site_validator.py) para o subconjunto automatizado.
