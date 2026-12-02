@@ -591,6 +591,19 @@
         "ambiguity",
         "cross-domain"
       ]
+    },
+    {
+      "id": "C11",
+      "split": "calibration",
+      "prompt": "Preciso de um layout para catalogar manuscritos glagolíticos em uma pesquisa paleográfica.",
+      "expected_status": "OUT_OF_TAXONOMY",
+      "expected_primary_domains": [],
+      "expected_domains": [],
+      "tags": [
+        "ood",
+        "lexical-confound",
+        "calibration"
+      ]
     }
   ]
 }
