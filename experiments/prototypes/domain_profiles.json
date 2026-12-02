@@ -10,7 +10,7 @@
       "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
       "content_hash": "5c24e19fa361007013cbbd766b69bb6432de757f",
       "hash_algorithm": "git-blob-sha1",
-      "verified_at": "2026-12-02T00:00:00Z",
+      "verified_at": "2026-12-02T00:27:14Z",
       "valid_until": null,
       "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
     },
@@ -21,7 +21,7 @@
       "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
       "content_hash": "43e8a65387a606b47dd9d6fa7bd2f069cfb0132e",
       "hash_algorithm": "git-blob-sha1",
-      "verified_at": "2026-12-02T00:00:00Z",
+      "verified_at": "2026-12-02T00:27:14Z",
       "valid_until": null,
       "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
     },
@@ -32,7 +32,7 @@
       "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
       "content_hash": "ec344b633523cb1145baec0f66da221b525ac114",
       "hash_algorithm": "git-blob-sha1",
-      "verified_at": "2026-12-02T00:00:00Z",
+      "verified_at": "2026-12-02T00:27:14Z",
       "valid_until": null,
       "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
     },
@@ -43,7 +43,7 @@
       "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
       "content_hash": "8cd5d09545206bdf1a4a83fdf4ad4b5f974bccd8",
       "hash_algorithm": "git-blob-sha1",
-      "verified_at": "2026-12-02T00:00:00Z",
+      "verified_at": "2026-12-02T00:27:14Z",
       "valid_until": null,
       "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
     },
@@ -54,7 +54,7 @@
       "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
       "content_hash": "4d519256a2fdba61a962aef0c8737201cb048900",
       "hash_algorithm": "git-blob-sha1",
-      "verified_at": "2026-12-02T00:00:00Z",
+      "verified_at": "2026-12-02T00:27:14Z",
       "valid_until": null,
       "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
     },
@@ -65,7 +65,7 @@
       "revision": "b02086cf51816c9e3d0394f9184546ee9bb4cd3f",
       "content_hash": "6ec0700b045b703a9ac65a75af2829e70e3b52c8",
       "hash_algorithm": "git-blob-sha1",
-      "verified_at": "2026-12-02T00:00:00Z",
+      "verified_at": "2026-12-02T00:27:14Z",
       "valid_until": null,
       "trust_level": "INTERNAL_DESIGN_GUIDANCE_NOT_EXTERNAL_AUTHORITY"
     }
