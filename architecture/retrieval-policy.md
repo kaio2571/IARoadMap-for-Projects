@@ -111,3 +111,20 @@ A montagem do contexto também obedece à [Norma de eficiência de geração](ge
 - Se o orçamento for desconhecido, aplicar política conservadora configurada e registrar a limitação; não alegar cabimento integral.
 
 A eficiência não autoriza omitir arquivos necessários, truncar silenciosamente ou substituir fontes por resumo sem cobertura rastreável.
+
+
+## Especialização orientada por domínio — integração DISS
+
+A resolução de domínio descrita no [DISS](domain-intelligence-and-specialization.md) orienta a recuperação, mas não substitui a política de verdade e proveniência definida neste documento.
+
+Regras:
+1. Resolver intenção, domínio principal, subdomínios e domínios secundários antes de recuperar conhecimento especializado.
+2. Consultar perfis de domínio versionados e recuperar apenas itens pertinentes ao objetivo, profundidade e risco.
+3. Usar domínio para expandir a cobertura de pesquisa, não para presumir que todo conteúdo associado seja necessário.
+4. Preservar as regras de autoridade por domínio deste documento: código atual, Git, requisitos, testes, decisões e permissões continuam tendo suas próprias fontes de verdade.
+5. Itens recuperados devem incluir relação com o domínio, motivo de relevância, revisão, data, validade e tipo de evidência.
+6. Se a classificação for PROVISIONAL, NEEDS_CLARIFICATION ou OUT_OF_TAXONOMY, reduzir a automação da escolha; pesquisar ou perguntar quando a diferença alterar a solução.
+7. A busca especializada deve incluir fontes contrárias e alternativas relevantes, evitando ancoragem no primeiro resultado.
+8. Domain Context Bundle e caches precisam ser invalidados quando a tarefa, taxonomia, perfil, versão da fonte, snapshot ou restrições mudarem.
+
+O DISS não altera a hierarquia de autoridade, não transforma perfil em fonte normativa e não concede permissão para ações.

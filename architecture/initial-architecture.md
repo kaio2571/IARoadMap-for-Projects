@@ -206,3 +206,28 @@ A camada opera entre Task Planner, Context Engine, Execution Runtime e Verificat
 **Regra de composição:** primeiro satisfazer requisitos e política; depois escolher a estratégia de menor custo/latência comprovadamente adequada. Não otimizar somente tokens/s. Para interfaces web externas, a camada controla a preparação e a orquestração permitidas, não os mecanismos internos do serviço remoto.
 
 **Estado:** documentação arquitetural proposta; código de runtime, adaptadores, scheduler e integração de produção pendentes.
+
+
+## 10. Domain Intelligence & Specialization System (DISS)
+
+O DISS é a camada transversal que identifica o domínio de conhecimento antes da recuperação especializada e do planejamento. Ele separa intenção, domínio principal, subdomínios, disciplinas secundárias, objeto de trabalho, ambiente, profundidade e risco.
+
+Responsabilidades:
+- resolver domínio por classificação hierárquica e multilabel;
+- manter candidatos, evidências, alternativas e incerteza;
+- reconhecer ambiguidade material e domínios fora do catálogo;
+- carregar Domain Profiles versionados;
+- montar Domain Context Bundles com fontes, métodos, padrões, riscos e critérios;
+- identificar lacunas que exigem pesquisa;
+- comparar tecnologias por restrições, qualidade, compatibilidade, segurança, licença, manutenção, custo e evidência;
+- organizar tarefas interdisciplinares sem perder requisitos de domínios secundários.
+
+**Posicionamento arquitetural:** REQUEST → Task Intent Classification → DISS Domain Resolution → Risk/Scope Profile → Domain Context Builder → Retrieval/Research → Task Planner → Execution Runtime → Independent Verification.
+
+O DISS informa o Context Engine e o Task Planner, mas não substitui a Retrieval Policy, o Generation Router, o Policy Gate ou o AIVP. A classificação nunca concede autorização. O padrão inicial é um executor com contexto especializado; subagentes só são usados quando independência e ganho forem demonstrados.
+
+Especificação: [Domain Intelligence & Specialization System](domain-intelligence-and-specialization.md).  
+Implementação: [Roadmap DISS](../roadmap/domain-intelligence.md).  
+Avaliação: [Benchmark Domain Routing & Specialization](../experiments/domain-routing-benchmark.md).
+
+**Estado:** especificação e protocolo de avaliação propostos; runtime, taxonomy registry, classificador calibrado, perfis e integração de produção pendentes.
