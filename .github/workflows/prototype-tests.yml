@@ -10,6 +10,7 @@ on:
       - "research/**"
       - "resources/icon-libraries/**"
       - "games/**"
+      - "examples/**"
       - "resources/README.md"
       - "README.md"
       - ".github/workflows/prototype-tests.yml"
@@ -21,6 +22,7 @@ on:
       - "AGENTS.md"
       - "resources/icon-libraries/**"
       - "games/**"
+      - "examples/**"
       - "resources/README.md"
       - "README.md"
       - ".github/workflows/prototype-tests.yml"
@@ -48,6 +50,7 @@ jobs:
           --root .
           games/index.html
           resources/icon-libraries/index.html
+          examples/social-network/index.html
           --json artifacts/web-site-validation.json
       - name: Upload web validation report
         uses: actions/upload-artifact@v4
@@ -55,6 +58,8 @@ jobs:
           name: web-site-validation-${{ github.sha }}
           path: artifacts/web-site-validation.json
           retention-days: 30
+      - name: Validate Conecta example contracts
+        run: python examples/social-network/test_page.py
       - name: Validate Arcade page
         run: python games/test_games_page.py
       - name: Run unit tests
