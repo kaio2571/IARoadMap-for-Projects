@@ -137,6 +137,30 @@ class EvidenceLedgerTests(unittest.TestCase):
         self.assertEqual(result.status, EvidenceStatus.SUPPORTED)
         self.assertEqual(len(result.independent_publishers), 2)
 
+    def test_caller_cannot_lower_policy_independence_requirement(self):
+        requirement = ClaimRequirement(
+            "security", "Security status", "security_vulnerability",
+            min_independent_publishers=1,
+        )
+        ledger = self.make_ledger(requirement)
+        self.add_evidence(ledger, "security", "s1", "security_advisory", "OFFICIAL", "publisher-A")
+        result = ledger.evaluate_claim("security", NOW)
+        self.assertEqual(result.required_independent_publishers, 2)
+        self.assertEqual(result.status, EvidenceStatus.PARTIALLY_SUPPORTED)
+
+    def test_caller_cannot_relax_policy_freshness_window(self):
+        requirement = ClaimRequirement(
+            "vuln", "Current vulnerability status", "security_vulnerability",
+            max_age_days=3650,
+        )
+        ledger = self.make_ledger(requirement)
+        old = (NOW - timedelta(days=60)).isoformat()
+        self.add_evidence(
+            ledger, "vuln", "old", "vulnerability_database", "OFFICIAL", "db-A",
+            retrieved_at=old, updated_at=old,
+        )
+        self.assertEqual(ledger.evaluate_claim("vuln", NOW).status, EvidenceStatus.STALE)
+
     def test_two_urls_from_same_independence_group_do_not_count_twice(self):
         requirement = ClaimRequirement("security", "Security status", "security_vulnerability")
         ledger = self.make_ledger(requirement)
