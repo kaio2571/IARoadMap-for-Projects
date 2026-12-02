@@ -296,10 +296,18 @@ class DomainProfileRegistry:
                 raise RegistryError(f"duplicate profile version: {key}")
             self._profiles[key] = profile
 
-        for domain_id in {key[0] for key in self._profiles}:
-            active = [p for p in self._profiles.values() if p.domain_id == domain_id and p.status == "ACTIVE"]
+        scopes = {(p.domain_id, p.scope, p.workspace_id) for p in self._profiles.values()}
+        for domain_id, scope, owner_workspace in scopes:
+            active = [
+                p for p in self._profiles.values()
+                if p.domain_id == domain_id and p.scope == scope
+                and p.workspace_id == owner_workspace and p.status == "ACTIVE"
+            ]
             if len(active) > 1:
-                raise RegistryError(f"only one ACTIVE version is allowed per domain: {domain_id}")
+                raise RegistryError(
+                    f"only one ACTIVE version is allowed per domain/scope: "
+                    f"{domain_id}/{scope}/{owner_workspace or 'global'}"
+                )
 
     def _parse_profile(self, raw: Mapping[str, Any]) -> DomainProfile:
         domain_id = str(raw.get("domain_id", "")).strip()
@@ -385,14 +393,22 @@ class DomainProfileRegistry:
         if not accessible:
             raise ProfileAccessDenied(f"profile {domain_id} is not available in this workspace")
         if version is not None:
-            selected = accessible[0]
+            selected = next(
+                (p for p in accessible if p.scope == "workspace" and p.workspace_id == self.workspace_id),
+                accessible[0],
+            )
             if selected.status not in {"ACTIVE", "SUPERSEDED"}:
                 raise ProfileNotFoundError(f"profile {domain_id}@{version} is not readable")
             return selected
         active = [p for p in accessible if p.status == "ACTIVE"]
         if not active:
             raise ProfileNotFoundError(f"no ACTIVE profile for {domain_id}")
-        return max(active, key=lambda p: _version_key(p.version))
+        # An explicitly scoped profile overrides the global profile only in its own workspace.
+        scoped = [p for p in active if p.scope == "workspace" and p.workspace_id == self.workspace_id]
+        selected_pool = scoped or [p for p in active if p.scope == "global"]
+        if not selected_pool:
+            raise ProfileNotFoundError(f"no ACTIVE profile for {domain_id}")
+        return max(selected_pool, key=lambda p: _version_key(p.version))
 
     def resolve_profile(self, domain_id: str) -> tuple[DomainProfile, bool]:
         """Return exact profile, or nearest curated ancestor marked as fallback."""
