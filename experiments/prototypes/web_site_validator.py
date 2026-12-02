@@ -144,6 +144,12 @@ class PageParser(HTMLParser):
         if tag == "img" and "alt" not in attrs:
             self._issue("ERROR", "A11Y_IMAGE_ALT_MISSING",
                         "Imagem sem atributo alt; use texto alternativo ou alt vazio para decoração.", line)
+        if tag == "img":
+            alt_text = attrs.get("alt", "").strip()
+            if alt_text:
+                for parent in self.stack:
+                    if parent["tag"] == "a":
+                        parent["text"] += alt_text
         if tag == "iframe" and not (attrs.get("title") or attrs.get("aria-label")):
             self._issue("ERROR", "A11Y_IFRAME_NAME_MISSING", "Iframe sem título/nome acessível.", line)
 
@@ -317,6 +323,9 @@ def _audit_css(css: str, file: str) -> list[Issue]:
     if has_outline_suppression and not has_focus_rule:
         issues.append(Issue("ERROR", "CSS_FOCUS_REMOVED",
                             "outline foi removido sem regra substituta de foco."))
+    if not has_focus_rule:
+        issues.append(Issue("WARNING", "CSS_FOCUS_STYLE_NOT_FOUND",
+                            "Nenhuma regra :focus/:focus-visible encontrada; inspecionar o indicador nativo ou customizado."))
     if not re.search(r"@media\b", css, re.IGNORECASE):
         issues.append(Issue("WARNING", "CSS_NO_MEDIA_QUERIES",
                             f"Nenhuma media query detectada em {file}; responsividade precisa de evidência."))
