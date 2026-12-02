@@ -3,7 +3,7 @@
 **Nome:** Sistema de Inteligência de Domínio e Especialização  
 **Versão:** 0.1  
 **Data:** 2026-12-01  
-**Status:** especificação arquitetural proposta; implementação no runtime pendente.  
+**Status:** especificação arquitetural proposta; baseline determinístico experimental da Fase 1 implementado; integração de produção, classificador semântico e calibração pendentes.  
 **Escopo:** solicitações de conhecimento, pesquisa, criação, análise, planejamento, execução e manutenção em qualquer área de atuação.
 
 ## 1. Objetivo
@@ -399,3 +399,23 @@ Limites de interpretação:
 - Resultados de artigos dependem do conjunto de dados, domínios, modelos e protocolo avaliados; não são garantias de desempenho para o DISS.
 - A taxonomia e os limiares do Roadmap precisam ser avaliados com tarefas representativas próprias.
 - Não escolher framework, classificador ou arquitetura multiagente definitiva antes de benchmark comparável.
+
+
+## 16. Estado do protótipo Domain Resolver — Fase 1
+
+Foi implementado um baseline experimental em \`experiments/prototypes/domain_resolver.py\`, com taxonomia versionada em JSON.
+
+Capacidades efetivamente implementadas:
+- classificação inicial de intenção independente da identificação de domínio;
+- taxonomia hierárquica com 26 nós iniciais, aliases e sinais configuráveis;
+- classificação de domínio principal, domínios secundários e subdomínios;
+- estados RESOLVED, MULTI_DOMAIN, PROVISIONAL, NEEDS_CLARIFICATION e OUT_OF_TAXONOMY;
+- evidências com texto original e offsets, alternativas ranqueadas e justificativa;
+- uso de contexto conversacional apenas quando o prompt atual não resolve suficientemente o domínio;
+- correção explícita limitada à tarefa corrente, sem alterar a taxonomia global;
+- extração heurística de artefatos, restrições de ambiente, profundidade e sensibilidade temporal;
+- sinalização de domínios de alto impacto sem substituir avaliação de risco ou Policy Gate.
+
+**Limitações deliberadas:** a implementação é lexical/determinística, não uma inferência semântica geral. Os scores são sinais de ranqueamento, não probabilidades calibradas. O campo \`risk_class\` permanece \`UNASSESSED\`; sinalização de alto impacto não autoriza nem bloqueia operações. A taxonomia é inicial e incompleta. Não há ainda classificador ML, embeddings, roteamento para LLM, Domain Profile Registry, pesquisa automática nem integração com o Task Planner de produção.
+
+O protótipo é uma baseline mensurável para comparar mecanismos na próxima rodada. Não deve ser usado como única autoridade de domínio em produção.
