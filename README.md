@@ -36,6 +36,9 @@ O foco não é prometer geração perfeita. O foco é maximizar confiabilidade o
 
 ## Exemplos de interfaces web
 
+- [Glass UI — exemplo de glassmorphism cinematográfico](examples/glassmorphism/index.html) — perfil opcional com header fixo, brilho contido nos cards, temas, animações e indicadores semânticos.
+- [Regras Glass UI G-01 a G-17](architecture/glassmorphism-visual-profile.md) e [documentação/limites do exemplo](examples/glassmorphism/README.md).
+
 - [Conecta — exemplo de rede social](examples/social-network/index.html) — interface independente com feed, stories, interações locais, temas e navegação responsiva.
 - [Documentação e limites do exemplo](examples/social-network/README.md) — perfil de tarefa, funcionalidades, evidências de validação e lacunas conhecidas.
 
