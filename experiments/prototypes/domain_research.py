@@ -595,9 +595,15 @@ class ResearchEvidenceLedger:
         expiry = _utc(source.valid_until, "valid_until")
         if expiry and expiry <= now:
             return False, "SOURCE_EXPIRED"
-        age_days = requirement.max_age_days
-        if age_days is None:
-            age_days = config.get("max_age_days")
+        policy_age_days = config.get("max_age_days")
+        requested_age_days = requirement.max_age_days
+        if policy_age_days is None:
+            age_days = requested_age_days
+        elif requested_age_days is None:
+            age_days = policy_age_days
+        else:
+            # Caller may tighten freshness, never relax the source policy.
+            age_days = min(int(policy_age_days), int(requested_age_days))
         freshness_anchor = updated or retrieved
         if age_days is not None and freshness_anchor and now - freshness_anchor > timedelta(days=int(age_days)):
             return False, "SOURCE_STALE"
@@ -613,9 +619,10 @@ class ResearchEvidenceLedger:
             raise ResearchError(f"unknown claim_id: {claim_id}") from exc
         current = _clock(now)
         config = self.policy.claim_policy(requirement.claim_type)
-        minimum = requirement.min_independent_publishers
-        if minimum is None:
-            minimum = int(config.get("min_independent_publishers", 1))
+        policy_minimum = int(config.get("min_independent_publishers", 1))
+        requested_minimum = requirement.min_independent_publishers or policy_minimum
+        # Caller may require more independence, never lower the claim-specific policy.
+        minimum = max(policy_minimum, requested_minimum)
         if requirement.importance.upper() == "CRITICAL":
             minimum = max(2, minimum)
 
