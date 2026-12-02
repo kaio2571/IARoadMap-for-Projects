@@ -283,3 +283,77 @@ CAPABILITY_REPORT_RECORDED, CONTEXT_BUNDLE_CREATED, CONTEXT_BUNDLE_INVALIDATED, 
 25. Patch sobre snapshot/hash divergente deve ser rejeitado ou replanejado; nunca aplicado por correspondência aproximada silenciosa.
 26. O implementador não emite o próprio veredicto independente.
 27. Otimização não pode reduzir requisitos, cobertura de testes ou controles de segurança silenciosamente.
+
+
+## Contratos adicionais — Domain Intelligence & Specialization System (DISS)
+
+### DomainResolution
+- domain_resolution_id e task_id.
+- taxonomy_version.
+- intent: resultado solicitado (explain, research, compare, design, implement, debug, operate, decide ou tipo extensível).
+- primary_domain_id.
+- secondary_domain_ids[] e relações/dependências entre domínios.
+- subdomain_ids[].
+- target_artifacts[] e environment_constraints[].
+- risk_class, required_depth e time_sensitivity.
+- status: RESOLVED, MULTI_DOMAIN, PROVISIONAL, NEEDS_CLARIFICATION, OUT_OF_TAXONOMY ou BLOCKED_POLICY.
+- candidates[] com domain_id, estimated_confidence, evidence_spans[], rationale e alternatives[].
+- missing_information[], decision_reason e user_correction_ref.
+- created_at, resolver_version e policy_version.
+
+A confiança é uma estimativa do resolvedor, não probabilidade calibrada por definição. Só pode ser interpretada probabilisticamente depois de calibração e avaliação documentadas.
+
+### DomainProfile
+- domain_id, parent_domain_id, version e status.
+- name, aliases, scope, inclusions[] e exclusions[].
+- related_domains[] e relation_types[].
+- concepts[], vocabulary[], workflows[] e task_types[].
+- methods[], standards[], regulations[] e quality_criteria[].
+- technology_refs[], tool_refs[] e source_policies[].
+- risk_controls[], failure_modes[], validation_methods[].
+- hardware_environment_requirements[] quando aplicável.
+- source_refs[], provenance, verified_at, valid_until e supersedes[].
+
+### DomainContextBundle
+- bundle_id, task_id e domain_resolution_id.
+- taxonomy_version e profile_versions[].
+- primary_domain_id, secondary_domain_ids[] e subdomain_ids[].
+- entries[] com source_ref, path/range, revision, content_hash, relevance_reason, validity_state e inspection_state.
+- concepts[], methods[], criteria[], risks[] e technology_candidates[].
+- estimated_input_tokens, tokenizer_ref, estimation_method e reserved_budget.
+- exclusions[], uncertainties[], limitations[], created_at e expires_at.
+
+### TechnologyAssessment
+- assessment_id, task_id e domain_context_bundle_ref.
+- candidate_id, name, category, version e vendor_or_maintainer.
+- hard_constraints_passed[] e hard_constraints_failed[].
+- criteria[] com weight, evidence_ref, result e uncertainty.
+- compatibility[], security_review[], license_ref e maintenance_status.
+- benchmark_refs[], cost_model[], tradeoffs[] e exclusions_reason.
+- recommendation_status: candidate, shortlisted, recommended, rejected ou inconclusive.
+- valid_for_environment[], assessed_at e reassessment_trigger[].
+
+### Interfaces lógicas adicionais
+- DomainResolver.resolve(task, conversation_context, project_context, taxonomy) -> DomainResolution
+- DomainRegistry.get_profile(domain_id, version) -> DomainProfile
+- DomainRegistry.propose_profile_change(evidence, current_profile) -> VersionedChangeProposal
+- DomainContextBuilder.build(task, resolution, profiles, budget) -> DomainContextBundle
+- DomainResearchPlanner.identify_gaps(task, domain_context) -> ResearchPlan
+- TechnologyEvaluator.assess(requirements, candidates, evidence, constraints) -> TechnologyAssessment[]
+- DomainOrchestrator.plan(task, domain_context, assessments) -> TaskGraph
+
+### Eventos adicionais
+DOMAIN_RESOLUTION_CREATED, DOMAIN_RESOLUTION_CORRECTED, DOMAIN_AMBIGUITY_DETECTED, DOMAIN_OUT_OF_TAXONOMY, DOMAIN_PROFILE_LOADED, DOMAIN_PROFILE_UPDATED, DOMAIN_CONTEXT_CREATED, RESEARCH_GAP_RECORDED, TECHNOLOGY_ASSESSED, DOMAIN_TASK_GRAPH_CREATED.
+
+### Invariantes adicionais de domínio
+28. Intenção, domínio, subdomínio, método e tecnologia são dimensões distintas.
+29. Uma tarefa pode ter múltiplos domínios; o domínio principal não elimina requisitos secundários.
+30. Classificação deve apontar evidências e preservar alternativas relevantes.
+31. OUT_OF_TAXONOMY não pode ser convertido silenciosamente em um domínio conhecido.
+32. Confiança emitida pelo modelo não é probabilidade calibrada sem avaliação própria.
+33. Domain Profile e Domain Context Bundle exigem versão, proveniência e validade.
+34. Tecnologia recomendada deve satisfazer restrições eliminatórias e expor critérios, evidências e trade-offs.
+35. Taxonomia, perfil e correções de tarefa não concedem autoridade nem alteram permissões.
+36. Subagentes/especialistas não são obrigatórios; delegação exige contexto isolável, contrato e benefício medido.
+37. Contexto especializado deve ser proporcional à tarefa e ao orçamento; não inserir a totalidade do domínio por padrão.
+38. Mudança de taxonomia, perfil ou fontes deve invalidar bundles afetados e disparar reavaliação.
