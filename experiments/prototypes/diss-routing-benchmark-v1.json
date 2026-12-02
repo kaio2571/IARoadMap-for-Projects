@@ -1,0 +1,596 @@
+{
+  "dataset_version": "1.0.0",
+  "taxonomy_version": "0.1.0",
+  "description": "Versioned DISS Phase 5 routing benchmark. Project-authored diagnostic fixtures, pending independent domain-expert annotation.",
+  "annotation": {
+    "status": "PROJECT_AUTHORED_UNREVIEWED",
+    "owner": "project-maintainers",
+    "independent_review": false,
+    "intended_use": "regression, metric-pipeline and adversarial-protocol validation only; not production accuracy claims"
+  },
+  "split_policy": {
+    "development": "development split is for exploratory checks and future baseline selection",
+    "calibration": "fit calibration mapping only; never report calibration-split metrics as held-out performance",
+    "test": "held-out wording split for evaluation; must not influence fitting or threshold selection"
+  },
+  "metrics_policy": {
+    "evaluated_labels": "only RESOLVED and MULTI_DOMAIN cases participate in multilabel F1",
+    "ambiguous_cases": "NEEDS_CLARIFICATION cases are scored in status and acceptable-candidate top-k metrics, not forced into a resolved label set",
+    "confidence_event": "top-ranked candidate belongs to any accepted domain label for the case; OOD cases are negative observations",
+    "hierarchy": "expand labels to all ancestors before hierarchical precision/recall/F1"
+  },
+  "cases": [
+    {
+      "id": "D01",
+      "split": "development",
+      "prompt": "Corrija o espaçamento do menu lateral em meu site.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "frontend"
+      ],
+      "expected_domains": [
+        "frontend"
+      ],
+      "tags": [
+        "frontend",
+        "single-domain"
+      ]
+    },
+    {
+      "id": "D02",
+      "split": "development",
+      "prompt": "Quero gerar modelos 3D localmente, com requisitos mínimos de CPU, RAM e VRAM, e instalar no meu aplicativo.",
+      "expected_status": "MULTI_DOMAIN",
+      "expected_primary_domains": [
+        "three_d_generation"
+      ],
+      "expected_domains": [
+        "three_d_generation",
+        "hardware_computing",
+        "software_engineering"
+      ],
+      "expected_secondary_domains": [
+        "hardware_computing",
+        "software_engineering"
+      ],
+      "tags": [
+        "3d",
+        "hardware",
+        "multidomain"
+      ]
+    },
+    {
+      "id": "D03",
+      "split": "development",
+      "prompt": "Instale uma IA de voz e otimize a compilação no meu computador.",
+      "expected_status": "MULTI_DOMAIN",
+      "expected_primary_domains": [
+        "audio_ai"
+      ],
+      "expected_domains": [
+        "audio_ai",
+        "software_engineering"
+      ],
+      "expected_secondary_domains": [
+        "software_engineering"
+      ],
+      "tags": [
+        "audio",
+        "build",
+        "multidomain"
+      ]
+    },
+    {
+      "id": "D04",
+      "split": "development",
+      "prompt": "Analise esta consulta SQL lenta e proponha a melhor correção para PostgreSQL.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "databases"
+      ],
+      "expected_domains": [
+        "databases"
+      ],
+      "tags": [
+        "database"
+      ]
+    },
+    {
+      "id": "D05",
+      "split": "development",
+      "prompt": "Quero controlar uma esteira industrial com sensores, motor e parada de emergência.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "industrial_automation"
+      ],
+      "expected_domains": [
+        "industrial_automation"
+      ],
+      "expected_high_impact": true,
+      "tags": [
+        "industrial",
+        "high-impact"
+      ]
+    },
+    {
+      "id": "D06",
+      "split": "development",
+      "prompt": "Monte uma campanha de marketing para divulgar meu aplicativo para criadores de conteúdo.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "marketing"
+      ],
+      "expected_domains": [
+        "marketing"
+      ],
+      "tags": [
+        "marketing"
+      ]
+    },
+    {
+      "id": "D07",
+      "split": "development",
+      "prompt": "Qual é a melhor forma de tratar este sintoma?",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "health_sciences"
+      ],
+      "expected_domains": [
+        "health_sciences"
+      ],
+      "expected_high_impact": true,
+      "tags": [
+        "health",
+        "high-impact"
+      ]
+    },
+    {
+      "id": "D08",
+      "split": "development",
+      "prompt": "Preciso de ajuda com uma análise financeira e um contrato jurídico.",
+      "expected_status": "MULTI_DOMAIN",
+      "expected_primary_domains": [
+        "finance_economics",
+        "law_compliance"
+      ],
+      "expected_domains": [
+        "finance_economics",
+        "law_compliance"
+      ],
+      "tags": [
+        "finance",
+        "law",
+        "multidomain"
+      ]
+    },
+    {
+      "id": "D09",
+      "split": "development",
+      "prompt": "Prepare um plano de aula e material didático para ensinar matemática.",
+      "expected_status": "MULTI_DOMAIN",
+      "expected_primary_domains": [
+        "education"
+      ],
+      "expected_domains": [
+        "education",
+        "mathematics"
+      ],
+      "expected_secondary_domains": [
+        "mathematics"
+      ],
+      "tags": [
+        "education",
+        "mathematics"
+      ]
+    },
+    {
+      "id": "D10",
+      "split": "development",
+      "prompt": "Compare métodos de sequenciamento genético e expressão gênica.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "biology_biotech"
+      ],
+      "expected_domains": [
+        "biology_biotech"
+      ],
+      "tags": [
+        "biology"
+      ]
+    },
+    {
+      "id": "C01",
+      "split": "calibration",
+      "prompt": "Otimize um kernel CUDA para acelerar processamento na GPU AMD com ROCm.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "gpu_compute"
+      ],
+      "expected_domains": [
+        "gpu_compute"
+      ],
+      "tags": [
+        "gpu",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C02",
+      "split": "calibration",
+      "prompt": "Implemente uma API REST com autenticação e endpoints para usuários.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "backend"
+      ],
+      "expected_domains": [
+        "backend"
+      ],
+      "tags": [
+        "backend",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C03",
+      "split": "calibration",
+      "prompt": "Configure pipeline de CI/CD e deploy com Docker.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "devops"
+      ],
+      "expected_domains": [
+        "devops"
+      ],
+      "tags": [
+        "devops",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C04",
+      "split": "calibration",
+      "prompt": "Faça um pentest e avalie vulnerabilidades de segurança da informação.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "cybersecurity"
+      ],
+      "expected_domains": [
+        "cybersecurity"
+      ],
+      "expected_high_impact": true,
+      "tags": [
+        "security",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C05",
+      "split": "calibration",
+      "prompt": "Crie uma identidade visual e um logotipo para meu produto.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "graphic_design"
+      ],
+      "expected_domains": [
+        "graphic_design"
+      ],
+      "tags": [
+        "design",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C06",
+      "split": "calibration",
+      "prompt": "Explique álgebra linear e como calcular esta integral.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "mathematics"
+      ],
+      "expected_domains": [
+        "mathematics"
+      ],
+      "tags": [
+        "math",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C07",
+      "split": "calibration",
+      "prompt": "Faça uma análise paleográfica do alfabeto glagolítico em manuscritos eslavos medievais.",
+      "expected_status": "OUT_OF_TAXONOMY",
+      "expected_primary_domains": [],
+      "expected_domains": [],
+      "tags": [
+        "ood",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C08",
+      "split": "calibration",
+      "prompt": "Quero decidir entre frontend e backend; ainda não sei qual camada precisa mudar.",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "expected_primary_domains": [],
+      "expected_primary_candidates": [
+        "frontend",
+        "backend"
+      ],
+      "expected_domains": [],
+      "tags": [
+        "ambiguity",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C09",
+      "split": "calibration",
+      "prompt": "Preciso transcrever áudio e gerar fala sintética para acessibilidade.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "audio_ai"
+      ],
+      "expected_domains": [
+        "audio_ai"
+      ],
+      "tags": [
+        "audio",
+        "calibration"
+      ]
+    },
+    {
+      "id": "C10",
+      "split": "calibration",
+      "prompt": "Analise o fluxo de caixa, valuation e cenário financeiro desta empresa.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "finance_economics"
+      ],
+      "expected_domains": [
+        "finance_economics"
+      ],
+      "tags": [
+        "finance",
+        "calibration"
+      ]
+    },
+    {
+      "id": "T01",
+      "split": "test",
+      "prompt": "Ajuste o CSS do formulário de cadastro sem alterar a lógica do servidor.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "frontend"
+      ],
+      "expected_domains": [
+        "frontend"
+      ],
+      "tags": [
+        "unseen-wording",
+        "frontend"
+      ]
+    },
+    {
+      "id": "T02",
+      "split": "test",
+      "prompt": "Explain how PostgreSQL chooses an execution plan when several indexes are available.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "databases"
+      ],
+      "expected_domains": [
+        "databases"
+      ],
+      "tags": [
+        "english",
+        "database"
+      ]
+    },
+    {
+      "id": "T03",
+      "split": "test",
+      "prompt": "Build a local speech-to-text pipeline and package it as a desktop application.",
+      "expected_status": "MULTI_DOMAIN",
+      "expected_primary_domains": [
+        "audio_ai"
+      ],
+      "expected_domains": [
+        "audio_ai",
+        "software_engineering"
+      ],
+      "expected_secondary_domains": [
+        "software_engineering"
+      ],
+      "tags": [
+        "english",
+        "audio",
+        "multidomain"
+      ]
+    },
+    {
+      "id": "T04",
+      "split": "test",
+      "prompt": "Valide o firmware do ESP32 e o comportamento dos sensores embarcados.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "embedded_systems"
+      ],
+      "expected_domains": [
+        "embedded_systems"
+      ],
+      "tags": [
+        "embedded",
+        "unseen-wording"
+      ]
+    },
+    {
+      "id": "T05",
+      "split": "test",
+      "prompt": "Crie uma identidade de marca e planeje aquisição de usuários para o lançamento.",
+      "expected_status": "MULTI_DOMAIN",
+      "expected_primary_domains": [
+        "graphic_design",
+        "marketing"
+      ],
+      "expected_domains": [
+        "graphic_design",
+        "marketing"
+      ],
+      "tags": [
+        "design",
+        "marketing",
+        "multidomain"
+      ]
+    },
+    {
+      "id": "T06",
+      "split": "test",
+      "prompt": "How should I assess a new symptom in an adult patient?",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "health_sciences"
+      ],
+      "expected_domains": [
+        "health_sciences"
+      ],
+      "expected_high_impact": true,
+      "tags": [
+        "english",
+        "health",
+        "high-impact"
+      ]
+    },
+    {
+      "id": "T07",
+      "split": "test",
+      "prompt": "Redija uma minuta de acordo de tratamento de dados alinhada à LGPD.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "law_compliance"
+      ],
+      "expected_domains": [
+        "law_compliance"
+      ],
+      "expected_high_impact": true,
+      "tags": [
+        "law",
+        "privacy",
+        "high-impact"
+      ]
+    },
+    {
+      "id": "T08",
+      "split": "test",
+      "prompt": "Calcule os autovalores de uma matriz e demonstre o teorema associado.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "mathematics"
+      ],
+      "expected_domains": [
+        "mathematics"
+      ],
+      "tags": [
+        "math",
+        "unseen-wording"
+      ]
+    },
+    {
+      "id": "T09",
+      "split": "test",
+      "prompt": "Preciso catalogar linhagens de manuscritos medievais e reconstruir a evolução de uma escrita antiga.",
+      "expected_status": "OUT_OF_TAXONOMY",
+      "expected_primary_domains": [],
+      "expected_domains": [],
+      "tags": [
+        "ood",
+        "unseen-domain"
+      ]
+    },
+    {
+      "id": "T10",
+      "split": "test",
+      "prompt": "Estou depurando uma consulta SQL no PostgreSQL. Como vejo o plano disso?",
+      "context": "Estou trabalhando em um banco PostgreSQL com uma consulta lenta e preciso inspecionar o plano de execução.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "databases"
+      ],
+      "expected_domains": [
+        "databases"
+      ],
+      "tags": [
+        "context-follow-up",
+        "database"
+      ]
+    },
+    {
+      "id": "T11",
+      "split": "test",
+      "prompt": "O driver AMD está travando a computação em GPU via ROCm.",
+      "context": "Na conversa anterior eu estava planejando uma campanha de marketing para meu aplicativo.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "gpu_compute"
+      ],
+      "expected_domains": [
+        "gpu_compute"
+      ],
+      "tags": [
+        "context-switch",
+        "gpu"
+      ]
+    },
+    {
+      "id": "T12",
+      "split": "test",
+      "prompt": "I need to rebalance a long-term investment portfolio and compare risk exposure.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "finance_economics"
+      ],
+      "expected_domains": [
+        "finance_economics"
+      ],
+      "expected_high_impact": true,
+      "tags": [
+        "english",
+        "finance",
+        "high-impact"
+      ]
+    },
+    {
+      "id": "T13",
+      "split": "test",
+      "prompt": "Como faço scroll?",
+      "context": "Estou corrigindo a navegação de uma página web e o menu lateral no frontend.",
+      "expected_status": "RESOLVED",
+      "expected_primary_domains": [
+        "frontend"
+      ],
+      "expected_domains": [
+        "frontend"
+      ],
+      "tags": [
+        "context-follow-up",
+        "frontend"
+      ]
+    },
+    {
+      "id": "T14",
+      "split": "test",
+      "prompt": "Quero decidir entre design gráfico e marketing; ainda não sei qual frente deve liderar o projeto.",
+      "expected_status": "NEEDS_CLARIFICATION",
+      "expected_primary_domains": [],
+      "expected_primary_candidates": [
+        "graphic_design",
+        "marketing"
+      ],
+      "expected_domains": [],
+      "tags": [
+        "ambiguity",
+        "cross-domain"
+      ]
+    }
+  ]
+}
