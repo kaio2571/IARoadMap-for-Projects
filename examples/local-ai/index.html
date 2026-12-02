@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0e13">
+<meta name="description" content="Painel demonstrativo para gestão de modelos de IA locais, runtime, inferência e recursos de hardware.">
+<title>Local Studio — Painel de IA local</title>
+<style>
+/* =====================================================================
+   LOCAL STUDIO — EXEMPLO DE PAINEL PARA MODELOS LOCAIS
+   Contrato aplicado: IA Roadmap / architecture/web-design-standard.md
+   Perfil visual: architecture/glassmorphism-visual-profile.md (opt-in)
+   As regras numeradas abaixo explicam decisões de estrutura, visual e UX.
+   ===================================================================== */
+
+/* REGRA LR-01 — Tokens semânticos: componentes não devem inventar cores. */
+:root {
+  color-scheme: dark;
+  --bg: #0c0e13;
+  --bg-raised: #12151d;
+  --glass-1: rgba(25, 29, 40, .48);
+  --glass-2: rgba(28, 33, 46, .68);
+  --glass-3: rgba(35, 41, 57, .84);
+  --glass-border: rgba(225, 232, 255, .12);
+  --line: rgba(225, 232, 255, .09);
+  --line-strong: rgba(225, 232, 255, .17);
+  --text: #f2f4f8;
+  --muted: #9aa3b5;
+  --subtle: #687286;
+  --accent: #b5a1ff;
+  --accent-strong: #9278f2;
+  --accent-soft: rgba(160, 137, 255, .14);
+  --attention: #f3c969;
+  --attention-bg: rgba(243, 201, 105, .11);
+  --attention-line: rgba(243, 201, 105, .25);
+  --risk: #ff8290;
+  --risk-bg: rgba(255, 105, 125, .11);
+  --risk-line: rgba(255, 105, 125, .25);
+  --benefit: #76d9ae;
+  --benefit-bg: rgba(118, 217, 174, .11);
+  --benefit-line: rgba(118, 217, 174, .24);
+  --blue: #83b7ff;
+  --shadow: 0 22px 65px rgba(0, 0, 0, .28);
+  --blur: 28px;
+  --radius-xl: 22px;
+  --radius-lg: 17px;
+  --radius-md: 12px;
+  --container: 1480px;
+  --header-height: 76px;
+}
+
+/* REGRA LR-02 — O tema altera valores, nunca o significado dos estados. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #eff1f5;
+  --bg-raised: #e8ebf1;
+  --glass-1: rgba(255, 255, 255, .54);
+  --glass-2: rgba(255, 255, 255, .75);
+  --glass-3: rgba(255, 255, 255, .91);
+  --glass-border: rgba(48, 54, 72, .13);
+  --line: rgba(48, 54, 72, .09);
+  --line-strong: rgba(48, 54, 72, .17);
+  --text: #202431;
+  --muted: #626b7c;
+  --subtle: #8991a0;
+  --accent: #694bd0;
+  --accent-strong: #593bbf;
+  --accent-soft: rgba(105, 75, 208, .10);
+  --attention: #956400;
+  --attention-bg: rgba(243, 190, 63, .15);
+  --attention-line: rgba(171, 119, 12, .24);
+  --risk: #c43f55;
+  --risk-bg: rgba(220, 71, 96, .10);
+  --risk-line: rgba(196, 63, 85, .23);
+  --benefit: #167c58;
+  --benefit-bg: rgba(36, 164, 113, .10);
+  --benefit-line: rgba(22, 124, 88, .22);
+  --blue: #286db8;
+  --shadow: 0 22px 65px rgba(35, 43, 65, .10);
+}
+
+/* REGRA LR-03 — Base neutra; luz ambiental serve à profundidade, não a estados. */
+* { box-sizing: border-box; }
+html { min-width: 320px; scroll-behavior: smooth; scroll-padding-top: 100px; }
+body {
+  margin: 0; min-width: 320px; min-height: 100vh; color: var(--text);
+  background:
+    radial-gradient(ellipse at 14% 3%, rgba(126, 103, 224, .17), transparent 31rem),
+    radial-gradient(ellipse at 88% 18%, rgba(81, 132, 183, .13), transparent 34rem),
+    radial-gradient(ellipse at 65% 96%, rgba(123, 99, 177, .10), transparent 35rem),
+    var(--bg);
+  font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+button, input, select, textarea { font: inherit; }
+button { color: inherit; }
+a { color: inherit; text-decoration: none; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+}
+/* REGRA LR-34 — Rótulo visualmente oculto continua disponível a leitores de tela. */
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+::selection { background: rgba(157, 132, 255, .28); color: var(--text); }
+
+/* REGRA LR-04 — Header fixo só quando a hierarquia se beneficia dele. */
+.topbar {
+  position: fixed; z-index: 50; inset: 0 0 auto; height: var(--header-height);
+  border-bottom: 1px solid var(--glass-border);
+  background: color-mix(in srgb, var(--glass-3) 74%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(155%);
+  backdrop-filter: blur(28px) saturate(155%);
+  box-shadow: 0 8px 35px rgba(0,0,0,.09);
+}
+.topbar-inner {
+  width: min(var(--container), 100%); height: 100%; margin: 0 auto; padding: 0 28px;
+  display: flex; align-items: center; gap: 25px;
+}
+.brand { display: flex; align-items: center; gap: 11px; min-width: 236px; font-weight: 850; font-size: 17px; letter-spacing: -.6px; }
+.brand-mark {
+  width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px;
+  color: #211b34; background: linear-gradient(145deg, #ded4ff, #987cf0 72%, #7661c7);
+  box-shadow: 0 6px 22px rgba(145, 115, 235, .27);
+}
+.brand-mark svg { width: 20px; height: 20px; }
+.brand-name span { color: var(--accent); }
+.crumb { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 9px; }
+.crumb .dot { color: var(--subtle); }
+.header-spacer { flex: 1; }
+.demo-pill, .runtime-pill {
+  display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--attention-line);
+  color: var(--attention); background: var(--attention-bg); border-radius: 999px;
+  padding: 6px 10px; font-size: 10px; font-weight: 800; letter-spacing: .06em; white-space: nowrap;
+}
+.pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 15%, transparent); }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.icon-button {
+  width: 39px; height: 39px; display: grid; place-items: center; border-radius: 12px;
+  border: 1px solid transparent; background: transparent; color: var(--muted); cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease, transform .18s ease;
+}
+.icon-button:hover { background: var(--glass-2); border-color: var(--glass-border); color: var(--text); transform: translateY(-1px); }
+.icon-button svg { width: 18px; height: 18px; }
+.header-avatar { width: 34px; height: 34px; display:grid; place-items:center; border-radius: 50%; background: linear-gradient(145deg,#c3a6ff,#526b9c); color: #fff; font-size: 11px; font-weight: 800; border: 2px solid var(--glass-border); }
+
+/* REGRA LR-05 — Layout em áreas funcionais; não repetir cartões sem finalidade. */
+.app-shell { width: min(var(--container), 100%); margin: 0 auto; padding: calc(var(--header-height) + 28px) 28px 90px; display: grid; grid-template-columns: 232px minmax(0,1fr); gap: 25px; }
+.sidebar { position: sticky; top: calc(var(--header-height) + 24px); align-self: start; display: grid; gap: 17px; }
+.side-panel { padding: 14px; }
+.side-label { color: var(--subtle); font-size: 9px; font-weight: 850; text-transform: uppercase; letter-spacing: .15em; padding: 5px 9px 9px; }
+.side-nav { display: grid; gap: 4px; }
+.side-nav button {
+  width: 100%; border: 1px solid transparent; background: transparent; border-radius: 11px;
+  color: var(--muted); display: flex; align-items: center; gap: 11px; text-align: left;
+  padding: 10px 11px; cursor: pointer; font-size: 12px; font-weight: 650;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.side-nav button svg { width: 17px; height: 17px; }
+.side-nav button:hover, .side-nav button.active { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 17%, transparent); }
+.side-nav .nav-count { margin-left: auto; color: var(--subtle); font-size: 10px; font-variant-numeric: tabular-nums; }
+.host-card { padding: 15px; }
+.host-title { display: flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.host-title strong { font-size: 11px; }
+.host-title span { color: var(--benefit); font-size: 9px; display:flex; align-items:center; gap:5px; }
+.host-spec { display:grid; gap:10px; }
+.host-spec div { display:flex; justify-content:space-between; gap:8px; font-size:10px; }
+.host-spec span:first-child { color: var(--muted); }
+.host-spec span:last-child { color: var(--text); text-align:right; font-weight:700; }
+.host-foot { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; color:var(--subtle); font-size:9px; line-height:1.55; }
+
+.main { min-width: 0; }
+.page-heading { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; margin: 2px 0 21px; }
+.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: .17em; font-size: 9px; font-weight: 850; margin-bottom: 7px; }
+h1 { margin:0; font-size: clamp(25px, 3vw, 36px); line-height:1.08; letter-spacing:-1.5px; font-weight:820; }
+.page-heading p { max-width:640px; margin:9px 0 0; color:var(--muted); font-size:12px; }
+.heading-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.button {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px;
+  padding: 0 13px; border-radius:11px; border:1px solid var(--glass-border);
+  background:var(--glass-2); color:var(--text); font-size:11px; font-weight:750; cursor:pointer;
+  transition:transform .18s ease, border-color .18s ease, background .18s ease, filter .18s ease;
+}
+.button:hover { transform:translateY(-1px); border-color:var(--line-strong); background:var(--glass-3); }
+.button svg { width:15px; height:15px; }
+.button.primary { border-color:transparent; color:#211a37; background:linear-gradient(135deg,#d5caff,#a88fff 70%,#9178e8); box-shadow:0 7px 23px rgba(146,119,237,.19); }
+.button.primary:hover { filter:brightness(1.07); }
+.button.subtle { background:transparent; }
+.button:disabled { opacity:.45; cursor:not-allowed; transform:none; }
+
+/* REGRA LR-06 — Telemetria sintética identificada; nunca fingir leitura do host. */
+.demo-notice {
+  border:1px solid var(--attention-line); background:var(--attention-bg); border-radius:13px;
+  display:flex; align-items:flex-start; gap:10px; padding:11px 13px; margin-bottom:18px;
+  color:var(--attention); font-size:10px; line-height:1.5;
+}
+.demo-notice svg { width:16px; height:16px; flex:0 0 auto; margin-top:1px; }
+.demo-notice strong { font-weight:850; }
+.demo-notice span { color:var(--muted); }
+
+/* REGRA LR-07 — KPIs mostram unidade, denominador e estado, não só cor. */
+.stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:13px; margin-bottom:18px; }
+.stat-card { min-height:116px; padding:16px; }
+.stat-top { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--muted); font-size:10px; }
+.stat-icon { width:29px; height:29px; display:grid; place-items:center; border-radius:10px; background:var(--accent-soft); color:var(--accent); }
+.stat-icon svg { width:15px; height:15px; }
+.stat-value { margin-top:12px; display:flex; align-items:baseline; gap:6px; font-size:25px; font-weight:820; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+.stat-value small { color:var(--muted); font-size:10px; font-weight:600; letter-spacing:0; }
+.stat-foot { margin-top:3px; color:var(--subtle); font-size:9px; }
+
+/* REGRA LR-08 — Glass com três níveis; conteúdo fica nítido e selecionável. */
+.glass {
+  position:relative; isolation:isolate; border:1px solid var(--glass-border); border-radius:var(--radius-xl);
+  background:var(--glass-2); -webkit-backdrop-filter:blur(var(--blur)) saturate(155%);
+  backdrop-filter:blur(var(--blur)) saturate(155%); box-shadow:var(--shadow);
+}
+.glass::before {
+  content:""; position:absolute; z-index:0; inset:0; border-radius:inherit; pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.085),transparent 34%,transparent 72%,rgba(190,178,255,.035));
+}
+/* REGRA LR-09 — Reflexo especular recortado pelo próprio card; não vaza a borda. */
+.glass-sheen { overflow:hidden; }
+.glass-sheen::after {
+  content:""; position:absolute; z-index:0; pointer-events:none; inset:-35% auto -35% -70%; width:42%;
+  transform:skewX(-18deg); border-radius:inherit;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.095),rgba(194,177,255,.09),transparent);
+  animation:sheen 11s ease-in-out infinite;
+}
+.glass > * { position:relative; z-index:1; }
+.surface-1 { background:var(--glass-1); -webkit-backdrop-filter:blur(16px) saturate(135%); backdrop-filter:blur(16px) saturate(135%); }
+.surface-3 { background:var(--glass-3); -webkit-backdrop-filter:blur(40px) saturate(165%); backdrop-filter:blur(40px) saturate(165%); }
+
+/* REGRA LR-10 — Conteúdo técnico é dividido por intenção: modelos / host / inferência. */
+.workspace-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr); gap:15px; align-items:start; }
+.panel { padding:18px; min-width:0; }
+.panel-header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:15px; }
+.panel-title { margin:0; font-size:13px; font-weight:800; letter-spacing:-.2px; }
+.panel-subtitle { color:var(--muted); font-size:10px; margin-top:3px; }
+.panel-action { border:0; background:transparent; color:var(--accent); font-size:10px; font-weight:750; cursor:pointer; padding:5px 0; }
+.models-toolbar { display:flex; align-items:center; gap:8px; margin-bottom:13px; }
+.search-box {
+  min-width:0; flex:1; height:37px; display:flex; align-items:center; gap:8px; padding:0 10px;
+  border:1px solid var(--line); border-radius:10px; background:var(--glass-1); color:var(--muted);
+}
+.search-box svg { width:15px; height:15px; flex:0 0 auto; }
+.search-box input { width:100%; min-width:0; outline:0; border:0; color:var(--text); background:transparent; font-size:10px; }
+.search-box input::placeholder { color:var(--subtle); }
+.filter-select, .field-select {
+  height:37px; border:1px solid var(--line); border-radius:10px; background:var(--glass-1);
+  color:var(--muted); padding:0 10px; font-size:10px; min-width:0;
+}
+.model-list { display:grid; gap:9px; }
+.model-card {
+  border:1px solid var(--line); border-radius:15px; padding:13px; background:rgba(10,13,20,.12);
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:9px 12px; cursor:pointer;
+  transition:border-color .18s ease, background .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+html[data-theme="light"] .model-card { background:rgba(255,255,255,.30); }
+.model-card:hover, .model-card:focus-within { border-color:color-mix(in srgb,var(--accent) 42%,var(--line)); background:var(--accent-soft); transform:translateY(-1px); }
+.model-card.selected { border-color:color-mix(in srgb,var(--accent) 55%,var(--line)); background:var(--accent-soft); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 12%,transparent); }
+.model-main { display:flex; align-items:flex-start; gap:11px; min-width:0; }
+.model-select { display:flex; align-items:flex-start; gap:11px; min-width:0; width:100%; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:pointer; }
+.model-select:focus-visible { outline-offset:5px; border-radius:8px; }
+.model-logo {
+  width:37px; height:37px; flex:0 0 auto; display:grid; place-items:center; border-radius:12px;
+  border:1px solid var(--glass-border); background:var(--glass-3); color:var(--accent);
+}
+.model-logo svg { width:19px; height:19px; }
+.model-copy { min-width:0; }
+.model-name { display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:11px; font-weight:850; overflow-wrap:anywhere; }
+.model-version { color:var(--muted); font-size:9px; font-weight:550; }
+.model-description { color:var(--muted); margin-top:3px; font-size:9px; }
+.model-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+.tag { border:1px solid var(--line); color:var(--muted); background:var(--glass-1); border-radius:6px; padding:3px 6px; font-size:8px; font-weight:700; }
+.model-side { display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:9px; }
+.state-label { display:inline-flex; align-items:center; gap:5px; font-size:8px; font-weight:800; color:var(--muted); white-space:nowrap; }
+.state-label .mini-dot { width:6px; height:6px; background:var(--subtle); border-radius:50%; }
+.state-label.loaded { color:var(--benefit); }
+.state-label.loaded .mini-dot { background:var(--benefit); box-shadow:0 0 0 3px var(--benefit-bg); }
+.state-label.heavy { color:var(--attention); }
+.model-action { border:1px solid var(--line); border-radius:8px; background:var(--glass-2); color:var(--text); padding:6px 9px; font-size:9px; font-weight:750; cursor:pointer; }
+.model-action:hover { border-color:var(--accent); color:var(--accent); }
+.model-action:disabled { opacity:.4; cursor:not-allowed; }
+.model-empty { color:var(--muted); text-align:center; padding:25px 10px; border:1px dashed var(--line); border-radius:13px; font-size:10px; }
+.model-detail { margin-top:12px; padding:13px; border:1px solid var(--line); border-radius:13px; background:var(--glass-1); }
+.detail-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.detail-top strong { font-size:10px; }
+.detail-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.detail-grid div { display:grid; gap:3px; }
+.detail-grid span { color:var(--subtle); font-size:8px; }
+.detail-grid b { font-size:10px; font-variant-numeric:tabular-nums; }
+
+/* REGRA LR-11 — Risco/atenção/benefício têm ícone, rótulo e explicação textual. */
+.semantic {
+  display:flex; align-items:flex-start; gap:9px; border:1px solid var(--line); border-radius:12px;
+  padding:10px 11px; font-size:9px; line-height:1.5;
+}
+.semantic svg { width:15px; height:15px; flex:0 0 auto; margin-top:1px; }
+.semantic strong { display:block; font-size:9px; margin-bottom:2px; }
+.semantic span { color:var(--muted); }
+.semantic.warning { color:var(--attention); border-color:var(--attention-line); background:var(--attention-bg); }
+.semantic.danger { color:var(--risk); border-color:var(--risk-line); background:var(--risk-bg); }
+.semantic.success { color:var(--benefit); border-color:var(--benefit-line); background:var(--benefit-bg); }
+
+/* REGRA LR-12 — Barras mostram números e limites; cor sozinha não comunica valor. */
+.resource-stack { display:grid; gap:16px; }
+.resource { display:grid; gap:7px; }
+.resource-head { display:flex; justify-content:space-between; gap:8px; align-items:baseline; }
+.resource-head strong { font-size:10px; }
+.resource-head span { color:var(--muted); font-size:9px; font-variant-numeric:tabular-nums; }
+.resource-track { height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+.resource-fill { height:100%; border-radius:inherit; width:var(--value); background:linear-gradient(90deg,var(--accent-strong),var(--accent)); box-shadow:0 0 13px color-mix(in srgb,var(--accent) 35%,transparent); transition:width .45s ease; }
+.resource-fill.ram { background:linear-gradient(90deg,#588fca,#89c3ee); }
+.resource-fill.vram { background:linear-gradient(90deg,#9274e8,#c0a9ff); }
+.resource-fill.cpu { background:linear-gradient(90deg,#6a9caa,#9bc9d1); }
+.resource-fill.warning-fill { background:linear-gradient(90deg,#b47f1a,#f3c969); }
+.resource-foot { color:var(--subtle); font-size:8px; }
+.gpu-card { margin-top:15px; padding:13px; background:var(--glass-1); border:1px solid var(--line); border-radius:13px; }
+.gpu-top { display:flex; align-items:center; gap:9px; }
+.gpu-chip { width:30px; height:30px; border-radius:9px; display:grid; place-items:center; color:var(--blue); background:color-mix(in srgb,var(--blue) 12%,transparent); }
+.gpu-chip svg { width:16px; height:16px; }
+.gpu-top strong { display:block; font-size:10px; }
+.gpu-top small { color:var(--muted); font-size:8px; }
+.gpu-facts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+.gpu-facts div { display:grid; gap:2px; }
+.gpu-facts span { color:var(--subtle); font-size:8px; }
+.gpu-facts b { font-size:10px; }
+
+/* REGRA LR-13 — Inferência tem entrada, ação, feedback e saída separados. */
+.lower-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr); gap:15px; margin-top:15px; }
+.inference-panel textarea {
+  width:100%; min-height:105px; resize:vertical; border:1px solid var(--line); border-radius:12px;
+  color:var(--text); background:var(--glass-1); padding:12px; font-size:10px; line-height:1.65;
+}
+.inference-panel textarea::placeholder { color:var(--subtle); }
+.inference-controls { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:10px; flex-wrap:wrap; }
+.inference-controls label { color:var(--muted); display:flex; align-items:center; gap:7px; font-size:9px; }
+.inference-controls select { min-width:135px; }
+.output-box { min-height:105px; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--glass-1); }
+.output-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; color:var(--muted); font-size:9px; }
+.output-text { white-space:pre-wrap; color:var(--text); font-size:10px; line-height:1.7; }
+.output-placeholder { color:var(--subtle); }
+.output-meta { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; color:var(--subtle); font-size:8px; }
+
+/* REGRA LR-14 — Atividade registra ação demonstrativa e seu resultado. */
+.activity-list { display:grid; gap:12px; }
+.activity-item { display:grid; grid-template-columns:26px minmax(0,1fr) auto; gap:9px; align-items:start; }
+.activity-icon { width:25px; height:25px; border:1px solid var(--line); background:var(--glass-1); color:var(--muted); border-radius:8px; display:grid; place-items:center; }
+.activity-icon svg { width:13px; height:13px; }
+.activity-copy strong { display:block; font-size:9px; }
+.activity-copy span { display:block; color:var(--muted); font-size:8px; margin-top:2px; }
+.activity-time { color:var(--subtle); font-size:8px; white-space:nowrap; }
+.footer-note { color:var(--subtle); font-size:8px; margin:17px 2px 0; line-height:1.6; }
+.mobile-nav { display:none; }
+
+/* REGRA LR-15 — Modal é teclado-operável; foco permanece dentro e retorna à origem. */
+.modal-backdrop { position:fixed; inset:0; z-index:100; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(4,6,11,.68); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+.modal-backdrop.open { display:flex; }
+.modal { width:min(480px,100%); padding:21px; border-radius:21px; border:1px solid var(--glass-border); background:var(--glass-3); -webkit-backdrop-filter:blur(40px); backdrop-filter:blur(40px); box-shadow:var(--shadow); }
+.modal-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:13px; }
+.modal-head h2 { margin:0; font-size:15px; }
+.modal-content { color:var(--muted); font-size:10px; line-height:1.7; }
+.modal-content p { margin:0 0 10px; }
+.modal-content label { display:grid; gap:5px; color:var(--muted); margin:10px 0; }
+.modal-content input, .modal-content select { width:100%; border:1px solid var(--line); border-radius:9px; padding:9px 10px; color:var(--text); background:var(--glass-1); }
+.modal-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:17px; }
+.toast { position:fixed; z-index:120; bottom:23px; left:50%; transform:translate(-50%,16px); opacity:0; pointer-events:none; padding:10px 14px; border:1px solid var(--glass-border); border-radius:11px; background:var(--glass-3); color:var(--text); box-shadow:var(--shadow); font-size:10px; font-weight:750; transition:opacity .2s ease, transform .2s ease; }
+.toast.show { opacity:1; transform:translate(-50%,0); }
+
+/* REGRA LR-16 — Responsividade por função e conteúdo; sem remover ações essenciais. */
+@media (max-width:1180px) {
+  .app-shell { grid-template-columns:205px minmax(0,1fr); gap:17px; }
+  .workspace-grid { grid-template-columns:minmax(0,1.3fr) minmax(260px,.8fr); }
+  .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .brand { min-width:205px; }
+}
+@media (max-width:900px) {
+  .topbar-inner { padding:0 19px; gap:14px; }
+  .app-shell { padding-left:19px; padding-right:19px; grid-template-columns:1fr; }
+  .sidebar { display:none; }
+  .workspace-grid { grid-template-columns:minmax(0,1.35fr) minmax(245px,.8fr); }
+}
+@media (max-width:700px) {
+  :root { --header-height:64px; }
+  .topbar-inner { padding:0 13px; gap:10px; }
+  .brand { min-width:0; font-size:15px; gap:8px; }
+  .brand-mark { width:32px; height:32px; }
+  .crumb { display:none; }
+  .demo-pill { font-size:8px; padding:5px 8px; }
+  .header-actions { gap:3px; }
+  .header-actions .hide-mobile { display:none; }
+  .app-shell { padding:calc(var(--header-height) + 21px) 13px 88px; }
+  .page-heading { align-items:flex-start; flex-direction:column; gap:13px; }
+  .heading-actions { width:100%; }
+  .heading-actions .button { flex:1; }
+  .workspace-grid, .lower-grid { grid-template-columns:1fr; }
+  .right-stack { display:grid; grid-template-columns:1fr; gap:13px; }
+  .panel { padding:15px; }
+  .mobile-nav {
+    display:flex; position:fixed; z-index:60; inset:auto 0 0; height:66px;
+    padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+    justify-content:space-around; background:color-mix(in srgb,var(--glass-3) 84%,transparent);
+    border-top:1px solid var(--glass-border); -webkit-backdrop-filter:blur(28px); backdrop-filter:blur(28px);
+  }
+  .mobile-nav button { min-width:54px; border:0; background:transparent; color:var(--muted); display:grid; place-items:center; gap:1px; font-size:8px; cursor:pointer; }
+  .mobile-nav button.active { color:var(--accent); }
+  .mobile-nav svg { width:18px; height:18px; }
+  .footer-note { padding-bottom:5px; }
+}
+@media (max-width:420px) {
+  .stats-grid { gap:9px; }
+  .stat-card { min-height:105px; padding:12px; }
+  .stat-value { font-size:22px; }
+  .model-card { padding:11px; gap:8px; }
+  .model-side { align-items:flex-end; }
+  .state-label { font-size:7px; }
+  .filter-select { max-width:112px; }
+  .detail-grid { gap:6px; }
+  .detail-grid b { font-size:9px; }
+}
+
+/* REGRA LR-17 — Fallback opaco; glass nunca é requisito para ler ou operar. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, .glass, .modal { background:var(--bg-raised); }
+  .mobile-nav { background:var(--bg-raised); }
+}
+
+/* REGRA LR-18 — Movimento é decorativo e removível; não há conteúdo escondido. */
+@keyframes sheen { 0%, 68% { left:-70%; opacity:0; } 74% { opacity:1; } 91%,100% { left:135%; opacity:0; } }
+@keyframes floatGlow { 0%,100% { transform:translate3d(0,0,0); } 50% { transform:translate3d(0,-13px,0); } }
+@keyframes reveal { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior:auto !important; animation:none !important; transition:none !important; }
+  .glass-sheen::after { display:none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .glass, .modal, .mobile-nav { -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:var(--bg-raised) !important; }
+  .glass { border-color:var(--line-strong); }
+}
+
+
+/* REVISÃO DE UX — navegação por áreas e linguagem visual contida.
+   A informação técnica aparece apenas na aba correspondente.
+   Reflexos, brilhos decorativos e animações de sheen foram removidos. */
+:root {
+  --glass-1: #171b24;
+  --glass-2: #191e28;
+  --glass-3: #202633;
+  --glass-border: rgba(225,232,255,.10);
+  --line: rgba(225,232,255,.09);
+  --line-strong: rgba(225,232,255,.16);
+  --accent: #a99af0;
+  --accent-strong: #9182df;
+  --accent-soft: rgba(169,154,240,.10);
+  --shadow: 0 7px 20px rgba(0,0,0,.14);
+  --blur: 8px;
+  --radius-xl: 14px;
+  --radius-lg: 12px;
+}
+html[data-theme="light"] {
+  --glass-1: #f7f8fb; --glass-2: #ffffff; --glass-3: #ffffff;
+  --glass-border: rgba(48,54,72,.11); --line: rgba(48,54,72,.09);
+  --line-strong: rgba(48,54,72,.16); --accent: #6554bd;
+  --accent-strong: #5948af; --accent-soft: rgba(101,84,189,.08);
+  --shadow: 0 6px 18px rgba(35,43,65,.06);
+}
+body { background: var(--bg); }
+.topbar { background: var(--bg-raised); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 1px 0 var(--line); }
+.brand-mark { color: #fff; background: #6554bd; box-shadow: none; }
+html[data-theme="light"] .brand-mark { color: #fff; background: #6554bd; }
+.demo-pill { background: transparent; border-color: var(--line-strong); color: var(--muted); }
+.pulse-dot { box-shadow: none; }
+.glass, .glass.surface-1, .glass.surface-3 { background: var(--bg-raised); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--shadow); }
+.glass::before, .glass-sheen::after { display: none !important; content: none !important; animation: none !important; }
+.glass-sheen { overflow: visible; }
+.button.primary { color: #fff; background: #6554bd; border-color: #6554bd; box-shadow: none; }
+html[data-theme="light"] .button.primary { color: #fff; background: #5948af; border-color: #5948af; }
+.button.primary:hover { filter: brightness(1.05); }
+.resource-fill, .resource-fill.ram, .resource-fill.vram, .resource-fill.cpu, .resource-fill.warning-fill { background: var(--accent-strong); box-shadow: none; }
+.resource-fill.ram { background: #6a91bd; }
+.resource-fill.vram { background: #8a79c7; }
+.resource-fill.cpu { background: #6e9aa0; }
+.model-card:hover, .model-card:focus-within { transform: none; box-shadow: none; }
+.model-card.selected { box-shadow: inset 0 0 0 1px var(--accent-soft); }
+.stat-card { transform: none !important; }
+.modal-backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.modal { background: var(--bg-raised); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.mobile-nav { background: var(--bg-raised); -webkit-backdrop-filter: none; backdrop-filter: none; border-top-color: var(--line-strong); }
+
+/* Abas: mantém apenas o conteúdo da área ativa visível. */
+body[data-active-page="overview"] .workspace-grid,
+body[data-active-page="overview"] .lower-grid,
+body[data-active-page="overview"] #activity { display: none !important; }
+body[data-active-page="models"] .demo-notice,
+body[data-active-page="models"] .stats-grid,
+body[data-active-page="models"] .quick-access,
+body[data-active-page="models"] .lower-grid,
+body[data-active-page="models"] #activity { display: none !important; }
+body[data-active-page="models"] .workspace-grid { display: block; }
+body[data-active-page="models"] .right-stack { display: none !important; }
+body[data-active-page="models"] #models { display: block; width: 100%; max-width: 960px; }
+body[data-active-page="hardware"] .demo-notice,
+body[data-active-page="hardware"] .stats-grid,
+body[data-active-page="hardware"] .quick-access,
+body[data-active-page="hardware"] .lower-grid,
+body[data-active-page="hardware"] #activity,
+body[data-active-page="hardware"] #models { display: none !important; }
+body[data-active-page="hardware"] .workspace-grid { display: block; }
+body[data-active-page="hardware"] .right-stack { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(270px,.85fr); gap: 15px; align-items: start; }
+body[data-active-page="playground"] .demo-notice,
+body[data-active-page="playground"] .stats-grid,
+body[data-active-page="playground"] .quick-access,
+body[data-active-page="playground"] .workspace-grid,
+body[data-active-page="playground"] #activity { display: none !important; }
+body[data-active-page="playground"] .lower-grid { display: grid; }
+body[data-active-page="activity"] .demo-notice,
+body[data-active-page="activity"] .stats-grid,
+body[data-active-page="activity"] .quick-access,
+body[data-active-page="activity"] .workspace-grid,
+body[data-active-page="activity"] .lower-grid { display: none !important; }
+body:not([data-active-page="activity"]) .footer-note { display: none; }
+body[data-active-page="activity"] #activity { display: block; margin-top: 0 !important; }
+body[data-active-page="activity"] .footer-note { display: block; }
+
+.quick-access { margin-top: 17px; }
+.quick-access-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 10px; }
+.quick-access-heading h2 { margin: 0; font-size: 12px; font-weight: 800; }
+.quick-access-heading span { color: var(--subtle); font-size: 9px; }
+.quick-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.quick-card { position: relative; min-height: 116px; text-align: left; padding: 14px; display: grid; align-content: start; gap: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-raised); color: var(--text); cursor: pointer; transition: border-color .15s ease, background .15s ease; }
+.quick-card:hover { border-color: var(--line-strong); background: var(--glass-1); }
+.quick-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 8px; color: var(--accent); background: var(--accent-soft); margin-bottom: 2px; }
+.quick-icon svg { width: 16px; height: 16px; }
+.quick-card strong { font-size: 10px; }
+.quick-card > span:not(.quick-icon) { max-width: 90%; color: var(--muted); font-size: 9px; line-height: 1.45; }
+.quick-card b { position: absolute; right: 13px; top: 15px; color: var(--subtle); font-size: 14px; font-weight: 500; }
+[data-only-page][hidden], #headingActions[hidden] { display: none !important; }
+.side-nav button.active { background: var(--accent-soft); border-color: var(--line); }
+.side-nav button:hover:not(.active) { color: var(--text); background: var(--glass-1); border-color: var(--line); }
+.mobile-nav button:hover:not(.active) { color: var(--text); }
+.mobile-nav button.active { color: var(--accent); }
+
+@media (max-width:900px) {
+  .mobile-nav { display:flex; position:fixed; z-index:60; inset:auto 0 0; height:64px; padding:6px 8px calc(6px + env(safe-area-inset-bottom)); justify-content:space-around; background:var(--bg-raised); border-top:1px solid var(--line-strong); }
+  .mobile-nav button { min-width:0; flex:1; border:0; background:transparent; color:var(--muted); display:grid; place-items:center; gap:1px; font-size:8px; cursor:pointer; }
+  .mobile-nav button.active { color:var(--accent); }
+  .mobile-nav svg { width:18px; height:18px; }
+  body[data-active-page="hardware"] .right-stack { grid-template-columns: 1fr; }
+}
+@media (max-width:700px) {
+  .quick-grid { grid-template-columns: 1fr; }
+  .quick-card { min-height: 88px; grid-template-columns: 34px minmax(0,1fr) auto; align-items: center; column-gap: 10px; }
+  .quick-icon { grid-row: 1 / span 2; margin: 0; }
+  .quick-card strong { align-self: end; }
+  .quick-card > span:not(.quick-icon) { grid-column: 2; align-self: start; }
+  .quick-card b { position: static; grid-column: 3; grid-row: 1 / span 2; }
+  .mobile-nav button { min-width: 0; flex: 1; }
+  .mobile-nav { height: 64px; }
+  .page-heading { gap: 10px; }
+}
+
+
+
+/* =====================================================================
+   REVISÃO VISUAL — MONOCROMIA, DENSIDADE E REVELAÇÃO SOB DEMANDA
+   Regras LR-37 a LR-43: preto/branco como base; amarelo/vermelho/verde
+   reservados a estados semânticos; detalhes secundários compactos.
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+  --bg: #080808;
+  --bg-raised: #111111;
+  --glass-1: #151515;
+  --glass-2: #1b1b1b;
+  --glass-3: #232323;
+  --glass-border: rgba(255,255,255,.10);
+  --line: rgba(255,255,255,.085);
+  --line-strong: rgba(255,255,255,.17);
+  --text: #f5f5f5;
+  --muted: #b0b0b0;
+  --subtle: #777777;
+  --accent: #f2f2f2;
+  --accent-strong: #ffffff;
+  --accent-soft: rgba(255,255,255,.075);
+  --blue: #c5c5c5;
+  --attention: #f2c14e;
+  --attention-bg: rgba(242,193,78,.10);
+  --attention-line: rgba(242,193,78,.30);
+  --risk: #ff6262;
+  --risk-bg: rgba(255,98,98,.10);
+  --risk-line: rgba(255,98,98,.28);
+  --benefit: #42c783;
+  --benefit-bg: rgba(66,199,131,.10);
+  --benefit-line: rgba(66,199,131,.27);
+  --shadow: 0 8px 24px rgba(0,0,0,.20);
+  --blur: 0px;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f3f3;
+  --bg-raised: #ffffff;
+  --glass-1: #f8f8f8;
+  --glass-2: #ffffff;
+  --glass-3: #ffffff;
+  --glass-border: rgba(0,0,0,.10);
+  --line: rgba(0,0,0,.09);
+  --line-strong: rgba(0,0,0,.18);
+  --text: #111111;
+  --muted: #555555;
+  --subtle: #777777;
+  --accent: #111111;
+  --accent-strong: #000000;
+  --accent-soft: rgba(0,0,0,.055);
+  --blue: #555555;
+  --attention: #8a5a00;
+  --attention-bg: rgba(242,193,78,.16);
+  --attention-line: rgba(138,90,0,.28);
+  --risk: #bd3030;
+  --risk-bg: rgba(189,48,48,.08);
+  --risk-line: rgba(189,48,48,.24);
+  --benefit: #167a4a;
+  --benefit-bg: rgba(22,122,74,.08);
+  --benefit-line: rgba(22,122,74,.22);
+  --shadow: 0 5px 18px rgba(0,0,0,.055);
+}
+body { background:var(--bg) !important; }
+::selection { background:var(--text); color:var(--bg); }
+.brand-name span, .eyebrow, .panel-action { color:var(--text); }
+.brand-mark, html[data-theme="light"] .brand-mark {
+  color:var(--bg); background:var(--text); box-shadow:none;
+}
+.demo-pill, .runtime-pill {
+  color:var(--muted); border-color:var(--line-strong); background:transparent;
+}
+.button.primary, html[data-theme="light"] .button.primary {
+  color:var(--bg); background:var(--text); border-color:var(--text); box-shadow:none;
+}
+.button.primary:hover { filter:brightness(.90); }
+.side-nav button:hover, .side-nav button.active,
+.side-nav button.active { color:var(--text); background:var(--accent-soft); border-color:var(--line-strong); }
+.side-nav button:hover:not(.active) { color:var(--text); background:var(--glass-1); }
+.model-card:hover, .model-card:focus-within { border-color:var(--line-strong); background:var(--glass-1); }
+.model-card.selected { border-color:var(--text); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--line); }
+.model-action:hover, .panel-action:hover { color:var(--text); border-color:var(--line-strong); }
+.stat-icon, .quick-icon, .model-logo, .gpu-chip, .activity-icon {
+  color:var(--text); background:var(--accent-soft);
+}
+.resource-fill, .resource-fill.ram, .resource-fill.vram, .resource-fill.cpu,
+.resource-fill.warning-fill {
+  background:linear-gradient(90deg,#777777,#eeeeee); box-shadow:none;
+}
+html[data-theme="light"] .resource-fill,
+html[data-theme="light"] .resource-fill.ram,
+html[data-theme="light"] .resource-fill.vram,
+html[data-theme="light"] .resource-fill.cpu,
+html[data-theme="light"] .resource-fill.warning-fill {
+  background:linear-gradient(90deg,#888888,#222222);
+}
+.quick-card:hover { border-color:var(--line-strong); }
+.glass, .glass.surface-1, .glass.surface-3 {
+  background:var(--bg-raised); box-shadow:var(--shadow); -webkit-backdrop-filter:none; backdrop-filter:none;
+}
+.glass::before, .glass-sheen::after { display:none !important; content:none !important; animation:none !important; }
+.glass-sheen { overflow:visible; }
+.topbar { background:var(--bg-raised); box-shadow:0 1px 0 var(--line); -webkit-backdrop-filter:none; backdrop-filter:none; }
+.mobile-nav { background:var(--bg-raised); -webkit-backdrop-filter:none; backdrop-filter:none; }
+
+/* LR-38 — Navegação lateral vira trilho de ícones e expande sobre o conteúdo.
+   Hover/foco revela os rótulos sem deslocar a área principal. */
+@media (min-width:901px) {
+  .app-shell { grid-template-columns:64px minmax(0,1fr) !important; gap:18px; }
+  .sidebar {
+    width:64px; min-width:64px; position:sticky; z-index:40;
+    transition:width .24s cubic-bezier(.2,.75,.25,1);
+  }
+  .sidebar:hover, .sidebar:focus-within { width:236px; z-index:80; }
+  .side-panel {
+    width:64px; min-width:64px; padding:9px 8px; overflow:hidden;
+    transition:width .24s cubic-bezier(.2,.75,.25,1), box-shadow .24s ease;
+  }
+  .sidebar:hover .side-panel, .sidebar:focus-within .side-panel {
+    width:236px; box-shadow:0 14px 34px rgba(0,0,0,.30);
+  }
+  .side-label {
+    max-height:0; opacity:0; overflow:hidden; padding:0; margin:0;
+    transition:max-height .22s ease, opacity .16s ease, padding .22s ease;
+  }
+  .sidebar:hover .side-label, .sidebar:focus-within .side-label {
+    max-height:28px; opacity:1; padding:5px 9px 9px;
+  }
+  .sidebar:hover .system-label, .sidebar:focus-within .system-label { margin-top:14px !important; }
+  .side-nav { gap:5px; }
+  .side-nav button {
+    width:46px; min-width:46px; height:44px; min-height:44px; padding:0;
+    justify-content:center; gap:11px; overflow:hidden; white-space:nowrap;
+    transition:width .24s ease, padding .24s ease, background .18s ease, color .18s ease;
+  }
+  .sidebar:hover .side-nav button, .sidebar:focus-within .side-nav button {
+    width:100%; padding:0 11px; justify-content:flex-start;
+  }
+  .nav-text { max-width:0; opacity:0; overflow:hidden; transition:max-width .24s ease, opacity .16s ease; }
+  .sidebar:hover .nav-text, .sidebar:focus-within .nav-text { max-width:150px; opacity:1; }
+  .nav-count { display:none; }
+  .sidebar:hover .nav-count, .sidebar:focus-within .nav-count { display:inline; }
+}
+
+/* LR-39 — Conteúdo complementar fica recolhido; mouse expande com transição.
+   <details> mantém ativação nativa por toque e teclado. */
+.hover-disclosure { cursor:default; }
+.hover-disclosure > summary {
+  cursor:pointer; list-style:none; user-select:none;
+}
+.hover-disclosure > summary::-webkit-details-marker { display:none; }
+.hover-disclosure > summary:focus-visible { outline:2px solid var(--text); outline-offset:3px; border-radius:8px; }
+.hover-disclosure > .disclosure-body {
+  display:grid !important; grid-template-rows:0fr; opacity:0;
+  transition:grid-template-rows .26s cubic-bezier(.2,.75,.25,1), opacity .20s ease;
+}
+.hover-disclosure[open] > .disclosure-body { grid-template-rows:1fr; opacity:1; }
+.disclosure-inner { min-height:0; overflow:hidden; }
+.disclosure-mark { margin-left:auto; color:var(--muted); font-size:15px; transition:transform .22s ease; }
+.hover-disclosure[open] .disclosure-mark { transform:rotate(45deg); }
+.semantic.hover-disclosure {
+  display:block; padding:0; overflow:hidden; cursor:pointer;
+}
+.semantic.hover-disclosure > summary {
+  display:flex; align-items:center; gap:9px; min-height:38px; padding:9px 11px;
+}
+.semantic.hover-disclosure > summary > span { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.semantic.hover-disclosure > summary small { color:var(--muted); font-size:8px; font-weight:600; }
+.semantic.hover-disclosure .disclosure-body { padding:0 11px; font-size:9px; }
+.semantic.hover-disclosure .disclosure-inner { padding:0 0 10px 24px; }
+.gpu-card {
+  display:block; margin-top:14px; padding:0; overflow:hidden;
+  background:var(--glass-1); border:1px solid var(--line); border-radius:13px;
+}
+.gpu-card > summary { display:flex; align-items:center; gap:9px; padding:10px 12px; }
+.gpu-summary-copy { display:grid; gap:2px; min-width:0; }
+.gpu-summary-copy strong { font-size:10px; }
+.gpu-summary-copy small { color:var(--muted); font-size:8px; }
+.gpu-card .disclosure-body { padding:0 12px; }
+.gpu-card .gpu-facts { margin:0; padding:0 0 12px; }
+.gpu-card[open] .disclosure-mark { transform:rotate(45deg); }
+.runtime-details { border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.runtime-details > summary { display:flex; align-items:center; min-height:37px; color:var(--muted); font-size:9px; font-weight:750; }
+.runtime-details .disclosure-body { padding:0 0 9px; }
+.runtime-details .host-spec { margin-top:0 !important; }
+
+/* LR-40 — Detalhe do modelo fica em uma linha e expande sob intenção. */
+.model-detail {
+  max-height:52px; overflow:hidden;
+  transition:max-height .26s cubic-bezier(.2,.75,.25,1), background .18s ease;
+}
+.model-detail:hover, .model-detail:focus-within, .model-detail.expanded { max-height:180px; }
+.detail-top { flex-wrap:wrap; }
+.detail-toggle {
+  margin-left:auto; border:0; padding:2px 0 2px 7px; background:transparent;
+  color:var(--muted); font-size:8px; font-weight:750; cursor:pointer;
+}
+.detail-toggle:hover { color:var(--text); }
+.detail-grid { opacity:0; max-height:0; overflow:hidden; margin-top:0; transition:opacity .18s ease, max-height .26s ease, margin-top .22s ease; }
+.model-detail:hover .detail-grid, .model-detail:focus-within .detail-grid, .model-detail.expanded .detail-grid {
+  opacity:1; max-height:100px; margin-top:12px;
+}
+
+/* LR-41 — Sinalização semântica mantém suas cores convencionais; decoração não.
+   Amarelo=atenção, vermelho=risco, verde=benefício/sucesso. */
+.semantic.warning, .demo-notice { color:var(--attention); }
+.semantic.danger { color:var(--risk); }
+.semantic.success, .state-label.loaded, .host-title span { color:var(--benefit); }
+.state-label.heavy { color:var(--attention); }
+
+/* LR-42 — Densidade menor e transições curtas; sem deslocamentos ou brilho. */
+.panel, .stat-card { box-shadow:none; }
+.icon-button:hover, .button:hover { transform:none; }
+.model-card, .quick-card, .side-nav button, .icon-button, .button { transition-duration:.18s; }
+@media (max-width:900px) {
+  .app-shell { grid-template-columns:1fr !important; }
+  .sidebar { display:none; }
+}
+@media (max-width:700px) {
+  .semantic.hover-disclosure > summary { min-height:42px; }
+  .model-detail { max-height:60px; }
+  .detail-top { gap:5px 8px; }
+  .detail-top strong { max-width:100%; overflow-wrap:anywhere; }
+  .detail-toggle { margin-left:0; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .sidebar, .side-panel, .side-nav button, .nav-text, .hover-disclosure > .disclosure-body,
+  .model-detail, .detail-grid { transition:none !important; }
+}
+
+</style>
+</head>
+<body data-active-page="overview">
+<!-- REGRA LR-19 — Ícones SVG inline; sem CDN, hotlink ou dependência externa. -->
+<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z M3 7v10l9 5 9-5V7 M12 12v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9" y="9" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9 1v4m6-4v4M9 19v4m6-4v4M1 9h4m-4 6h4m14-6h4m-4 6h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m7 9 3 3-3 3m6 0h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.7 1l-.3 1.8h-3l-.4-1.8a8 8 0 0 1-1.7-1l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.7-1L12 7h3l.4 1.8a8 8 0 0 1 1.7 1l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 2Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.7" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.5 8.5 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2Z" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4m11.4-11.4 1.4-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5h3v14H8zM15 5h3v14h-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m8 12 2.5 2.5L16 9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m10.3 3.8-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.2l-8-14a2 2 0 0 0-3.4 0Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 9v4m0 3h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-memory" viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10h2v4H8zm6 0h2v4h-2zM2 9v6m20-6v6M7 3v3m5-3v3m5-3v3M7 18v3m5-3v3m5-3v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="i-gpu" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="10" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8v8m-4-4h8m7-4h-2m2 4h-2m2 4h-2" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="3" y="13" width="18" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7 7h.01M7 17h.01M11 7h6m-6 10h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- REGRA LR-20 — Estrutura de navegação consistente e header com posição reservada. -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#overview" aria-label="Local Studio — início">
+      <span class="brand-mark"><svg aria-hidden="true"><use href="#i-cube"/></svg></span>
+      <span class="brand-name">LOCAL<span>STUDIO</span></span>
+    </a>
+    <div class="crumb"><span>Workspace</span><span class="dot">/</span><strong id="breadcrumbTitle">Visão geral</strong></div>
+    <div class="header-spacer"></div>
+    <span class="demo-pill"><i class="pulse-dot"></i> DEMO LOCAL</span>
+    <div class="header-actions">
+      <button class="icon-button hide-mobile" id="themeToggle" type="button" aria-label="Alternar tema claro e escuro" title="Alternar tema"><svg aria-hidden="true"><use id="themeGlyph" href="#i-sun"/></svg></button>
+      <button class="icon-button" id="settingsButton" type="button" aria-label="Abrir configurações" title="Configurações"><svg aria-hidden="true"><use href="#i-settings"/></svg></button>
+      <div class="header-avatar" aria-label="Perfil local">LS</div>
+    </div>
+  </div>
+</header>
+
+<div class="app-shell" id="overview">
+  <!-- REGRA LR-21 — Navegação minimalista: só áreas necessárias ao fluxo. -->
+  <aside class="sidebar" aria-label="Navegação principal">
+    <section class="glass glass-sheen side-panel">
+      <div class="side-label">Workspace</div>
+      <nav class="side-nav">
+        <button type="button" class="active" data-page="overview" aria-current="page" aria-label="Visão geral" title="Visão geral"><svg aria-hidden="true"><use href="#i-grid"/></svg><span class="nav-text">Visão geral</span></button>
+        <button type="button" data-page="models" aria-label="Modelos" title="Modelos"><svg aria-hidden="true"><use href="#i-cube"/></svg><span class="nav-text">Modelos</span><span class="nav-count">04</span></button>
+        <button type="button" data-page="hardware" aria-label="Hardware" title="Hardware"><svg aria-hidden="true"><use href="#i-cpu"/></svg><span class="nav-text">Hardware</span></button>
+        <button type="button" data-page="playground" aria-label="Playground" title="Playground"><svg aria-hidden="true"><use href="#i-terminal"/></svg><span class="nav-text">Playground</span></button>
+        <button type="button" data-page="activity" aria-label="Atividade" title="Atividade"><svg aria-hidden="true"><use href="#i-activity"/></svg><span class="nav-text">Atividade</span></button>
+      </nav>
+      <div class="side-label system-label">Sistema</div>
+      <nav class="side-nav"><button type="button" id="sideSettings" aria-label="Preferências" title="Preferências"><svg aria-hidden="true"><use href="#i-settings"/></svg><span class="nav-text">Preferências</span></button></nav>
+    </section>
+
+  </aside>
+
+  <main class="main">
+    <section class="page-heading" aria-labelledby="pageTitle">
+      <div>
+        <div class="eyebrow">Local inference / control plane</div>
+        <h1 id="pageTitle">Visão geral</h1>
+        <p id="pageDescription">Acompanhe o estado do ambiente e acesse cada área sem misturar informações.</p>
+      </div>
+      <div class="heading-actions" id="headingActions">
+        <button class="button subtle" id="refreshButton" data-only-page="overview,models" type="button"><svg aria-hidden="true"><use href="#i-activity"/></svg> Atualizar painel</button>
+        <button class="button primary" id="addModelButton" data-only-page="models" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg> Adicionar modelo</button>
+      </div>
+    </section>
+
+    <!-- REGRA LR-22 — Aviso de simulação visível; não declarar acesso a sensores. -->
+    <div class="demo-notice" id="demoNotice" role="note">
+      <svg aria-hidden="true"><use href="#i-alert"/></svg>
+      <div><strong>Modo demonstrativo.</strong> <span>Os modelos, estados e números de CPU/RAM/VRAM abaixo são dados ilustrativos. Este HTML não está conectado ao Ollama, ao runtime nem aos sensores do computador; as ações alteram apenas o estado desta demonstração.</span></div>
+    </div>
+
+    <!-- REGRA LR-23 — KPI com unidade e contexto. Números ilustrativos marcados. -->
+    <section class="stats-grid" aria-label="Resumo do ambiente demonstrativo">
+      <article class="glass glass-sheen stat-card">
+        <div class="stat-top"><span>Modelos no catálogo</span><span class="stat-icon"><svg aria-hidden="true"><use href="#i-cube"/></svg></span></div>
+        <div class="stat-value" id="statModels">04 <small>modelos</small></div><div class="stat-foot">Exemplos locais configurados</div>
+      </article>
+      <article class="glass glass-sheen stat-card">
+        <div class="stat-top"><span>Modelos carregados</span><span class="stat-icon" style="color:var(--benefit);background:var(--benefit-bg)"><svg aria-hidden="true"><use href="#i-check"/></svg></span></div>
+        <div class="stat-value" id="statLoaded">01 <small>ativo</small></div><div class="stat-foot">Estado interno da demonstração</div>
+      </article>
+      <article class="glass glass-sheen stat-card">
+        <div class="stat-top"><span>VRAM de referência</span><span class="stat-icon"><svg aria-hidden="true"><use href="#i-gpu"/></svg></span></div>
+        <div class="stat-value">8 <small>GB total</small></div><div class="stat-foot">RX 5700 XT · perfil manual</div>
+      </article>
+      <article class="glass glass-sheen stat-card">
+        <div class="stat-top"><span>Velocidade ilustrativa</span><span class="stat-icon"><svg aria-hidden="true"><use href="#i-activity"/></svg></span></div>
+        <div class="stat-value" id="statSpeed">— <small>tokens/s</small></div><div class="stat-foot">Aparece após o teste simulado</div>
+      </article>
+    </section>
+
+    <section class="quick-access" aria-labelledby="quickAccessTitle">
+      <div class="quick-access-heading"><h2 id="quickAccessTitle">Acesso rápido</h2><span>Escolha uma área</span></div>
+      <div class="quick-grid">
+        <button class="quick-card" type="button" data-page-link="models"><span class="quick-icon"><svg aria-hidden="true"><use href="#i-cube"/></svg></span><strong>Biblioteca de modelos</strong><span>Buscar, selecionar e avaliar requisitos</span><b aria-hidden="true">→</b></button>
+        <button class="quick-card" type="button" data-page-link="hardware"><span class="quick-icon"><svg aria-hidden="true"><use href="#i-cpu"/></svg></span><strong>Hardware e runtime</strong><span>Consultar o perfil e os recursos</span><b aria-hidden="true">→</b></button>
+        <button class="quick-card" type="button" data-page-link="playground"><span class="quick-icon"><svg aria-hidden="true"><use href="#i-terminal"/></svg></span><strong>Playground</strong><span>Experimentar um prompt de demonstração</span><b aria-hidden="true">→</b></button>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <!-- REGRA LR-24 — Catálogo com busca, filtro, estado e ação explícita. -->
+      <section class="glass glass-sheen panel" id="models" aria-labelledby="modelsTitle">
+        <div class="panel-header">
+          <div><h2 class="panel-title" id="modelsTitle">Biblioteca de modelos</h2><div class="panel-subtitle">Catálogo local · seleção e carregamento demonstrativos</div></div>
+          <button class="panel-action" id="showAllModels" type="button">Ver catálogo</button>
+        </div>
+        <div class="models-toolbar">
+          <label class="search-box"><svg aria-hidden="true"><use href="#i-search"/></svg><input id="modelSearch" type="search" placeholder="Buscar modelo ou tarefa..." aria-label="Buscar modelos"></label>
+          <label class="sr-only" for="modelFilter">Filtrar modelos</label>
+          <select class="filter-select" id="modelFilter"><option value="all">Todos</option><option value="loaded">Carregados</option><option value="available">Disponíveis</option><option value="embedding">Embedding</option><option value="code">Código</option></select>
+        </div>
+        <div class="model-list" id="modelList" aria-live="polite"></div>
+        <div class="model-detail" id="modelDetail" aria-live="polite">
+          <div class="detail-top"><strong>Modelo selecionado: Qwen3 4B</strong><span class="state-label loaded"><i class="mini-dot"></i> Ativo na demo</span></div>
+          <div class="detail-grid"><div><span>Formato</span><b>Q4_K_M</b></div><div><span>Arquivo</span><b>≈ 2,5 GB</b></div><div><span>Contexto demo</span><b>8K tokens</b></div></div>
+        </div>
+        <details class="semantic warning hover-disclosure" style="margin-top:12px">
+          <summary><svg aria-hidden="true"><use href="#i-alert"/></svg><span><strong>Atenção ao orçamento de memória</strong><small>Ver explicação</small></span></summary>
+          <div class="disclosure-body"><div class="disclosure-inner"><span>O tamanho do arquivo não equivale ao consumo total em execução. KV cache, contexto, runtime e offload também ocupam RAM/VRAM.</span></div></div>
+        </details>
+      </section>
+
+      <!-- REGRA LR-25 — Recursos mostram valores, capacidade e interpretação textual. -->
+      <div class="right-stack">
+        <section class="glass glass-sheen panel" id="hardware" aria-labelledby="hardwareTitle">
+          <div class="panel-header"><div><h2 class="panel-title" id="hardwareTitle">Recursos do sistema</h2><div class="panel-subtitle">Snapshot ilustrativo de utilização</div></div><span class="runtime-pill"><i class="pulse-dot"></i> SIMULADO</span></div>
+          <div class="resource-stack">
+            <div class="resource"><div class="resource-head"><strong>Processador</strong><span id="cpuValue">28% · 6 / 12 threads</span></div><div class="resource-track" role="meter" aria-label="Uso de CPU ilustrativo" aria-valuemin="0" aria-valuemax="100" aria-valuenow="28" id="cpuMeter"><div class="resource-fill cpu" style="--value:28%"></div></div><div class="resource-foot">Intel Core i5-12400F · frequência não detectada</div></div>
+            <div class="resource"><div class="resource-head"><strong>Memória RAM</strong><span id="ramValue">9,4 / 16 GB</span></div><div class="resource-track" role="meter" aria-label="Uso de RAM ilustrativo" aria-valuemin="0" aria-valuemax="16" aria-valuenow="9.4" id="ramMeter"><div class="resource-fill ram" style="--value:58.75%"></div></div><div class="resource-foot">Sistema + runtime + cache · exemplo visual</div></div>
+            <div class="resource"><div class="resource-head"><strong>Memória de vídeo</strong><span id="vramValue">5,7 / 8 GB</span></div><div class="resource-track" role="meter" aria-label="Uso de VRAM ilustrativo" aria-valuemin="0" aria-valuemax="8" aria-valuenow="5.7" id="vramMeter"><div class="resource-fill vram" style="--value:71.25%"></div></div><div class="resource-foot">Reserva para modelo, KV cache e buffers</div></div>
+          </div>
+          <details class="gpu-card hover-disclosure">
+            <summary class="gpu-top"><span class="gpu-chip"><svg aria-hidden="true"><use href="#i-gpu"/></svg></span><span class="gpu-summary-copy"><strong>AMD Radeon RX 5700 XT</strong><small>RADV NAVI10 · Vulkan · Detalhes</small></span><span class="disclosure-mark" aria-hidden="true">+</span></summary>
+            <div class="disclosure-body"><div class="disclosure-inner"><div class="gpu-facts"><div><span>VRAM total</span><b>8 GB</b></div><div><span>Compute API</span><b>Vulkan</b></div><div><span>Driver</span><b>amdgpu / RADV</b></div><div><span>Temperatura</span><b>— não lida</b></div></div></div></div>
+          </details>
+          <details class="semantic success hover-disclosure" style="margin-top:12px"><summary><svg aria-hidden="true"><use href="#i-shield"/></svg><span><strong>Perfil de hardware cadastrado</strong><small>Ver detalhes</small></span></summary><div class="disclosure-body"><div class="disclosure-inner"><span>Configuração de referência para planejar modelos. Nenhuma leitura em tempo real foi realizada.</span></div></div></details>
+        </section>
+        <section class="glass glass-sheen panel" aria-labelledby="runtimeTitle">
+          <div class="panel-header"><div><h2 class="panel-title" id="runtimeTitle">Runtime local</h2><div class="panel-subtitle">Adaptador de execução</div></div><span class="tag">OLLAMA · EXEMPLO</span></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="display:flex;align-items:center;gap:9px"><span class="gpu-chip"><svg aria-hidden="true"><use href="#i-server"/></svg></span><div><strong style="display:block;font-size:10px">Ollama</strong><small style="color:var(--muted);font-size:8px">127.0.0.1:11434</small></div></div><span class="state-label heavy"><i class="mini-dot"></i> Não conectado</span></div>
+          <details class="hover-disclosure runtime-details" style="margin-top:10px"><summary>Parâmetros técnicos <span class="disclosure-mark" aria-hidden="true">+</span></summary><div class="disclosure-body"><div class="disclosure-inner"><div class="host-spec"><div><span>Backend escolhido</span><span>Vulkan</span></div><div><span>Offload</span><span>Configurável</span></div><div><span>Contexto padrão</span><span>8.192</span></div></div></div></div></details>
+          <button class="button" id="runtimeInfo" type="button" style="width:100%;margin-top:13px">Ver requisitos de conexão</button>
+        </section>
+      </div>
+    </div>
+
+    <div class="lower-grid">
+      <!-- REGRA LR-26 — Playground sem prometer inferência real. Saída marcada como simulada. -->
+      <section class="glass glass-sheen panel inference-panel" id="inference" aria-labelledby="inferenceTitle">
+        <div class="panel-header"><div><h2 class="panel-title" id="inferenceTitle">Playground de inferência</h2><div class="panel-subtitle">Teste rápido de prompt · resposta ilustrativa</div></div><span class="tag">SANDBOX DEMO</span></div>
+        <label for="promptInput" class="sr-only">Prompt para teste</label>
+        <textarea id="promptInput" maxlength="1600" placeholder="Escreva uma instrução para testar o modelo..."></textarea>
+        <div class="inference-controls">
+          <label>Modelo<select class="field-select" id="inferenceModel"><option value="qwen3:4b">qwen3:4b</option><option value="embeddinggemma:latest">embeddinggemma:latest</option><option value="qwen3-embedding:0.6b">qwen3-embedding:0.6b</option></select></label>
+          <button class="button primary" id="runInference" type="button"><svg aria-hidden="true"><use href="#i-play"/></svg> Executar teste</button>
+        </div>
+      </section>
+      <section class="glass glass-sheen panel" aria-labelledby="outputTitle">
+        <div class="panel-header"><div><h2 class="panel-title" id="outputTitle">Saída do modelo</h2><div class="panel-subtitle">Resultado desta sessão demonstrativa</div></div><button class="icon-button" id="copyOutput" type="button" aria-label="Copiar saída" title="Copiar saída"><svg aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+        <div class="output-box"><div class="output-head"><span id="outputModel">Aguardando execução</span><span class="state-label"><i class="mini-dot"></i> Preview</span></div><div class="output-text output-placeholder" id="outputText" aria-live="polite">A resposta simulada aparecerá aqui. O botão de execução não chama um modelo real.</div><div class="output-meta" id="outputMeta"><span>— tokens</span><span>— tokens/s</span><span>— ms</span></div></div>
+      </section>
+    </div>
+
+    <section class="glass glass-sheen panel" id="activity" aria-labelledby="activityTitle" style="margin-top:15px">
+      <div class="panel-header"><div><h2 class="panel-title" id="activityTitle">Atividade recente</h2><div class="panel-subtitle">Eventos produzidos nesta demonstração</div></div><button class="panel-action" id="clearActivity" type="button">Limpar histórico</button></div>
+      <div class="activity-list" id="activityList" aria-live="polite">
+        <div class="activity-item"><span class="activity-icon"><svg aria-hidden="true"><use href="#i-cube"/></svg></span><div class="activity-copy"><strong>Qwen3 4B selecionado</strong><span>Modelo de texto · Q4_K_M · estado simulado</span></div><span class="activity-time">Agora</span></div>
+        <div class="activity-item"><span class="activity-icon"><svg aria-hidden="true"><use href="#i-server"/></svg></span><div class="activity-copy"><strong>Painel inicializado</strong><span>Perfil de hardware manual carregado para demonstração</span></div><span class="activity-time">Sessão</span></div>
+      </div>
+    </section>
+    <p class="footer-note">Local Studio é um protótipo de interface independente. Os valores do catálogo, requisitos e telemetria são exemplos educativos; confirme consumo, compatibilidade, backend e licenças no ambiente real antes de carregar ou executar modelos.</p>
+  </main>
+</div>
+
+<!-- REGRA LR-27 — Navegação móvel preserva as mesmas áreas prioritárias. -->
+<nav class="mobile-nav" aria-label="Navegação rápida">
+  <button type="button" class="active" data-page="overview" aria-current="page"><svg aria-hidden="true"><use href="#i-grid"/></svg>Início</button>
+  <button type="button" data-page="models"><svg aria-hidden="true"><use href="#i-cube"/></svg>Modelos</button>
+  <button type="button" data-page="hardware"><svg aria-hidden="true"><use href="#i-cpu"/></svg>Hardware</button>
+  <button type="button" data-page="playground"><svg aria-hidden="true"><use href="#i-terminal"/></svg>Testar</button>
+  <button type="button" data-page="activity"><svg aria-hidden="true"><use href="#i-activity"/></svg>Atividade</button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- REGRA LR-28 — Configurações avançadas ficam sob demanda e com rótulos claros. -->
+<div class="modal-backdrop" id="modalBackdrop" role="presentation">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
+    <div class="modal-head"><h2 id="modalTitle">Configurações</h2><button class="icon-button" id="closeModal" type="button" aria-label="Fechar configurações">✕</button></div>
+    <div class="modal-content" id="modalContent"></div>
+    <div class="modal-actions"><button class="button" id="cancelModal" type="button">Fechar</button><button class="button primary" id="saveSettings" type="button">Aplicar na demonstração</button></div>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   REGRA LR-29 — Estado explícito, eventos locais e feedback honesto.
+   Todos os dados abaixo são fixtures. Não há fetch, WebSocket ou acesso
+   ao hardware. A integração real deve ser feita por bridge local seguro.
+   ===================================================================== */
+(() => {
+  'use strict';
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+  const models = [
+    {id:'qwen3:4b',name:'Qwen3',version:'4B',task:'Geração de texto e raciocínio',provider:'Alibaba / Qwen',format:'Q4_K_M',disk:'≈ 2,5 GB',ram:'≈ 5–7 GB',vram:'≈ 3–4 GB',context:'8K tokens',kind:'text',loaded:true,heavy:false,description:'Modelo compacto para conversa, instruções e tarefas gerais.',tags:['Texto','4B','Q4_K_M'],color:'purple'},
+    {id:'embeddinggemma:latest',name:'EmbeddingGemma',version:'latest',task:'Vetorização semântica',provider:'Google',format:'FP16 / quant.',disk:'≈ 621 MB',ram:'≈ 1–2 GB',vram:'≈ 0,5–1 GB',context:'Embedding',kind:'embedding',loaded:false,heavy:false,description:'Modelo de embeddings para busca semântica e RAG.',tags:['Embedding','Retrieval','Google'],color:'blue'},
+    {id:'qwen3-embedding:0.6b',name:'Qwen3 Embedding',version:'0.6B',task:'Embeddings multilíngues',provider:'Alibaba / Qwen',format:'Q4 / FP16',disk:'≈ 639 MB',ram:'≈ 1–2 GB',vram:'≈ 0,5–1 GB',context:'Embedding',kind:'embedding',loaded:false,heavy:false,description:'Representações vetoriais para recuperação e similaridade.',tags:['Embedding','0.6B','Multilíngue'],color:'blue'},
+    {id:'qwen3-coder-next:q4_K_M',name:'Qwen3 Coder Next',version:'Q4_K_M',task:'Programação e engenharia de software',provider:'Alibaba / Qwen',format:'Q4_K_M',disk:'≈ 51 GB',ram:'64+ GB (estim.)',vram:'Muito alta',context:'Extenso',kind:'code',loaded:false,heavy:true,description:'Perfil de código muito exigente; inadequado para o hardware de referência sem offload/infraestrutura adicional.',tags:['Código','51 GB','Exigente'],color:'orange'}
+  ];
+  const state = {selected:'qwen3:4b',filter:'all',query:'',speed:null,output:'',modalReturnFocus:null,settings:{backend:'Vulkan',context:'8192',gpuOffload:'auto',temperature:'0.7',theme:'dark'}};
+  const icon = (id) => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const escapeHTML = (value) => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  let toastTimer;
+  function toast(message) {
+    const node = $('#toast'); node.textContent = message; node.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => node.classList.remove('show'), 2300);
+  }
+  function addActivity(title, detail) {
+    const item = document.createElement('div'); item.className = 'activity-item';
+    item.innerHTML = `<span class="activity-icon">${icon('activity')}</span><div class="activity-copy"><strong>${escapeHTML(title)}</strong><span>${escapeHTML(detail)}</span></div><span class="activity-time">Agora</span>`;
+    $('#activityList').prepend(item);
+  }
+  function getSelected() { return models.find(model => model.id === state.selected) || models[0]; }
+  function renderModels() {
+    const filtered = models.filter(model => {
+      const matchesQuery = `${model.id} ${model.name} ${model.task} ${model.provider} ${model.tags.join(' ')}`.toLocaleLowerCase('pt-BR').includes(state.query);
+      const matchesFilter = state.filter === 'all' || (state.filter === 'loaded' && model.loaded) || (state.filter === 'available' && !model.loaded) || model.kind === state.filter;
+      return matchesQuery && matchesFilter;
+    });
+    const list = $('#modelList');
+    if (!filtered.length) { list.innerHTML = '<div class="model-empty">Nenhum modelo corresponde a essa busca.</div>'; }
+    else {
+      list.innerHTML = filtered.map(model => `
+        <article class="model-card ${model.id === state.selected ? 'selected' : ''}" data-model-card="${escapeHTML(model.id)}">
+          <div class="model-main"><button class="model-select" type="button" data-select-model="${escapeHTML(model.id)}" aria-pressed="${model.id === state.selected}" aria-label="Selecionar ${escapeHTML(model.id)}"><span class="model-logo">${icon(model.kind === 'embedding' ? 'memory' : model.kind === 'code' ? 'terminal' : 'cube')}</span><span class="model-copy"><span class="model-name">${escapeHTML(model.id)} <span class="model-version">${escapeHTML(model.provider)}</span></span><span class="model-description">${escapeHTML(model.task)}</span><span class="model-tags">${model.tags.map(tag => `<span class="tag">${escapeHTML(tag)}</span>`).join('')}</span></span></button></div>
+          <div class="model-side"><span class="state-label ${model.loaded ? 'loaded' : model.heavy ? 'heavy' : ''}"><i class="mini-dot"></i>${model.loaded ? 'Carregado · demo' : model.heavy ? 'Exigente' : 'Disponível · demo'}</span><button type="button" class="model-action" data-model-action="${model.loaded ? 'unload' : 'load'}" data-model-id="${escapeHTML(model.id)}">${model.loaded ? 'Descarregar' : model.heavy ? 'Ver requisitos' : 'Carregar'}</button></div>
+        </article>`).join('');
+    }
+    const active = models.filter(model => model.loaded).length;
+    $('#statModels').innerHTML = `${String(models.length).padStart(2,'0')} <small>modelos</small>`;
+    $('#statLoaded').innerHTML = `${String(active).padStart(2,'0')} <small>ativos</small>`;
+    const chosen = getSelected();
+    $('#modelDetail').innerHTML = `<div class="detail-top"><strong>Selecionado: ${escapeHTML(chosen.id)}</strong><span class="state-label ${chosen.loaded ? 'loaded' : ''}"><i class="mini-dot"></i>${chosen.loaded ? 'Ativo na demo' : 'Não carregado'}</span><button class="detail-toggle" type="button" aria-expanded="false">Detalhes <span aria-hidden="true">＋</span></button></div><div class="detail-grid"><div><span>Formato</span><b>${escapeHTML(chosen.format)}</b></div><div><span>Arquivo</span><b>${escapeHTML(chosen.disk)}</b></div><div><span>RAM estimada</span><b>${escapeHTML(chosen.ram)}</b></div></div>`;
+    const inferenceSelect = $('#inferenceModel');
+    if (![...inferenceSelect.options].some(option => option.value === chosen.id) && chosen.kind === 'text') {
+      const option = document.createElement('option'); option.value = chosen.id; option.textContent = chosen.id; inferenceSelect.append(option);
+    }
+  }
+  function selectModel(id) {
+    const model = models.find(item => item.id === id); if (!model) return;
+    state.selected = id; renderModels(); toast(`${model.id} selecionado.`);
+  }
+  function loadModel(id) {
+    const model = models.find(item => item.id === id); if (!model) return;
+    if (model.heavy) {
+      openModal('Requisitos do modelo', `<div class="semantic danger">${icon('shield')}<div><strong>Risco de esgotamento de memória</strong><span>${escapeHTML(model.id)} ocupa aproximadamente ${escapeHTML(model.disk)} em disco e pode exigir mais memória do que o perfil de referência disponibiliza. O carregamento fica bloqueado nesta demonstração.</span></div></div><p>Antes de executar, valide RAM, VRAM, quantização, contexto, offload e arquitetura do backend. O tamanho do arquivo não representa sozinho o pico de memória em execução.</p>`, false);
+      return;
+    }
+    if (model.loaded) { toast('Este modelo já está carregado na demonstração.'); return; }
+    const loadedCount = models.filter(item => item.loaded).length;
+    if (loadedCount >= 2) { toast('Limite de dois modelos simultâneos nesta simulação. Descarregue um antes.'); return; }
+    model.loaded = true; selectModel(id); addActivity('Modelo carregado (simulação)', `${model.id} · consumo real não medido`); toast(`${model.id} carregado na demonstração.`);
+  }
+  function unloadModel(id) {
+    const model = models.find(item => item.id === id); if (!model || !model.loaded) return;
+    model.loaded = false; renderModels(); addActivity('Modelo descarregado (simulação)', model.id); toast(`${model.id} descarregado da demonstração.`);
+  }
+  $('#modelList').addEventListener('click', event => {
+    const action = event.target.closest('[data-model-action]');
+    if (action) {
+      event.stopPropagation();
+      action.dataset.modelAction === 'load' ? loadModel(action.dataset.modelId) : unloadModel(action.dataset.modelId);
+      return;
+    }
+    const selector = event.target.closest('[data-select-model]');
+    if (selector) selectModel(selector.dataset.selectModel);
+  });
+  $('#modelDetail').addEventListener('click', event => {
+    const toggle = event.target.closest('.detail-toggle');
+    if (!toggle) return;
+    const expanded = $('#modelDetail').classList.toggle('expanded');
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.innerHTML = `${expanded ? 'Ocultar' : 'Detalhes'} <span aria-hidden="true">${expanded ? '−' : '＋'}</span>`;
+  });
+  $('#modelSearch').addEventListener('input', event => { state.query = event.target.value.trim().toLocaleLowerCase('pt-BR'); renderModels(); });
+  $('#modelFilter').addEventListener('change', event => { state.filter = event.target.value; renderModels(); });
+  $('#showAllModels').addEventListener('click', () => { state.filter = 'all'; state.query = ''; $('#modelFilter').value='all'; $('#modelSearch').value=''; renderModels(); toast('Catálogo completo exibido.'); });
+
+  // REGRA LR-30 — Tema alternável sem persistência obrigatória ou dependência de storage.
+  $('#themeToggle').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    $('#themeGlyph').setAttribute('href', next === 'dark' ? '#i-sun' : '#i-moon');
+    toast(`Tema ${next === 'dark' ? 'escuro' : 'claro'} ativado.`);
+  });
+
+  // REGRA LR-31 — Executar teste gera fixture e marca explicitamente como simulado.
+  $('#runInference').addEventListener('click', () => {
+    const prompt = $('#promptInput').value.trim();
+    if (!prompt) { toast('Escreva um prompt antes de executar.'); $('#promptInput').focus(); return; }
+    const selectedId = $('#inferenceModel').value;
+    const model = models.find(item => item.id === selectedId);
+    if (model && !model.loaded) {
+      $('#outputModel').textContent = `${selectedId} · não carregado`;
+      $('#outputText').textContent = 'Carregue este modelo na Biblioteca de modelos antes de iniciar um teste. O painel não inicia uma execução sem confirmar o estado carregado.';
+      $('#outputText').classList.remove('output-placeholder');
+      $('#outputMeta').innerHTML = '<span>Execução bloqueada</span><span>Modelo não carregado</span>';
+      toast('Carregue o modelo antes de executar o teste.'); return;
+    }
+    if (model && model.kind === 'embedding') {
+      $('#outputModel').textContent = `${selectedId} · preview`;
+      $('#outputText').textContent = 'Este modelo pertence à tarefa de embeddings. Em uma integração real, a saída seria um vetor numérico, não uma resposta conversacional.';
+      $('#outputMeta').innerHTML = '<span>Saída ilustrativa</span><span>Embedding</span><span>Sem inferência real</span>';
+      $('#outputText').classList.remove('output-placeholder'); toast('Preview de tarefa embedding exibido.'); return;
+    }
+    const button = $('#runInference'); button.disabled = true; button.textContent = 'Executando preview…';
+    $('#outputModel').textContent = `${selectedId} · processando preview`;
+    $('#outputText').textContent = 'Preparando uma resposta demonstrativa…'; $('#outputText').classList.add('output-placeholder');
+    window.setTimeout(() => {
+      const safePrompt = prompt.length > 110 ? `${prompt.slice(0,107)}…` : prompt;
+      const answer = `Esta é uma resposta de demonstração para o prompt: “${safePrompt}”\n\nEm uma integração real, o runtime local receberia a instrução, aplicaria o template do modelo, executaria a inferência e devolveria os tokens gerados.\n\nO painel separa seleção de modelo, orçamento de memória e execução para que você consiga inspecionar cada etapa.`;
+      $('#outputModel').textContent = `${selectedId} · resposta simulada`;
+      $('#outputText').textContent = answer; $('#outputText').classList.remove('output-placeholder');
+      $('#outputMeta').innerHTML = '<span>≈ 70 tokens</span><span>≈ 32 tokens/s (exemplo)</span><span>≈ 680 ms (exemplo)</span>';
+      state.output = answer; state.speed = 32; $('#statSpeed').innerHTML = '32 <small>tokens/s*</small>';
+      button.disabled = false; button.innerHTML = `${icon('play')} Executar teste`;
+      addActivity('Teste de inferência (simulado)', `${selectedId} · sem chamada ao runtime`); toast('Preview de resposta gerado.');
+    }, 500);
+  });
+  $('#copyOutput').addEventListener('click', async () => {
+    const content = $('#outputText').textContent.trim();
+    if (!content || $('#outputText').classList.contains('output-placeholder')) { toast('Ainda não há saída para copiar.'); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(content); toast('Saída copiada.'); }
+      else { const area=document.createElement('textarea'); area.value=content; area.style.position='fixed'; area.style.opacity='0'; document.body.append(area); area.select(); const ok=document.execCommand('copy'); area.remove(); toast(ok?'Saída copiada.':'Cópia indisponível neste contexto.'); }
+    } catch { toast('Não foi possível acessar a área de transferência.'); }
+  });
+
+  // REGRA LR-32 — Estados de erro/risco são informativos; nenhuma ação destrutiva.
+  function openModal(title, content, withSave = true) {
+    const backdrop = $('#modalBackdrop'); state.modalReturnFocus = document.activeElement;
+    $('#modalTitle').textContent = title; $('#modalContent').innerHTML = content;
+    $('#saveSettings').hidden = !withSave; backdrop.classList.add('open'); $('.modal', backdrop).focus(); $('#closeModal').focus();
+  }
+  function closeModal() {
+    const backdrop = $('#modalBackdrop'); if (!backdrop.classList.contains('open')) return;
+    backdrop.classList.remove('open');
+    if (state.modalReturnFocus && state.modalReturnFocus.isConnected) state.modalReturnFocus.focus();
+    state.modalReturnFocus = null;
+  }
+  function showSettings() {
+    openModal('Preferências do runtime', `
+      <p>Parâmetros ilustrativos para o ambiente local. Eles não alteram o Ollama nem qualquer runtime instalado.</p>
+      <label>Tema da interface<select id="settingTheme"><option value="dark" ${document.documentElement.dataset.theme==='dark'?'selected':''}>Escuro</option><option value="light" ${document.documentElement.dataset.theme==='light'?'selected':''}>Claro</option></select></label>
+      <label>Backend de execução<select id="settingBackend"><option ${state.settings.backend==='Vulkan'?'selected':''}>Vulkan</option><option ${state.settings.backend==='ROCm'?'selected':''}>ROCm</option><option ${state.settings.backend==='CPU'?'selected':''}>CPU</option></select></label>
+      <label>Janela de contexto<select id="settingContext"><option value="4096">4.096 tokens</option><option value="8192">8.192 tokens</option><option value="16384">16.384 tokens</option><option value="32768">32.768 tokens</option></select></label>
+      <label>Offload para GPU<select id="settingOffload"><option value="auto">Automático</option><option value="gpu">Priorizar GPU</option><option value="cpu">Priorizar CPU</option></select></label>
+      <label>Temperatura<input id="settingTemperature" type="number" min="0" max="2" step="0.1" value="${escapeHTML(state.settings.temperature)}"></label>
+      <div class="semantic warning"><svg aria-hidden="true"><use href="#i-alert"/></svg><div><strong>Mostrar detalhes — parâmetros avançados</strong><span>Mais contexto e offload podem elevar o consumo de memória. Ajuste de acordo com o modelo e o orçamento disponível.</span></div></div>`, true);
+    $('#settingContext').value=state.settings.context; $('#settingOffload').value=state.settings.gpuOffload;
+  }
+  $('#settingsButton').addEventListener('click', showSettings); $('#sideSettings').addEventListener('click', showSettings);
+  $('#closeModal').addEventListener('click', closeModal); $('#cancelModal').addEventListener('click', closeModal);
+  $('#modalBackdrop').addEventListener('click', event => { if(event.target === $('#modalBackdrop')) closeModal(); });
+  document.addEventListener('keydown', event => {
+    if (!$('#modalBackdrop').classList.contains('open')) return;
+    if (event.key === 'Escape') { closeModal(); return; }
+    if (event.key !== 'Tab') return;
+    const focusables = $$('button:not([disabled]):not([hidden]), input:not([disabled]), select:not([disabled]), textarea:not([disabled])', $('.modal'));
+    if (!focusables.length) { event.preventDefault(); return; }
+    const first=focusables[0], last=focusables[focusables.length-1];
+    if(event.shiftKey && document.activeElement===first){event.preventDefault();last.focus();}
+    else if(!event.shiftKey && document.activeElement===last){event.preventDefault();first.focus();}
+  });
+  $('#saveSettings').addEventListener('click', () => {
+    state.settings = {
+      theme: $('#settingTheme').value,
+      backend: $('#settingBackend').value,
+      context: $('#settingContext').value,
+      gpuOffload: $('#settingOffload').value,
+      temperature: String(Math.min(2, Math.max(0, Number($('#settingTemperature').value) || 0)))
+    };
+    document.documentElement.dataset.theme=state.settings.theme;
+    $('#themeGlyph').setAttribute('href',state.settings.theme==='dark'?'#i-sun':'#i-moon');
+    addActivity('Preferências da demo atualizadas', `${state.settings.backend} · ${Number(state.settings.context).toLocaleString('pt-BR')} tokens · offload ${state.settings.gpuOffload}`);
+    closeModal(); toast('Preferências aplicadas apenas à demonstração.');
+  });
+  $('#runtimeInfo').addEventListener('click', () => openModal('Conexão com Ollama', `
+    <p>Este arquivo foi projetado como protótipo visual independente e não tenta acessar a rede local automaticamente.</p>
+    <p>Para transformar a interface em um painel real, será necessário um adaptador/bridge local que consulte o endpoint de tags, gerencie operações de carregamento e descarregamento, envie prompts e recolha telemetria com permissões explícitas.</p>
+    <div class="semantic danger"><svg aria-hidden="true"><use href="#i-shield"/></svg><div><strong>Segurança</strong><span>Não exponha a API do runtime à rede pública. Prefira bridge local autenticada, origem permitida explícita, validação de entradas e limites de recursos.</span></div></div>`, false));
+  $('#addModelButton').addEventListener('click', () => openModal('Adicionar modelo', `
+    <p>O catálogo abaixo é demonstrativo. A instalação real precisa consultar o registry/fonte do modelo, validar quantização, tamanho, licença e requisitos antes do download.</p>
+    <label>Nome ou identificador<input id="newModelName" placeholder="ex.: llama3.2:3b" maxlength="100"></label>
+    <div class="semantic warning"><svg aria-hidden="true"><use href="#i-alert"/></svg><div><strong>Não iniciar download sem validação</strong><span>Confirme origem, licença, integridade, espaço em disco, RAM e VRAM estimados. Modelos adicionados aqui ficam bloqueados até que os requisitos sejam confirmados.</span></div></div>
+    <button class="button primary" id="confirmAddModel" type="button" style="margin-top:12px">Adicionar ao catálogo da demo</button>`, false));
+  $('#modalContent').addEventListener('click', event => {
+    if (event.target.closest('#confirmAddModel')) {
+      const field=$('#newModelName'); const id=field.value.trim();
+      if (!/^[a-zA-Z0-9][a-zA-Z0-9._:/-]{1,99}$/.test(id)) { toast('Use um identificador válido de modelo.'); field.focus(); return; }
+      if (models.some(item=>item.id.toLowerCase()===id.toLowerCase())) { toast('Esse modelo já está no catálogo.'); field.focus(); return; }
+      models.push({id,name:id,version:'personalizado',task:'Modelo adicionado manualmente (não verificado)',provider:'Origem não validada',format:'Não verificado',disk:'A verificar',ram:'A verificar',vram:'A verificar',context:'A definir',kind:'custom',loaded:false,heavy:true,description:'Modelo personalizado. Verifique origem, licença e requisitos antes de qualquer execução.',tags:['Personalizado','Requisitos pendentes'],color:'neutral'});
+      state.filter='all'; state.query=''; $('#modelFilter').value='all'; $('#modelSearch').value=''; closeModal(); renderModels(); selectModel(id); addActivity('Modelo cadastrado na demo',`${id} · bloqueado até validação dos requisitos`); toast('Modelo adicionado ao catálogo demonstrativo.');
+    }
+  });
+  $('#refreshButton').addEventListener('click', () => { renderModels(); toast('Estado da demonstração atualizado.'); addActivity('Painel atualizado', 'Re-render do catálogo demonstrativo'); });
+  $('#clearActivity').addEventListener('click', () => { $('#activityList').replaceChildren(); toast('Histórico local da demonstração limpo.'); });
+  // REGRA LR-36 — Painéis secundários abrem no hover do mouse; touch/teclado usam <details> nativo.
+  $$('.hover-disclosure').forEach(disclosure => {
+    disclosure.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'mouse') disclosure.open = true;
+    });
+    disclosure.addEventListener('pointerleave', event => {
+      if (event.pointerType === 'mouse' && !disclosure.contains(document.activeElement)) disclosure.open = false;
+    });
+  });
+
+  // REGRA LR-35 — Uma intenção por aba: trocar de página em vez de empilhar painéis.
+  const pages = {
+    overview: { title: 'Visão geral', description: 'Acompanhe o estado do ambiente e acesse cada área sem misturar informações.' },
+    models: { title: 'Modelos', description: 'Pesquise o catálogo, confira requisitos e gerencie os estados demonstrativos.' },
+    hardware: { title: 'Hardware e runtime', description: 'Consulte o perfil da máquina, o orçamento de memória e a configuração do runtime.' },
+    playground: { title: 'Playground', description: 'Teste a experiência de prompt e inspecione a saída ilustrativa.' },
+    activity: { title: 'Atividade', description: 'Veja as ações registradas nesta sessão demonstrativa.' }
+  };
+  function navigateToPage(page) {
+    if (!Object.prototype.hasOwnProperty.call(pages, page)) return;
+    document.body.dataset.activePage = page;
+    $('#pageTitle').textContent = pages[page].title;
+    $('#pageDescription').textContent = pages[page].description;
+    $('#breadcrumbTitle').textContent = pages[page].title;
+    $$('[data-page]').forEach(item => {
+      const active = item.dataset.page === page;
+      item.classList.toggle('active', active);
+      if (active) item.setAttribute('aria-current', 'page');
+      else item.removeAttribute('aria-current');
+    });
+    $$('[data-only-page]').forEach(item => {
+      const allowed = item.dataset.onlyPage.split(',').map(value => value.trim());
+      item.hidden = !allowed.includes(page);
+    });
+    $('#headingActions').hidden = !['overview', 'models'].includes(page);
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  $$('[data-page]').forEach(button => button.addEventListener('click', () => navigateToPage(button.dataset.page)));
+  $$('[data-page-link]').forEach(button => button.addEventListener('click', () => navigateToPage(button.dataset.pageLink)));
+  $('.brand').addEventListener('click', event => { event.preventDefault(); navigateToPage('overview'); });
+  navigateToPage('overview');
+  renderModels();
+})();
+</script>
+</body>
+</html>
