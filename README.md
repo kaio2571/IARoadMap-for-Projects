@@ -275,3 +275,16 @@ Nova camada transversal proposta: inferir o domínio e a intenção da solicita�
 O protótipo \`experiments/prototypes/interdisciplinary_planner.py\` transforma entradas estruturadas em um TaskGraph com dependências, contratos entre domínios, verificação específica por disciplina e verificação integrada. Requisitos secundários permanecem rastreáveis até a entrega. Conflitos não resolvidos bloqueiam o plano; work packages multidisciplinares não são fragmentadas artificialmente; delegação apenas pode ser sinalizada como candidata após benefício mensurado.
 
 **Limite:** a implementação é experimental e não está conectada ao Task Planner/Verification Engine de produção. Não extrai automaticamente todos os requisitos, não despacha agentes e não autoriza execução. Consulte o [roadmap DISS](roadmap/domain-intelligence.md), a [arquitetura](architecture/domain-intelligence-and-specialization.md) e o [ADR-0007](decisions/ADR-0007-interdisciplinary-task-planning.md).
+
+
+## DISS Phase 5 — Benchmark, calibração e segurança
+
+A Fase 5 adiciona dataset multilabel versionado (35 casos; development/calibration/test), avaliador reprodutível, métricas macro/micro-F1, top-k, hierárquicas, OOD/ambiguidade, Brier/ECE, ajuste isotônico experimental, latência mediana/P95 e regressões para prompt injection, fontes vencidas, supersessão e conflitos de licença.
+
+- [Dataset DISS v1](experiments/prototypes/diss-routing-benchmark-v1.json)
+- [Runner do benchmark](experiments/prototypes/diss_benchmark.py)
+- [Testes de métricas e calibração](experiments/prototypes/test_diss_benchmark.py)
+- [Testes adversariais](experiments/prototypes/test_diss_phase5_security.py)
+- [ADR-0008](decisions/ADR-0008-diss-benchmark-calibration-security.md)
+
+**Limite:** os rótulos são internos e não revisados independentemente. O benchmark executa B0/B1; classificador leve, embeddings e LLM permanecem sem execução. A calibração não altera o runtime. Energia/custo total e segurança contra injection semântico não foram comprovados. O gate de produção permanece aberto.
