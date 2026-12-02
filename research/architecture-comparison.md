@@ -63,3 +63,23 @@ Multiagentes, grafo complexo, banco vetorial e execução distribuída ficam adi
 - MemoryAgentBench: https://proceedings.iclr.cc/paper_files/paper/2026/hash/fd1eff9dd295df50a41f2521942fa31d-Abstract.html
 - STALE: https://arxiv.org/abs/2605.06527
 - Agent Retrieval Bench: https://arxiv.org/abs/2607.24882
+
+
+## 7. Domain-aware classification and specialization
+
+The DISS design is informed by four complementary reference directions:
+
+| Reference | Mechanism / evidence | Architectural implication | Limitation |
+|---|---|---|---|
+| Select-then-Route (EMNLP 2025) | Taxonomy-guided selection narrows candidates before adaptive model routing; reports benchmark results across six tasks/domains | Use a lightweight semantic taxonomy to narrow relevant profiles/tools/models before expensive specialization | Reported gains belong to the paper's datasets and setup; not a project benchmark |
+| Guarded Query Routing (online 2026) | Compares multilabel classifiers and LLM routers; explicitly evaluates out-of-domain cases | Keep multilabel output, OOD detection and abstention; do not force every prompt into a known domain | Three target domains and selected datasets do not represent all knowledge areas |
+| Google Cloud agent design guidance (reviewed 2026-11-13) | Calls out ambiguity, no-match, task fit, context, grounding and security | Model ambiguity and out-of-taxonomy states; choose the simplest suitable architecture | Vendor architecture guidance, not a DISS benchmark |
+| Google Cloud core agent concepts | Describes model specialization/routing and grounding as separate concerns | Separate domain knowledge retrieval from model capability selection | General architectural guidance; specific implementation remains workload-dependent |
+
+### Decision derived for this project
+
+Adopt an extensible, hierarchical and multilabel domain registry with guarded resolution. Domain classification produces a versioned hypothesis and evidence; it does not decide the solution or authorize execution. The Context Engine retrieves only the relevant specialist profile and sources, while the Task Planner retains secondary-domain requirements.
+
+The default is not a multi-agent swarm. Begin with one executor plus domain-specific context and tools. Introduce specialist execution agents only when isolated work contracts and measured benefits justify the orchestration cost.
+
+Canonical specification: [DISS](../architecture/domain-intelligence-and-specialization.md). Evaluation protocol: [Domain Routing Benchmark](../experiments/domain-routing-benchmark.md).
