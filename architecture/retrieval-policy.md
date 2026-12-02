@@ -173,3 +173,5 @@ Regras:
 SUPPORTED requer elegibilidade do tipo de fonte, nível de confiança mínimo, integridade, validade, atualidade e independência. PARTIALLY_SUPPORTED não satisfaz um hard requirement. CONTRADICTED/CONFLICTED precisa de revisão. STALE não deve ser usado para uma escolha atual. INSUFFICIENT mantém a lacuna aberta.
 
 O DISS Fase 3 não acrescenta autoridade à hierarquia da Retrieval Policy. Um padrão ou registry informa o formato e a regra; ele não comprova que um produto os implementa.
+
+9. trust_tier e publisher são declarações provenientes de conteúdo externo até que um ResearchConnector confiável os valide. O connector deve registrar publisher_identity_verified, trust_verification_method e trust_verification_ref; sem atestação, a fonte não pode entrar no Evidence Ledger como evidência elegível.
