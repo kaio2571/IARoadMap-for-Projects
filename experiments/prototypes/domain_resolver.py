@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from enum import Enum
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -88,6 +89,8 @@ class DomainResolution:
     risk_class: str = "UNASSESSED"
     required_depth: str = "STANDARD"
     time_sensitivity: str = "UNSPECIFIED"
+    domain_resolution_id: str = ""
+    task_id: str | None = None
     correction_event: DomainCorrectionEvent | None = None
 
     def to_dict(self) -> dict[str, Any]:
@@ -345,11 +348,15 @@ class DomainResolver:
             "time_sensitivity": time_sensitivity,
         }
 
-    def resolve(self, prompt: str, conversation_context: str = "") -> DomainResolution:
+    def resolve(self, prompt: str, conversation_context: str = "", task_id: str | None = None) -> DomainResolution:
         if not isinstance(prompt, str) or not prompt.strip():
             raise ValueError("prompt must be a non-empty string")
         if not isinstance(conversation_context, str):
             raise TypeError("conversation_context must be a string")
+        if task_id is not None and (not isinstance(task_id, str) or not task_id.strip()):
+            raise ValueError("task_id must be None or a non-empty string")
+        resolution_source = "\\0".join((self.taxonomy_version, task_id or "", prompt, conversation_context))
+        resolution_id = hashlib.sha256(resolution_source.encode("utf-8")).hexdigest()[:32]
 
         prompt_scores: dict[str, float] = {}
         prompt_evidence: dict[str, list[EvidenceSpan]] = {}
@@ -406,7 +413,7 @@ class DomainResolver:
                 intent, None, (), (), ResolutionStatus.OUT_OF_TAXONOMY, candidates,
                 ("domain_evidence",),
                 "No known domain has sufficient lexical evidence; expand the taxonomy or ask for context.",
-                self.taxonomy_version, **metadata,
+                self.taxonomy_version, domain_resolution_id=resolution_id, task_id=task_id, **metadata,
             )
         top_id, top_score = ranked[0]
         if top_score < self.min_resolve_score:
@@ -415,7 +422,8 @@ class DomainResolver:
                 ("domain_confirmation",),
                 "A weak domain signal exists, but it is below the resolution threshold.",
                 self.taxonomy_version,
-                high_impact_domain=top_id in HIGH_IMPACT_DOMAINS, **metadata,
+                high_impact_domain=top_id in HIGH_IMPACT_DOMAINS,
+                domain_resolution_id=resolution_id, task_id=task_id, **metadata,
             )
 
         independent = [
@@ -502,6 +510,8 @@ class DomainResolver:
             risk_class=resolution.risk_class,
             required_depth=resolution.required_depth,
             time_sensitivity=resolution.time_sensitivity,
+            domain_resolution_id=resolution.domain_resolution_id,
+            task_id=resolution.task_id,
             correction_event=event,
         )
 
