@@ -87,6 +87,7 @@ class PageParser(HTMLParser):
         attrs = {key.lower(): value or "" for key, value in attrs_list}
         line = self.getpos()[0]
         parent_label = any(node["tag"] == "label" for node in self.stack)
+        action_record: dict[str, Any] | None = None
 
         if tag == "html":
             self.html_seen = True
@@ -150,6 +151,8 @@ class PageParser(HTMLParser):
                 for parent in self.stack:
                     if parent["tag"] == "a":
                         parent["text"] += alt_text
+                        if parent.get("action_record") is not None:
+                            parent["action_record"]["text"] += alt_text
         if tag == "iframe" and not (attrs.get("title") or attrs.get("aria-label")):
             self._issue("ERROR", "A11Y_IFRAME_NAME_MISSING", "Iframe sem título/nome acessível.", line)
 
@@ -161,6 +164,7 @@ class PageParser(HTMLParser):
                 "tag": tag, "attrs": attrs, "line": line,
                 "inside_label": parent_label, "text": "",
             })
+            action_record = self.controls[-1]
         elif tag in CONTROL_TAGS:
             if not (tag == "input" and attrs.get("type", "text").lower() == "hidden"):
                 self.controls.append({
@@ -171,6 +175,7 @@ class PageParser(HTMLParser):
         if tag == "a":
             anchor = {"attrs": attrs, "line": line, "text": ""}
             self.anchors.append(anchor)
+            action_record = anchor
             if not attrs.get("href"):
                 self._issue("WARNING", "HTML_ANCHOR_WITHOUT_HREF",
                             "Elemento a sem href não oferece navegação nativa; avaliar button ou link real.", line)
@@ -191,10 +196,16 @@ class PageParser(HTMLParser):
                             f"URL javascript: não é permitida em {attribute}.", line)
 
         if attrs.get("aria-hidden", "").lower() == "true":
-            self.stack.append({"tag": tag, "attrs": attrs, "line": line, "text": ""})
+            self.stack.append({
+                "tag": tag, "attrs": attrs, "line": line, "text": "",
+                "action_record": action_record,
+            })
             return
 
-        node = {"tag": tag, "attrs": attrs, "line": line, "text": ""}
+        node = {
+            "tag": tag, "attrs": attrs, "line": line, "text": "",
+            "action_record": action_record,
+        }
         if tag not in VOID_TAGS:
             self.stack.append(node)
 
@@ -211,6 +222,8 @@ class PageParser(HTMLParser):
         for node in self.stack:
             if node["tag"] in {"a", "button", "title"}:
                 node["text"] += data
+                if node.get("action_record") is not None:
+                    node["action_record"]["text"] += data
             if node["tag"] == "style" and self.css_fragments:
                 self.css_fragments[-1] += data
         if self.stack and self.stack[-1]["tag"] == "title":
