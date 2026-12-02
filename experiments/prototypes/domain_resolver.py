@@ -237,8 +237,13 @@ class DomainResolver:
         self._ancestors = {item.domain_id: self._get_ancestors(item.domain_id) for item in self.domains}
         self._compiled: dict[str, tuple[tuple[DomainSignal, re.Pattern[str]], ...]] = {}
         for spec in self.domains:
-            signals = list(spec.signals)
-            known = {_normalize_with_offsets(item.phrase)[0] for item in signals}
+            signals: list[DomainSignal] = []
+            known: set[str] = set()
+            for signal in spec.signals:
+                normalized = _normalize_with_offsets(signal.phrase)[0]
+                if normalized and normalized not in known:
+                    signals.append(signal)
+                    known.add(normalized)
             for alias in spec.aliases:
                 normalized = _normalize_with_offsets(alias)[0]
                 if normalized and normalized not in known:
