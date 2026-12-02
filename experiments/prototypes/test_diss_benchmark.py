@@ -66,6 +66,11 @@ class BenchmarkDatasetTests(unittest.TestCase):
         after = report["calibration"]["held_out_test"]["after"]
         self.assertEqual(before["samples"], after["samples"])
         self.assertGreaterEqual(report["calibration"]["fit_samples"], 8)
+        self.assertEqual(
+            report["calibration"]["held_out_test"]["before"]["scope"],
+            "conditional on the resolver emitting a top candidate; abstentions without a candidate are excluded",
+        )
+        self.assertGreaterEqual(report["calibration"]["test_cases_without_candidate"], 0)
         self.assertLessEqual(
             report["calibration"]["fit_samples"],
             report["dataset"]["case_counts"]["calibration"],
