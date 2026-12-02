@@ -59,6 +59,21 @@ class DomainProfileRegistryTests(unittest.TestCase):
         self.assertEqual(profile.domain_id, "frontend")
         self.assertFalse(inherited)
 
+    def test_superseded_profile_is_readable_only_when_version_is_explicit(self):
+        payload = self._payload()
+        old = next(x for x in payload["profiles"] if x["domain_id"] == "frontend")
+        old["status"] = "SUPERSEDED"
+        newer = json.loads(json.dumps(old))
+        newer["version"] = "0.1.1"
+        newer["status"] = "ACTIVE"
+        payload["profiles"].append(newer)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "registry.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            registry = DomainProfileRegistry(path)
+            self.assertEqual(registry.get_profile("frontend").version, "0.1.1")
+            self.assertEqual(registry.get_profile("frontend", version="0.1.0").status, "SUPERSEDED")
+
     def test_profile_change_is_only_a_proposal(self):
         profile = self.registry.get_profile("frontend")
         proposal = self.registry.propose_profile_change(
