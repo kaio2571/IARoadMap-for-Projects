@@ -142,3 +142,18 @@ Fontes consultadas em 2026-12-01:
 - llama.cpp — HTTP server e capacidades de inferência: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md
 
 Essas referências documentam capacidades de APIs e motores específicos; não autorizam extrapolar o controle dessas capacidades para uma interface web externa.
+
+
+## Integração com Domain Intelligence & Specialization System
+
+A classificação de tarefa prevista em GE-001 deve ser complementada pelo [DISS](domain-intelligence-and-specialization.md), que identifica domínio, subdomínio, dimensões interdisciplinares, risco e profundidade. A classificação de domínio não substitui a classificação de intenção, complexidade ou segurança.
+
+O perfil de eficiência deve considerar, quando pertinente:
+- DomainResolution e versão da taxonomia;
+- Domain Profile e versão;
+- Domain Context Bundle, fontes e exclusões;
+- necessidade de pesquisa atual e ferramentas específicas do domínio;
+- critérios de aceitação e avaliação apropriados à área;
+- custo de especialização versus benefício esperado.
+
+A elegibilidade de modelo e ferramenta continua baseada em Capability Reports e resultados medidos. Um domínio não implica automaticamente um modelo ou agente dedicado. Evitar ativar perfis, pesquisar ou delegar quando a tarefa não exigir.
