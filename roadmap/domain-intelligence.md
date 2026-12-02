@@ -38,16 +38,28 @@ Documento canônico: [Domain Intelligence & Specialization System](../architectu
 
 ## Fase 1 — Domain Resolver
 
-- [ ] Implementar schema tipado para DomainResolution.
-- [ ] Criar baseline lexical/determinístico.
-- [ ] Comparar classificador leve, embeddings e classificação assistida por LLM.
-- [ ] Implementar multilabel e hierarquia.
-- [ ] Implementar detecção de out-of-domain.
-- [ ] Calibrar limiares por domínio e criticidade.
-- [ ] Registrar trechos de evidência, alternativas e motivo da decisão.
-- [ ] Implementar correção do usuário sem transformar a correção em regra universal.
+**Estado:** baseline determinístico experimental implementado; fase parcialmente concluída; integração de produção pendente.
 
-**Gate:** classificação testada por domínio, multilabel, linguagem, ambiguidade e OOD; estados incertos não são promovidos silenciosamente a RESOLVED.
+- [x] Implementar schema tipado experimental para DomainResolution, candidatos, evidências e correção.
+- [x] Criar baseline lexical/determinístico e CLI reproduzível.
+- [ ] Comparar classificador leve, embeddings e classificação assistida por LLM.
+- [x] Implementar multilabel e hierarquia na taxonomia inicial.
+- [x] Implementar estados básicos de out-of-taxonomy, provisional e needs-clarification.
+- [ ] Calibrar limiares por domínio e criticidade com conjunto independente e separado por treino/validação/teste.
+- [x] Registrar trechos de evidência, alternativas ranqueadas e motivo da decisão.
+- [x] Implementar correção do usuário limitada à tarefa corrente, sem transformar a correção em regra universal.
+- [x] Criar 30 testes unitários de contrato e um conjunto smoke inicial de 19 prompts em português.
+
+Artefatos:
+- `experiments/prototypes/domain_resolver.py`
+- `experiments/prototypes/domain_taxonomy.json`
+- `experiments/prototypes/test_domain_resolver.py`
+- `experiments/prototypes/domain-routing-cases.json`
+- `experiments/prototypes/evaluate_domain_resolver.py`
+
+**Limite da validação:** os 19 casos foram escritos pelo projeto e não receberam revisão independente de especialistas. Os resultados medem regressão contra esse fixture, não a precisão geral do classificador. A confiança não está calibrada.
+
+**Gate:** classificação testada por domínio, multilabel, linguagem, ambiguidade e OOD; estados incertos não são promovidos silenciosamente a RESOLVED. A conclusão deste gate continua pendente até comparação de baselines, avaliação em dados independentes, calibração e integração ao runtime.
 
 ## Fase 2 — Domain Profile Registry e Context Bundle
 
