@@ -66,6 +66,11 @@ class BenchmarkDatasetTests(unittest.TestCase):
         after = report["calibration"]["held_out_test"]["after"]
         self.assertEqual(before["samples"], after["samples"])
         self.assertGreaterEqual(report["calibration"]["fit_samples"], 8)
+        self.assertFalse(report["calibration"]["deployment_eligible"])
+        self.assertEqual(
+            report["calibration"]["held_out_test"]["decision"],
+            "NOT_ACCEPTED_BRIER_REGRESSION",
+        )
         self.assertEqual(
             report["calibration"]["held_out_test"]["before"]["scope"],
             "conditional on the resolver emitting a top candidate; abstentions without a candidate are excluded",
