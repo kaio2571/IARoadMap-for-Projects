@@ -38,4 +38,4 @@ Não declarar esta demonstração como produto integrado, telemetria real ou amb
 
 O HTML deve passar pelo validador estático do repositório. A inclusão deste exemplo, por si só, não constitui auditoria WCAG, teste cross-browser ou certificação de desempenho. Testes de navegador, contraste medido, zoom de 200% e leitor de tela devem ser executados antes de promover o exemplo a referência de conformidade.
 
-**Nível de validação documentado nesta versão: V1 pretendido pelo gate estático do repositório; V2/V3 não são declarados nesta documentação.**
+**Nível de validação antes da execução da CI: V0. Após aprovação do validador estático e dos testes específicos, a entrega poderá ser declarada V1. V2/V3 não são declarados nesta documentação.**
