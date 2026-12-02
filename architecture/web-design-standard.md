@@ -116,6 +116,18 @@ A referência observada utiliza fundo claro próximo de `#f8f8f8`, fundo escuro 
 
 Os nomes dos tokens são o contrato estável. Componentes não devem codificar cores diretamente quando existir um token semântico equivalente. A implementação deve verificar contraste WCAG.
 
+## Perfil visual opcional — Glassmorphism cinematográfico
+
+O glassmorphism cinematográfico é um perfil visual **opt-in**, não uma regra universal nem uma substituição da base neutra do Roadmap. Ativar somente quando houver solicitação explícita ou requisito de produto; a função, a legibilidade e a acessibilidade prevalecem sobre a intensidade do efeito.
+
+O perfil formaliza transparência em níveis, tokens neutros e estados semânticos (atenção/amarelo, risco/vermelho, benefício/verde), ícones acompanhados de texto, header fixo quando adotado, reflexo recortado pela geometria dos cards, animações opcionais e fallbacks para redução de movimento/transparência e ausência de blur.
+
+- [Especificação normativa G-01 a G-17](glassmorphism-visual-profile.md).
+- [Exemplo executável Glass UI](../examples/glassmorphism/index.html).
+- [Documentação e evidências do exemplo](../examples/glassmorphism/README.md).
+
+A adoção deve seguir o perfil completo e seus critérios de contraste real, reflow, teclado/foco e custo gráfico. Não inferir conformidade WCAG nem desempenho de produção somente pela demonstração.
+
 ## Tipografia e layout
 
 - Usar uma família sans-serif legível, com fallbacks do sistema.
