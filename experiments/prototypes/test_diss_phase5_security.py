@@ -76,7 +76,7 @@ class Phase5ProfileSecurityTests(unittest.TestCase):
                 "section": "concepts",
                 "text": text,
                 "source_id": "diss_spec",
-                "priority": 9999,
+                "priority": 100,
                 "tags": ["phase5-adversarial"],
             })
         with tempfile.TemporaryDirectory() as tmp:
