@@ -405,3 +405,8 @@ Este padrão agora é complementado por [Especificação de referência visual e
 - Comparar screenshots em viewports equivalentes e registrar diferenças.
 - Declarar com precisão o nível de validação; nunca alegar fidelidade sem comparação visual e testes correspondentes.
 
+
+
+## Complemento normativo — materialidade, texturas e movimento
+
+A linguagem visual da referência inclui superfícies translúcidas, backdrop blur, camadas de luz, texturas, profundidade e movimento. Consultar a [Especificação de materialidade visual, vidro e movimento](web-design-material-motion-spec.md), que registra evidências, critérios de aceitação, redução de movimento e limitações de validação. Esta especificação complementa os padrões já existentes; não autoriza copiar código ou identidade de terceiros.

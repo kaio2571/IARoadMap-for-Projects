@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/kaio2571/IARoadMap-for-Projects/knowledge/schemas/source.schema.json",
+  "title": "Knowledge Source Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "kind",
+          "url",
+          "publisher",
+          "accessed_at",
+          "evidence_level",
+          "limitations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+([._-][a-z0-9]+)*$",
+            "maxLength": 96
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "kind": {
+            "enum": [
+              "official_documentation",
+              "standard",
+              "research_paper",
+              "technical_report",
+              "repository",
+              "community_discussion",
+              "experiment",
+              "other"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "accessed_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "version_or_commit": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "license": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "evidence_level": {
+            "enum": [
+              "normative",
+              "primary_implementation",
+              "reproducible_experiment",
+              "research",
+              "qualitative",
+              "unverified"
+            ]
+          },
+          "claims_supported": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "maxItems": 32
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            "maxItems": 32
+          }
+        }
+      }
+    }
+  }
+}

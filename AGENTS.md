@@ -185,6 +185,14 @@ Este procedimento preserva as instruções web específicas que existiam neste a
 - [ADR-0003 — Gate de segurança read-only](decisions/ADR-0003-readonly-security-gate.md)
 - [ADR-0004 — Backend Linux em camadas](decisions/ADR-0004-linux-sandbox-backend.md)
 
+### Knowledge, políticas e contexto persistente
+- [Arquitetura do Knowledge Repository & Prompt Injector](architecture/knowledge-repository-prompt-injector.md)
+- [README do repositório de conhecimento](knowledge/README.md)
+- [Policy Core e Prompt Assembler](architecture/policy-core-and-prompt-assembler.md)
+- [Strict Progress Gate v1.1](architecture/strict-progress-gate-v1.1.md)
+- [Protótipos de política e memória](experiments/prototypes/POLICY-AND-MEMORY.md)
+- [Validador do catálogo de conhecimento](knowledge/validate.py)
+
 ### Experimentos e validação
 - [Matriz inicial de testes](experiments/initial-test-matrix.md)
 - [Protótipos e limitações](experiments/prototypes/README.md)

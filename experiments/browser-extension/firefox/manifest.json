@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Browser–Repository Bridge (prototype)",
+  "version": "0.1.0",
+  "description": "Read-only connection to an explicitly configured local project.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "browser-repository-bridge@kaio.dev",
+      "strict_min_version": "128.0"
+    }
+  },
+  "permissions": ["nativeMessaging"],
+  "action": {
+    "default_title": "Repository Bridge",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "scripts": ["background.js"]
+  }
+}

@@ -31,6 +31,7 @@ Campos obrigatórios:
 Campos opcionais:
 - `snapshot_id`: obrigatório para operações que dependem de snapshot anterior; opcional para status/manifest novo.
 - `deadline_ms`: limite de tempo solicitado pelo cliente, sempre limitado pelo agente.
+- `policy_bundle_id` e `policy_digest`: obrigatórios em operações que dependam de contexto/política ativa; o agente rejeita revisão obsoleta ou digest divergente.
 
 Exemplo ilustrativo:
 
@@ -62,7 +63,8 @@ Campos:
 - result ou error;
 - provenance;
 - limits;
-- warnings.
+- warnings;
+- policy_bundle_id e policy_digest quando a operação depender de política ativa.
 
 Erro normalizado:
 - code;
@@ -90,6 +92,14 @@ Códigos mínimos:
 - STATE_CONFLICT
 - IO_ERROR
 - INTERNAL_ERROR
+- POLICY_BUNDLE_UNTRUSTED
+- POLICY_SIGNATURE_INVALID
+- POLICY_DIGEST_MISMATCH
+- POLICY_ROLLBACK_DETECTED
+- POLICY_CONFLICT
+- POLICY_CONTEXT_INCOMPLETE
+- POLICY_REVISION_STALE
+- CONTEXT_PACKET_EXPIRED
 
 ## 4. Operações v0
 
@@ -170,7 +180,103 @@ Result:
 
 Busca não é prova de cobertura integral.
 
-## 5. Proveniência
+## 5. Operações de política e contexto
+
+Estas operações são uma extensão aditiva opcional do protocolo v0, negociada pela capacidade persistent_policy_context/1. Clientes que não a anunciam continuam compatíveis com o catálogo read-only básico, mas não podem alegar aplicação de políticas persistentes.
+
+### policy.manifest
+
+Args: vazio.
+
+Result:
+- bundle_id;
+- policy_revision monotônica;
+- source_repository_id;
+- source_ref aprovada;
+- source_commit imutável resolvido pelo agente (metadado externo ao manifesto);
+- manifest_digest;
+- signer_id e signature_status;
+- policies[] com policy_id, path, scope, authority_level, required, sha256, status e supersedes.
+
+O agente só retorna políticas de caminhos enumerados no manifesto confiável. Arquivos do repositório não listados são conteúdo/dados comuns.
+
+### policy.bundle
+
+Args:
+- bundle_id;
+- policy_ids[] (seleção explícita);
+- include_required: boolean, default true.
+
+Result:
+- bundle_id;
+- policy_revision;
+- source_commit;
+- policy_digest;
+- policies[] com policy_id, authority_level, scope, source_path, sha256 e content.
+
+O cliente não pode pedir para incluir uma regra inativa, não aprovada ou fora do escopo autorizado.
+
+### context.prepare
+
+Args:
+- project_id;
+- task_text;
+- snapshot_id opcional;
+- platform_id;
+- delivery_mode declarado pelo adaptador;
+- token_budget estimado pelo adaptador.
+
+Result:
+- packet_id;
+- policy_bundle_id;
+- policy_revision;
+- source_commit;
+- policy_digest;
+- context_digest;
+- required_policy_ids[];
+- mandatory_instructions[];
+- relevant_context[];
+- excluded_context[] com reason;
+- estimated_tokens;
+- completeness = complete | incomplete;
+- delivery_mode;
+- warnings[].
+
+Regras:
+- regras obrigatórias têm prioridade sobre contexto opcional;
+- se as regras obrigatórias não couberem, responder POLICY_CONTEXT_INCOMPLETE, sem truncá-las silenciosamente;
+- o pacote não contém token de sessão, segredo ou autoridade de ferramenta;
+- a seleção é reproduzível para mesmo snapshot, tarefa, bundle e configuração;
+- cada item aponta para fonte, commit, hash, escopo e validade.
+
+### context.delivery_receipt
+
+Args:
+- packet_id;
+- platform_turn_id;
+- delivery_mode;
+- delivery_status = delivered | partial | failed;
+- adapter_version.
+
+Result:
+- receipt_id;
+- recorded_at;
+- policy_digest;
+- status.
+
+O recibo comprova apenas que o adaptador reportou a tentativa/resultado de entrega. Não prova que o modelo leu, entendeu ou obedeceu às instruções.
+
+Erros adicionais:
+- POLICY_BUNDLE_UNTRUSTED
+- POLICY_SIGNATURE_INVALID
+- POLICY_DIGEST_MISMATCH
+- POLICY_ROLLBACK_DETECTED
+- POLICY_CONFLICT
+- POLICY_CONTEXT_INCOMPLETE
+- POLICY_REVISION_STALE
+- CONTEXT_PACKET_EXPIRED
+
+## 6. Proveniência
 
 Toda resposta de filesystem inclui:
 - project_id;
@@ -189,7 +295,7 @@ A resposta deve distinguir:
 - conteúdo não textual/binário;
 - arquivo excluído por política.
 
-## 6. Idempotência e replay
+## 7. Idempotência e replay
 
 - nonce cresce monotonicamente por sessão;
 - requisição com nonce repetido é rejeitada;
@@ -198,7 +304,7 @@ A resposta deve distinguir:
 - resposta cacheada não pode esconder que o snapshot mudou;
 - sessão expirada não pode ser reativada com o mesmo token.
 
-## 7. Limites iniciais para benchmark
+## 8. Limites iniciais para benchmark
 
 Valores iniciais de engenharia, não limites finais:
 - request envelope: 256 KiB;
@@ -210,7 +316,7 @@ Valores iniciais de engenharia, não limites finais:
 
 O agente pode reduzir limites conforme plataforma. Não pode aumentá-los além de hard limits compilados sem nova versão de protocolo. Limites devem ser validados com testes de carga e arquivos grandes.
 
-## 8. Transporte
+## 9. Transporte
 
 ### Native Messaging
 Preferido para extensão ↔ processo local quando suportado. O framing do transporte não altera o envelope. Payloads grandes devem ser divididos em chunks; não assumir que uma única mensagem suporta um repositório completo.
@@ -221,7 +327,7 @@ Alternativa se Native Messaging não cobrir o caso. Exige bind loopback, sessão
 ### MCP
 Adaptador externo que mapeia operações do protocolo para tools/resources MCP. MCP não substitui session policy interna; o agente valida todas as chamadas.
 
-## 9. Compatibilidade
+## 10. Compatibilidade
 
 - Mudança incompatível incrementa versão major do protocolo.
 - Campos desconhecidos são rejeitados em envelopes e args de operação v0, exceto em extensões explicitamente namespaced.
@@ -229,7 +335,7 @@ Adaptador externo que mapeia operações do protocolo para tools/resources MCP. 
 - Erro UNSUPPORTED_PROTOCOL inclui versão suportada.
 - O cliente nunca assume que uma operação existe porque o prompt a descreve; consulta o catálogo do agente.
 
-## 10. Testes de contrato obrigatórios
+## 11. Testes de contrato obrigatórios
 
 - JSON inválido, envelope incompleto e tipo incorreto.
 - Versão incompatível.
@@ -245,9 +351,17 @@ Adaptador externo que mapeia operações do protocolo para tools/resources MCP. 
 - manifesto reproduzível e contabilidade de exclusões.
 - rate limit, concorrência e cancelamento.
 - Origin/Host hostil e extensão não autorizada.
+- manifesto de política com caminho não listado, hash divergente e assinatura inválida;
+- rollback de policy_revision e commit divergente;
+- colisão de autoridade entre regras e supersessão;
+- pacote obrigatório acima do orçamento de contexto;
+- falha/partial delivery e modo USER_PREAMBLE sem canal system;
+- tentativa do modelo de alterar manifesto, trust store ou policy_revision.
 
-## 11. Decisões pendentes
+## 12. Decisões pendentes
 
+- adaptador Git real para ler blobs do commit e verificar assinaturas contra trust store local;
+- integração do armazenamento SQLite de revisão/cache ao agente real, com permissões e hardening;
 - mecanismo exato de pareamento e autenticação Native Messaging;
 - serialização binária/texto para chunks;
 - comportamento de cancelamento entre transportes;

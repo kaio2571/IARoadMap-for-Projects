@@ -316,3 +316,23 @@ A Fase 5 adiciona dataset multilabel versionado (35 casos; development/calibrati
 - [ADR-0008](decisions/ADR-0008-diss-benchmark-calibration-security.md)
 
 **Limite:** os rótulos são internos e não revisados independentemente. O benchmark executa B0/B1; classificador leve, embeddings e LLM permanecem sem execução. A calibração não altera o runtime. Energia/custo total e segurança contra injection semântico não foram comprovados. O gate de produção permanece aberto.
+
+
+## Consolidação técnica — 2026-12-09
+
+Foram incorporadas à `main`, como componentes **experimentais e explicitamente limitados**, quatro frentes que estavam em PRs abertas:
+
+- **Browser–Repository Bridge:** spike Firefox Native Messaging somente leitura (`project.status`). Ainda não equivale ao agente completo nem passou pelo handshake físico no Firefox do host de produção.
+- **Policy Core e memória contextual:** protótipos SQLite para política versionada, montagem de contexto, memória com proveniência e benchmark lexical; o adaptador Ollama permanece local e opcional. Não é enforcement de produção.
+- **Knowledge Repository & Prompt Injector:** catálogo, schemas, registry de fontes e validador. Os cinco templates iniciais continuam em `draft`; extensão e entrega de contexto em interfaces de IA não estão implementadas.
+- **Engenharia visual:** especificação de materialidade, fontes Geist locais e comparação Playwright. A página Arcade existente foi preservada com seus quatro jogos; a versão alternativa da PR #7 não a substituiu porque removeria Snake e 2048.
+
+Referências:
+- [Strict Progress Gate v1.1](architecture/strict-progress-gate-v1.1.md)
+- [Policy Core e Prompt Assembler](architecture/policy-core-and-prompt-assembler.md)
+- [Protótipos de política e memória](experiments/prototypes/POLICY-AND-MEMORY.md)
+- [Knowledge Repository](knowledge/README.md)
+- [Evidências da integração visual do Arcade](games/IMPLEMENTATION-EVIDENCE.md)
+- [Relatório de consolidação e gates pendentes](CONSOLIDATION-REPORT-2026-12-09.md)
+
+A licença principal do repositório continua não definida; a inclusão desses protótipos não concede licença coletiva a marcas, fontes, logos ou recursos de terceiros.

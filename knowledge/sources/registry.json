@@ -1,0 +1,101 @@
+{
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "id": "chrome.extension.cross-origin-fetch",
+      "title": "Stay secure — Chrome Extensions",
+      "kind": "official_documentation",
+      "url": "https://developer.chrome.com/docs/extensions/develop/security-privacy/stay-secure",
+      "publisher": "Google Chrome for Developers",
+      "accessed_at": "2026-11-29",
+      "evidence_level": "normative",
+      "claims_supported": [
+        "Cross-origin fetch de extensão exige host permissions para os domínios acessados.",
+        "Permissões devem ser mínimas."
+      ],
+      "limitations": [
+        "Documentação específica do Chromium; confirmar comportamento em Firefox e outros navegadores."
+      ]
+    },
+    {
+      "id": "chrome.extension.permissions",
+      "title": "Declare permissions — Chrome Extensions",
+      "kind": "official_documentation",
+      "url": "https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions",
+      "publisher": "Google Chrome for Developers",
+      "accessed_at": "2026-11-29",
+      "evidence_level": "normative",
+      "claims_supported": [
+        "Host permissions permitem fetch de service worker e injeção programática.",
+        "Optional host permissions podem ser concedidas em runtime."
+      ],
+      "limitations": [
+        "Requisitos e UX variam entre navegadores."
+      ]
+    },
+    {
+      "id": "mdn.webext.host-permissions",
+      "title": "host_permissions — MDN",
+      "kind": "official_documentation",
+      "url": "https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/host_permissions",
+      "publisher": "Mozilla MDN",
+      "accessed_at": "2026-11-29",
+      "evidence_level": "normative",
+      "claims_supported": [
+        "Host permissions concedem fetch cross-origin ao contexto da extensão, mas não ao content script.",
+        "Permissões de host também afetam injeção de scripts."
+      ],
+      "limitations": [
+        "Compatibilidade deve ser conferida por versão e navegador."
+      ]
+    },
+    {
+      "id": "github.rest.rate-limits",
+      "title": "Rate limits for the REST API",
+      "kind": "official_documentation",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+      "publisher": "GitHub Docs",
+      "accessed_at": "2026-11-29",
+      "evidence_level": "normative",
+      "claims_supported": [
+        "Requisições REST não autenticadas têm limite primário geral de 60 por hora por IP.",
+        "Erros 403/429 exigem backoff conforme cabeçalhos e diretrizes."
+      ],
+      "limitations": [
+        "Limites secundários podem variar e não são totalmente divulgados."
+      ]
+    },
+    {
+      "id": "github.rest.conditional-requests",
+      "title": "Best practices for using the REST API",
+      "kind": "official_documentation",
+      "url": "https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api",
+      "publisher": "GitHub Docs",
+      "accessed_at": "2026-11-29",
+      "evidence_level": "normative",
+      "claims_supported": [
+        "ETag e Last-Modified permitem requisições condicionais.",
+        "A isenção de limite primário para 304 está documentada para requisições devidamente autenticadas."
+      ],
+      "limitations": [
+        "Não presumir a mesma isenção em uso anônimo."
+      ]
+    },
+    {
+      "id": "github.pages.publish-source",
+      "title": "Configuring a publishing source for GitHub Pages",
+      "kind": "official_documentation",
+      "url": "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site",
+      "publisher": "GitHub Docs",
+      "accessed_at": "2026-11-29",
+      "evidence_level": "normative",
+      "claims_supported": [
+        "GitHub Pages pode publicar a partir de uma branch/pasta ou workflow.",
+        "Sites publicados são publicamente acessíveis."
+      ],
+      "limitations": [
+        "Ativar Pages pode exigir configuração do repositório e workflow/permissões apropriadas."
+      ]
+    }
+  ]
+}

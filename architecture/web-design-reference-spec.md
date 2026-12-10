@@ -704,3 +704,8 @@ Testes automatizados de acessibilidade detectam somente uma parte dos problemas.
 ## 12. Governança
 
 Atualizar esta especificação quando nova inspeção revelar evidência, o usuário fornecer referência/captura, testes encontrarem divergências ou houver decisão explícita de produto. Preservar histórico, registrar a evidência e nunca converter hipótese em fato retroativamente.
+
+
+## 13. Materialidade, texturas e movimento
+
+A fidelidade de uma interface baseada na referência também considera as superfícies de vidro, texturas ambientais, reflexos, profundidade e animações observadas. Consultar [Especificação de materialidade visual, vidro e movimento](web-design-material-motion-spec.md). Quando a referência não renderizar seu conteúdo, a comparação geométrica deve permanecer inconclusiva; métricas parciais não autorizam declarar pixel-perfect.

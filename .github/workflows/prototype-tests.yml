@@ -13,6 +13,14 @@ on:
       - "examples/**"
       - "resources/README.md"
       - "README.md"
+      - "knowledge/**"
+      - "experiments/browser-extension/**"
+      - "tools/visual/**"
+      - ".github/workflows/arcade-visual-compare.yml"
+      - "knowledge/**"
+      - "experiments/browser-extension/**"
+      - "tools/visual/**"
+      - ".github/workflows/arcade-visual-compare.yml"
       - ".github/workflows/prototype-tests.yml"
   pull_request:
     paths:
@@ -42,6 +50,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Validate Knowledge Repository
+        run: |
+          python -m pip install -r knowledge/requirements.txt
+          python -m knowledge.validate
+          python -m unittest -v knowledge.tests.test_validate
       - name: Validate icon resources
         run: python resources/icon-libraries/test_catalog.py
       - name: Validate first-party HTML/CSS contracts
@@ -74,6 +87,9 @@ jobs:
       - name: Run unit tests
         working-directory: experiments/prototypes
         run: python -m unittest -v
+      - name: Run memory retrieval benchmark smoke test
+        working-directory: experiments/prototypes
+        run: python benchmark_memory_retrieval.py
       - name: Run DISS Phase 5 benchmark
         working-directory: experiments/prototypes
         run: python diss_benchmark.py --repeats 20 --output diss-benchmark-report.json

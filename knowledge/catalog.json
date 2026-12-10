@@ -1,0 +1,168 @@
+{
+  "schema_version": "1.0",
+  "catalog_version": "0.1.0",
+  "published_at": "2026-11-29T12:00:00Z",
+  "entries": [
+    {
+      "id": "core.answer-with-evidence",
+      "type": "prompt",
+      "title": "Resposta fundamentada em evidências",
+      "description": "Orienta respostas que separam fatos, inferências e hipóteses e não inventam fontes.",
+      "category": "core",
+      "tags": [
+        "evidência",
+        "confiabilidade",
+        "respostas"
+      ],
+      "keywords": [
+        "fonte",
+        "citação",
+        "fato",
+        "inferência",
+        "hipótese"
+      ],
+      "purpose": [
+        "response",
+        "analysis"
+      ],
+      "content_path": "knowledge/entries/prompts/answer-with-evidence.md",
+      "content_sha256": "fce501c897320ce8727dc1be352361bd658d18d6f96eed6c7f6e4444ff8090ec",
+      "entry_version": "0.1.0",
+      "status": "draft",
+      "language": "pt-BR",
+      "sources": [],
+      "created_at": "2026-11-29T12:00:00Z",
+      "limitations": [
+        "Template inicial de instrução; ainda precisa de revisão de conteúdo e testes comparativos."
+      ]
+    },
+    {
+      "id": "core.compare-options",
+      "type": "prompt",
+      "title": "Comparação estruturada de alternativas",
+      "description": "Padroniza comparações por critérios, custos, riscos e condições de recomendação.",
+      "category": "core",
+      "tags": [
+        "comparação",
+        "decisão",
+        "trade-offs"
+      ],
+      "keywords": [
+        "alternativas",
+        "custos",
+        "riscos",
+        "recomendação"
+      ],
+      "purpose": [
+        "analysis",
+        "response"
+      ],
+      "content_path": "knowledge/entries/prompts/compare-options.md",
+      "content_sha256": "68c16941a995ded561b40d0f829ee3f86084b7ef3f2fdeb9f5bb1ff742c68b79",
+      "entry_version": "0.1.0",
+      "status": "draft",
+      "language": "pt-BR",
+      "sources": [],
+      "created_at": "2026-11-29T12:00:00Z",
+      "limitations": [
+        "Template inicial de instrução; ainda precisa de revisão de conteúdo e testes comparativos."
+      ]
+    },
+    {
+      "id": "core.procedure",
+      "type": "instruction",
+      "title": "Procedimento técnico verificável",
+      "description": "Estrutura procedimentos com pré-requisitos, passos, validação, riscos e recuperação.",
+      "category": "core",
+      "tags": [
+        "procedimento",
+        "validação",
+        "segurança"
+      ],
+      "keywords": [
+        "passos",
+        "pré-requisitos",
+        "rollback",
+        "verificação"
+      ],
+      "purpose": [
+        "workflow",
+        "instruction"
+      ],
+      "content_path": "knowledge/entries/instructions/procedure.md",
+      "content_sha256": "472dc5d8d63ed7bb3ab66176bfa2bca6b7daae3ea8a24c56cfa675cc7b162989",
+      "entry_version": "0.1.0",
+      "status": "draft",
+      "language": "pt-BR",
+      "sources": [],
+      "created_at": "2026-11-29T12:00:00Z",
+      "limitations": [
+        "Template inicial de instrução; ainda precisa de revisão de conteúdo e testes comparativos."
+      ]
+    },
+    {
+      "id": "core.summarize-source",
+      "type": "prompt",
+      "title": "Síntese fiel de uma fonte",
+      "description": "Orienta resumos fiéis ao material consultado, preservando escopo e limitações.",
+      "category": "core",
+      "tags": [
+        "síntese",
+        "fontes",
+        "fidelidade"
+      ],
+      "keywords": [
+        "resumo",
+        "documento",
+        "fonte",
+        "limitações"
+      ],
+      "purpose": [
+        "reference",
+        "response"
+      ],
+      "content_path": "knowledge/entries/prompts/summarize-source.md",
+      "content_sha256": "cff5a15f70bc50346741316557e4de2e915fffd4bb76bd0b6fe62002614d8f5d",
+      "entry_version": "0.1.0",
+      "status": "draft",
+      "language": "pt-BR",
+      "sources": [],
+      "created_at": "2026-11-29T12:00:00Z",
+      "limitations": [
+        "Template inicial de instrução; ainda precisa de revisão de conteúdo e testes comparativos."
+      ]
+    },
+    {
+      "id": "core.uncertainty",
+      "type": "instruction",
+      "title": "Tratamento explícito de incerteza",
+      "description": "Padroniza como declarar incerteza, lacunas e necessidade de esclarecimento.",
+      "category": "core",
+      "tags": [
+        "incerteza",
+        "honestidade",
+        "abstenção"
+      ],
+      "keywords": [
+        "limitações",
+        "confiança",
+        "hipótese",
+        "desconhecido"
+      ],
+      "purpose": [
+        "analysis",
+        "instruction"
+      ],
+      "content_path": "knowledge/entries/instructions/uncertainty.md",
+      "content_sha256": "aadea3d2fb02259ecdadcaec61aa885dba1493c8fbf0d84c4a8926d4674b84be",
+      "entry_version": "0.1.0",
+      "status": "draft",
+      "language": "pt-BR",
+      "sources": [],
+      "created_at": "2026-11-29T12:00:00Z",
+      "limitations": [
+        "Template inicial de instrução; ainda precisa de revisão de conteúdo e testes comparativos."
+      ]
+    }
+  ]
+}
