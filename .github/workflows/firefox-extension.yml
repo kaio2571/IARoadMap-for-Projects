@@ -21,6 +21,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Validate extension popup HTML
+        run: python3 experiments/prototypes/web_site_validator.py --root . --json /tmp/ia-roadmap-web-report.json extension/popup.html
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
