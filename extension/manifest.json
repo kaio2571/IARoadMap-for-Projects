@@ -1,12 +1,11 @@
 {
   "manifest_version": 3,
   "name": "IA Roadmap — Prompt Injector",
-  "version": "0.5.0",
-  "description": "Agente especializado do IA Roadmap com 100 mil atualizações, ciclos de refinamento e abstenção fora do escopo.",
+  "version": "0.6.0",
+  "description": "Agente especializado do IA Roadmap: uma ação para classificar, recuperar regras, montar e inserir contexto verificável.",
   "permissions": [
     "storage",
     "activeTab",
-    "clipboardWrite",
     "alarms"
   ],
   "host_permissions": [
@@ -16,7 +15,7 @@
     "https://chat.openai.com/*"
   ],
   "action": {
-    "default_title": "Analisar a solicitação com o IA Roadmap Agent",
+    "default_title": "Executar o IA Roadmap Agent",
     "default_popup": "popup.html"
   },
   "content_scripts": [
@@ -47,13 +46,5 @@
       "background.js"
     ],
     "type": "module"
-  },
-  "commands": {
-    "insert-selected-context": {
-      "suggested_key": {
-        "default": "Alt+Shift+I"
-      },
-      "description": "Inserir o contexto selecionado no ChatGPT"
-    }
   }
 }

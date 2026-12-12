@@ -10,6 +10,7 @@ import {
   retrieveRoadmapRules
 } from "../agent/agent-runtime.js";
 import { assembleRoadmapAgentContext } from "../agent/prompt-assembler.js";
+import { sha256Hex } from "../lib/catalog.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const agentRoot = path.join(ROOT, "..", "agent");
@@ -157,6 +158,52 @@ test("assembler preserva solicitação, proveniência e USER_PREAMBLE sem trunca
   assert.equal(result.modelId, model.model_id);
   assert.equal(result.deliveryMode, "USER_PREAMBLE");
   assert.equal(result.characterCount, result.prompt.length);
+});
+
+test("assembler inclui conhecimento complementar com revisão, IDs e digest verificados", async () => {
+  const task = "Implemente o fluxo automático de contexto no IA Roadmap.";
+  const decision = scoreRoadmapTask(task, model);
+  const supplementalPrompt = [
+    "# Contexto do catálogo",
+    "ID: instruction.injector-safety",
+    "Conteúdo: preserve o composer e não envie mensagens."
+  ].join("\\n");
+  const supplementalDigest = await sha256Hex(supplementalPrompt);
+  const result = await assembleRoadmapAgentContext(task, decision, knowledgeBase, {
+    maxChars: 18000,
+    additionalKnowledge: {
+      prompt: supplementalPrompt,
+      digest: supplementalDigest,
+      revision: "a".repeat(40),
+      catalogVersion: "0.2.0",
+      entryIds: ["instruction.injector-safety"]
+    }
+  });
+
+  assert.ok(result.prompt.includes("Conhecimento complementar selecionado no catálogo"));
+  assert.ok(result.prompt.includes(supplementalPrompt));
+  assert.ok(result.prompt.includes(supplementalDigest));
+  assert.deepEqual(result.additionalEntryIds, ["instruction.injector-safety"]);
+  assert.equal(result.additionalCatalogRevision, "a".repeat(40));
+  assert.ok(result.prompt.includes(task));
+});
+
+test("assembler rejeita conhecimento complementar com digest divergente", async () => {
+  const task = "Implemente a seleção automática de regras do Roadmap.";
+  const decision = scoreRoadmapTask(task, model);
+  await assert.rejects(
+    assembleRoadmapAgentContext(task, decision, knowledgeBase, {
+      maxChars: 18000,
+      additionalKnowledge: {
+        prompt: "conteúdo alterado após a verificação",
+        digest: "0".repeat(64),
+        revision: "a".repeat(40),
+        catalogVersion: "0.2.0",
+        entryIds: ["instruction.injector-safety"]
+      }
+    }),
+    /integridade do conhecimento complementar/
+  );
 });
 
 test("assembler recusa fora do escopo sem modificar a solicitação", async () => {

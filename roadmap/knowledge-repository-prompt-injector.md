@@ -99,12 +99,12 @@ Não apagar protótipos nesta fase. Uma remoção exige inventário de dependên
 ## Fase 4 — Browser Injector
 
 - Criar extensão WXT + TypeScript.
-- Implementar popup e/ou Side Panel.
-- Implementar pesquisa e seleção.
-- Implementar preview e copiar.
+- Implementar popup com uma única ação primária explícita para executar análise, recuperação, composição e inserção verificada.
+- Executar a seleção automática das regras pelo agente; manter pesquisa e seleção manual do catálogo como complemento opcional.
+- Apresentar preview integral e fallback de cópia manual por seleção de texto, sem botão de ação separado.
+- Carregar e validar o agente ao abrir o popup, mas não ler nem alterar o composer antes do clique explícito.
 - Escolher primeiro alvo de plataforma por teste de viabilidade.
-- Criar adaptador isolado.
-- Implementar inserção e verificação.
+- Criar adaptador isolado, com leitura do rascunho e substituição condicionada à comparação do texto original.
 - Não implementar envio automático.
 
 **Gate:** inserção real e verificada, com fallback manual, em um navegador e uma plataforma declarados.

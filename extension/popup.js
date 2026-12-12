@@ -1,12 +1,16 @@
 import { getEntryContent, loadSnapshot } from "./lib/catalog.js";
 import { composeSelectedContext } from "./lib/automation.js";
-import { loadRoadmapAgent, extractTaskText, scoreRoadmapTask, retrieveRoadmapRules } from "./agent/agent-runtime.js";
+import {
+  loadRoadmapAgent,
+  extractTaskText,
+  scoreRoadmapTask,
+  retrieveRoadmapRules
+} from "./agent/agent-runtime.js";
 import { assembleRoadmapAgentContext } from "./agent/prompt-assembler.js";
 import { searchEntries } from "./lib/search.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
 
 const SETTINGS_KEY = "iaroadmap.settings.v1";
-const COMMAND_STATUS_KEY = "iaroadmap.automation.command.v1";
 const DEFAULT_SETTINGS = {
   query: "",
   category: "",
@@ -20,8 +24,7 @@ const state = {
   snapshot: null,
   selectedIds: [],
   package: null,
-  buildToken: 0,
-  autoInjectionToken: 0,
+  requestToken: 0,
   agentBundle: null,
   building: false,
   targetSupported: false,
@@ -29,7 +32,6 @@ const state = {
 };
 
 const $ = (id) => document.getElementById(id);
-let autoBuildTimer = null;
 
 function setConnection(title, detail, tone) {
   $("connection-title").textContent = title;
@@ -66,19 +68,6 @@ function renderAutoRules(matches) {
   }
 }
 
-function clearPreview() {
-  state.buildToken += 1;
-  state.building = false;
-  state.package = null;
-  $("preview").value = "";
-  $("package-count").textContent = "Não gerado";
-  $("package-meta").textContent = "A prévia identifica revisão, entradas e integridade do conteúdo.";
-  $("copy-button").disabled = true;
-  $("insert-button").disabled = true;
-  setActionStatus("");
-  updateBuildAvailability();
-}
-
 function getEntries() {
   return state.snapshot && state.snapshot.catalog ? state.snapshot.catalog.entries : [];
 }
@@ -88,20 +77,49 @@ function selectedEntries() {
   return state.selectedIds.map((id) => byId.get(id)).filter(Boolean);
 }
 
+function hasInvalidSelection() {
+  if (!state.selectedIds.length) return false;
+  if (!state.snapshot) return true;
+  const available = new Set(getEntries().map((entry) => entry.id));
+  return state.selectedIds.some((id) => !available.has(id));
+}
+
 function hasDisabledDraftSelection() {
-  return selectedEntries().some((entry) => entry.status === "draft") && !$("include-drafts").checked;
+  return selectedEntries().some((entry) =>
+    entry.status !== "approved" &&
+    !(entry.status === "draft" && $("include-drafts").checked)
+  );
 }
 
-function updateBuildAvailability() {
-  const entries = selectedEntries();
-  $("build-button").disabled = state.building || !state.snapshot || entries.length === 0 || hasDisabledDraftSelection();
-}
-
-function scheduleAutoBuild() {
-  clearTimeout(autoBuildTimer);
-  autoBuildTimer = setTimeout(() => {
-    void buildPreview({ automatic: true });
-  }, 220);
+function updatePrimaryAction() {
+  const button = $("auto-inject-button");
+  if (state.building) {
+    button.disabled = true;
+    button.textContent = "Analisando e preparando contexto…";
+    return;
+  }
+  if (!state.agentBundle) {
+    button.disabled = true;
+    button.textContent = "Agente indisponível";
+    return;
+  }
+  if (!state.targetSupported) {
+    button.disabled = true;
+    button.textContent = "Abra o ChatGPT para continuar";
+    return;
+  }
+  if (hasInvalidSelection()) {
+    button.disabled = true;
+    button.textContent = "Atualize a seleção de conhecimento";
+    return;
+  }
+  if (hasDisabledDraftSelection()) {
+    button.disabled = true;
+    button.textContent = "Autorize os rascunhos selecionados";
+    return;
+  }
+  button.disabled = false;
+  button.textContent = state.package ? "Executar novamente" : "Analisar e inserir contexto";
 }
 
 function persistSettings() {
@@ -130,7 +148,8 @@ function renderCategories() {
   const entries = getEntries().filter((entry) =>
     entry.status === "approved" || ($("include-drafts").checked && entry.status === "draft")
   );
-  const categories = Array.from(new Set(entries.map((entry) => entry.category))).sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const categories = Array.from(new Set(entries.map((entry) => entry.category)))
+    .sort((a, b) => a.localeCompare(b, "pt-BR"));
   select.replaceChildren();
 
   const all = document.createElement("option");
@@ -160,7 +179,8 @@ function renderResults() {
     const empty = document.createElement("p");
     empty.className = "empty-state";
     if (!approvedCount && draftCount && !$("include-drafts").checked) {
-      empty.textContent = "O catálogo atual contém " + draftCount + " rascunhos e nenhuma entrada aprovada. Ative “Incluir rascunhos” para testar o fluxo sem tratá-los como conteúdo aprovado.";
+      empty.textContent = "O catálogo contém " + draftCount +
+        " rascunhos e nenhuma entrada aprovada. Ative “Incluir rascunhos” para selecionar referências experimentais.";
     } else {
       empty.textContent = "Nenhuma entrada corresponde aos filtros atuais.";
     }
@@ -182,13 +202,13 @@ function renderResults() {
     description.textContent = entry.description;
     const meta = document.createElement("div");
     meta.className = "entry-meta";
-    const category = document.createElement("span");
-    category.className = "tag";
-    category.textContent = entry.category;
-    const kind = document.createElement("span");
-    kind.className = "tag";
-    kind.textContent = entry.type;
-    meta.append(category, kind);
+
+    for (const value of [entry.category, entry.type]) {
+      const tag = document.createElement("span");
+      tag.className = "tag";
+      tag.textContent = value;
+      meta.append(tag);
+    }
     if (entry.status === "draft") {
       const draft = document.createElement("span");
       draft.className = "draft-badge";
@@ -199,21 +219,24 @@ function renderResults() {
 
     const label = document.createElement("label");
     label.className = "entry-select";
-    label.title = "Selecionar " + entry.title;
+    label.title = "Incluir " + entry.title + " como conhecimento complementar";
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.checked = state.selectedIds.includes(entry.id);
-    checkbox.setAttribute("aria-label", "Selecionar " + entry.title);
+    checkbox.setAttribute("aria-label", "Incluir " + entry.title + " como conhecimento complementar");
     checkbox.addEventListener("change", async () => {
       if (checkbox.checked) {
-        if (!state.selectedIds.includes(entry.id)) state.selectedIds = [...state.selectedIds, entry.id];
+        if (!state.selectedIds.includes(entry.id)) {
+          state.selectedIds = [...state.selectedIds, entry.id];
+        }
       } else {
         state.selectedIds = state.selectedIds.filter((id) => id !== entry.id);
       }
-      clearPreview();
+      state.package = null;
+      renderResults();
       renderSelected();
       await persistSettings();
-      scheduleAutoBuild();
+      updatePrimaryAction();
     });
     label.append(checkbox);
     card.append(main, label);
@@ -231,7 +254,7 @@ function renderSelected() {
   if (!entries.length) {
     const empty = document.createElement("p");
     empty.className = "empty-state";
-    empty.textContent = "Nenhuma entrada selecionada.";
+    empty.textContent = "Nenhum complemento manual. O agente fará a seleção automática das regras.";
     root.append(empty);
   } else {
     for (const item of entries) {
@@ -240,24 +263,14 @@ function renderSelected() {
       const title = document.createElement("span");
       title.className = "selected-title";
       title.textContent = item.entry ? item.entry.title : item.id + " (ausente na revisão atual)";
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.className = "small-button";
-      remove.textContent = "Remover";
-      remove.setAttribute("aria-label", "Remover " + title.textContent);
-      remove.addEventListener("click", async () => {
-        state.selectedIds = state.selectedIds.filter((id) => id !== item.id);
-        clearPreview();
-        renderResults();
-        renderSelected();
-        await persistSettings();
-        scheduleAutoBuild();
-      });
-      row.append(title, remove);
+      const stateLabel = document.createElement("span");
+      stateLabel.className = "tag";
+      stateLabel.textContent = item.entry ? item.entry.status : "indisponível";
+      row.append(title, stateLabel);
       root.append(row);
     }
   }
-  updateBuildAvailability();
+  updatePrimaryAction();
 }
 
 async function renderTarget() {
@@ -265,23 +278,29 @@ async function renderTarget() {
     const tabs = await browser.tabs.query({ active: true, currentWindow: true });
     const tab = tabs && tabs[0];
     state.targetSupported = Boolean(tab && isSupportedChatGptUrl(tab.url));
-    state.targetTitle = state.targetSupported ? "ChatGPT detectado na aba ativa." : "A aba ativa não é uma plataforma suportada.";
-    if (state.package) $("insert-button").disabled = !state.targetSupported;
+    state.targetTitle = state.targetSupported
+      ? "ChatGPT detectado na aba ativa."
+      : "Abra uma conversa em chatgpt.com ou chat.openai.com.";
   } catch {
     state.targetSupported = false;
     state.targetTitle = "Não foi possível identificar a aba ativa.";
-    if (state.package) $("insert-button").disabled = true;
   }
+  if (!state.targetSupported) {
+    setAutoInjectionStatus(state.targetTitle + " A solicitação não será lida nem modificada.", "warning");
+  }
+  updatePrimaryAction();
 }
 
-async function refreshCatalog(force) {
-  $("refresh-button").disabled = true;
-  setConnection("Verificando catálogo…", "Obtendo a revisão publicada e validando o snapshot.", "");
+async function refreshCatalog() {
+  setConnection("Verificando catálogo…", "Carregando o último snapshot íntegro disponível.", "");
   try {
-    const result = await loadSnapshot(browser, { force: force === true });
+    const result = await loadSnapshot(browser, { force: false });
     state.snapshot = result.snapshot;
-    $("revision-detail").textContent = "Revisão " + state.snapshot.revision.slice(0, 12) + " · Catálogo " + state.snapshot.catalog.catalog_version;
-    const fetched = state.snapshot.fetchedAt ? new Date(state.snapshot.fetchedAt).toLocaleString("pt-BR") : "data desconhecida";
+    $("revision-detail").textContent = "Revisão " + state.snapshot.revision.slice(0, 12) +
+      " · Catálogo " + state.snapshot.catalog.catalog_version;
+    const fetched = state.snapshot.fetchedAt
+      ? new Date(state.snapshot.fetchedAt).toLocaleString("pt-BR")
+      : "data desconhecida";
     if (result.warning) {
       setConnection("Usando último catálogo íntegro", result.warning, "error");
     } else if (result.source === "remote") {
@@ -289,105 +308,104 @@ async function refreshCatalog(force) {
     } else {
       setConnection("Catálogo em cache", "Revisão verificada anteriormente. " + fetched, "success");
     }
-    if (!state.package) clearPreview();
     renderCategories();
     renderResults();
     renderSelected();
-    if (!state.package && selectedEntries().length) await buildPreview({ automatic: true });
   } catch (error) {
     state.snapshot = null;
     $("revision-detail").textContent = "";
-    setConnection("Catálogo indisponível", error instanceof Error ? error.message : "Falha desconhecida.", "error");
+    setConnection(
+      "Catálogo indisponível",
+      error instanceof Error ? error.message : "Falha desconhecida.",
+      "error"
+    );
     renderResults();
     renderSelected();
   } finally {
-    $("refresh-button").disabled = false;
+    updatePrimaryAction();
   }
 }
 
-async function buildPreview(options = {}) {
-  const automatic = options.automatic === true;
-  const entries = selectedEntries();
-  if (!entries.length) {
-    if (!automatic) setActionStatus("Selecione ao menos uma entrada.", "error");
-    return false;
-  }
-  if (hasDisabledDraftSelection()) {
-    setActionStatus("Ative “Incluir rascunhos” para usar as entradas ainda não aprovadas.", "error");
-    return false;
-  }
-
-  const requestToken = ++state.buildToken;
-  state.building = true;
-  $("build-button").textContent = automatic ? "Atualizando…" : "Montando…";
-  setActionStatus(automatic ? "Montando a prévia automaticamente…" : "Carregando e verificando o conteúdo selecionado…");
-  updateBuildAvailability();
+async function loadAgentBundle() {
+  setAgentStatus("Carregando e verificando o agente local…");
   try {
-    const result = await composeSelectedContext(state.snapshot, {
-      selectedIds: state.selectedIds,
-      includeDrafts: $("include-drafts").checked,
-      maxChars: Number($("max-chars").value)
-    }, { api: browser, getEntryContent });
-    if (requestToken !== state.buildToken) return false;
-
-    state.package = result;
-    $("preview").value = result.prompt;
-    $("package-count").textContent = result.characterCount.toLocaleString("pt-BR") + " caracteres";
-    $("package-meta").textContent = result.entryIds.length + " entradas · SHA-256 " + result.digest + " · revisão " + result.revision.slice(0, 12);
-    $("copy-button").disabled = false;
-    $("insert-button").disabled = !state.targetSupported;
-    $("insert-button").textContent = "Inserir no ChatGPT";
-    setActionStatus(state.targetSupported ? "Prévia pronta. Revise e insira na aba atual quando desejar." : state.targetTitle + " Use “Copiar contexto” como alternativa.", state.targetSupported ? "success" : "");
+    state.agentBundle = await loadRoadmapAgent(browser);
+    const { model, knowledgeBase, report } = state.agentBundle;
+    $("agent-training-badge").textContent =
+      model.training_steps.toLocaleString("pt-BR") + " passos · " +
+      model.refinement_cycles.toLocaleString("pt-BR") + " ciclos";
+    setAgentStatus(
+      "Modelo " + model.model_version + " validado · " +
+      report.refinement_events_accepted.toLocaleString("pt-BR") + "/" +
+      report.refinement_cycles.toLocaleString("pt-BR") + " refinamentos aceitos · F1 macro teste " +
+      report.test.macro_f1.toFixed(3) + " · snapshot " + knowledgeBase.source_commit.slice(0, 12),
+      "success"
+    );
     return true;
   } catch (error) {
-    if (requestToken !== state.buildToken) return false;
-    state.package = null;
-    $("preview").value = "";
-    $("package-count").textContent = "Não gerado";
-    $("package-meta").textContent = "Nenhum pacote foi produzido.";
-    $("copy-button").disabled = true;
-    $("insert-button").disabled = true;
-    setActionStatus(error instanceof Error ? error.message : "Não foi possível montar o pacote.", "error");
+    state.agentBundle = null;
+    $("agent-training-badge").textContent = "Indisponível";
+    setAgentStatus(error instanceof Error ? error.message : "Não foi possível carregar o agente.", "error");
     return false;
   } finally {
-    if (requestToken === state.buildToken) {
-      state.building = false;
-      $("build-button").textContent = "Atualizar prévia";
-      updateBuildAvailability();
-    }
+    updatePrimaryAction();
   }
+}
+
+function showPackage(result) {
+  state.package = result;
+  $("preview").value = result.prompt;
+  $("package-count").textContent = result.characterCount.toLocaleString("pt-BR") + " caracteres";
+  const manualCount = result.additionalEntryIds ? result.additionalEntryIds.length : 0;
+  const omitted = result.omittedRuleIds && result.omittedRuleIds.length
+    ? " · " + result.omittedRuleIds.length + " referências opcionais omitidas pelo orçamento"
+    : "";
+  $("package-meta").textContent =
+    result.ruleIds.length + " regras do agente · " + manualCount +
+    " complementos manuais · " + result.modelVersion +
+    " · snapshot " + result.sourceCommit.slice(0, 12) +
+    " · SHA-256 " + result.digest.slice(0, 16) + omitted;
 }
 
 async function autoAnalyzeAndInject() {
-  const requestToken = ++state.autoInjectionToken;
+  if (state.building) return false;
+  const requestToken = ++state.requestToken;
+  const actionSettings = {
+    selectedIds: [...state.selectedIds],
+    includeDrafts: $("include-drafts").checked,
+    maxChars: Number($("max-chars").value)
+  };
+  state.building = true;
+  state.package = null;
+  $("preview").value = "";
+  $("package-count").textContent = "Em processamento";
+  $("package-meta").textContent = "O pacote será exibido aqui após a composição.";
   $("auto-inject-button").disabled = true;
-  $("auto-inject-button").textContent = "Analisando…";
+  updatePrimaryAction();
   renderAutoRules([]);
-  setAutoInjectionStatus("Lendo somente o texto atual do campo de mensagem…");
+  setActionStatus("");
+  setAutoInjectionStatus("Analisando a solicitação e selecionando as referências automaticamente…");
 
   try {
-    setAgentStatus("Carregando o modelo neural local e a base de regras…");
-    state.agentBundle = state.agentBundle || await loadRoadmapAgent(browser);
-    const { model, knowledgeBase, report } = state.agentBundle;
-    $("agent-training-badge").textContent = model.training_steps.toLocaleString("pt-BR") + " · " + model.refinement_cycles.toLocaleString("pt-BR") + " ciclos";
-    setAgentStatus(
-      "Modelo " + model.model_version + " carregado · " + model.training_steps.toLocaleString("pt-BR") +
-      " atualizações Adam · " + report.refinement_events_accepted.toLocaleString("pt-BR") +
-      "/" + report.refinement_cycles.toLocaleString("pt-BR") + " refinamentos aceitos · base " +
-      knowledgeBase.source_commit.slice(0, 12) + " · F1 macro teste " + report.test.macro_f1.toFixed(3),
-      "success"
-    );
+    await renderTarget();
+    if (!state.targetSupported) {
+      throw new Error("Abra uma conversa em chatgpt.com ou chat.openai.com antes de iniciar.");
+    }
+    if (!state.agentBundle && !(await loadAgentBundle())) {
+      throw new Error("O agente local não pôde ser carregado e validado.");
+    }
 
     const tabs = await browser.tabs.query({ active: true, currentWindow: true });
     const tab = tabs && tabs[0];
-    if (!tab || !tab.id || !isSupportedChatGptUrl(tab.url)) {
-      throw new Error("Abra uma conversa em chatgpt.com para usar a injeção contextual.");
+    if (!tab || typeof tab.id !== "number" || !isSupportedChatGptUrl(tab.url)) {
+      throw new Error("A aba ativa deixou de ser uma plataforma suportada.");
     }
 
+    setAutoInjectionStatus("Lendo somente o texto atual do campo de mensagem…");
     const draft = await browser.tabs.sendMessage(tab.id, {
       type: "IA_ROADMAP_READ_COMPOSER_DRAFT"
     });
-    if (requestToken !== state.autoInjectionToken) return false;
+    if (requestToken !== state.requestToken) return false;
     if (!draft || draft.ok !== true || typeof draft.text !== "string") {
       throw new Error(draft && draft.reason ? draft.reason : "Não foi possível ler o prompt atual.");
     }
@@ -397,17 +415,27 @@ async function autoAnalyzeAndInject() {
       throw new Error("Escreva sua solicitação no campo de mensagem antes de acionar o agente.");
     }
 
+    const { model, knowledgeBase, report } = state.agentBundle;
     const decision = scoreRoadmapTask(taskText, model);
     if (decision.status === "OUT_OF_SCOPE") {
-      const reason = "A cabeça de abstenção classificou esta solicitação fora do escopo do IA Roadmap. Nenhuma regra foi injetada e o texto original foi preservado.";
-      setAutoInjectionStatus(reason + " Score OOD bruto: " + decision.outOfScopeScore.toFixed(3) + ".", "warning");
-      setActionStatus("Abstenção do agente; nenhuma alteração foi feita no composer.", "success");
+      $("package-count").textContent = "Não gerado";
+      $("package-meta").textContent = "A solicitação foi preservada sem alteração.";
+      setAutoInjectionStatus(
+        "A solicitação foi classificada fora do escopo do IA Roadmap (score bruto " +
+        decision.outOfScopeScore.toFixed(3) + "). Nenhuma regra foi inserida; o texto original foi preservado.",
+        "warning"
+      );
+      setActionStatus("Abstenção correta: o composer não foi alterado.", "success");
       return false;
     }
     if (!decision.selected.length) {
-      const reason = "O agente não encontrou facetas do IA Roadmap com evidência suficiente. O texto original foi mantido intacto.";
-      setAutoInjectionStatus(reason, "warning");
-      setActionStatus("Classificação sem correspondência; nenhuma regra foi injetada.", "error");
+      $("package-count").textContent = "Não gerado";
+      $("package-meta").textContent = "A solicitação foi preservada sem alteração.";
+      setAutoInjectionStatus(
+        "Não há facetas com evidência suficiente. O agente se absteve e preservou o texto original.",
+        "warning"
+      );
+      setActionStatus("Nenhum contexto foi inserido.", "warning");
       return false;
     }
 
@@ -418,18 +446,39 @@ async function autoAnalyzeAndInject() {
         ? (decision.selected.find((item) => item.label === card.label)?.score || 0)
         : 1
     }));
-
-    if (requestToken !== state.autoInjectionToken) return false;
     renderAutoRules(matches);
+
+    let additionalKnowledge = null;
+    if (actionSettings.selectedIds.length) {
+      if (!state.snapshot) {
+        throw new Error("O catálogo não está disponível para validar os complementos selecionados.");
+      }
+      const supplemental = await composeSelectedContext(state.snapshot, {
+        selectedIds: actionSettings.selectedIds,
+        includeDrafts: actionSettings.includeDrafts,
+        maxChars: actionSettings.maxChars
+      }, { api: browser, getEntryContent });
+      additionalKnowledge = {
+        prompt: supplemental.prompt,
+        digest: supplemental.digest,
+        revision: supplemental.revision,
+        catalogVersion: state.snapshot.catalog.catalog_version,
+        entryIds: supplemental.entryIds
+      };
+    }
+
+    if (requestToken !== state.requestToken) return false;
     setAutoInjectionStatus(
-      "Identificadas " + decision.selected.length + " facetas. Recuperando " +
-      retrieved.cards.length + " cartões de regra do snapshot validado…"
+      "Identificadas " + decision.selected.length + " facetas e " +
+      retrieved.cards.length + " referências do agente. Montando o pacote verificável…"
     );
 
     const result = await assembleRoadmapAgentContext(taskText, decision, knowledgeBase, {
-      maxChars: Number($("max-chars").value)
+      maxChars: actionSettings.maxChars,
+      additionalKnowledge
     });
-    if (requestToken !== state.autoInjectionToken) return false;
+    if (requestToken !== state.requestToken) return false;
+    showPackage(result);
 
     const injection = await browser.tabs.sendMessage(tab.id, {
       type: "IA_ROADMAP_REPLACE_COMPOSER_DRAFT",
@@ -437,116 +486,95 @@ async function autoAnalyzeAndInject() {
       text: result.prompt,
       digest: result.digest
     });
-    if (!injection || injection.ok !== true) {
-      throw new Error(injection && injection.reason ? injection.reason : "A inserção não pôde ser confirmada.");
+    if (!injection || injection.ok !== true || injection.verified !== true) {
+      const reason = injection && injection.reason
+        ? injection.reason
+        : "A inserção não pôde ser verificada.";
+      $("preview").focus();
+      $("preview").select();
+      setAutoInjectionStatus(
+        reason + " O pacote está selecionável na prévia; use Ctrl+C e cole manualmente se necessário.",
+        "warning"
+      );
+      setActionStatus("Fallback manual disponível na prévia. O envio não foi realizado.", "warning");
+      return false;
     }
-
-    state.package = result;
-    $("preview").value = result.prompt;
-    $("package-count").textContent = result.characterCount.toLocaleString("pt-BR") + " caracteres";
-    $("package-meta").textContent = result.ruleIds.length + " referências · " + result.modelVersion +
-      " · 100.000 atualizações / 1.000 ciclos · SHA-256 " + result.digest.slice(0, 16);
-    $("copy-button").disabled = false;
-    $("insert-button").disabled = true;
-    $("insert-button").textContent = "Contexto já inserido";
 
     const ruleNames = matches.map((match) => match.card.title).join("; ");
-    const success = "Contexto do agente inserido e verificado. Facetas: " +
+    const success = "Contexto inserido e verificado. Facetas: " +
       decision.selected.map((item) => item.label).join(", ") +
       ". Regras: " + ruleNames +
-      ". Referências pinadas ao commit " + result.sourceCommit.slice(0, 12) +
-      ". Revise no composer antes de enviar.";
+      ". Fontes pinadas ao commit " + result.sourceCommit.slice(0, 12) +
+      ". Revise o composer antes de enviar.";
     setAutoInjectionStatus(success, "success");
-    setActionStatus("Agente especializado executado; mensagem não enviada. Revise o composer.", "success");
+    setActionStatus(
+      "Fluxo concluído · " + model.training_steps.toLocaleString("pt-BR") +
+      " atualizações · F1 macro teste " + report.test.macro_f1.toFixed(3) +
+      ". A mensagem continua sob seu controle.",
+      "success"
+    );
     return true;
   } catch (error) {
-    if (requestToken !== state.autoInjectionToken) return false;
+    if (requestToken !== state.requestToken) return false;
     const message = error instanceof Error ? error.message : "Falha ao executar o agente.";
-    setAgentStatus(message, "error");
-    if (!state.agentBundle) $("agent-training-badge").textContent = "Indisponível";
     setAutoInjectionStatus(message + " O texto original não foi enviado.", "error");
     setActionStatus(message, "error");
+    if (state.package && $("preview").value) {
+      $("preview").focus();
+      $("preview").select();
+    }
     return false;
   } finally {
-    if (requestToken === state.autoInjectionToken) {
-      $("auto-inject-button").disabled = false;
-      $("auto-inject-button").textContent = "Reanalisar e injetar";
+    if (requestToken === state.requestToken) {
+      state.building = false;
+      updatePrimaryAction();
     }
-  }
-}
-
-async function copyPackage() {
-  if (!state.package) return;
-  try {
-    await navigator.clipboard.writeText(state.package.prompt);
-    setActionStatus("Contexto copiado. Cole-o na conversa quando desejar.", "success");
-  } catch {
-    $("preview").focus();
-    $("preview").select();
-    setActionStatus("A cópia automática foi bloqueada. O texto está selecionado; use Ctrl+C.", "error");
-  }
-}
-
-async function insertPackage() {
-  if (!state.package) {
-    const built = await buildPreview({ automatic: true });
-    if (!built || !state.package) return;
-  }
-  const tabs = await browser.tabs.query({ active: true, currentWindow: true });
-  const tab = tabs && tabs[0];
-  if (!tab || !tab.id || !isSupportedChatGptUrl(tab.url)) {
-    state.targetSupported = false;
-    $("insert-button").disabled = true;
-    setActionStatus("Abra uma conversa no ChatGPT. Você também pode copiar o contexto manualmente.", "error");
-    return;
-  }
-
-  $("insert-button").disabled = true;
-  setActionStatus("Solicitando inserção na caixa de mensagem…");
-  try {
-    const result = await browser.tabs.sendMessage(tab.id, {
-      type: "IA_ROADMAP_INSERT_CONTEXT",
-      text: state.package.prompt,
-      digest: state.package.digest
-    });
-    if (!result || result.ok !== true) {
-      const reason = result && result.reason ? result.reason : "Não foi possível confirmar a inserção.";
-      setActionStatus(reason + " Use “Copiar contexto” e cole manualmente.", "error");
-      return;
-    }
-    setActionStatus("Contexto inserido e verificado na caixa de mensagem. Revise antes de enviar.", "success");
-  } catch {
-    setActionStatus("O adaptador não respondeu. Recarregue a aba do ChatGPT e tente novamente ou copie o contexto.", "error");
-  } finally {
-    $("insert-button").disabled = !state.package || !state.targetSupported;
   }
 }
 
 async function initialize() {
   try {
-    const stored = await browser.storage.local.get([SETTINGS_KEY, COMMAND_STATUS_KEY]);
-    const settings = { ...DEFAULT_SETTINGS, ...(stored && stored[SETTINGS_KEY] ? stored[SETTINGS_KEY] : {}) };
+    const stored = await browser.storage.local.get(SETTINGS_KEY);
+    const settings = {
+      ...DEFAULT_SETTINGS,
+      ...(stored && stored[SETTINGS_KEY] ? stored[SETTINGS_KEY] : {})
+    };
+
     $("search-input").value = typeof settings.query === "string" ? settings.query : "";
-    $("category-filter").dataset.savedValue = typeof settings.category === "string" ? settings.category : "";
+    $("category-filter").dataset.savedValue =
+      typeof settings.category === "string" ? settings.category : "";
     $("include-drafts").checked = settings.includeDrafts === true;
     $("type-filter").value = settings.type || "";
-    $("max-chars").value = String([8000, 18000, 32000, 60000].includes(Number(settings.maxChars)) ? Number(settings.maxChars) : 18000);
-    state.selectedIds = Array.isArray(settings.selectedIds) ? settings.selectedIds.filter((id) => typeof id === "string") : [];
-    const commandStatus = stored && stored[COMMAND_STATUS_KEY];
-    if (commandStatus && Number.isFinite(commandStatus.updatedAt) && Date.now() - commandStatus.updatedAt < 600000 && !state.targetSupported) {
-      setActionStatus("Atalho: " + commandStatus.detail, commandStatus.status === "success" ? "success" : commandStatus.status === "error" ? "error" : "");
-    }
+    $("max-chars").value = String(
+      [8000, 18000, 32000, 60000].includes(Number(settings.maxChars))
+        ? Number(settings.maxChars)
+        : 18000
+    );
+    state.selectedIds = Array.isArray(settings.selectedIds)
+      ? settings.selectedIds.filter((id) => typeof id === "string")
+      : [];
 
-    await renderTarget();
-    await autoAnalyzeAndInject();
-    void refreshCatalog(false);
+    renderSelected();
+    await Promise.all([
+      renderTarget(),
+      loadAgentBundle(),
+      refreshCatalog()
+    ]);
+    setAutoInjectionStatus(
+      state.targetSupported
+        ? "Agente pronto. Escreva sua solicitação no composer e acione o botão único para analisar, compor e inserir."
+        : state.targetTitle,
+      state.targetSupported ? "" : "warning"
+    );
+    updatePrimaryAction();
   } catch (error) {
     setConnection("Falha ao iniciar", error instanceof Error ? error.message : "Erro de inicialização.", "error");
+    setActionStatus("Reabra o popup para tentar novamente.", "error");
   }
 }
 
 $("search-input").addEventListener("input", () => renderResults());
-$("search-input").addEventListener("change", () => { persistSettings(); });
+$("search-input").addEventListener("change", () => { void persistSettings(); });
 $("category-filter").addEventListener("change", async () => {
   renderResults();
   await persistSettings();
@@ -556,22 +584,14 @@ $("type-filter").addEventListener("change", async () => {
   await persistSettings();
 });
 $("include-drafts").addEventListener("change", async () => {
-  clearPreview();
   renderCategories();
   renderResults();
-  updateBuildAvailability();
+  renderSelected();
   await persistSettings();
-  scheduleAutoBuild();
 });
 $("max-chars").addEventListener("change", async () => {
-  clearPreview();
   await persistSettings();
-  scheduleAutoBuild();
 });
-$("refresh-button").addEventListener("click", () => refreshCatalog(true));
 $("auto-inject-button").addEventListener("click", autoAnalyzeAndInject);
-$("build-button").addEventListener("click", () => buildPreview());
-$("copy-button").addEventListener("click", copyPackage);
-$("insert-button").addEventListener("click", insertPackage);
 
 initialize();

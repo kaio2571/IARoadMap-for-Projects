@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.5.0  
+**Versão:** 0.6.0  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -9,11 +9,11 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 
 ## Funcionalidades implementadas
 
-- Clique no ícone da extensão com uma solicitação escrita no composer do ChatGPT: o popup lê apenas o rascunho atual, classifica as facetas, recupera cartões pertinentes e prepara um USER_PREAMBLE revisável.
+- O popup possui **um único botão de ação**. Ao clicar, a extensão lê o rascunho atual, classifica a solicitação, recupera as regras, compõe o pacote, valida seu digest e tenta substituir o rascunho no composer. Abrir o popup não lê nem altera o composer.
 - O **IA Roadmap Agent** executa um MLP local com nove saídas: oito facetas multilabel do Roadmap e uma cabeça `out_of_scope` para abstenção. A rede usa 1024 características de palavras, bigramas e subpalavras, com 32 unidades ocultas.
 - O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
-- A mensagem original é preservada como seção final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise.
-- O painel informa quais regras foram escolhidas e o estado editorial de cada uma; a seleção manual permanece disponível em uma área avançada opcional.
+- A solicitação original é preservada como seção final. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise. Se a classificação for fora do escopo, não injeta nada.
+- O painel informa facetas, regras escolhidas, status das fontes, revisão e métricas do agente. A seleção manual do catálogo permanece recolhida e serve apenas para acrescentar referências complementares.
 - Popup com pesquisa manual por título, descrição, tags e palavras-chave.
 - Filtros por categoria e tipo.
 - Entradas approved visíveis por padrão; draft somente após opt-in explícito.
@@ -23,7 +23,7 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 - Cache local de snapshot e conteúdos, com fallback para o último snapshot íntegro quando a rede falha.
 - Prompt Engine determinístico, com origem, revisão, IDs, hashes e limite de caracteres.
 - Nenhum truncamento silencioso: excesso de orçamento bloqueia a composição.
-- Prévia, cópia manual e inserção solicitada pelo usuário na caixa de mensagem do ChatGPT.
+- Prévia integral do pacote. Se a inserção falhar, a prévia permanece selecionável para cópia manual com Ctrl+A/Ctrl+C.
 - Verificação pós-inserção com fallback manual.
 - A extensão nunca clica em Enviar, nunca captura o histórico da conversa e não carrega código remoto.
 
@@ -54,33 +54,34 @@ O treinamento produz `agent/model.json` e `agent/training-report.json`. O relat�
 
 Para usar o agente:
 1. Instale o pacote de CI que contém o modelo treinado; a pasta fonte exige executar `npm run agent:train` antes de carregar a extensão.
-2. Escreva sua solicitação no composer do ChatGPT, sem enviá-la.
-3. Clique no ícone da extensão. O agente local classifica a tarefa em oito facetas do Roadmap ou na saída de abstenção `out_of_scope`, recupera os cartões pertinentes e prepara o contexto.
-4. Confira as facetas, os cartões e a proveniência apresentados no painel; revise a mensagem no composer.
-5. Envie manualmente quando estiver satisfeito.
+2. Abra uma conversa em `chatgpt.com` ou `chat.openai.com` e escreva sua solicitação no composer, sem enviá-la.
+3. Clique no ícone da extensão e acione o único botão **Analisar e inserir contexto**. O agente classifica a solicitação em oito facetas ou se abstém com `out_of_scope`, recupera as regras pertinentes, valida a integridade e substitui o rascunho.
+4. Revise a prévia e, principalmente, o texto inserido no composer. A extensão não envia a mensagem.
+5. Quando satisfeito, envie manualmente pela própria interface do ChatGPT.
 
-A busca e seleção manuais ficam disponíveis em **Busca e seleção manual (opcional)**. O botão **Reanalisar e injetar** permite repetir a operação. O atalho **Alt+Shift+I** continua disponível para inserir a seleção manual salva.
+A área recolhida **Conhecimento complementar (opcional)** permite pesquisar e selecionar entradas adicionais do catálogo. Quando houver seleção, o mesmo botão acrescenta essas entradas ao pacote, com revisão, IDs e hashes validados. A seleção não é necessária para executar o agente.
+
+Se a inserção não puder ser confirmada, selecione o conteúdo da prévia com Ctrl+A e copie com Ctrl+C. Nenhum envio é realizado pelo Injector.
 
 Os cartões são referências de orientação. As fontes propostas ou especificadas não passam a ser políticas aprovadas por serem incluídas no agente.
 
 ## Sincronização e persistência
 
-- A extensão verifica a revisão atual de main no primeiro carregamento e, depois, no máximo uma vez a cada seis horas, salvo atualização manual.
+- A extensão verifica a revisão atual de main no primeiro carregamento e, depois, no máximo uma vez a cada seis horas pelo processo de background.
 - O conteúdo remoto é solicitado em uma revisão fixada por SHA, não em uma branch mutável.
 - Conteúdos Markdown são armazenados após verificação do hash esperado no catálogo.
 - Falhas de rede permitem usar o último snapshot íntegro armazenado.
 - Uma atualização inválida não substitui o snapshot íntegro anterior.
 - Preferências, filtros e IDs selecionados são mantidos em browser.storage.local.
-- Um background event page sincroniza o catálogo na instalação/inicialização e em intervalo de seis horas enquanto o Firefox está aberto; alarmes são recriados a cada sessão.
-- A prévia é reconstruída automaticamente ao alterar a seleção ou o orçamento, e também é restaurada ao reabrir o popup.
-- O atalho **Alt+Shift+I** compõe a seleção persistida e tenta inseri-la na caixa de mensagem da aba ativa, sem abrir o popup.
+- O background script sincroniza o catálogo na instalação/inicialização e em intervalo de seis horas enquanto o Firefox está aberto; alarmes são recriados a cada sessão.
+- A prévia é criada durante a única ação de análise e inserção; não há ação separada de montar, copiar ou inserir.
+- A seleção complementar e o limite de contexto são mantidos em `browser.storage.local`.
 - Cache e configurações são locais ao perfil do Firefox e são removidos quando a extensão é desinstalada.
 
 ## Permissões
 
 - storage: persistir catálogo, cache e preferências locais.
 - activeTab: limitar ações iniciadas pelo usuário à aba atual.
-- clipboardWrite: permitir cópia explícita do pacote.
 - alarms: agendar atualização do catálogo em segundo plano a cada seis horas.
 - Hosts do GitHub: consultar revisão, catálogo e Markdown.
 - Hosts do ChatGPT: disponibilizar o adaptador somente nas duas origens declaradas.
@@ -89,13 +90,13 @@ A declaração Firefox data_collection_permissions.required: ["none"] reflete qu
 
 ## Testes
 
-Requer Node.js 20 ou superior:
+Requer Node.js 22 ou superior:
 
     npm test
 
 A suíte cobre validação de catálogo, caminhos e hashes, cache e fallback, pesquisa determinística, filtros, proteção contra rascunhos, composição, limite de caracteres, allowlist de host e ausência de envio automático.
 
-A CI adicional executa web-ext lint e cria um pacote de distribuição não assinado.
+A CI adicional executa web-ext lint e cria um pacote de distribuição não assinado. O popup contém exatamente um botão de ação; o processo de análise só começa após clique explícito.
 
 ## Limitações conhecidas
 
@@ -103,14 +104,14 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - O pacote do modelo é gerado no build por `npm run agent:train`; carregar a pasta fonte sem executar o treino deixa o modelo indisponível.
 - A verificação de inserção comprova que o texto esperado aparece no editor; ela não prova que o site o persistiu nem que será aceito pelo backend do ChatGPT.
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
-- O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. A análise automática pode sugerir esses itens como candidatas, mas só os injeta após ativar **Permitir regras experimentais (rascunhos)**. A extensão não promove drafts a approved.
+- O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. Rascunhos ficam ocultos na seleção complementar por padrão; podem ser incluídos somente após opt-in explícito e permanecem identificados como não aprovados. Eles não alteram nem promovem a base de regras do agente.
 - O MLP é um roteador multilabel para oito famílias de regras, com uma cabeça de abstenção fora do escopo. Não implementa todo o DISS, não faz calibração de confiança e seus scores sigmoid são brutos, não probabilidades.
 - O agente é um roteador especializado, não um LLM generativo: não produz respostas livres, não executa ferramentas, não altera pesos durante a utilização e não realiza fine-tuning do modelo remoto.
 - A extensão lê somente o texto atual do composer após a abertura explícita do injetor; não lê o histórico nem mensagens anteriores.
 - Antes da substituição, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise, a operação é cancelada sem sobrescrever a edição.
 - A sincronização em segundo plano depende de o Firefox estar aberto; alarmes não acordam o computador nem executam com o navegador encerrado. A instalação temporária continua sendo removida após reiniciar o Firefox.
-- O atalho e a análise automática dependem de o adaptador estar carregado na aba; páginas já abertas antes da instalação podem exigir recarga.
-- A inserção altera somente o rascunho atual do composer, acrescentando as regras e a solicitação original. Não envia a mensagem nem altera conversas já enviadas.
+- O adaptador depende de o content script estar carregado na aba; páginas já abertas antes da instalação podem exigir recarga. O agente não é executado ao abrir o popup: requer clique explícito.
+- A inserção substitui somente o rascunho atual do composer pelo pacote USER_PREAMBLE e a solicitação original. Não envia a mensagem nem altera conversas já enviadas. A prévia mantém fallback manual se o DOM rejeitar a substituição.
 - A licença principal do repositório permanece indefinida. Não se presume uma licença GPL-3.0 nem direitos sobre marcas ou ativos de terceiros.
 
 ## Referências
@@ -125,8 +126,8 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 ## Agente interno — arquitetura e validação
 
 - **Policy Router:** MLP local com 1024 características hash de palavras, bigramas e subpalavras de 3–5 caracteres, 32 unidades ocultas e nove saídas (oito facetas + abstenção).
-- **Policy Context Retriever:** recupera cartões das famílias selecionadas; a abstenção `out_of_scope` não injeta regras e preserva o texto original.
-- **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, caminhos de fonte, status, commit, versão do modelo e digest. Não envia a mensagem.
+- **Policy Context Retriever:** seleciona automaticamente cartões das famílias identificadas; `out_of_scope` não injeta regras e preserva o texto original. Entradas manuais, quando escolhidas, são adicionadas como referências complementares com proveniência.
+- **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, referências opcionais do catálogo, caminhos de fonte, status, commits, IDs e digests. O mesmo botão executa análise, composição, verificação e inserção; não envia a mensagem.
 - **Treinamento:** 100.000 atualizações Adam, com refinamento a cada 100 passos (1.000 ciclos). O refinamento alterna entre dez componentes: representação compartilhada e nove cabeças. Usa hard-example mining, label smoothing de 0,04, weight decay de 0,0001, cosine decay e backtracking.
 - **Critério de qualidade:** pelo menos 80% dos ciclos precisam demonstrar redução de perda no minibatch focado. A validação e o teste permanecem separados; o threshold é escolhido somente com o split de validação.
 - **Dataset:** corpus curado e sintético, com 190 casos de treino, 22 de validação e 19 de teste antes do aumento determinístico; pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`. Não contém telemetria nem conversas de usuários.

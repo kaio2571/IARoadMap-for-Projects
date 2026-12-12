@@ -1,7 +1,7 @@
 # Arquitetura — Knowledge Repository & Universal Prompt Injector
 
-- Versão: 2.0
-- Status: especificação para prototipação; ainda não implementada.
+- Versão: 2.1
+- Status: especificação para prototipação; o fluxo popup de ação única está em implementação.
 - ADR de referência: ADR-0005.
 - Objetivo: distribuir conhecimento padronizado para IAs usadas em interfaces web, por meio de um Prompt Engine e de adaptadores de navegador.
 
@@ -86,15 +86,15 @@ Requisitos:
 ### 2.5 Browser Prompt Injector
 
 Interface da extensão:
-- popup para ação rápida;
-- Side Panel para pesquisa e seleção;
-- preview do prompt;
-- botão de inserir;
-- botão de copiar;
-- indicação de versão, fontes e modo;
-- feedback de sucesso/falha de inserção.
+- popup com um único botão primário para executar o fluxo completo após clique explícito;
+- carregamento e verificação do agente no início da sessão do popup, sem ler o composer nessa etapa;
+- seleção automática de regras pelo agente;
+- pesquisa/seleção do catálogo disponível como complemento opcional;
+- preview integral, indicação de versão, fontes, revisão e digest;
+- fallback manual por seleção da prévia quando a inserção verificada falhar;
+- feedback de sucesso, abstenção, falha e estado do catálogo.
 
-A extensão não envia a mensagem e não clica no botão de envio. O usuário controla o envio.
+A ação primária lê o rascunho, classifica a tarefa, recupera regras, monta o pacote, verifica integridade e tenta substituir o composer numa única operação. A extensão não envia a mensagem e não clica no botão de envio. O usuário controla o envio.
 
 ### 2.6 Platform Adapter
 
