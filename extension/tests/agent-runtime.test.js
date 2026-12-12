@@ -50,6 +50,9 @@ test("o caso-alvo seleciona facetas de engenharia e entrega para a extensão", (
   const decision = scoreRoadmapTask(prompt, model);
   const selected = new Set(decision.selected.map((item) => item.label));
   for (const required of [
+    "domain_specialization",
+    "policy_governance",
+    "knowledge_retrieval",
     "task_planning",
     "code_modification",
     "generation_efficiency",
@@ -58,7 +61,11 @@ test("o caso-alvo seleciona facetas de engenharia e entrega para a extensão", (
   ]) {
     assert.ok(selected.has(required), "faceta esperada ausente: " + required);
   }
-  assert.ok(decision.selected.length >= 5);
+  assert.equal(decision.selected.length, 8, "a solicitação-alvo deve ativar as oito facetas treinadas");
+
+  const recorded = report.test.predictions.find((item) => item.id === "test-agent-task-exact");
+  assert.ok(recorded, "solicitação exata deve estar no split de teste");
+  assert.deepEqual(new Set(recorded.predicted), new Set(recorded.expected));
 });
 
 test("recusa um pedido fora do escopo em vez de forçar uma regra", () => {
