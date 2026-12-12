@@ -69,6 +69,19 @@ test("prompt package is deterministic and carries provenance", async () => {
   assert.match(first.prompt, /core\.a, core\.b/);
 });
 
+test("prompt package preserves the exact user task in marked final section", async () => {
+  const content = "Use fontes verificáveis.";
+  const hash = await sha256Hex(content);
+  const item = entry("core.task", "Regra");
+  item.content_sha256 = hash;
+  const taskText = "Implemente a validação sem apagar o fluxo atual.";
+  const result = await buildPromptPackage([item], new Map([[item.id, { content, sha256: hash }]]), {
+    revision, catalogVersion: "0.1.0", maxChars: 18000, taskText
+  });
+  assert.ok(result.prompt.endsWith(taskText + "\n[[IA_ROADMAP_USER_TASK_END]]"));
+  assert.equal(result.taskCharacterCount, taskText.length);
+});
+
 test("draft content requires explicit opt-in and remains labelled", async () => {
   const content = "Texto ainda em avaliação.";
   const hash = await sha256Hex(content);

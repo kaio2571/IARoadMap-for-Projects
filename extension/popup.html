@@ -29,7 +29,26 @@
       <p id="revision-detail" class="revision"></p>
     </section>
 
-    <section class="workspace" aria-labelledby="search-heading">
+    <section class="workspace auto-inject-panel" aria-labelledby="auto-inject-heading">
+      <div class="section-heading">
+        <div><p class="eyebrow">01 / INJEÇÃO CONTEXTUAL</p><h2 id="auto-inject-heading">Regras automáticas</h2></div>
+      </div>
+      <p class="hint">Escreva sua solicitação no composer do ChatGPT e clique no ícone do IA Roadmap. A extensão lê apenas esse texto, identifica regras pertinentes e acrescenta contexto sem enviar a mensagem.</p>
+      <p id="auto-injection-status" class="auto-injection-status" role="status" aria-live="polite">Ao abrir o injetor, o prompt atual será analisado automaticamente.</p>
+      <label class="draft-toggle">
+        <input id="include-drafts" type="checkbox">
+        <span>
+          <strong>Permitir regras experimentais (rascunhos)</strong>
+          <small>Opt-in persistente. Essas entradas continuam não aprovadas e devem ser revisadas.</small>
+        </span>
+      </label>
+      <ul id="auto-injection-rules" class="auto-injection-rules"></ul>
+      <button id="auto-inject-button" class="primary-button" type="button">Reanalisar e injetar</button>
+    </section>
+
+    <details class="advanced-controls">
+      <summary>Busca e seleção manual (opcional)</summary>
+      <section class="workspace" aria-labelledby="search-heading">
       <div class="section-heading">
         <div>
           <p class="eyebrow">01 / CONHECIMENTO</p>
@@ -61,13 +80,6 @@
         </label>
       </div>
 
-      <label class="draft-toggle">
-        <input id="include-drafts" type="checkbox">
-        <span>
-          <strong>Incluir rascunhos</strong>
-          <small>Conteúdo ainda não aprovado; use apenas para avaliação.</small>
-        </span>
-      </label>
       <div id="results" class="results" aria-live="polite">
         <p class="empty-state">Carregando entradas…</p>
       </div>
@@ -100,15 +112,17 @@
       <p class="hint">A prévia é montada automaticamente ao alterar a seleção. O limite é medido em caracteres e nada é cortado silenciosamente.</p>
     </section>
 
+    </details>
+
     <section class="workspace preview-section" aria-labelledby="preview-heading">
       <div class="section-heading">
         <div>
-          <p class="eyebrow">03 / ENTREGA</p>
+          <p class="eyebrow">02 / RESULTADO</p>
           <h2 id="preview-heading">Prévia do contexto</h2>
         </div>
         <span id="package-count" class="count-pill">Não gerado</span>
       </div>
-      <textarea id="preview" class="preview" rows="9" readonly spellcheck="false" placeholder="Selecione conhecimentos para gerar a prévia automaticamente."></textarea>
+      <textarea id="preview" class="preview" rows="9" readonly spellcheck="false" placeholder="O contexto automático ou manual aparecerá aqui para revisão."></textarea>
       <p id="package-meta" class="hint">A prévia identifica revisão, entradas e integridade do conteúdo.</p>
       <div class="action-row">
         <button id="copy-button" class="secondary-button" type="button" disabled>Copiar contexto</button>

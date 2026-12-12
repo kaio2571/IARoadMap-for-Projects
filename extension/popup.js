@@ -1,5 +1,6 @@
 import { getEntryContent, loadSnapshot } from "./lib/catalog.js";
 import { composeSelectedContext } from "./lib/automation.js";
+import { extractUserTask, rankEntriesForPrompt } from "./lib/auto-select.js";
 import { searchEntries } from "./lib/search.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
 
@@ -19,6 +20,7 @@ const state = {
   selectedIds: [],
   package: null,
   buildToken: 0,
+  autoInjectionToken: 0,
   building: false,
   targetSupported: false,
   targetTitle: "Verificando aba ativa…"
@@ -37,6 +39,23 @@ function setActionStatus(message, tone) {
   const node = $("action-status");
   node.textContent = message || "";
   node.className = "action-status" + (tone ? " " + tone : "");
+}
+
+function setAutoInjectionStatus(message, tone) {
+  const node = $("auto-injection-status");
+  node.textContent = message || "";
+  node.className = "auto-injection-status" + (tone ? " " + tone : "");
+}
+
+function renderAutoRules(matches) {
+  const root = $("auto-injection-rules");
+  root.replaceChildren();
+  for (const match of matches || []) {
+    const item = document.createElement("li");
+    item.textContent = match.entry.title + " · sinais: " + match.matchedTerms.slice(0, 4).join(", ") +
+      (match.entry.status === "draft" ? " · Rascunho experimental" : " · Aprovada");
+    root.append(item);
+  }
 }
 
 function clearPreview() {
@@ -309,6 +328,7 @@ async function buildPreview(options = {}) {
     $("package-meta").textContent = result.entryIds.length + " entradas · SHA-256 " + result.digest + " · revisão " + result.revision.slice(0, 12);
     $("copy-button").disabled = false;
     $("insert-button").disabled = !state.targetSupported;
+    $("insert-button").textContent = "Inserir no ChatGPT";
     setActionStatus(state.targetSupported ? "Prévia pronta. Revise e insira na aba atual quando desejar." : state.targetTitle + " Use “Copiar contexto” como alternativa.", state.targetSupported ? "success" : "");
     return true;
   } catch (error) {
@@ -326,6 +346,114 @@ async function buildPreview(options = {}) {
       state.building = false;
       $("build-button").textContent = "Atualizar prévia";
       updateBuildAvailability();
+    }
+  }
+}
+
+async function autoAnalyzeAndInject() {
+  const requestToken = ++state.autoInjectionToken;
+  $("auto-inject-button").disabled = true;
+  $("auto-inject-button").textContent = "Analisando…";
+  renderAutoRules([]);
+  setAutoInjectionStatus("Lendo somente o texto atual do campo de mensagem…");
+
+  try {
+    if (!state.snapshot) throw new Error("O catálogo ainda não está disponível.");
+    const tabs = await browser.tabs.query({ active: true, currentWindow: true });
+    const tab = tabs && tabs[0];
+    if (!tab || !tab.id || !isSupportedChatGptUrl(tab.url)) {
+      throw new Error("Abra uma conversa em chatgpt.com para usar a injeção contextual.");
+    }
+
+    const draft = await browser.tabs.sendMessage(tab.id, {
+      type: "IA_ROADMAP_READ_COMPOSER_DRAFT"
+    });
+    if (requestToken !== state.autoInjectionToken) return false;
+    if (!draft || draft.ok !== true || typeof draft.text !== "string") {
+      throw new Error(draft && draft.reason ? draft.reason : "Não foi possível ler o prompt atual.");
+    }
+
+    const taskText = extractUserTask(draft.text);
+    if (!taskText.trim()) throw new Error("Escreva sua solicitação no campo de mensagem antes de acionar o injetor.");
+
+    const includeDrafts = $("include-drafts").checked;
+    const ranking = rankEntriesForPrompt(getEntries(), taskText, {
+      includeDrafts,
+      maxEntries: 3
+    });
+
+    if (!ranking.matches.length) {
+      if (!includeDrafts && ranking.draftMatches.length) {
+        const titles = ranking.draftMatches.slice(0, 3).map((match) => match.entry.title);
+        renderAutoRules(ranking.draftMatches.slice(0, 3));
+        setAutoInjectionStatus(
+          "Encontrei " + ranking.draftMatches.length + " regra(s) compatível(is), mas estão em rascunho. Ative “Permitir regras experimentais” uma vez para autorizar seu uso: " + titles.join("; ") + ".",
+          "warning"
+        );
+        setActionStatus("Nenhuma regra aprovada foi injetada. Conteúdo experimental exige opt-in.", "error");
+        return false;
+      }
+      const reason = ranking.eligibleCount === 0
+        ? "O catálogo não possui regras aprovadas disponíveis."
+        : "Não encontrei uma regra com correspondência suficientemente forte para esta solicitação.";
+      setAutoInjectionStatus(reason + " O prompt original foi mantido intacto.", "warning");
+      setActionStatus(reason, "error");
+      return false;
+    }
+
+    if (requestToken !== state.autoInjectionToken) return false;
+    renderAutoRules(ranking.matches);
+    setAutoInjectionStatus(
+      "Identifiquei " + ranking.matches.length + " regra(s). Verificando conteúdo e preparando o contexto…"
+    );
+
+    const result = await composeSelectedContext(state.snapshot, {
+      selectedIds: ranking.matches.map((match) => match.entry.id),
+      includeDrafts,
+      maxChars: Number($("max-chars").value),
+      taskText
+    }, {
+      api: browser,
+      getEntryContent
+    });
+    if (requestToken !== state.autoInjectionToken) return false;
+
+    const injection = await browser.tabs.sendMessage(tab.id, {
+      type: "IA_ROADMAP_REPLACE_COMPOSER_DRAFT",
+      expectedDraft: draft.text,
+      text: result.prompt,
+      digest: result.digest
+    });
+    if (!injection || injection.ok !== true) {
+      throw new Error(injection && injection.reason ? injection.reason : "A inserção não pôde ser confirmada.");
+    }
+
+    state.package = result;
+    $("preview").value = result.prompt;
+    $("package-count").textContent = result.characterCount.toLocaleString("pt-BR") + " caracteres";
+    $("package-meta").textContent = ranking.matches.length + " regra(s) selecionada(s) · SHA-256 " +
+      result.digest + " · revisão " + result.revision.slice(0, 12);
+    $("copy-button").disabled = false;
+    $("insert-button").disabled = true;
+    $("insert-button").textContent = "Contexto já inserido";
+    const usedDrafts = ranking.matches.some((match) => match.entry.status === "draft");
+    const ruleNames = ranking.matches.map((match) => match.entry.title).join("; ");
+    const success = "Contexto inserido e verificado. Regras: " + ruleNames +
+      (usedDrafts ? ". ATENÇÃO: há conteúdo em rascunho; revise criticamente." : "") +
+      " Revise o prompt antes de enviar.";
+    setAutoInjectionStatus(success, usedDrafts ? "warning" : "success");
+    setActionStatus("Contexto inserido sem enviar a mensagem. Revise no composer.", "success");
+    return true;
+  } catch (error) {
+    if (requestToken !== state.autoInjectionToken) return false;
+    const message = error instanceof Error ? error.message : "Falha ao analisar o prompt.";
+    setAutoInjectionStatus(message + " O texto original não foi enviado.", "error");
+    setActionStatus(message, "error");
+    return false;
+  } finally {
+    if (requestToken === state.autoInjectionToken) {
+      $("auto-inject-button").disabled = false;
+      $("auto-inject-button").textContent = "Reanalisar e injetar";
     }
   }
 }
@@ -388,12 +516,13 @@ async function initialize() {
     $("max-chars").value = String([8000, 18000, 32000, 60000].includes(Number(settings.maxChars)) ? Number(settings.maxChars) : 18000);
     state.selectedIds = Array.isArray(settings.selectedIds) ? settings.selectedIds.filter((id) => typeof id === "string") : [];
     const commandStatus = stored && stored[COMMAND_STATUS_KEY];
-    if (commandStatus && Number.isFinite(commandStatus.updatedAt) && Date.now() - commandStatus.updatedAt < 600000) {
+    if (commandStatus && Number.isFinite(commandStatus.updatedAt) && Date.now() - commandStatus.updatedAt < 600000 && !state.targetSupported) {
       setActionStatus("Atalho: " + commandStatus.detail, commandStatus.status === "success" ? "success" : commandStatus.status === "error" ? "error" : "");
     }
 
     await renderTarget();
     await refreshCatalog(false);
+    await autoAnalyzeAndInject();
   } catch (error) {
     setConnection("Falha ao iniciar", error instanceof Error ? error.message : "Erro de inicialização.", "error");
   }
@@ -416,6 +545,7 @@ $("include-drafts").addEventListener("change", async () => {
   updateBuildAvailability();
   await persistSettings();
   scheduleAutoBuild();
+  await autoAnalyzeAndInject();
 });
 $("max-chars").addEventListener("change", async () => {
   clearPreview();
@@ -423,6 +553,7 @@ $("max-chars").addEventListener("change", async () => {
   scheduleAutoBuild();
 });
 $("refresh-button").addEventListener("click", () => refreshCatalog(true));
+$("auto-inject-button").addEventListener("click", autoAnalyzeAndInject);
 $("build-button").addEventListener("click", () => buildPreview());
 $("copy-button").addEventListener("click", copyPackage);
 $("insert-button").addEventListener("click", insertPackage);

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "IA Roadmap — Prompt Injector",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Pesquisa conhecimento versionado e insere contexto revisável em IAs compatíveis.",
   "permissions": [
     "storage",
@@ -16,7 +16,7 @@
     "https://chat.openai.com/*"
   ],
   "action": {
-    "default_title": "IA Roadmap Prompt Injector",
+    "default_title": "Analisar o prompt atual e injetar regras do IA Roadmap",
     "default_popup": "popup.html"
   },
   "content_scripts": [

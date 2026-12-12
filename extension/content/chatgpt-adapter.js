@@ -48,6 +48,121 @@
     return element.innerText || element.textContent || "";
   }
 
+  function readComposerDraft() {
+    if (!SUPPORTED_HOSTS.has(window.location.hostname) || window.location.protocol !== "https:") {
+      return { ok: false, reason: "Esta página não é um destino permitido." };
+    }
+    const composer = findComposer();
+    if (!composer) return { ok: false, reason: "Campo de mensagem não detectado. Recarregue a aba do ChatGPT." };
+    const text = readText(composer);
+    if (text.length > MAX_CONTEXT_CHARACTERS) {
+      return { ok: false, reason: "O texto do composer excede o limite de 60.000 caracteres." };
+    }
+    if (!text.trim()) return { ok: false, reason: "Escreva sua solicitação no campo de mensagem antes de acionar o injetor." };
+    return { ok: true, text };
+  }
+
+  function replaceTextareaValue(element, text) {
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value");
+    if (!descriptor || typeof descriptor.set !== "function") {
+      throw new Error("O editor de texto não disponibiliza o setter esperado.");
+    }
+    descriptor.set.call(element, text);
+    element.setSelectionRange(text.length, text.length);
+    element.dispatchEvent(new InputEvent("input", {
+      bubbles: true,
+      inputType: "insertReplacementText",
+      data: text
+    }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function replaceContentEditable(element, text) {
+    element.focus();
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    if (selection) {
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+
+    const inserted = Boolean(
+      selection &&
+      typeof document.execCommand === "function" &&
+      document.execCommand("insertText", false, text)
+    );
+
+    if (!inserted) {
+      const fallbackRange = document.createRange();
+      fallbackRange.selectNodeContents(element);
+      fallbackRange.deleteContents();
+      const node = document.createTextNode(text);
+      fallbackRange.insertNode(node);
+      fallbackRange.setStartAfter(node);
+      fallbackRange.collapse(true);
+      if (selection) {
+        selection.removeAllRanges();
+        selection.addRange(fallbackRange);
+      }
+    }
+
+    element.dispatchEvent(new InputEvent("input", {
+      bubbles: true,
+      inputType: "insertReplacementText",
+      data: text
+    }));
+  }
+
+  async function sha256Hex(value) {
+    const bytes = new TextEncoder().encode(value);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function replaceComposerDraft(expectedDraft, text, digest) {
+    if (!SUPPORTED_HOSTS.has(window.location.hostname) || window.location.protocol !== "https:") {
+      return { ok: false, reason: "Esta página não é um destino permitido." };
+    }
+    if (typeof expectedDraft !== "string" || !expectedDraft.trim()) {
+      return { ok: false, reason: "A solicitação original está vazia ou inválida." };
+    }
+    if (typeof text !== "string" || !text.trim() || text.length > MAX_CONTEXT_CHARACTERS) {
+      return { ok: false, reason: "O pacote está vazio ou excede o limite de 60.000 caracteres." };
+    }
+    if (typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest) || await sha256Hex(text) !== digest) {
+      return { ok: false, reason: "A integridade do pacote não pôde ser confirmada." };
+    }
+
+    const composer = findComposer();
+    if (!composer) return { ok: false, reason: "Campo de mensagem não detectado. Use a cópia manual." };
+    if (readText(composer) !== expectedDraft) {
+      return { ok: false, reason: "O texto do prompt mudou durante a análise. Nada foi substituído; clique novamente para reanalisar." };
+    }
+
+    try {
+      if (composer.tagName && composer.tagName.toLowerCase() === "textarea") {
+        replaceTextareaValue(composer, text);
+      } else {
+        replaceContentEditable(composer, text);
+      }
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+
+      const current = readText(composer);
+      const verified = current === text ||
+        normalizeForVerification(current) === normalizeForVerification(text);
+      if (!verified) {
+        return { ok: false, reason: "A substituição não foi verificada. Revise o campo de mensagem antes de continuar." };
+      }
+      return { ok: true, digest, verified: true };
+    } catch (error) {
+      return {
+        ok: false,
+        reason: error instanceof Error ? error.message : "O editor rejeitou a substituição. Use a cópia manual."
+      };
+    }
+  }
+
   function insertIntoTextArea(element, text) {
     const current = element.value || "";
     const start = Number.isInteger(element.selectionStart) ? element.selectionStart : current.length;
@@ -141,9 +256,19 @@
   if (typeof browser === "undefined" || !browser.runtime || !browser.runtime.onMessage) return;
 
   browser.runtime.onMessage.addListener((message, sender) => {
-    if (!message || message.type !== "IA_ROADMAP_INSERT_CONTEXT") return undefined;
+    if (!message || ![
+      "IA_ROADMAP_READ_COMPOSER_DRAFT",
+      "IA_ROADMAP_REPLACE_COMPOSER_DRAFT",
+      "IA_ROADMAP_INSERT_CONTEXT"
+    ].includes(message.type)) return undefined;
     if (!sender || sender.id !== browser.runtime.id) {
       return Promise.resolve({ ok: false, reason: "Solicitação de origem não autorizada." });
+    }
+    if (message.type === "IA_ROADMAP_READ_COMPOSER_DRAFT") {
+      return Promise.resolve(readComposerDraft());
+    }
+    if (message.type === "IA_ROADMAP_REPLACE_COMPOSER_DRAFT") {
+      return replaceComposerDraft(message.expectedDraft, message.text, message.digest);
     }
     return insertContext(message.text, message.digest);
   });

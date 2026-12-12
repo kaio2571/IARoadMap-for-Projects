@@ -1,4 +1,5 @@
 import { sha256Hex } from "./catalog.js";
+import { TASK_BEGIN_MARKER, TASK_END_MARKER } from "./task-markers.js";
 
 export class PromptBudgetError extends Error {
   constructor(actual, maximum) {
@@ -14,6 +15,8 @@ export async function buildPromptPackage(entries, contentById, options = {}) {
   const catalogVersion = String(options.catalogVersion || "não informada");
   const maximum = Number(options.maxChars || 18000);
   const allowDrafts = options.allowDrafts === true;
+  const taskText = typeof options.taskText === "string" ? options.taskText.trim() : "";
+  if (taskText.length > 60000) throw new Error("A solicitação atual excede 60.000 caracteres.");
 
   if (!/^[a-f0-9]{40}$/.test(String(revision || ""))) {
     throw new Error("A composição exige um snapshot Git identificado.");
@@ -62,7 +65,8 @@ export async function buildPromptPackage(entries, contentById, options = {}) {
     sections.join("\n\n---\n\n"),
     "",
     "---",
-    "Use somente as referências pertinentes. Quando houver lacunas, conflitos ou informação desatualizada, sinalize-os em vez de presumir que o material está correto."
+    "Use somente as referências pertinentes. Quando houver lacunas, conflitos ou informação desatualizada, sinalize-os em vez de presumir que o material está correto.",
+    ...(taskText ? ["", "## Solicitação atual do usuário", TASK_BEGIN_MARKER, taskText, TASK_END_MARKER] : [])
   ].join("\n");
 
   if (prompt.length > maximum) throw new PromptBudgetError(prompt.length, maximum);
@@ -72,6 +76,7 @@ export async function buildPromptPackage(entries, contentById, options = {}) {
     digest,
     characterCount: prompt.length,
     revision,
-    entryIds: Array.from(seen)
+    entryIds: Array.from(seen),
+    taskCharacterCount: taskText.length
   };
 }

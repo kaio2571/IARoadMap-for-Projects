@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.2.0  
+**Versão:** 0.3.0  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -9,7 +9,11 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 
 ## Funcionalidades implementadas
 
-- Popup com pesquisa por título, descrição, tags e palavras-chave.
+- Clique no ícone da extensão com uma solicitação escrita no composer do ChatGPT: o popup lê apenas o rascunho atual, classifica a intenção e injeta automaticamente até três entradas pertinentes.
+- O classificador local é determinístico: usa normalização sem acentos, variações simples e sinônimos de intenção, com pesos para título, tags, palavras-chave, descrição e finalidade. Não envia o prompt para um serviço externo de classificação.
+- A mensagem original é preservada como seção final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise.
+- O painel informa quais regras foram escolhidas e o estado editorial de cada uma; a seleção manual permanece disponível em uma área avançada opcional.
+- Popup com pesquisa manual por título, descrição, tags e palavras-chave.
 - Filtros por categoria e tipo.
 - Entradas approved visíveis por padrão; draft somente após opt-in explícito.
 - Seleção múltipla e persistência das preferências em browser.storage.local.
@@ -36,12 +40,13 @@ A instalação temporária é removida quando o Firefox reinicia. Para instalaç
 
 O catálogo atual do repositório contém cinco entradas em estado draft e nenhuma entrada aprovada. Por integridade editorial, elas ficam ocultas por padrão.
 
-Para testar o fluxo:
-1. Abra **Incluir rascunhos**.
-2. Pesquise e selecione uma ou mais entradas; a prévia é montada automaticamente.
-3. Confira o conteúdo, revisão e SHA-256.
-4. Clique em **Inserir no ChatGPT**, use **Copiar contexto** ou pressione **Alt+Shift+I** para inserir a seleção salva na aba ativa.
-5. Revise a mensagem na caixa de composição e envie manualmente.
+Para usar o fluxo automático:
+1. Escreva sua solicitação no composer do ChatGPT, sem enviá-la.
+2. Clique no ícone da extensão. Ao abrir, ela analisa o texto atual, seleciona as regras com melhor correspondência, verifica os hashes e substitui o rascunho pelo pacote contextual mais a solicitação original.
+3. Confira as regras indicadas no painel e revise a mensagem no composer.
+4. Envie manualmente quando estiver satisfeito.
+
+A busca e seleção manuais ficam disponíveis em **Busca e seleção manual (opcional)**. O botão **Reanalisar e injetar** permite repetir o processo enquanto o popup está aberto. O atalho **Alt+Shift+I** continua disponível para inserir a seleção manual salva.
 
 Rascunhos são claramente identificados no pacote e não devem ser tratados como conhecimento aprovado.
 
@@ -84,9 +89,13 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - O adaptador depende do DOM visível do ChatGPT. Mudanças no composer podem exigir atualização dos seletores.
 - A verificação de inserção comprova que o texto esperado aparece no editor; ela não prova que o site o persistiu nem que será aceito pelo backend do ChatGPT.
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
-- O catálogo tem cinco rascunhos; o produto não deve tratá-los como conteúdo aprovado.
+- O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. A análise automática pode sugerir esses itens como candidatas, mas só os injeta após ativar **Permitir regras experimentais (rascunhos)**. A extensão não promove drafts a approved.
+- O classificador é lexical ponderado com aliases de intenção, não um modelo semântico nem um sistema de embeddings. Paráfrases fora do vocabulário podem não ser reconhecidas; sem correspondência forte, não há injeção forçada.
+- A extensão lê somente o texto atual do composer após a abertura explícita do injetor; não lê o histórico nem mensagens anteriores.
+- Antes da substituição, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise, a operação é cancelada sem sobrescrever a edição.
 - A sincronização em segundo plano depende de o Firefox estar aberto; alarmes não acordam o computador nem executam com o navegador encerrado. A instalação temporária continua sendo removida após reiniciar o Firefox.
-- O atalho depende de o adaptador de conteúdo estar carregado na aba; páginas já abertas antes da instalação podem exigir recarga.
+- O atalho e a análise automática dependem de o adaptador estar carregado na aba; páginas já abertas antes da instalação podem exigir recarga.
+- A inserção altera somente o rascunho atual do composer, acrescentando as regras e a solicitação original. Não envia a mensagem nem altera conversas já enviadas.
 - A licença principal do repositório permanece indefinida. Não se presume uma licença GPL-3.0 nem direitos sobre marcas ou ativos de terceiros.
 
 ## Referências

@@ -37,6 +37,7 @@ export async function composeSelectedContext(snapshot, settings = {}, options = 
     revision: snapshot.revision,
     catalogVersion: snapshot.catalog.catalog_version,
     maxChars: Number(settings.maxChars || 18000),
-    allowDrafts
+    allowDrafts,
+    taskText: typeof settings.taskText === "string" ? settings.taskText : ""
   });
 }
