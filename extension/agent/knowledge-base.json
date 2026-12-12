@@ -2,7 +2,7 @@
   "schema_version": "2.0.0",
   "agent_id": "iaroadmap.policy-specialist",
   "agent_name": "IA Roadmap Policy Specialist",
-  "agent_version": "0.2.0",
+  "agent_version": "0.3.0",
   "source_commit": "8a186159fd84537224e14602595cf66b5486eacb",
   "taxonomy_version": "DISS-0.1",
   "authority_mode": "REFERENCE_ONLY",

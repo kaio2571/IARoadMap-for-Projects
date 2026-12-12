@@ -17,8 +17,11 @@ const REFINEMENT_BATCH_SIZE = 8;
 const FEATURE_SIZE = 1024;
 const HIDDEN_SIZE = 32;
 const INITIAL_THRESHOLD = 0.45;
-const LEARNING_RATE = 0.009;
-const REFINEMENT_RATES = [1, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625, 0.001953125, 0.0009765625, 0.00048828125];
+const LEARNING_RATE = 0.0035;
+const MIN_LEARNING_RATE = 0.00035;
+const WEIGHT_DECAY = 0.0001;
+const LABEL_SMOOTHING = 0.04;
+const REFINEMENT_RATES = [2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625, 0.001953125, 0.0009765625, 0.00048828125, 0.000244140625, 0.0001220703125, 0.00006103515625];
 const SOURCE_COMMIT = "8a186159fd84537224e14602595cf66b5486eacb";
 
 function hashText(text) {
@@ -166,6 +169,16 @@ function forward(input, model) {
   return { hidden, output };
 }
 
+function smoothedTarget(sample, label) {
+  return sample.labels.includes(label) ? 1 - LABEL_SMOOTHING : LABEL_SMOOTHING;
+}
+
+function learningRateAt(step) {
+  const progress = (step - 1) / Math.max(1, STEPS - 1);
+  return MIN_LEARNING_RATE + 0.5 * (LEARNING_RATE - MIN_LEARNING_RATE) *
+    (1 + Math.cos(Math.PI * progress));
+}
+
 function crossEntropy(probability, expected) {
   const safe = Math.min(1 - 1e-9, Math.max(1e-9, probability));
   return -(expected * Math.log(safe) + (1 - expected) * Math.log(1 - safe));
@@ -178,7 +191,7 @@ function batchLoss(batch, model, outputIndex = null) {
     const { output } = forward(sample.vector, model);
     const indices = outputIndex === null ? model.labels.map((_, index) => index) : [outputIndex];
     for (const index of indices) {
-      loss += crossEntropy(output[index], sample.labels.includes(model.labels[index]) ? 1 : 0);
+      loss += crossEntropy(output[index], smoothedTarget(sample, model.labels[index]));
       terms += 1;
     }
   }
@@ -199,7 +212,7 @@ function computeGradients(batch, model, outputIndex = null) {
     const dOutput = new Float64Array(model.labels.length);
 
     for (const o of indices) {
-      const expected = sample.labels.includes(model.labels[o]) ? 1 : 0;
+      const expected = smoothedTarget(sample, model.labels[o]);
       loss += crossEntropy(output[o], expected) / denominator;
       dOutput[o] = (output[o] - expected) / denominator;
       gB2[o] += dOutput[o];
@@ -315,10 +328,22 @@ function rotatingSample(items, count, offset) {
   return result;
 }
 
-function buildRefinementBatch(component, augmented, cycle) {
+function hardestSamples(candidates, count, model, outputIndex = null) {
+  return candidates
+    .map((sample) => ({ sample, loss: batchLoss([sample], model, outputIndex) }))
+    .sort((a, b) => b.loss - a.loss || a.sample.id.localeCompare(b.sample.id))
+    .slice(0, count)
+    .map((item) => item.sample);
+}
+
+function buildRefinementBatch(component, augmented, cycle, model) {
   if (component.outputIndex === null) {
-    const shuffled = rotatingSample(augmented, Math.min(REFINEMENT_BATCH_SIZE, augmented.length), (cycle * 17) % augmented.length);
-    return shuffled;
+    const candidates = rotatingSample(
+      augmented,
+      Math.min(32, augmented.length),
+      (cycle * 17) % augmented.length
+    );
+    return hardestSamples(candidates, REFINEMENT_BATCH_SIZE, model, null);
   }
 
   const targetLabel = component.label;
@@ -328,9 +353,11 @@ function buildRefinementBatch(component, augmented, cycle) {
     throw new Error("Não há exemplos positivos e negativos suficientes para " + component.name);
   }
   const half = REFINEMENT_BATCH_SIZE / 2;
+  const positivePool = rotatingSample(positive, Math.min(32, positive.length), (cycle * 7) % positive.length);
+  const negativePool = rotatingSample(negative, Math.min(32, negative.length), (cycle * 11) % negative.length);
   return [
-    ...rotatingSample(positive, half, (cycle * 7) % positive.length),
-    ...rotatingSample(negative, half, (cycle * 11) % negative.length)
+    ...hardestSamples(positivePool, half, model, component.outputIndex),
+    ...hardestSamples(negativePool, half, model, component.outputIndex)
   ];
 }
 
@@ -435,7 +462,7 @@ function train(dataset, knowledgeBase) {
   const model = {
     agent_id: knowledgeBase.agent_id,
     model_id: knowledgeBase.policy_router_model_id,
-    model_version: "2.0.0",
+    model_version: "2.1.0",
     source_commit: SOURCE_COMMIT,
     dataset_version: dataset.dataset_version,
     feature_size: FEATURE_SIZE,
@@ -448,7 +475,11 @@ function train(dataset, knowledgeBase) {
     optimizer: "Adam",
     learning_rate: LEARNING_RATE,
     batch_size: BATCH_SIZE,
-    refinement_method: "balanced_hard_example_component_refinement_with_backtracking",
+    label_smoothing: LABEL_SMOOTHING,
+    weight_decay: WEIGHT_DECAY,
+    minimum_learning_rate: MIN_LEARNING_RATE,
+    learning_rate_schedule: "cosine_decay",
+    refinement_method: "hardest_example_component_refinement_with_backtracking",
     w1: Array.from(initWeights(rng, FEATURE_SIZE, HIDDEN_SIZE)),
     b1: Array(HIDDEN_SIZE).fill(0),
     w2: Array.from(initWeights(rng, HIDDEN_SIZE, labelIds.length)),
@@ -494,14 +525,16 @@ function train(dataset, knowledgeBase) {
         group.v[i] = 0.999 * group.v[i] + 0.001 * grad * grad;
         const mHat = group.m[i] / (1 - Math.pow(0.9, step));
         const vHat = group.v[i] / (1 - Math.pow(0.999, step));
-        params[i] -= LEARNING_RATE * mHat / (Math.sqrt(vHat) + 1e-8);
+        const currentLearningRate = learningRateAt(step);
+        params[i] -= currentLearningRate *
+          (mHat / (Math.sqrt(vHat) + 1e-8) + WEIGHT_DECAY * params[i]);
       }
     }
 
     if (step % REFINEMENT_INTERVAL === 0) {
       const cycle = step / REFINEMENT_INTERVAL;
       const component = components[(cycle - 1) % components.length];
-      const focusBatch = buildRefinementBatch(component, augmented, cycle);
+      const focusBatch = buildRefinementBatch(component, augmented, cycle, model);
       const focusedGradients = computeGradients(focusBatch, model, component.outputIndex);
       const result = tryRefinement(focusBatch, model, component, focusedGradients);
       if (result.accepted) acceptedRefinements += 1;
@@ -538,6 +571,10 @@ function train(dataset, knowledgeBase) {
     }
   }
 
+  const refinementAcceptanceRate = acceptedRefinements / REFINEMENT_CYCLES;
+  if (refinementAcceptanceRate < 0.8) {
+    throw new Error("Taxa de refinamento aceito abaixo de 80%: " + (refinementAcceptanceRate * 100).toFixed(1) + "%.");
+  }
   const thresholdSelection = chooseThreshold(preparedValidation, model);
   const validation = evaluate(preparedValidation, model);
   const test = evaluate(preparedTest, model);
@@ -548,7 +585,9 @@ function train(dataset, knowledgeBase) {
     test_micro_f1: test.micro_f1,
     test_exact_match_accuracy: test.exact_match_accuracy,
     selected_threshold: model.threshold,
-    refinement_acceptance_rate: acceptedRefinements / REFINEMENT_CYCLES
+    refinement_acceptance_rate: refinementAcceptanceRate,
+    label_smoothing: LABEL_SMOOTHING,
+    weight_decay: WEIGHT_DECAY
   };
 
   return {
@@ -579,7 +618,7 @@ const datasetHash = createHash("sha256").update(datasetText).digest("hex");
 const knowledgeBaseHash = createHash("sha256").update(knowledgeText).digest("hex");
 const modelHash = createHash("sha256").update(modelText).digest("hex");
 const report = {
-  report_version: "2.0.0",
+  report_version: "2.1.0",
   agent_id: trained.model.agent_id,
   model_id: trained.model.model_id,
   model_version: trained.model.model_version,
@@ -589,12 +628,17 @@ const report = {
   knowledge_base_sha256: knowledgeBaseHash,
   model_sha256: modelHash,
   optimizer: trained.model.optimizer,
+  model_label_smoothing: trained.model.label_smoothing,
+  model_weight_decay: trained.model.weight_decay,
   optimizer_steps: STEPS,
   refinement_interval: REFINEMENT_INTERVAL,
   refinement_cycles: REFINEMENT_CYCLES,
   refinement_events_accepted: trained.acceptedRefinements,
   refinement_acceptance_rate: trained.acceptedRefinements / REFINEMENT_CYCLES,
   refinement_method: trained.model.refinement_method,
+  label_smoothing: LABEL_SMOOTHING,
+  weight_decay: WEIGHT_DECAY,
+  learning_rate_schedule: "cosine_decay",
   refinement_components: [
     "shared_representation",
     ...trained.model.labels.map((label) => "policy_head:" + label)

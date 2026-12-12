@@ -1,5 +1,5 @@
 {
-  "dataset_version": "0.1.0",
+  "dataset_version": "0.2.0",
   "dataset_type": "curated_synthetic_intent_corpus",
   "source_commit": "8a186159fd84537224e14602595cf66b5486eacb",
   "labels": [
@@ -2024,6 +2024,436 @@
         "out_of_scope"
       ],
       "source_refs": []
+    },
+    {
+      "id": "extended-code-train-01",
+      "split": "train",
+      "prompt": "Crie um módulo de classificação novo e conecte a interface da extensão ao runtime do agente.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-02",
+      "split": "train",
+      "prompt": "Implemente os arquivos do especialista e integre o componente ao complemento Firefox.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-03",
+      "split": "train",
+      "prompt": "Refatore o código do popup para carregar pesos, consultar regras e preservar o composer.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-04",
+      "split": "train",
+      "prompt": "Crie uma integração entre o runtime e a extensão, com contrato de mensagens e fallback manual.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-05",
+      "split": "train",
+      "prompt": "Modifique o adaptador do navegador para usar o novo roteador de políticas.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-06",
+      "split": "train",
+      "prompt": "Adicione uma camada de inferência local ao código existente sem substituir os módulos manuais.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-07",
+      "split": "train",
+      "prompt": "Implemente uma alteração no frontend e backend do plugin e acrescente testes de contrato.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-08",
+      "split": "train",
+      "prompt": "Prepare um patch para integrar o agente treinado ao botão de injeção contextual.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-09",
+      "split": "train",
+      "prompt": "Crie os módulos de carregamento, inferência e recuperação e conecte-os à interface.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-code-train-10",
+      "split": "train",
+      "prompt": "Atualize a extensão para consumir o novo pacote de modelo e validar a versão antes de iniciar.",
+      "labels": [
+        "code_modification"
+      ],
+      "source_refs": [
+        "architecture/intelligent-code-manipulation.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-01",
+      "split": "train",
+      "prompt": "Execute cem mil atualizações de treinamento no modelo e exporte os pesos resultantes.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-02",
+      "split": "train",
+      "prompt": "Aumente as atualizações do Adam para 100000 passos e gere artefatos reproduzíveis.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-03",
+      "split": "train",
+      "prompt": "A cada cem passos ajuste os pesos de um componente e registre a variação da loss.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-04",
+      "split": "train",
+      "prompt": "Faça aprendizagem supervisionada iterativa por 100 mil atualizações e avalie o F1 final.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-05",
+      "split": "train",
+      "prompt": "Treine o classificador com seleção de exemplos difíceis, regularização e validação separada.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-06",
+      "split": "train",
+      "prompt": "Otimize o treinamento local para reduzir a saturação da loss e manter melhorias mensuráveis.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-07",
+      "split": "train",
+      "prompt": "Aplique refinamento progressivo nos componentes do modelo em ciclos de cem iterações.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-08",
+      "split": "train",
+      "prompt": "Ajuste a taxa de aprendizado durante 100.000 passos e preserve o conjunto de teste isolado.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-09",
+      "split": "train",
+      "prompt": "Treine novamente o roteador com mais dados de cada faceta e compare as métricas de generalização.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-training-train-10",
+      "split": "train",
+      "prompt": "Gere pesos para inferência local após um treinamento longo e determinístico.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-01",
+      "split": "train",
+      "prompt": "Integre um agente especialista nas regras do Roadmap dentro da extensão, faça 100.000 atualizações e refine um componente a cada 100 passos, com validação e rollback.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-02",
+      "split": "train",
+      "prompt": "Modifique o addon Firefox, treine o agente de regras do repositório com cem mil etapas e verifique a classificação antes da entrega.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-03",
+      "split": "train",
+      "prompt": "Crie o especialista que reconhece as regras, refine componentes em ciclos de cem iterações e adicione o runtime ao injector.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-04",
+      "split": "train",
+      "prompt": "Construa um agente local para classificar domínios, recuperar políticas, treinar por 100 mil atualizações e integrar ao popup com testes.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-05",
+      "split": "train",
+      "prompt": "Desenvolva o roteador de regras do IA Roadmap, implemente o código no browser addon e execute refinamentos de pesos com métricas.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-06",
+      "split": "train",
+      "prompt": "Planeje, programe e treine o especialista do Roadmap, faça hard-example mining por faceta e publique o modelo no pacote da extensão.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-07",
+      "split": "train",
+      "prompt": "Adicione um módulo neural ao injector, recupere as regras canônicas, atualize pesos em ciclos e verifique o resultado final.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-08",
+      "split": "train",
+      "prompt": "Treine um componente especializado para identificar regras do IA Roadmap, ajuste uma parte da rede a cada cem passos e integre o agente ao Firefox.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-09",
+      "split": "train",
+      "prompt": "Faça o agente aprender as normas do projeto, evoluir as cabeças de política, controlar recursos e validar os resultados antes da integração.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "extended-all-facets-train-10",
+      "split": "train",
+      "prompt": "Implemente a integração entre o modelo e a extensão, treine com mil ciclos de refinamento e preserve a proveniência das regras.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
     }
   ]
 }

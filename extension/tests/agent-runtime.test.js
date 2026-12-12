@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { webcrypto } from "node:crypto";
 import {
   loadRoadmapAgent,
   makeFeatureVector,
@@ -33,6 +32,8 @@ test("identidade do agente e ID do modelo são distintos e coerentes", () => {
 });
 
 test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinamento", () => {
+  assert.equal(report.report_version, "2.1.0");
+  assert.equal(model.model_version, "2.1.0");
   assert.equal(model.training_steps, 100000);
   assert.equal(report.optimizer_steps, 100000);
   assert.equal(model.refinement_interval, 100);
@@ -42,13 +43,14 @@ test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinament
   assert.equal(report.cycle_history.length, 1000);
   assert.equal(report.refinement_events_accepted,
     report.cycle_history.filter((cycle) => cycle.accepted).length);
-  assert.ok(report.refinement_events_accepted > 0);
+  assert.ok(report.refinement_events_accepted >= 800, "pelo menos 80% dos ciclos devem produzir refinamento aceito");
+  assert.ok(report.refinement_acceptance_rate >= 0.8);
   assert.equal(report.refinement_components.length, 10);
   assert.equal(model.feature_size, 1024);
   assert.equal(model.hidden_size, 32);
   assert.equal(model.threshold_method, "macro_f1_grid_search_on_validation_only");
-  assert.equal(report.train_cases, 132);
-  assert.equal(report.augmented_train_cases, 528);
+  assert.equal(report.train_cases, 162);
+  assert.equal(report.augmented_train_cases, 648);
   assert.equal(report.validation_cases, 18);
   assert.equal(report.test_cases, 19);
   assert.ok([...model.w1, ...model.b1, ...model.w2, ...model.b2].every(Number.isFinite));
@@ -169,8 +171,7 @@ test("assembler recusa fora do escopo sem modificar a solicitação", async () =
 
 test("loader aceita pacote com identidades distintas mas coerentes", async () => {
   const originalFetch = globalThis.fetch;
-  const originalCrypto = globalThis.crypto;
-  globalThis.crypto = webcrypto;
+  assert.ok(globalThis.crypto?.subtle, "Web Crypto deve estar disponível no Node 22.");
   try {
     globalThis.fetch = async (url) => {
       const value = String(url).endsWith("model.json") ? modelText :
@@ -186,7 +187,6 @@ test("loader aceita pacote com identidades distintas mas coerentes", async () =>
     assert.equal(loaded.report.model_id, loaded.model.model_id);
   } finally {
     globalThis.fetch = originalFetch;
-    globalThis.crypto = originalCrypto;
   }
 });
 
@@ -197,6 +197,11 @@ test("relatório contém métricas, hashes e splits isolados", () => {
   assert.ok(report.model_sha256);
   assert.equal(report.validation.sample_count, 18);
   assert.equal(report.test.sample_count, 19);
+  assert.equal(report.refinement_cycles, 1000);
+  assert.equal(report.optimizer_steps, 100000);
+  assert.equal(report.label_smoothing, 0.04);
+  assert.equal(report.weight_decay, 0.0001);
+  assert.equal(report.learning_rate_schedule, "cosine_decay");
   assert.ok(report.limitations.some((item) => item.includes("não probabilidades calibradas")));
   assert.ok(report.test.macro_f1 >= 0 && report.test.macro_f1 <= 1);
 });

@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.4.0  
+**Versão:** 0.5.0  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -10,7 +10,7 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 ## Funcionalidades implementadas
 
 - Clique no ícone da extensão com uma solicitação escrita no composer do ChatGPT: o popup lê apenas o rascunho atual, classifica as facetas, recupera cartões pertinentes e prepara um USER_PREAMBLE revisável.
-- O **IA Roadmap Agent** executa um MLP local com oito saídas multilabel (1024 características hash (palavras, bigramas e subpalavras) → 32 unidades ocultas → 8 facetas), treinado por exatamente 3.000 atualizações Adam sobre um corpus curado e sintético derivado dos contratos do repositório.
+- O **IA Roadmap Agent** executa um MLP local com nove saídas: oito facetas multilabel do Roadmap e uma cabeça `out_of_scope` para abstenção. A rede usa 1024 características de palavras, bigramas e subpalavras, com 32 unidades ocultas.
 - O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
 - A mensagem original é preservada como seção final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise.
 - O painel informa quais regras foram escolhidas e o estado editorial de cada uma; a seleção manual permanece disponível em uma área avançada opcional.
@@ -48,12 +48,14 @@ Para gerar o agente em ambiente de desenvolvimento, entre na pasta `extension/` 
     npm run agent:train
     npm test
 
-O treinamento produz `agent/model.json` e `agent/training-report.json`. A CI executa as 3.000 atualizações antes dos testes e do empacotamento; ambos os arquivos gerados entram no pacote Firefox e o relatório é publicado como artefato separado.
+O treinamento executa 100.000 atualizações do otimizador Adam. A cada 100 atualizações ocorre um ciclo de refinamento dirigido a um dos dez componentes: representação compartilhada, oito cabeças de faceta e cabeça `out_of_scope`. O método usa hard-example mining, label smoothing, cosine decay da taxa de aprendizado, weight decay e backtracking. A CI exige que pelo menos 80% dos 1.000 refinamentos sejam aceitos antes de permitir o empacotamento.
+
+O treinamento produz `agent/model.json` e `agent/training-report.json`. O relatório inclui métricas, hashes, proveniência e histórico dos 1.000 ciclos.
 
 Para usar o agente:
 1. Instale o pacote de CI que contém o modelo treinado; a pasta fonte exige executar `npm run agent:train` antes de carregar a extensão.
 2. Escreva sua solicitação no composer do ChatGPT, sem enviá-la.
-3. Clique no ícone da extensão. O agente local classifica a tarefa em facetas, recupera os cartões pertinentes, verifica os hashes do modelo/base e substitui o rascunho pelo contexto mais a solicitação original.
+3. Clique no ícone da extensão. O agente local classifica a tarefa em oito facetas do Roadmap ou na saída de abstenção `out_of_scope`, recupera os cartões pertinentes e prepara o contexto.
 4. Confira as facetas, os cartões e a proveniência apresentados no painel; revise a mensagem no composer.
 5. Envie manualmente quando estiver satisfeito.
 
@@ -102,7 +104,7 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - A verificação de inserção comprova que o texto esperado aparece no editor; ela não prova que o site o persistiu nem que será aceito pelo backend do ChatGPT.
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
 - O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. A análise automática pode sugerir esses itens como candidatas, mas só os injeta após ativar **Permitir regras experimentais (rascunhos)**. A extensão não promove drafts a approved.
-- O MLP é um roteador multilabel para oito famílias de regras. Não implementa todo o DISS, não faz calibração de confiança e seus scores sigmoid são brutos, não probabilidades.
+- O MLP é um roteador multilabel para oito famílias de regras, com uma cabeça de abstenção fora do escopo. Não implementa todo o DISS, não faz calibração de confiança e seus scores sigmoid são brutos, não probabilidades.
 - O agente é um roteador especializado, não um LLM generativo: não produz respostas livres, não executa ferramentas, não altera pesos durante a utilização e não realiza fine-tuning do modelo remoto.
 - A extensão lê somente o texto atual do composer após a abertura explícita do injetor; não lê o histórico nem mensagens anteriores.
 - Antes da substituição, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise, a operação é cancelada sem sobrescrever a edição.
@@ -122,13 +124,14 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 
 ## Agente interno — arquitetura e validação
 
-- **Policy Router:** MLP local com 1024 características hash de palavras, bigramas e subpalavras de 3–5 caracteres, 32 unidades ocultas e oito saídas multilabel.
-- **Policy Context Retriever:** recupera cartões das famílias selecionadas e sempre inclui os limites de autoridade e confiança.
+- **Policy Router:** MLP local com 1024 características hash de palavras, bigramas e subpalavras de 3–5 caracteres, 32 unidades ocultas e nove saídas (oito facetas + abstenção).
+- **Policy Context Retriever:** recupera cartões das famílias selecionadas; a abstenção `out_of_scope` não injeta regras e preserva o texto original.
 - **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, caminhos de fonte, status, commit, versão do modelo e digest. Não envia a mensagem.
-- **Treinamento:** exatamente 3.000 atualizações do otimizador Adam, com splits train/validation/test separados. O limiar de seleção é escolhido por grid search no split de validação; o split de teste não participa do ajuste. A CI gera pesos e relatório em cada build.
-- **Dataset:** corpus curado e sintético, pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`; não contém telemetria nem conversas de usuários.
+- **Treinamento:** 100.000 atualizações Adam, com refinamento a cada 100 passos (1.000 ciclos). O refinamento alterna entre dez componentes: representação compartilhada e nove cabeças. Usa hard-example mining, label smoothing de 0,04, weight decay de 0,0001, cosine decay e backtracking.
+- **Critério de qualidade:** pelo menos 80% dos ciclos precisam demonstrar redução de perda no minibatch focado. A validação e o teste permanecem separados; o threshold é escolhido somente com o split de validação.
+- **Dataset:** corpus curado e sintético, com 162 casos de treino, 18 de validação e 19 de teste antes do aumento determinístico; pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`. Não contém telemetria nem conversas de usuários.
 - **Proveniência:** cada cartão identifica caminho, seção e status da fonte (contrato operacional, especificação ou proposta).
 - **Autoridade:** `REFERENCE_ONLY`. As fontes ainda não constituem manifesto de políticas aprovado e assinado por uma trust store. O modelo não promove documentos a política aprovada.
 
-**Limites:** os scores não são calibrados; o corpus ainda é pequeno e sintético; o agente classifica e recupera regras, mas não gera texto livre, executa ferramentas, altera pesos no runtime ou substitui um LLM. A injeção permanece no canal de usuário e precisa ser revisada antes do envio.
+**Limites:** os scores não são calibrados; o corpus continua pequeno, curado e sintético. Os 1.000 refinamentos são ajustes supervisionados de pesos com backtracking, não reescrita autônoma do código-fonte. O agente classifica e recupera regras, mas não gera texto livre, executa ferramentas, altera pesos no runtime ou substitui um LLM.
 
