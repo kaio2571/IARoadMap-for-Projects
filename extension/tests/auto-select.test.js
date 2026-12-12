@@ -63,3 +63,39 @@ test("recognizes evidence-oriented requests", () => {
   const result = rankEntriesForPrompt(catalog, "Responda com evidências, fontes e citações verificáveis.");
   assert.ok(result.matches.some((item) => item.entry.id === "core.evidence"));
 });
+
+const roadmapCatalog = [
+  entry("core.answer-with-evidence", "Resposta fundamentada em evidências",
+    "Orienta respostas que separam fatos, inferências e hipóteses e não inventam fontes.",
+    ["evidência", "confiabilidade", "respostas"], ["fonte", "citação", "fato", "inferência", "hipótese"], "draft"),
+  entry("core.compare-options", "Comparação estruturada de alternativas",
+    "Padroniza comparações por critérios, custos, riscos e condições de recomendação.",
+    ["comparação", "decisão", "trade-offs"], ["alternativas", "custos", "riscos", "recomendação"], "draft"),
+  entry("core.procedure", "Procedimento técnico verificável",
+    "Estrutura procedimentos com pré-requisitos, passos, validação, riscos e recuperação.",
+    ["procedimento", "validação", "segurança"], ["passos", "pré-requisitos", "rollback", "verificação"], "draft"),
+  entry("core.summarize-source", "Síntese fiel de uma fonte",
+    "Orienta resumos fiéis ao material consultado, preservando escopo e limitações.",
+    ["síntese", "fontes", "fidelidade"], ["resumo", "documento", "fonte", "limitações"], "draft"),
+  entry("core.uncertainty", "Tratamento explícito de incerteza",
+    "Padroniza como declarar incerteza, lacunas e necessidade de esclarecimento.",
+    ["incerteza", "honestidade", "abstenção"], ["limitações", "confiança", "hipótese", "desconhecido"], "draft")
+];
+
+test("reconhece o pedido exato de treinamento de agente com regras do roadmap e análise de melhorias", () => {
+  const prompt = "agora treine um agente interno com as regras do ia roadmap e veja as melhorias necessárias";
+  const result = rankEntriesForPrompt(roadmapCatalog, prompt, { includeDrafts: true, maxEntries: 3 });
+  const ids = result.matches.map((item) => item.entry.id);
+  assert.ok(ids.includes("core.procedure"), "deve selecionar procedimento verificável");
+  assert.ok(ids.includes("core.compare-options"), "deve selecionar comparação para avaliar melhorias");
+  assert.ok(ids.includes("core.answer-with-evidence"), "deve selecionar análise fundamentada em evidências");
+  assert.equal(ids.length, 3, "deve limitar a seleção automática a três regras");
+  assert.ok(result.matches.every((item) => item.matchedTerms.length >= 2));
+});
+
+test("mantém as regras experimentais bloqueadas sem opt-in mesmo para intenção reconhecida", () => {
+  const prompt = "agora treine um agente interno com as regras do ia roadmap e veja as melhorias necessárias";
+  const result = rankEntriesForPrompt(roadmapCatalog, prompt, { includeDrafts: false, maxEntries: 3 });
+  assert.deepEqual(result.matches, []);
+  assert.ok(result.draftMatches.length >= 3);
+});

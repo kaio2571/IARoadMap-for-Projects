@@ -440,7 +440,7 @@ async function autoAnalyzeAndInject() {
     const ruleNames = ranking.matches.map((match) => match.entry.title).join("; ");
     const success = "Contexto inserido e verificado. Regras: " + ruleNames +
       (usedDrafts ? ". ATENÇÃO: há conteúdo em rascunho; revise criticamente." : "") +
-      " Revise o prompt antes de enviar.";
+      " Revise o prompt antes de enviar. Este pacote orienta esta solicitação; não altera pesos nem treina o modelo permanentemente.";
     setAutoInjectionStatus(success, usedDrafts ? "warning" : "success");
     setActionStatus("Contexto inserido sem enviar a mensagem. Revise no composer.", "success");
     return true;

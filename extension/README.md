@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.3.0  
+**Versão:** 0.3.1  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -90,7 +90,8 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - A verificação de inserção comprova que o texto esperado aparece no editor; ela não prova que o site o persistiu nem que será aceito pelo backend do ChatGPT.
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
 - O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. A análise automática pode sugerir esses itens como candidatas, mas só os injeta após ativar **Permitir regras experimentais (rascunhos)**. A extensão não promove drafts a approved.
-- O classificador é lexical ponderado com aliases de intenção, não um modelo semântico nem um sistema de embeddings. Paráfrases fora do vocabulário podem não ser reconhecidas; sem correspondência forte, não há injeção forçada.
+- O classificador é lexical ponderado com aliases de intenção, não um modelo semântico nem um sistema de embeddings. O vocabulário inclui intenções de treinamento/orientação de agentes, aplicação de regras do roadmap e avaliação de melhorias, com teste de regressão para a solicitação que revelou o falso negativo. Paráfrases fora do vocabulário ainda podem não ser reconhecidas; sem correspondência forte, não há injeção forçada.
+- A injeção fornece orientação contextual para a solicitação atual; não atualiza pesos nem realiza fine-tuning do modelo.
 - A extensão lê somente o texto atual do composer após a abertura explícita do injetor; não lê o histórico nem mensagens anteriores.
 - Antes da substituição, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise, a operação é cancelada sem sobrescrever a edição.
 - A sincronização em segundo plano depende de o Firefox estar aberto; alarmes não acordam o computador nem executam com o navegador encerrado. A instalação temporária continua sendo removida após reiniciar o Firefox.

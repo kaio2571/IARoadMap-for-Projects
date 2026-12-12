@@ -5,7 +5,8 @@ const STOP_WORDS = new Set((
   "com sem sobre entre ate apos antes e ou mas que se eu voce meu minha meus minhas " +
   "me lhe nos suas seu sua favor preciso quero queria gostaria pode poderia deve devemos " +
   "fazer faca faz ser estar ter haver isso isto aquilo aqui ali esse essa este esta estes " +
-  "estas como qual quais quando onde porque muito mais menos melhor mesmo apenas " +
+  "estas como qual quais quando onde porque muito mais menos melhor mesmo apenas agora veja " +
+  "interno interna internos internas necessario necessaria necessarios necessarias " +
   "the and or a an of to for with without please i me my we you your it this that is are " +
   "can could should would need want make do be have has"
 ).split(/\s+/));
@@ -17,6 +18,21 @@ const ALIASES = {
   desenvolver:["procedimento","passos","workflow","verificacao","instruction"],
   construir:["procedimento","passos","workflow","verificacao","instruction"],
   criar:["procedimento","passos","workflow","verificacao","instruction"],
+  treine:["procedimento","passos","pre-requisitos","validacao","verificacao","workflow","instruction"],
+  treinar:["procedimento","passos","pre-requisitos","validacao","verificacao","workflow","instruction"],
+  treinamento:["procedimento","passos","pre-requisitos","validacao","verificacao","workflow","instruction"],
+  treino:["procedimento","passos","validacao","verificacao","workflow","instruction"],
+  agente:["workflow","instruction","analysis"],
+  agentes:["workflow","instruction","analysis"],
+  regra:["workflow","instruction"],
+  regras:["workflow","instruction"],
+  roadmap:["workflow","instruction","analysis"],
+  melhoria:["comparacao","alternativas","riscos","recomendacao","validacao","evidencia","fato"],
+  melhorias:["comparacao","alternativas","riscos","recomendacao","validacao","evidencia","fato"],
+  analisar:["analysis","evidencia","fato","hipotese"],
+  analise:["analysis","evidencia","fato","hipotese"],
+  avaliar:["comparacao","alternativas","riscos","recomendacao","evidencia"],
+  avaliacao:["comparacao","alternativas","riscos","recomendacao","evidencia"],
   alteracao:["procedimento","passos","verificacao","validacao"],
   alterar:["procedimento","passos","verificacao","validacao"],
   modificar:["procedimento","passos","verificacao","validacao"],
