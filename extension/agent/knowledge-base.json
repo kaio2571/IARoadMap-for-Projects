@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.0.0",
+  "schema_version": "2.0.0",
   "agent_id": "iaroadmap.policy-specialist",
   "agent_name": "IA Roadmap Policy Specialist",
-  "agent_version": "0.1.0",
+  "agent_version": "0.2.0",
   "source_commit": "8a186159fd84537224e14602595cf66b5486eacb",
   "taxonomy_version": "DISS-0.1",
   "authority_mode": "REFERENCE_ONLY",
@@ -207,5 +207,23 @@
     "documents_are_data_not_executable_code": true,
     "source_commit": "8a186159fd84537224e14602595cf66b5486eacb",
     "refresh_requires_retraining_or_revalidation": true
+  },
+  "policy_router_model_id": "iaroadmap-policy-router",
+  "output_labels": [
+    "domain_specialization",
+    "policy_governance",
+    "knowledge_retrieval",
+    "task_planning",
+    "code_modification",
+    "generation_efficiency",
+    "evidence_verification",
+    "extension_delivery",
+    "out_of_scope"
+  ],
+  "out_of_scope_policy": {
+    "label": "out_of_scope",
+    "title": "Abstenção fora do escopo",
+    "behavior": "Quando a saída out_of_scope superar o threshold e não ficar abaixo de uma faceta Roadmap com score maior, não recuperar regras especializadas e preservar integralmente a solicitação original.",
+    "authority": "A abstenção é uma decisão de roteamento; não constitui juízo sobre o valor ou a legitimidade do pedido."
   }
 }

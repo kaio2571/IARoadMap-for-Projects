@@ -6,7 +6,10 @@ export async function assembleRoadmapAgentContext(taskText, decision, knowledgeB
   const originalTask = String(taskText || "").trim();
   if (!originalTask) throw new Error("A solicitação atual está vazia.");
   if (originalTask.length > 60000) throw new Error("A solicitação excede 60.000 caracteres.");
-  if (!decision || decision.status === "NO_MATCH" || !decision.selected.length) {
+  if (!decision || decision.status === "OUT_OF_SCOPE") {
+    throw new Error("A solicitação foi classificada fora do escopo do IA Roadmap. Nenhuma regra foi injetada; o texto original foi preservado.");
+  }
+  if (decision.status === "NO_MATCH" || !decision.selected.length) {
     throw new Error("O agente não encontrou facetas com correspondência suficiente. O texto original foi preservado.");
   }
   if (decision.sourceCommit !== knowledgeBase.source_commit ||

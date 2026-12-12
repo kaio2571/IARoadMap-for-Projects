@@ -9,7 +9,7 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 
 ## Funcionalidades implementadas
 
-- Clique no ícone da extensão com uma solicitação escrita no composer do ChatGPT: o popup lê apenas o rascunho atual, classifica a intenção e injeta automaticamente até três entradas pertinentes.
+- Clique no ícone da extensão com uma solicitação escrita no composer do ChatGPT: o popup lê apenas o rascunho atual, classifica as facetas, recupera cartões pertinentes e prepara um USER_PREAMBLE revisável.
 - O **IA Roadmap Agent** executa um MLP local com oito saídas multilabel (1024 características hash (palavras, bigramas e subpalavras) → 32 unidades ocultas → 8 facetas), treinado por exatamente 3.000 atualizações Adam sobre um corpus curado e sintético derivado dos contratos do repositório.
 - O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
 - A mensagem original é preservada como seção final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise.

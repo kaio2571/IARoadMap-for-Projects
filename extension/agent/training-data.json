@@ -10,7 +10,8 @@
     "code_modification",
     "generation_efficiency",
     "evidence_verification",
-    "extension_delivery"
+    "extension_delivery",
+    "out_of_scope"
   ],
   "annotation_policy": "Rótulos manuais de intenção/família de regras derivados dos contratos citados. Os prompts de treino são exemplos sintéticos, não telemetria real nem conversas coletadas.",
   "split_policy": "As divisões train, validation e test são explícitas. Apenas train é aumentado deterministicamente. Test não participa do ajuste de pesos.",
@@ -1253,91 +1254,117 @@
       "id": "ood-train-01",
       "split": "train",
       "prompt": "Desenhe uma floresta ao entardecer com um lago e montanhas.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-02",
       "split": "train",
       "prompt": "Qual é a previsão do tempo em Alfenas para amanhã?",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-03",
       "split": "train",
       "prompt": "Converta 25 graus Celsius para Fahrenheit.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-04",
       "split": "train",
       "prompt": "Sugira uma receita vegetariana com grão-de-bico e legumes.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-05",
       "split": "train",
       "prompt": "Escreva uma mensagem curta de aniversário para minha amiga.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-06",
       "split": "train",
       "prompt": "Gere uma imagem de um gato astronauta em estilo aquarela.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-07",
       "split": "train",
       "prompt": "Explique por que o céu é azul em termos simples.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-08",
       "split": "train",
       "prompt": "Calcule quanto é 17 por cento de 250.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-09",
       "split": "train",
       "prompt": "Traduza esta frase para espanhol: boa noite e até amanhã.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-10",
       "split": "train",
       "prompt": "Faça uma lista de filmes de ficção científica lançados recentemente.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-11",
       "split": "train",
       "prompt": "Descreva uma paisagem com flores, árvores e nuvens.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-train-12",
       "split": "train",
       "prompt": "Qual é a capital do Chile?",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "ood-test-landscape",
       "split": "test",
       "prompt": "Pinte uma paisagem com céu azul, flores e um lago.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
@@ -1651,21 +1678,351 @@
       "id": "validation-ood-image",
       "split": "validation",
       "prompt": "Crie uma ilustração de uma floresta com montanhas ao entardecer.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "validation-ood-weather",
       "split": "validation",
       "prompt": "Qual é a previsão do tempo para amanhã em Alfenas?",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     },
     {
       "id": "validation-ood-math",
       "split": "validation",
       "prompt": "Calcule 17 por cento de 250 e explique a conta.",
-      "labels": [],
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-01",
+      "split": "train",
+      "prompt": "Faça uma ilustração digital de uma floresta com montanhas e um lago ao entardecer.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-02",
+      "split": "train",
+      "prompt": "Escreva uma mensagem de aniversário curta e carinhosa para um amigo.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-03",
+      "split": "train",
+      "prompt": "Qual a previsão do tempo para amanhã na minha cidade?",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-04",
+      "split": "train",
+      "prompt": "Converta 28 graus Celsius em Fahrenheit.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-05",
+      "split": "train",
+      "prompt": "Crie uma receita simples de pão de queijo sem lactose.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-06",
+      "split": "train",
+      "prompt": "Traduza este parágrafo do português para o espanhol.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-07",
+      "split": "train",
+      "prompt": "Recomende filmes de ficção científica para assistir no fim de semana.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-08",
+      "split": "train",
+      "prompt": "Explique a diferença entre mitose e meiose para um estudante.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-09",
+      "split": "train",
+      "prompt": "Desenhe um gato astronauta em estilo aquarela, com fundo espacial.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-10",
+      "split": "train",
+      "prompt": "Calcule o valor final de uma compra com 15 por cento de desconto.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-11",
+      "split": "train",
+      "prompt": "Monte um roteiro turístico de dois dias em Ouro Preto.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-12",
+      "split": "train",
+      "prompt": "Resuma este poema em três frases.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-13",
+      "split": "train",
+      "prompt": "Crie uma playlist de músicas tranquilas para estudar.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-14",
+      "split": "train",
+      "prompt": "Faça uma tabela de conversão de quilômetros para milhas.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-15",
+      "split": "train",
+      "prompt": "Escreva um conto infantil sobre um dragão que aprende a cozinhar.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-16",
+      "split": "train",
+      "prompt": "Identifique os ingredientes desta receita e organize a lista de compras.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-17",
+      "split": "train",
+      "prompt": "Gere uma imagem de uma cidade futurista vista de cima durante a noite.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-18",
+      "split": "train",
+      "prompt": "Compare dois modelos de cafeteira doméstica para uso diário.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-19",
+      "split": "train",
+      "prompt": "Explique por que o oceano parece azul em linguagem simples.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-20",
+      "split": "train",
+      "prompt": "Elabore um plano semanal de refeições vegetarianas.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-21",
+      "split": "train",
+      "prompt": "Crie um cartão de convite para uma festa de aniversário infantil.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-22",
+      "split": "train",
+      "prompt": "Qual é a capital da Noruega e qual idioma é falado lá?",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-23",
+      "split": "train",
+      "prompt": "Faça um resumo de um capítulo de história sobre o Império Romano.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-train-24",
+      "split": "train",
+      "prompt": "Converta 3,5 litros para mililitros e mostre o cálculo.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-validation-01",
+      "split": "validation",
+      "prompt": "Descreva uma praia tropical com coqueiros, areia branca e água cristalina.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-validation-02",
+      "split": "validation",
+      "prompt": "Escreva um e-mail de agradecimento depois de uma entrevista de emprego.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-validation-03",
+      "split": "validation",
+      "prompt": "Calcule a área de um retângulo de 8 por 12 centímetros.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-validation-04",
+      "split": "validation",
+      "prompt": "Sugira uma sobremesa com chocolate, banana e aveia.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-validation-05",
+      "split": "validation",
+      "prompt": "Traduza cinco frases curtas para o francês.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-validation-06",
+      "split": "validation",
+      "prompt": "Crie uma imagem de uma nave espacial passando por Saturno.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-test-01",
+      "split": "test",
+      "prompt": "Faça um desenho de uma montanha coberta de neve sob um céu estrelado.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-test-02",
+      "split": "test",
+      "prompt": "Crie um texto de convite para um almoço de família no domingo.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-test-03",
+      "split": "test",
+      "prompt": "Quanto é 19 por cento de 840? Explique o cálculo.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-test-04",
+      "split": "test",
+      "prompt": "Sugira três exercícios de alongamento para fazer depois de caminhar.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-test-05",
+      "split": "test",
+      "prompt": "Resuma em linguagem simples como funciona o ciclo da água.",
+      "labels": [
+        "out_of_scope"
+      ],
+      "source_refs": []
+    },
+    {
+      "id": "ood-extended-test-06",
+      "split": "test",
+      "prompt": "Crie uma receita de sopa de legumes para quatro pessoas.",
+      "labels": [
+        "out_of_scope"
+      ],
       "source_refs": []
     }
   ]

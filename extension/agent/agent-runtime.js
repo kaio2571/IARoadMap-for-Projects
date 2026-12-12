@@ -1,5 +1,7 @@
 import { TASK_BEGIN_MARKER, TASK_END_MARKER } from "../lib/task-markers.js";
 
+const EXPECTED_AGENT_ID = "iaroadmap.policy-specialist";
+const EXPECTED_MODEL_ID = "iaroadmap-policy-router";
 const EXPECTED_SOURCE_COMMIT = "8a186159fd84537224e14602595cf66b5486eacb";
 const EXPECTED_LABELS = [
   "domain_specialization",
@@ -9,7 +11,8 @@ const EXPECTED_LABELS = [
   "code_modification",
   "generation_efficiency",
   "evidence_verification",
-  "extension_delivery"
+  "extension_delivery",
+  "out_of_scope"
 ];
 
 let loadPromise = null;
@@ -65,7 +68,6 @@ export function makeFeatureVector(text, featureSize = 1024) {
     const hash = hashText(term);
     vector[hash & (featureSize - 1)] += (hash & 0x80000000) === 0 ? 1 : -1;
   }
-
   let norm = 0;
   for (const value of vector) norm += value * value;
   norm = Math.sqrt(norm) || 1;
@@ -81,15 +83,18 @@ function sigmoid(value) {
 
 function validateModel(model) {
   if (!model ||
-      model.model_id !== "iaroadmap-policy-router" ||
-      model.training_steps !== 3000 ||
+      model.agent_id !== EXPECTED_AGENT_ID ||
+      model.model_id !== EXPECTED_MODEL_ID ||
+      model.training_steps !== 100000 ||
+      model.refinement_interval !== 100 ||
+      model.refinement_cycles !== 1000 ||
       model.source_commit !== EXPECTED_SOURCE_COMMIT ||
       model.feature_size !== 1024 ||
       model.hidden_size !== 32 ||
       !Array.isArray(model.labels) ||
       model.labels.length !== EXPECTED_LABELS.length ||
       model.labels.some((label, index) => label !== EXPECTED_LABELS[index])) {
-    throw new Error("Modelo do agente ausente, inválido ou com proveniência incompatível.");
+    throw new Error("Modelo do agente ausente, inválido ou com identidade, treinamento ou proveniência incompatíveis.");
   }
 
   const expectedLengths = {
@@ -113,7 +118,6 @@ export function scoreRoadmapTask(text, model) {
   validateModel(model);
   const input = makeFeatureVector(text, model.feature_size);
   const hidden = new Float64Array(model.hidden_size);
-
   for (let h = 0; h < model.hidden_size; h += 1) {
     let sum = model.b1[h];
     const offset = h * model.feature_size;
@@ -134,17 +138,29 @@ export function scoreRoadmapTask(text, model) {
   }
   scores.sort((a, b) => b.score - a.score || a.label.localeCompare(b.label));
 
-  const selected = scores
-    .filter((item) => item.score >= model.threshold)
-    .slice(0, EXPECTED_LABELS.length);
+  const outOfScopeScore = scores.find((item) => item.label === "out_of_scope")?.score || 0;
+  const policyScores = scores.filter((item) => item.label !== "out_of_scope");
+  const maximumPolicyScore = policyScores.reduce((max, item) => Math.max(max, item.score), 0);
+  const isOutOfScope = outOfScopeScore >= model.threshold &&
+    outOfScopeScore >= maximumPolicyScore;
+  const selected = isOutOfScope
+    ? []
+    : policyScores.filter((item) => item.score >= model.threshold);
 
   return {
-    status: selected.length > 1 ? "MULTI_FACET" : selected.length === 1 ? "PROVISIONAL" : "NO_MATCH",
+    status: isOutOfScope
+      ? "OUT_OF_SCOPE"
+      : selected.length > 1 ? "MULTI_FACET" : selected.length === 1 ? "PROVISIONAL" : "NO_MATCH",
     selected,
     allScores: scores,
+    outOfScopeScore,
+    maximumPolicyScore,
     modelId: model.model_id,
+    agentId: model.agent_id,
     modelVersion: model.model_version,
     trainingSteps: model.training_steps,
+    refinementInterval: model.refinement_interval,
+    refinementCycles: model.refinement_cycles,
     sourceCommit: model.source_commit,
     datasetVersion: model.dataset_version,
     threshold: model.threshold,
@@ -167,9 +183,8 @@ export async function loadRoadmapAgent(api) {
       fetch(base + "knowledge-base.json", { cache: "no-store" }),
       fetch(base + "training-report.json", { cache: "no-store" })
     ]);
-
     if (!modelResponse.ok) {
-      throw new Error("Modelo treinado ausente. Execute npm run agent:train antes de carregar a extensão.");
+      throw new Error("Modelo treinado ausente. Reinstale o pacote gerado pela CI.");
     }
     if (!knowledgeResponse.ok || !reportResponse.ok) {
       throw new Error("Base de regras ou relatório de treinamento ausente no pacote.");
@@ -187,13 +202,19 @@ export async function loadRoadmapAgent(api) {
     ];
 
     validateModel(model);
-    if (knowledgeBase.agent_id !== model.model_id ||
+    if (knowledgeBase.agent_id !== model.agent_id ||
+        knowledgeBase.policy_router_model_id !== model.model_id ||
         knowledgeBase.source_commit !== model.source_commit ||
-        report.agent_id !== model.model_id ||
+        report.agent_id !== model.agent_id ||
+        report.model_id !== model.model_id ||
         report.model_version !== model.model_version ||
         report.source_commit !== model.source_commit ||
-        report.optimizer_steps !== 3000) {
-      throw new Error("Modelo, relatório e base de regras pertencem a agentes ou snapshots diferentes.");
+        report.optimizer_steps !== 100000 ||
+        report.refinement_interval !== 100 ||
+        report.refinement_cycles !== 1000 ||
+        !Array.isArray(report.cycle_history) ||
+        report.cycle_history.length !== 1000) {
+      throw new Error("Identidade do agente, ID do modelo, relatório ou snapshot de regras incompatíveis.");
     }
 
     const [actualModelHash, actualKnowledgeHash] = await Promise.all([
@@ -218,6 +239,9 @@ export function retrieveRoadmapRules(decision, knowledgeBase) {
   if (!decision || !knowledgeBase || decision.sourceCommit !== knowledgeBase.source_commit) {
     throw new Error("A decisão do agente não corresponde ao snapshot da base de regras.");
   }
+  if (decision.status === "OUT_OF_SCOPE") {
+    return { cards: [], ruleIds: [], requiredCount: 0, abstained: true };
+  }
 
   const cards = Array.isArray(knowledgeBase.cards) ? knowledgeBase.cards : [];
   const mandatory = Array.isArray(knowledgeBase.always_include)
@@ -226,12 +250,11 @@ export function retrieveRoadmapRules(decision, knowledgeBase) {
   const wanted = new Set(decision.selected.map((item) => item.label));
   const selected = cards.filter((card) => card.label && wanted.has(card.label));
   const byId = new Map();
-
   for (const card of [...mandatory, ...selected]) byId.set(card.id, card);
-
   return {
     cards: [...byId.values()],
     ruleIds: [...byId.keys()],
-    requiredCount: mandatory.length
+    requiredCount: mandatory.length,
+    abstained: false
   };
 }

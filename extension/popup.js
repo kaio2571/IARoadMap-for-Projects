@@ -369,11 +369,12 @@ async function autoAnalyzeAndInject() {
     setAgentStatus("Carregando o modelo neural local e a base de regras…");
     state.agentBundle = state.agentBundle || await loadRoadmapAgent(browser);
     const { model, knowledgeBase, report } = state.agentBundle;
-    $("agent-training-badge").textContent = model.training_steps.toLocaleString("pt-BR") + " passos";
+    $("agent-training-badge").textContent = model.training_steps.toLocaleString("pt-BR") + " · " + model.refinement_cycles.toLocaleString("pt-BR") + " ciclos";
     setAgentStatus(
       "Modelo " + model.model_version + " carregado · " + model.training_steps.toLocaleString("pt-BR") +
-      " atualizações · base " + knowledgeBase.source_commit.slice(0, 12) +
-      " · teste F1 " + report.test.macro_f1.toFixed(3),
+      " atualizações Adam · " + report.refinement_events_accepted.toLocaleString("pt-BR") +
+      "/" + report.refinement_cycles.toLocaleString("pt-BR") + " refinamentos aceitos · base " +
+      knowledgeBase.source_commit.slice(0, 12) + " · F1 macro teste " + report.test.macro_f1.toFixed(3),
       "success"
     );
 
@@ -397,6 +398,12 @@ async function autoAnalyzeAndInject() {
     }
 
     const decision = scoreRoadmapTask(taskText, model);
+    if (decision.status === "OUT_OF_SCOPE") {
+      const reason = "A cabeça de abstenção classificou esta solicitação fora do escopo do IA Roadmap. Nenhuma regra foi injetada e o texto original foi preservado.";
+      setAutoInjectionStatus(reason + " Score OOD bruto: " + decision.outOfScopeScore.toFixed(3) + ".", "warning");
+      setActionStatus("Abstenção do agente; nenhuma alteração foi feita no composer.", "success");
+      return false;
+    }
     if (!decision.selected.length) {
       const reason = "O agente não encontrou facetas do IA Roadmap com evidência suficiente. O texto original foi mantido intacto.";
       setAutoInjectionStatus(reason, "warning");
@@ -438,7 +445,7 @@ async function autoAnalyzeAndInject() {
     $("preview").value = result.prompt;
     $("package-count").textContent = result.characterCount.toLocaleString("pt-BR") + " caracteres";
     $("package-meta").textContent = result.ruleIds.length + " referências · " + result.modelVersion +
-      " · 3.000 passos · SHA-256 " + result.digest.slice(0, 16);
+      " · 100.000 atualizações / 1.000 ciclos · SHA-256 " + result.digest.slice(0, 16);
     $("copy-button").disabled = false;
     $("insert-button").disabled = true;
     $("insert-button").textContent = "Contexto já inserido";
