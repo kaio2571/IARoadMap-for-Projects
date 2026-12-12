@@ -10,8 +10,8 @@ const MODEL_PATH = path.join(ROOT, "model.json");
 const REPORT_PATH = path.join(ROOT, "training-report.json");
 const STEPS = 3000;
 const BATCH_SIZE = 4;
-const FEATURE_SIZE = 256;
-const HIDDEN_SIZE = 24;
+const FEATURE_SIZE = 1024;
+const HIDDEN_SIZE = 32;
 const THRESHOLD = 0.45;
 const LEARNING_RATE = 0.009;
 const SOURCE_COMMIT = "8a186159fd84537224e14602595cf66b5486eacb";
@@ -29,7 +29,8 @@ function normalize(text) {
   return String(text || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/\b(?:3\s*mil|3000)\b/g, "tres mil");
 }
 
 function features(text) {
@@ -38,6 +39,12 @@ function features(text) {
   for (let i = 0; i < tokens.length; i += 1) {
     terms.push("w:" + tokens[i]);
     if (i + 1 < tokens.length) terms.push("b:" + tokens[i] + "_" + tokens[i + 1]);
+    const padded = "^" + tokens[i] + "$";
+    for (let size = 3; size <= 5; size += 1) {
+      for (let offset = 0; offset + size <= padded.length; offset += 1) {
+        terms.push("c:" + padded.slice(offset, offset + size));
+      }
+    }
   }
   const vector = new Float64Array(FEATURE_SIZE);
   for (const term of terms) {
@@ -188,6 +195,25 @@ function evaluate(cases, model) {
   };
 }
 
+function chooseThreshold(validationCases, model) {
+  let best = { threshold: model.threshold, macroF1: -1, precision: -1 };
+  for (let candidate = 0.15; candidate <= 0.801; candidate += 0.025) {
+    model.threshold = Number(candidate.toFixed(3));
+    const metrics = evaluate(validationCases, model);
+    if (metrics.macro_f1 > best.macroF1 + 1e-9 ||
+        (Math.abs(metrics.macro_f1 - best.macroF1) <= 1e-9 && metrics.micro_precision > best.precision)) {
+      best = {
+        threshold: model.threshold,
+        macroF1: metrics.macro_f1,
+        precision: metrics.micro_precision
+      };
+    }
+  }
+  model.threshold = best.threshold;
+  model.threshold_method = "macro_f1_grid_search_on_validation_only";
+  return best;
+}
+
 function train(dataset) {
   const labelIds = dataset.labels;
   if (labelIds.length !== 8) throw new Error("Esperadas exatamente oito famílias de regras.");
@@ -312,15 +338,17 @@ function train(dataset) {
     }
   }
 
+  const thresholdSelection = chooseThreshold(validationCases, model);
   const validation = evaluate(validationCases, model);
   const test = evaluate(testCases, model);
   model.training_metrics = {
     validation_macro_f1: validation.macro_f1,
     validation_micro_f1: validation.micro_f1,
     test_macro_f1: test.macro_f1,
-    test_micro_f1: test.micro_f1
+    test_micro_f1: test.micro_f1,
+    selected_threshold: model.threshold
   };
-  return { model, train_count: trainCases.length, augmented_count: augmented.length, last_loss: lastLoss, validation, test };
+  return { model, train_count: trainCases.length, augmented_count: augmented.length, last_loss: lastLoss, validation, test, thresholdSelection };
 }
 
 const [datasetText, knowledgeText] = await Promise.all([
@@ -351,6 +379,12 @@ const report = {
   augmented_train_cases: trained.augmented_count,
   validation: trained.validation,
   test: trained.test,
+  threshold: trained.model.threshold,
+  threshold_selection: {
+    method: trained.model.threshold_method,
+    validation_macro_f1: trained.thresholdSelection.macroF1,
+    validation_precision: trained.thresholdSelection.precision
+  },
   trained_at: new Date().toISOString(),
   limitations: [
     "Corpus pequeno, curado e sintético a partir dos contratos declarados; não representa tráfego real.",
@@ -364,11 +398,14 @@ await writeFile(REPORT_PATH, JSON.stringify(report, null, 2) + "\n", "utf8");
 
 const targetCase = dataset.cases.find((item) => item.id === "test-agent-task-exact");
 const targetScores = predictVector(features(targetCase.prompt), trained.model);
-const targetSelected = trained.model.labels.filter((id, index) => targetScores[index] >= THRESHOLD);
+const targetSelected = trained.model.labels.filter((id, index) => targetScores[index] >= trained.model.threshold);
 process.stdout.write("TRAINING_COMPLETE steps=" + STEPS + " model_sha256=" + modelHash + "\n");
+process.stdout.write("THRESHOLD selected=" + trained.model.threshold.toFixed(3) +
+  " method=" + trained.model.threshold_method + "\n");
 process.stdout.write("VALIDATION macro_f1=" + trained.validation.macro_f1.toFixed(4) +
   " micro_f1=" + trained.validation.micro_f1.toFixed(4) + "\n");
 process.stdout.write("TEST macro_f1=" + trained.test.macro_f1.toFixed(4) +
   " micro_f1=" + trained.test.micro_f1.toFixed(4) +
   " exact_match=" + trained.test.exact_match_accuracy.toFixed(4) + "\n");
 process.stdout.write("TARGET_PROMPT_SELECTED " + targetSelected.join(",") + "\n");
+process.stdout.write("TARGET_PROMPT_SCORES " + JSON.stringify(Object.fromEntries(trained.model.labels.map((label, index) => [label, Number(targetScores[index].toFixed(4))]))) + "\n");

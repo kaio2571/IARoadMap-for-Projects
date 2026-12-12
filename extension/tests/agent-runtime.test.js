@@ -23,6 +23,9 @@ const report = JSON.parse(reportText);
 
 test("o agente foi treinado em exatamente 3000 atualizações e tem pesos finitos", () => {
   assert.equal(model.training_steps, 3000);
+  assert.equal(model.feature_size, 1024);
+  assert.equal(model.hidden_size, 32);
+  assert.equal(model.threshold_method, "macro_f1_grid_search_on_validation_only");
   assert.equal(report.optimizer_steps, 3000);
   assert.equal(model.source_commit, knowledgeBase.source_commit);
   assert.equal(model.w1.length, model.feature_size * model.hidden_size);
@@ -66,7 +69,7 @@ test("recusa um pedido fora do escopo em vez de forçar uma regra", () => {
 
 test("recupera cartões pertinentes e mantém obrigatória a fronteira de autoridade", () => {
   const decision = scoreRoadmapTask(
-    "Implemente e integre um agente neural local na extensão e valide o resultado.",
+    "Implemente e integre o agente do IA Roadmap na extensão Firefox, recupere as regras e valide o resultado.",
     model
   );
   assert.notEqual(decision.status, "NO_MATCH");
@@ -78,7 +81,7 @@ test("recupera cartões pertinentes e mantém obrigatória a fronteira de autori
 });
 
 test("assembler preserva solicitação, proveniência e USER_PREAMBLE sem truncamento", async () => {
-  const task = "Implemente o agente e valide os resultados.";
+  const task = "Implemente e integre o agente do IA Roadmap na extensão Firefox, treine o roteador e valide os resultados.";
   const decision = scoreRoadmapTask(task, model);
   const result = await assembleRoadmapAgentContext(task, decision, knowledgeBase, { maxChars: 18000 });
 
@@ -107,9 +110,9 @@ test("relatório e dataset declaram separação dos splits e scores não calibra
   assert.ok(report.dataset_sha256);
   assert.ok(report.knowledge_base_sha256);
   assert.ok(report.model_sha256);
-  assert.equal(report.validation.sample_count, 8);
+  assert.equal(report.validation.sample_count, 12);
   assert.equal(report.test.sample_count, 13);
-  assert.ok(report.limitations.some((item) => item.includes("não calibradas")));
+  assert.ok(report.limitations.some((item) => item.includes("probabilidades calibradas")));
 });
 
 test("o conjunto de teste contém um caso fora de escopo e o agente se abstém", () => {

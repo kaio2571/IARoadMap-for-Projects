@@ -10,7 +10,7 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 ## Funcionalidades implementadas
 
 - Clique no ícone da extensão com uma solicitação escrita no composer do ChatGPT: o popup lê apenas o rascunho atual, classifica a intenção e injeta automaticamente até três entradas pertinentes.
-- O **IA Roadmap Agent** executa um MLP local com oito saídas multilabel (256 características hash → 24 unidades ocultas → 8 facetas), treinado por exatamente 3.000 atualizações Adam sobre um corpus curado e sintético derivado dos contratos do repositório.
+- O **IA Roadmap Agent** executa um MLP local com oito saídas multilabel (1024 características hash (palavras, bigramas e subpalavras) → 32 unidades ocultas → 8 facetas), treinado por exatamente 3.000 atualizações Adam sobre um corpus curado e sintético derivado dos contratos do repositório.
 - O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
 - A mensagem original é preservada como seção final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise.
 - O painel informa quais regras foram escolhidas e o estado editorial de cada uma; a seleção manual permanece disponível em uma área avançada opcional.
@@ -122,10 +122,10 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 
 ## Agente interno — arquitetura e validação
 
-- **Policy Router:** MLP local com 256 características hash de palavras/bigramas, 24 unidades ocultas e oito saídas multilabel.
+- **Policy Router:** MLP local com 1024 características hash de palavras, bigramas e subpalavras de 3–5 caracteres, 32 unidades ocultas e oito saídas multilabel.
 - **Policy Context Retriever:** recupera cartões das famílias selecionadas e sempre inclui os limites de autoridade e confiança.
 - **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, caminhos de fonte, status, commit, versão do modelo e digest. Não envia a mensagem.
-- **Treinamento:** exatamente 3.000 atualizações do otimizador Adam, com splits train/validation/test separados. A CI gera pesos e relatório em cada build.
+- **Treinamento:** exatamente 3.000 atualizações do otimizador Adam, com splits train/validation/test separados. O limiar de seleção é escolhido por grid search no split de validação; o split de teste não participa do ajuste. A CI gera pesos e relatório em cada build.
 - **Dataset:** corpus curado e sintético, pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`; não contém telemetria nem conversas de usuários.
 - **Proveniência:** cada cartão identifica caminho, seção e status da fonte (contrato operacional, especificação ou proposta).
 - **Autoridade:** `REFERENCE_ONLY`. As fontes ainda não constituem manifesto de políticas aprovado e assinado por uma trust store. O modelo não promove documentos a política aprovada.

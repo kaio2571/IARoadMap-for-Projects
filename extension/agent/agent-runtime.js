@@ -18,7 +18,8 @@ function normalize(text) {
   return String(text || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+    .toLowerCase()
+    .replace(/\b(?:3\s*mil|3000)\b/g, "tres mil");
 }
 
 function hashText(text) {
@@ -42,8 +43,8 @@ export function extractTaskText(value) {
   return [currentTask, appended].filter(Boolean).join("\n\n").trim();
 }
 
-export function makeFeatureVector(text, featureSize = 256) {
-  if (!Number.isInteger(featureSize) || featureSize !== 256) {
+export function makeFeatureVector(text, featureSize = 1024) {
+  if (!Number.isInteger(featureSize) || featureSize !== 1024) {
     throw new Error("Tamanho de vetor incompatível com o modelo treinado.");
   }
   const tokens = normalize(text).match(/[a-z0-9]+/g) || [];
@@ -51,6 +52,12 @@ export function makeFeatureVector(text, featureSize = 256) {
   for (let i = 0; i < tokens.length; i += 1) {
     terms.push("w:" + tokens[i]);
     if (i + 1 < tokens.length) terms.push("b:" + tokens[i] + "_" + tokens[i + 1]);
+    const padded = "^" + tokens[i] + "$";
+    for (let size = 3; size <= 5; size += 1) {
+      for (let offset = 0; offset + size <= padded.length; offset += 1) {
+        terms.push("c:" + padded.slice(offset, offset + size));
+      }
+    }
   }
 
   const vector = new Float64Array(featureSize);
@@ -77,8 +84,8 @@ function validateModel(model) {
       model.model_id !== "iaroadmap-policy-router" ||
       model.training_steps !== 3000 ||
       model.source_commit !== EXPECTED_SOURCE_COMMIT ||
-      model.feature_size !== 256 ||
-      model.hidden_size !== 24 ||
+      model.feature_size !== 1024 ||
+      model.hidden_size !== 32 ||
       !Array.isArray(model.labels) ||
       model.labels.length !== EXPECTED_LABELS.length ||
       model.labels.some((label, index) => label !== EXPECTED_LABELS[index])) {

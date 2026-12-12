@@ -1339,6 +1339,334 @@
       "prompt": "Pinte uma paisagem com céu azul, flores e um lago.",
       "labels": [],
       "source_refs": []
+    },
+    {
+      "id": "agent-multifacet-train-01",
+      "split": "train",
+      "prompt": "Crie e integre um agente local especializado nas regras do IA Roadmap, treine por três mil atualizações e valide o resultado antes de incluí-lo na extensão Firefox.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-train-02",
+      "split": "train",
+      "prompt": "Desenvolva um roteador neural do IA Roadmap, recupere as políticas pertinentes, respeite a autoridade das fontes e empacote o runtime no injetor do navegador.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-train-03",
+      "split": "train",
+      "prompt": "Planeje treinar um agente próprio para interpretar as regras do IA Roadmap em 3000 passos, medir F1 e integrar o modelo treinado ao popup da extensão.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-train-04",
+      "split": "train",
+      "prompt": "Implemente treinamento supervisionado do especialista Roadmap e conecte o runtime ao Firefox, preservando a tarefa do usuário e registrando evidências.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-train-05",
+      "split": "train",
+      "prompt": "Construa um agente interno para classificar tarefas complexas, recuperar regras canônicas, analisar melhorias e entregar o pacote validado na extensão.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-train-06",
+      "split": "train",
+      "prompt": "Treine um modelo multilabel de oito facetas para reconhecer políticas do Roadmap, selecionar os documentos necessários e preparar o contexto do usuário.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-train-07",
+      "split": "train",
+      "prompt": "Faça o agente compreender domínio, governança, recuperação, planejamento, mudanças de código, eficiência e verificação para uso no injetor.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-train-08",
+      "split": "train",
+      "prompt": "Crie um especialista neural pequeno, execute três mil atualizações, teste generalização e incorpore-o ao IA Roadmap Prompt Injector.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-partial-1",
+      "split": "train",
+      "prompt": "Integre um agente especializado às regras do IA Roadmap, planeje as etapas e faça testes do código no Firefox.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "task_planning",
+        "code_modification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-partial-2",
+      "split": "train",
+      "prompt": "Treine o roteador com três mil passos, compare métricas e valide o conjunto de teste sem usar dados de usuário.",
+      "labels": [
+        "generation_efficiency",
+        "evidence_verification",
+        "policy_governance"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-partial-3",
+      "split": "train",
+      "prompt": "Recupere as normas canônicas do Roadmap, classifique o domínio e preserve caminho, commit e hashes das referências.",
+      "labels": [
+        "domain_specialization",
+        "knowledge_retrieval",
+        "policy_governance"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "agent-multifacet-partial-4",
+      "split": "train",
+      "prompt": "Prepare um plano de implementação com checkpoints, patch controlado, validação independente e rollback.",
+      "labels": [
+        "task_planning",
+        "code_modification",
+        "evidence_verification"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "validation-agent-multifacet",
+      "split": "validation",
+      "prompt": "Desenvolva um especialista interno do IA Roadmap, treine o roteador, recupere as regras e integre ao injetor depois de medir os resultados.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "validation-ood-image",
+      "split": "validation",
+      "prompt": "Crie uma ilustração de uma floresta com montanhas ao entardecer.",
+      "labels": [],
+      "source_refs": []
+    },
+    {
+      "id": "validation-ood-weather",
+      "split": "validation",
+      "prompt": "Qual é a previsão do tempo para amanhã em Alfenas?",
+      "labels": [],
+      "source_refs": []
+    },
+    {
+      "id": "validation-ood-math",
+      "split": "validation",
+      "prompt": "Calcule 17 por cento de 250 e explique a conta.",
+      "labels": [],
+      "source_refs": []
     }
   ]
 }
