@@ -124,53 +124,89 @@
     return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
 
+  function setComposerText(composer, text) {
+    if (composer.tagName && composer.tagName.toLowerCase() === "textarea") {
+      replaceTextareaValue(composer, text);
+    } else {
+      replaceContentEditable(composer, text);
+    }
+  }
+
+  function sameComposerText(actual, expected) {
+    return actual === expected ||
+      normalizeForVerification(actual) === normalizeForVerification(expected);
+  }
+
+  async function restoreOriginalDraft(composer, expectedDraft, replacementText) {
+    if (!composer.isConnected) return false;
+    const current = readText(composer);
+    if (sameComposerText(current, expectedDraft)) return true;
+    if (!sameComposerText(current, replacementText)) return false;
+
+    setComposerText(composer, expectedDraft);
+    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    return sameComposerText(readText(composer), expectedDraft);
+  }
+
   async function replaceComposerDraft(expectedDraft, text, digest) {
+    const unchangedFailure = (reason) => ({
+      ok: false,
+      mutationStarted: false,
+      restored: true,
+      reason
+    });
     if (!SUPPORTED_HOSTS.has(window.location.hostname) || window.location.protocol !== "https:") {
-      return { ok: false, reason: "Esta página não é um destino permitido." };
+      return unchangedFailure("Esta página não é um destino permitido.");
     }
     if (typeof expectedDraft !== "string" || !expectedDraft.trim()) {
-      return { ok: false, reason: "A solicitação original está vazia ou inválida." };
+      return unchangedFailure("A solicitação original está vazia ou inválida.");
     }
     if (typeof text !== "string" || !text.trim() || text.length > MAX_CONTEXT_CHARACTERS) {
-      return { ok: false, reason: "O pacote está vazio ou excede o limite de 60.000 caracteres." };
+      return unchangedFailure("O pacote está vazio ou excede o limite de 60.000 caracteres.");
     }
     if (typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest) || await sha256Hex(text) !== digest) {
-      return { ok: false, reason: "A integridade do pacote não pôde ser confirmada." };
+      return unchangedFailure("A integridade do pacote não pôde ser confirmada.");
     }
 
     const composer = findComposer();
     if (!composer) {
-      return { ok: false, reason: "Campo de mensagem não detectado. Use a prévia para copiar manualmente." };
+      return unchangedFailure("Campo de mensagem não detectado. Use a prévia para copiar manualmente.");
     }
     if (readText(composer) !== expectedDraft) {
-      return {
-        ok: false,
-        reason: "O texto do prompt mudou durante a análise. Nada foi substituído; clique novamente para reanalisar."
-      };
+      return unchangedFailure("O texto do prompt mudou durante a análise. Nada foi substituído; clique novamente para reanalisar.");
     }
 
     try {
-      if (composer.tagName && composer.tagName.toLowerCase() === "textarea") {
-        replaceTextareaValue(composer, text);
-      } else {
-        replaceContentEditable(composer, text);
-      }
+      setComposerText(composer, text);
       await new Promise((resolve) => requestAnimationFrame(() => resolve()));
-
-      const current = readText(composer);
-      const verified = current === text ||
-        normalizeForVerification(current) === normalizeForVerification(text);
-      if (!verified) {
-        return {
-          ok: false,
-          reason: "A substituição não foi verificada. Revise o campo de mensagem antes de continuar."
-        };
+      if (sameComposerText(readText(composer), text)) {
+        return { ok: true, digest, verified: true, mutationStarted: true, restored: false };
       }
-      return { ok: true, digest, verified: true };
-    } catch (error) {
+
+      const restored = await restoreOriginalDraft(composer, expectedDraft, text);
       return {
         ok: false,
-        reason: error instanceof Error ? error.message : "O editor rejeitou a substituição."
+        mutationStarted: true,
+        restored,
+        reason: restored
+          ? "A substituição não foi verificada; o rascunho original foi restaurado."
+          : "A verificação falhou e o composer divergiu do texto esperado. Para não sobrescrever uma edição concorrente, não foi feita outra escrita; confira o rascunho."
+      };
+    } catch (error) {
+      let restored = false;
+      try {
+        restored = await restoreOriginalDraft(composer, expectedDraft, text);
+      } catch {
+        restored = false;
+      }
+      return {
+        ok: false,
+        mutationStarted: true,
+        restored,
+        reason: (error instanceof Error ? error.message : "O editor rejeitou a substituição.") +
+          (restored
+            ? " O rascunho original foi restaurado."
+            : " A restauração não pôde ser confirmada; confira o composer antes de continuar.")
       };
     }
   }

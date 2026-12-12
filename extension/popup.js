@@ -490,10 +490,13 @@ async function autoAnalyzeAndInject() {
       const reason = injection && injection.reason
         ? injection.reason
         : "A inserção não pôde ser verificada.";
+      const composerState = injection && (injection.restored === true || injection.mutationStarted === false)
+        ? "O rascunho original foi preservado ou restaurado."
+        : "O estado final do composer não pôde ser confirmado; confira o campo antes de continuar.";
       $("preview").focus();
       $("preview").select();
       setAutoInjectionStatus(
-        reason + " O pacote está selecionável na prévia; use Ctrl+C e cole manualmente se necessário.",
+        reason + " " + composerState + " O pacote está selecionável na prévia; use Ctrl+C se necessário.",
         "warning"
       );
       setActionStatus("Fallback manual disponível na prévia. O envio não foi realizado.", "warning");

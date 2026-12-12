@@ -43,6 +43,14 @@ test("adapter only reads and replaces the current draft; it never submits", () =
   assert.match(adapter, /readText\(composer\) !== expectedDraft/);
 });
 
+test("adapter restaura o rascunho original quando a substituição falha e evita sobrescrever edição concorrente", () => {
+  assert.match(adapter, /async function restoreOriginalDraft/);
+  assert.match(adapter, /mutationStarted: false/);
+  assert.match(adapter, /restored,/);
+  assert.match(adapter, /rascunho original foi restaurado/);
+  assert.match(adapter, /não foi feita outra escrita/);
+});
+
 test("adapter accepts messages only from this extension", () => {
   assert.match(adapter, /sender\.id !== browser\.runtime\.id/);
 });
