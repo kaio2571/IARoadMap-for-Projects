@@ -49,9 +49,9 @@ test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinament
   assert.equal(model.feature_size, 1024);
   assert.equal(model.hidden_size, 32);
   assert.equal(model.threshold_method, "macro_f1_grid_search_on_validation_only");
-  assert.equal(report.train_cases, 162);
-  assert.equal(report.augmented_train_cases, 648);
-  assert.equal(report.validation_cases, 18);
+  assert.equal(report.train_cases, 190);
+  assert.equal(report.augmented_train_cases, 760);
+  assert.equal(report.validation_cases, 22);
   assert.equal(report.test_cases, 19);
   assert.ok([...model.w1, ...model.b1, ...model.w2, ...model.b2].every(Number.isFinite));
 });
@@ -195,7 +195,7 @@ test("relatório contém métricas, hashes e splits isolados", () => {
   assert.ok(report.dataset_sha256);
   assert.ok(report.knowledge_base_sha256);
   assert.ok(report.model_sha256);
-  assert.equal(report.validation.sample_count, 18);
+  assert.equal(report.validation.sample_count, 22);
   assert.equal(report.test.sample_count, 19);
   assert.equal(report.refinement_cycles, 1000);
   assert.equal(report.optimizer_steps, 100000);

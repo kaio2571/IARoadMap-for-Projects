@@ -129,7 +129,7 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, caminhos de fonte, status, commit, versão do modelo e digest. Não envia a mensagem.
 - **Treinamento:** 100.000 atualizações Adam, com refinamento a cada 100 passos (1.000 ciclos). O refinamento alterna entre dez componentes: representação compartilhada e nove cabeças. Usa hard-example mining, label smoothing de 0,04, weight decay de 0,0001, cosine decay e backtracking.
 - **Critério de qualidade:** pelo menos 80% dos ciclos precisam demonstrar redução de perda no minibatch focado. A validação e o teste permanecem separados; o threshold é escolhido somente com o split de validação.
-- **Dataset:** corpus curado e sintético, com 162 casos de treino, 18 de validação e 19 de teste antes do aumento determinístico; pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`. Não contém telemetria nem conversas de usuários.
+- **Dataset:** corpus curado e sintético, com 190 casos de treino, 22 de validação e 19 de teste antes do aumento determinístico; pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`. Não contém telemetria nem conversas de usuários.
 - **Proveniência:** cada cartão identifica caminho, seção e status da fonte (contrato operacional, especificação ou proposta).
 - **Autoridade:** `REFERENCE_ONLY`. As fontes ainda não constituem manifesto de políticas aprovado e assinado por uma trust store. O modelo não promove documentos a política aprovada.
 

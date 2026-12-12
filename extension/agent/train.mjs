@@ -698,6 +698,7 @@ process.stdout.write("TEST macro_f1=" + trained.test.macro_f1.toFixed(4) +
   " micro_f1=" + trained.test.micro_f1.toFixed(4) +
   " exact_match=" + trained.test.exact_match_accuracy.toFixed(4) + "\n");
 process.stdout.write("TARGET_PROMPT_SELECTED " + targetSelection.join(",") + "\n");
+process.stdout.write("TARGET_PROMPT_SCORES " + JSON.stringify(Object.fromEntries(targetScores.map((item) => [item.label, Number(item.score.toFixed(4))]))) + "\n");
 process.stdout.write("TARGET_PROMPT_OOD_SCORE " + targetOutOfScope.score.toFixed(4) + "\n");
 process.stdout.write("OOD_LANDSCAPE_ABSTAINED " + oodAbstained + "\n");
 

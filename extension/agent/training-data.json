@@ -2454,6 +2454,491 @@
         "architecture/artifact-intelligence-verification-protocol.md",
         "architecture/knowledge-repository-prompt-injector.md"
       ]
+    },
+    {
+      "id": "refine-generation-01",
+      "split": "train",
+      "prompt": "Treine o agente local por cem mil iterações e faça um refinamento de pesos a cada cem ciclos.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-02",
+      "split": "train",
+      "prompt": "Aumente o número de passos de aprendizado para 100000 e ajuste um componente a cada 100 atualizações.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-03",
+      "split": "train",
+      "prompt": "Execute o treinamento em blocos de cem passos, aperfeiçoando uma camada ou cabeça da rede ao final de cada bloco.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-04",
+      "split": "train",
+      "prompt": "A cada cem ciclos, otimize a parte do modelo com maior erro e registre a mudança na loss.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-05",
+      "split": "train",
+      "prompt": "Faça o roteador evoluir durante cem mil passos, medindo a perda e ajustando partes internas da rede.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-06",
+      "split": "train",
+      "prompt": "Aplique treinamento incremental ao especialista: cem mil atualizações, mil ciclos de ajuste e relatório de qualidade.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-07",
+      "split": "train",
+      "prompt": "Refine gradualmente os pesos do agente em pequenas etapas e compare o resultado antes e depois de cada ajuste.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-08",
+      "split": "train",
+      "prompt": "Treine a rede neural em muitas iterações e melhore suas camadas especializadas em ciclos sucessivos.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-09",
+      "split": "train",
+      "prompt": "Ajuste o modelo por 100 mil passos de otimização e use hard examples para aperfeiçoar cada faceta.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-10",
+      "split": "train",
+      "prompt": "Implemente um ciclo contínuo de aprendizagem supervisionada com atualização de parâmetros a cada 100 passos.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-11",
+      "split": "train",
+      "prompt": "Monitore a loss, reduza a taxa de aprendizado e refine uma cabeça de classificação a cada cem iterações.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-12",
+      "split": "train",
+      "prompt": "Aumente a capacidade do classificador local e treine cada saída para melhorar a qualidade de roteamento.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-13",
+      "split": "train",
+      "prompt": "Faça o modelo aprender por repetição, corrigir erros e melhorar seus próprios parâmetros a cada ciclo de treinamento.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-14",
+      "split": "train",
+      "prompt": "Use cem mil passos para treinar o classificador e registre mil modificações direcionadas nos componentes da rede.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-15",
+      "split": "train",
+      "prompt": "A cada 100 iterações, selecione os exemplos mais difíceis e atualize os pesos da faceta correspondente.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-generation-16",
+      "split": "train",
+      "prompt": "Refine o modelo especialista a cada bloco de treinamento, com medição da perda, backtracking e validação independente.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-01",
+      "split": "train",
+      "prompt": "Integre um agente especialista na extensão e treine-o por cem mil passos, refinando suas cabeças de política a cada cem iterações.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-02",
+      "split": "train",
+      "prompt": "Implemente o roteador neural no Firefox, ajuste os pesos em mil ciclos e verifique F1 e perda no conjunto de teste.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-03",
+      "split": "train",
+      "prompt": "Construa o agente do Roadmap, adicione a cabeça de abstenção e refine gradualmente os componentes de inferência.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-04",
+      "split": "train",
+      "prompt": "Treine o especialista com hard-example mining, conecte o runtime à extensão e valide o pacote final.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-05",
+      "split": "train",
+      "prompt": "Evolua o classificador em cem mil etapas, melhore a cabeça de eficiência e conecte o modelo ao injetor.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-06",
+      "split": "train",
+      "prompt": "Crie um pipeline de treinamento que atualize parâmetros por ciclos, preserve o teste isolado e publique o modelo no addon.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-07",
+      "split": "train",
+      "prompt": "Implemente treinamento incremental do agente e adicione uma camada de recuperação de políticas ao frontend da extensão.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-08",
+      "split": "train",
+      "prompt": "Construa o modelo local, refine cada faceta em ciclos de 100 passos e integre ao popup com validação de hashes.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-09",
+      "split": "train",
+      "prompt": "Desenvolva um roteador especializado e faça ajustes direcionados nos pesos antes de disponibilizá-lo no Firefox.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-10",
+      "split": "train",
+      "prompt": "O agente precisa aprender as regras, atualizar seus componentes com base em erros e ser integrado ao Prompt Injector.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-11",
+      "split": "train",
+      "prompt": "Aperfeiçoe o modelo neural do Roadmap ao longo do treinamento e conecte a versão final à extensão com os testes passando.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "refine-multifacet-12",
+      "split": "train",
+      "prompt": "Treine o agente, melhore o componente mais fraco em cada ciclo e valide o comportamento da extensão.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "knowledge_retrieval",
+        "task_planning",
+        "code_modification",
+        "generation_efficiency",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "source_refs": [
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md"
+      ]
+    },
+    {
+      "id": "validation-generation-100k-01",
+      "prompt": "Treine o agente especializado por cem mil atualizações e refine uma cabeça de classificação a cada cem passos.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "split": "validation",
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "validation-generation-100k-02",
+      "prompt": "Use hard-example mining, ajuste a taxa de aprendizado e melhore os pesos em ciclos sucessivos de cem iterações.",
+      "labels": [
+        "generation_efficiency"
+      ],
+      "split": "validation",
+      "source_refs": [
+        "architecture/generation-efficiency-standard.md"
+      ]
+    },
+    {
+      "id": "validation-generation-integration-01",
+      "prompt": "Desenvolva o especialista local, conecte o modelo à extensão e execute refinamentos progressivos com validação separada.",
+      "labels": [
+        "domain_specialization",
+        "task_planning",
+        "generation_efficiency",
+        "code_modification",
+        "extension_delivery",
+        "evidence_verification"
+      ],
+      "split": "validation",
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
+    },
+    {
+      "id": "validation-generation-multifacet-01",
+      "prompt": "Integre um agente no Firefox, treine por cem mil passos, melhore os componentes a cada cem ciclos e valide a classificação.",
+      "labels": [
+        "domain_specialization",
+        "policy_governance",
+        "task_planning",
+        "generation_efficiency",
+        "code_modification",
+        "evidence_verification",
+        "extension_delivery"
+      ],
+      "split": "validation",
+      "source_refs": [
+        "AGENTS.md",
+        "architecture/domain-intelligence-and-specialization.md",
+        "architecture/policy-core-and-prompt-assembler.md",
+        "architecture/retrieval-policy.md",
+        "architecture/intelligent-code-manipulation.md",
+        "architecture/generation-efficiency-standard.md",
+        "architecture/artifact-intelligence-verification-protocol.md",
+        "architecture/knowledge-repository-prompt-injector.md"
+      ]
     }
   ]
 }
