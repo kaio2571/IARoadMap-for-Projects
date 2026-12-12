@@ -317,7 +317,7 @@ function rotatingSample(items, count, offset) {
 
 function buildRefinementBatch(component, augmented, cycle) {
   if (component.outputIndex === null) {
-    const shuffled = rotatingSample(augmented, Math.min(REINEMENT_BATCH_SIZE, augmented.length), (cycle * 17) % augmented.length);
+    const shuffled = rotatingSample(augmented, Math.min(REFINEMENT_BATCH_SIZE, augmented.length), (cycle * 17) % augmented.length);
     return shuffled;
   }
 

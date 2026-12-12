@@ -30,7 +30,7 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Train IA Roadmap Agent (exactly 3000 optimizer steps)
+      - name: Train IA Roadmap Agent (100000 Adam steps + 1000 component refinements)
         working-directory: extension
         run: npm run agent:train
 
