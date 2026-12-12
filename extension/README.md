@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.1.0  
+**Versão:** 0.2.0  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -38,11 +38,10 @@ O catálogo atual do repositório contém cinco entradas em estado draft e nenhu
 
 Para testar o fluxo:
 1. Abra **Incluir rascunhos**.
-2. Pesquise e selecione uma ou mais entradas.
-3. Clique em **Montar prévia**.
-4. Confira o conteúdo, revisão e SHA-256.
-5. Clique em **Inserir no ChatGPT** ou use **Copiar contexto**.
-6. Revise a mensagem na caixa de composição e envie manualmente.
+2. Pesquise e selecione uma ou mais entradas; a prévia é montada automaticamente.
+3. Confira o conteúdo, revisão e SHA-256.
+4. Clique em **Inserir no ChatGPT**, use **Copiar contexto** ou pressione **Alt+Shift+I** para inserir a seleção salva na aba ativa.
+5. Revise a mensagem na caixa de composição e envie manualmente.
 
 Rascunhos são claramente identificados no pacote e não devem ser tratados como conhecimento aprovado.
 
@@ -54,6 +53,9 @@ Rascunhos são claramente identificados no pacote e não devem ser tratados como
 - Falhas de rede permitem usar o último snapshot íntegro armazenado.
 - Uma atualização inválida não substitui o snapshot íntegro anterior.
 - Preferências, filtros e IDs selecionados são mantidos em browser.storage.local.
+- Um background event page sincroniza o catálogo na instalação/inicialização e em intervalo de seis horas enquanto o Firefox está aberto; alarmes são recriados a cada sessão.
+- A prévia é reconstruída automaticamente ao alterar a seleção ou o orçamento, e também é restaurada ao reabrir o popup.
+- O atalho **Alt+Shift+I** compõe a seleção persistida e tenta inseri-la na caixa de mensagem da aba ativa, sem abrir o popup.
 - Cache e configurações são locais ao perfil do Firefox e são removidos quando a extensão é desinstalada.
 
 ## Permissões
@@ -61,6 +63,7 @@ Rascunhos são claramente identificados no pacote e não devem ser tratados como
 - storage: persistir catálogo, cache e preferências locais.
 - activeTab: limitar ações iniciadas pelo usuário à aba atual.
 - clipboardWrite: permitir cópia explícita do pacote.
+- alarms: agendar atualização do catálogo em segundo plano a cada seis horas.
 - Hosts do GitHub: consultar revisão, catálogo e Markdown.
 - Hosts do ChatGPT: disponibilizar o adaptador somente nas duas origens declaradas.
 
@@ -82,6 +85,8 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - A verificação de inserção comprova que o texto esperado aparece no editor; ela não prova que o site o persistiu nem que será aceito pelo backend do ChatGPT.
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
 - O catálogo tem cinco rascunhos; o produto não deve tratá-los como conteúdo aprovado.
+- A sincronização em segundo plano depende de o Firefox estar aberto; alarmes não acordam o computador nem executam com o navegador encerrado. A instalação temporária continua sendo removida após reiniciar o Firefox.
+- O atalho depende de o adaptador de conteúdo estar carregado na aba; páginas já abertas antes da instalação podem exigir recarga.
 - A licença principal do repositório permanece indefinida. Não se presume uma licença GPL-3.0 nem direitos sobre marcas ou ativos de terceiros.
 
 ## Referências

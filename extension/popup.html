@@ -95,9 +95,9 @@
             <option value="60000">60.000</option>
           </select>
         </label>
-        <button id="build-button" class="secondary-button" type="button" disabled>Montar prévia</button>
+        <button id="build-button" class="secondary-button" type="button" disabled>Atualizar prévia</button>
       </div>
-      <p class="hint">O limite é medido em caracteres, não em tokens. O pacote nunca é cortado silenciosamente.</p>
+      <p class="hint">A prévia é montada automaticamente ao alterar a seleção. O limite é medido em caracteres e nada é cortado silenciosamente.</p>
     </section>
 
     <section class="workspace preview-section" aria-labelledby="preview-heading">
@@ -108,7 +108,7 @@
         </div>
         <span id="package-count" class="count-pill">Não gerado</span>
       </div>
-      <textarea id="preview" class="preview" rows="9" readonly spellcheck="false" placeholder="Selecione conhecimentos e clique em “Montar prévia”."></textarea>
+      <textarea id="preview" class="preview" rows="9" readonly spellcheck="false" placeholder="Selecione conhecimentos para gerar a prévia automaticamente."></textarea>
       <p id="package-meta" class="hint">A prévia identifica revisão, entradas e integridade do conteúdo.</p>
       <div class="action-row">
         <button id="copy-button" class="secondary-button" type="button" disabled>Copiar contexto</button>
@@ -118,8 +118,8 @@
     </section>
 
     <footer class="footer">
-      <span>Sem captura de conversa.</span>
-      <span>O envio permanece sob seu controle.</span>
+      <span>Sincronização automática a cada 6h · Atalho Alt+Shift+I.</span>
+      <span>Sem captura de conversa; o envio permanece sob seu controle.</span>
     </footer>
   </main>
   <script type="module" src="popup.js"></script>

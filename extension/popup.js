@@ -1,9 +1,10 @@
 import { getEntryContent, loadSnapshot } from "./lib/catalog.js";
+import { composeSelectedContext } from "./lib/automation.js";
 import { searchEntries } from "./lib/search.js";
-import { buildPromptPackage } from "./lib/prompt.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
 
 const SETTINGS_KEY = "iaroadmap.settings.v1";
+const COMMAND_STATUS_KEY = "iaroadmap.automation.command.v1";
 const DEFAULT_SETTINGS = {
   query: "",
   category: "",
@@ -17,11 +18,14 @@ const state = {
   snapshot: null,
   selectedIds: [],
   package: null,
+  buildToken: 0,
+  building: false,
   targetSupported: false,
   targetTitle: "Verificando aba ativa…"
 };
 
 const $ = (id) => document.getElementById(id);
+let autoBuildTimer = null;
 
 function setConnection(title, detail, tone) {
   $("connection-title").textContent = title;
@@ -36,6 +40,8 @@ function setActionStatus(message, tone) {
 }
 
 function clearPreview() {
+  state.buildToken += 1;
+  state.building = false;
   state.package = null;
   $("preview").value = "";
   $("package-count").textContent = "Não gerado";
@@ -61,7 +67,14 @@ function hasDisabledDraftSelection() {
 
 function updateBuildAvailability() {
   const entries = selectedEntries();
-  $("build-button").disabled = !state.snapshot || entries.length === 0 || hasDisabledDraftSelection();
+  $("build-button").disabled = state.building || !state.snapshot || entries.length === 0 || hasDisabledDraftSelection();
+}
+
+function scheduleAutoBuild() {
+  clearTimeout(autoBuildTimer);
+  autoBuildTimer = setTimeout(() => {
+    void buildPreview({ automatic: true });
+  }, 220);
 }
 
 function persistSettings() {
@@ -173,6 +186,7 @@ function renderResults() {
       clearPreview();
       renderSelected();
       await persistSettings();
+      scheduleAutoBuild();
     });
     label.append(checkbox);
     card.append(main, label);
@@ -210,6 +224,7 @@ function renderSelected() {
         renderResults();
         renderSelected();
         await persistSettings();
+        scheduleAutoBuild();
       });
       row.append(title, remove);
       root.append(row);
@@ -251,6 +266,7 @@ async function refreshCatalog(force) {
     renderCategories();
     renderResults();
     renderSelected();
+    if (selectedEntries().length) await buildPreview({ automatic: true });
   } catch (error) {
     state.snapshot = null;
     $("revision-detail").textContent = "";
@@ -262,40 +278,41 @@ async function refreshCatalog(force) {
   }
 }
 
-async function buildPreview() {
+async function buildPreview(options = {}) {
+  const automatic = options.automatic === true;
   const entries = selectedEntries();
   if (!entries.length) {
-    setActionStatus("Selecione ao menos uma entrada.", "error");
-    return;
+    if (!automatic) setActionStatus("Selecione ao menos uma entrada.", "error");
+    return false;
   }
   if (hasDisabledDraftSelection()) {
     setActionStatus("Ative “Incluir rascunhos” para usar as entradas ainda não aprovadas.", "error");
-    return;
+    return false;
   }
 
-  $("build-button").disabled = true;
-  $("build-button").textContent = "Montando…";
-  setActionStatus("Carregando e verificando o conteúdo selecionado…");
+  const requestToken = ++state.buildToken;
+  state.building = true;
+  $("build-button").textContent = automatic ? "Atualizando…" : "Montando…";
+  setActionStatus(automatic ? "Montando a prévia automaticamente…" : "Carregando e verificando o conteúdo selecionado…");
+  updateBuildAvailability();
   try {
-    const contentById = new Map();
-    for (const entry of entries) {
-      const content = await getEntryContent(browser, state.snapshot, entry);
-      contentById.set(entry.id, content);
-    }
-    const result = await buildPromptPackage(entries, contentById, {
-      revision: state.snapshot.revision,
-      catalogVersion: state.snapshot.catalog.catalog_version,
-      maxChars: Number($("max-chars").value),
-      allowDrafts: $("include-drafts").checked
-    });
+    const result = await composeSelectedContext(state.snapshot, {
+      selectedIds: state.selectedIds,
+      includeDrafts: $("include-drafts").checked,
+      maxChars: Number($("max-chars").value)
+    }, { api: browser, getEntryContent });
+    if (requestToken !== state.buildToken) return false;
+
     state.package = result;
     $("preview").value = result.prompt;
     $("package-count").textContent = result.characterCount.toLocaleString("pt-BR") + " caracteres";
     $("package-meta").textContent = result.entryIds.length + " entradas · SHA-256 " + result.digest + " · revisão " + result.revision.slice(0, 12);
     $("copy-button").disabled = false;
     $("insert-button").disabled = !state.targetSupported;
-    setActionStatus(state.targetSupported ? "Prévia pronta. A inserção está disponível na aba atual." : state.targetTitle + " Use “Copiar contexto” como alternativa.", state.targetSupported ? "success" : "");
+    setActionStatus(state.targetSupported ? "Prévia pronta. Revise e insira na aba atual quando desejar." : state.targetTitle + " Use “Copiar contexto” como alternativa.", state.targetSupported ? "success" : "");
+    return true;
   } catch (error) {
+    if (requestToken !== state.buildToken) return false;
     state.package = null;
     $("preview").value = "";
     $("package-count").textContent = "Não gerado";
@@ -303,9 +320,13 @@ async function buildPreview() {
     $("copy-button").disabled = true;
     $("insert-button").disabled = true;
     setActionStatus(error instanceof Error ? error.message : "Não foi possível montar o pacote.", "error");
+    return false;
   } finally {
-    $("build-button").textContent = "Montar prévia";
-    updateBuildAvailability();
+    if (requestToken === state.buildToken) {
+      state.building = false;
+      $("build-button").textContent = "Atualizar prévia";
+      updateBuildAvailability();
+    }
   }
 }
 
@@ -322,7 +343,10 @@ async function copyPackage() {
 }
 
 async function insertPackage() {
-  if (!state.package) return;
+  if (!state.package) {
+    const built = await buildPreview({ automatic: true });
+    if (!built || !state.package) return;
+  }
   const tabs = await browser.tabs.query({ active: true, currentWindow: true });
   const tab = tabs && tabs[0];
   if (!tab || !tab.id || !isSupportedChatGptUrl(tab.url)) {
@@ -355,7 +379,7 @@ async function insertPackage() {
 
 async function initialize() {
   try {
-    const stored = await browser.storage.local.get(SETTINGS_KEY);
+    const stored = await browser.storage.local.get([SETTINGS_KEY, COMMAND_STATUS_KEY]);
     const settings = { ...DEFAULT_SETTINGS, ...(stored && stored[SETTINGS_KEY] ? stored[SETTINGS_KEY] : {}) };
     $("search-input").value = typeof settings.query === "string" ? settings.query : "";
     $("category-filter").dataset.savedValue = typeof settings.category === "string" ? settings.category : "";
@@ -363,6 +387,10 @@ async function initialize() {
     $("type-filter").value = settings.type || "";
     $("max-chars").value = String([8000, 18000, 32000, 60000].includes(Number(settings.maxChars)) ? Number(settings.maxChars) : 18000);
     state.selectedIds = Array.isArray(settings.selectedIds) ? settings.selectedIds.filter((id) => typeof id === "string") : [];
+    const commandStatus = stored && stored[COMMAND_STATUS_KEY];
+    if (commandStatus && Number.isFinite(commandStatus.updatedAt) && Date.now() - commandStatus.updatedAt < 600000) {
+      setActionStatus("Atalho: " + commandStatus.detail, commandStatus.status === "success" ? "success" : commandStatus.status === "error" ? "error" : "");
+    }
 
     await renderTarget();
     await refreshCatalog(false);
@@ -374,12 +402,10 @@ async function initialize() {
 $("search-input").addEventListener("input", () => renderResults());
 $("search-input").addEventListener("change", () => { persistSettings(); });
 $("category-filter").addEventListener("change", async () => {
-  clearPreview();
   renderResults();
   await persistSettings();
 });
 $("type-filter").addEventListener("change", async () => {
-  clearPreview();
   renderResults();
   await persistSettings();
 });
@@ -389,13 +415,15 @@ $("include-drafts").addEventListener("change", async () => {
   renderResults();
   updateBuildAvailability();
   await persistSettings();
+  scheduleAutoBuild();
 });
 $("max-chars").addEventListener("change", async () => {
   clearPreview();
   await persistSettings();
+  scheduleAutoBuild();
 });
 $("refresh-button").addEventListener("click", () => refreshCatalog(true));
-$("build-button").addEventListener("click", buildPreview);
+$("build-button").addEventListener("click", () => buildPreview());
 $("copy-button").addEventListener("click", copyPackage);
 $("insert-button").addEventListener("click", insertPackage);
 
