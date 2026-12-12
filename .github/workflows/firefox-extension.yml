@@ -29,6 +29,10 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Train IA Roadmap Agent (exactly 3000 optimizer steps)
+        working-directory: extension
+        run: npm run agent:train
+
       - name: Run extension unit tests
         working-directory: extension
         run: npm test
@@ -44,5 +48,13 @@ jobs:
         with:
           name: iaroadmap-firefox-prompt-injector
           path: artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload agent training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: iaroadmap-agent-training-report
+          path: extension/agent/training-report.json
           if-no-files-found: error
           retention-days: 30

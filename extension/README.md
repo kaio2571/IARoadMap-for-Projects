@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.3.1  
+**Versão:** 0.4.0  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -10,7 +10,8 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 ## Funcionalidades implementadas
 
 - Clique no ícone da extensão com uma solicitação escrita no composer do ChatGPT: o popup lê apenas o rascunho atual, classifica a intenção e injeta automaticamente até três entradas pertinentes.
-- O classificador local é determinístico: usa normalização sem acentos, variações simples e sinônimos de intenção, com pesos para título, tags, palavras-chave, descrição e finalidade. Não envia o prompt para um serviço externo de classificação.
+- O **IA Roadmap Agent** executa um MLP local com oito saídas multilabel (256 características hash → 24 unidades ocultas → 8 facetas), treinado por exatamente 3.000 atualizações Adam sobre um corpus curado e sintético derivado dos contratos do repositório.
+- O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
 - A mensagem original é preservada como seção final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise.
 - O painel informa quais regras foram escolhidas e o estado editorial de cada uma; a seleção manual permanece disponível em uma área avançada opcional.
 - Popup com pesquisa manual por título, descrição, tags e palavras-chave.
@@ -38,17 +39,27 @@ A instalação temporária é removida quando o Firefox reinicia. Para instalaç
 
 ## Primeiro uso
 
-O catálogo atual do repositório contém cinco entradas em estado draft e nenhuma entrada aprovada. Por integridade editorial, elas ficam ocultas por padrão.
+O catálogo de seleção manual contém cinco entradas `draft` e nenhuma entrada `approved`. A opção de incluir rascunhos afeta somente esse seletor manual.
 
-Para usar o fluxo automático:
-1. Escreva sua solicitação no composer do ChatGPT, sem enviá-la.
-2. Clique no ícone da extensão. Ao abrir, ela analisa o texto atual, seleciona as regras com melhor correspondência, verifica os hashes e substitui o rascunho pelo pacote contextual mais a solicitação original.
-3. Confira as regras indicadas no painel e revise a mensagem no composer.
-4. Envie manualmente quando estiver satisfeito.
+O agente usa uma base local separada com cartões de referência derivados dos contratos canônicos do IA Roadmap, pinados ao commit `8a186159fd84537224e14602595cf66b5486eacb`. Esses cartões exibem o status de cada fonte e operam em modo `REFERENCE_ONLY`; não são um manifesto de políticas assinado por trust store.
 
-A busca e seleção manuais ficam disponíveis em **Busca e seleção manual (opcional)**. O botão **Reanalisar e injetar** permite repetir o processo enquanto o popup está aberto. O atalho **Alt+Shift+I** continua disponível para inserir a seleção manual salva.
+Para gerar o agente em ambiente de desenvolvimento, entre na pasta `extension/` e execute:
 
-Rascunhos são claramente identificados no pacote e não devem ser tratados como conhecimento aprovado.
+    npm run agent:train
+    npm test
+
+O treinamento produz `agent/model.json` e `agent/training-report.json`. A CI executa as 3.000 atualizações antes dos testes e do empacotamento; ambos os arquivos gerados entram no pacote Firefox e o relatório é publicado como artefato separado.
+
+Para usar o agente:
+1. Instale o pacote de CI que contém o modelo treinado; a pasta fonte exige executar `npm run agent:train` antes de carregar a extensão.
+2. Escreva sua solicitação no composer do ChatGPT, sem enviá-la.
+3. Clique no ícone da extensão. O agente local classifica a tarefa em facetas, recupera os cartões pertinentes, verifica os hashes do modelo/base e substitui o rascunho pelo contexto mais a solicitação original.
+4. Confira as facetas, os cartões e a proveniência apresentados no painel; revise a mensagem no composer.
+5. Envie manualmente quando estiver satisfeito.
+
+A busca e seleção manuais ficam disponíveis em **Busca e seleção manual (opcional)**. O botão **Reanalisar e injetar** permite repetir a operação. O atalho **Alt+Shift+I** continua disponível para inserir a seleção manual salva.
+
+Os cartões são referências de orientação. As fontes propostas ou especificadas não passam a ser políticas aprovadas por serem incluídas no agente.
 
 ## Sincronização e persistência
 
@@ -87,11 +98,12 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 ## Limitações conhecidas
 
 - O adaptador depende do DOM visível do ChatGPT. Mudanças no composer podem exigir atualização dos seletores.
+- O pacote do modelo é gerado no build por `npm run agent:train`; carregar a pasta fonte sem executar o treino deixa o modelo indisponível.
 - A verificação de inserção comprova que o texto esperado aparece no editor; ela não prova que o site o persistiu nem que será aceito pelo backend do ChatGPT.
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
 - O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. A análise automática pode sugerir esses itens como candidatas, mas só os injeta após ativar **Permitir regras experimentais (rascunhos)**. A extensão não promove drafts a approved.
-- O classificador é lexical ponderado com aliases de intenção, não um modelo semântico nem um sistema de embeddings. O vocabulário inclui intenções de treinamento/orientação de agentes, aplicação de regras do roadmap e avaliação de melhorias, com teste de regressão para a solicitação que revelou o falso negativo. Paráfrases fora do vocabulário ainda podem não ser reconhecidas; sem correspondência forte, não há injeção forçada.
-- A injeção fornece orientação contextual para a solicitação atual; não atualiza pesos nem realiza fine-tuning do modelo.
+- O MLP é um roteador multilabel para oito famílias de regras. Não implementa todo o DISS, não faz calibração de confiança e seus scores sigmoid são brutos, não probabilidades.
+- O agente é um roteador especializado, não um LLM generativo: não produz respostas livres, não executa ferramentas, não altera pesos durante a utilização e não realiza fine-tuning do modelo remoto.
 - A extensão lê somente o texto atual do composer após a abertura explícita do injetor; não lê o histórico nem mensagens anteriores.
 - Antes da substituição, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise, a operação é cancelada sem sobrescrever a edição.
 - A sincronização em segundo plano depende de o Firefox estar aberto; alarmes não acordam o computador nem executam com o navegador encerrado. A instalação temporária continua sendo removida após reiniciar o Firefox.
@@ -106,3 +118,17 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - MDN — Manifest V3: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json
 - MDN — content scripts: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/Content_scripts
 - MDN — armazenamento local: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/storage/local
+
+
+## Agente interno — arquitetura e validação
+
+- **Policy Router:** MLP local com 256 características hash de palavras/bigramas, 24 unidades ocultas e oito saídas multilabel.
+- **Policy Context Retriever:** recupera cartões das famílias selecionadas e sempre inclui os limites de autoridade e confiança.
+- **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, caminhos de fonte, status, commit, versão do modelo e digest. Não envia a mensagem.
+- **Treinamento:** exatamente 3.000 atualizações do otimizador Adam, com splits train/validation/test separados. A CI gera pesos e relatório em cada build.
+- **Dataset:** corpus curado e sintético, pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`; não contém telemetria nem conversas de usuários.
+- **Proveniência:** cada cartão identifica caminho, seção e status da fonte (contrato operacional, especificação ou proposta).
+- **Autoridade:** `REFERENCE_ONLY`. As fontes ainda não constituem manifesto de políticas aprovado e assinado por uma trust store. O modelo não promove documentos a política aprovada.
+
+**Limites:** os scores não são calibrados; o corpus ainda é pequeno e sintético; o agente classifica e recupera regras, mas não gera texto livre, executa ferramentas, altera pesos no runtime ou substitui um LLM. A injeção permanece no canal de usuário e precisa ser revisada antes do envio.
+

@@ -31,22 +31,20 @@
 
     <section class="workspace auto-inject-panel" aria-labelledby="auto-inject-heading">
       <div class="section-heading">
-        <div><p class="eyebrow">01 / INJEÇÃO CONTEXTUAL</p><h2 id="auto-inject-heading">Regras automáticas</h2></div>
+        <div>
+          <p class="eyebrow">01 / AGENTE ESPECIALIZADO</p>
+          <h2 id="auto-inject-heading">IA Roadmap Agent</h2>
+        </div>
+        <span id="agent-training-badge" class="count-pill">Carregando modelo…</span>
       </div>
-      <p class="hint">Escreva sua solicitação no composer do ChatGPT e clique no ícone do IA Roadmap. A extensão lê apenas esse texto, identifica regras pertinentes e acrescenta contexto sem enviar a mensagem.</p>
-      <p id="auto-injection-status" class="auto-injection-status" role="status" aria-live="polite">Ao abrir o injetor, o prompt atual será analisado automaticamente.</p>
-      <label class="draft-toggle">
-        <input id="include-drafts" type="checkbox">
-        <span>
-          <strong>Permitir regras experimentais (rascunhos)</strong>
-          <small>Opt-in persistente. Essas entradas continuam não aprovadas e devem ser revisadas.</small>
-        </span>
-      </label>
+      <p class="hint">O agente local classifica sua solicitação em facetas do IA Roadmap, recupera as referências pertinentes e prepara o contexto. A execução acontece no navegador, sem serviço externo.</p>
+      <p id="agent-status" class="agent-status" role="status" aria-live="polite">Carregando o modelo especializado e a base de regras…</p>
+      <p id="auto-injection-status" class="auto-injection-status" role="status" aria-live="polite">Escreva sua solicitação no composer e clique no ícone da extensão.</p>
       <ul id="auto-injection-rules" class="auto-injection-rules"></ul>
       <button id="auto-inject-button" class="primary-button" type="button">Reanalisar e injetar</button>
     </section>
 
-    <details class="advanced-controls">
+<details class="advanced-controls">
       <summary>Busca e seleção manual (opcional)</summary>
       <section class="workspace" aria-labelledby="search-heading">
       <div class="section-heading">
@@ -80,6 +78,13 @@
         </label>
       </div>
 
+      <label class="draft-toggle">
+        <input id="include-drafts" type="checkbox">
+        <span>
+          <strong>Incluir rascunhos no seletor manual</strong>
+          <small>Entradas ainda não aprovadas; esta opção não altera o agente especializado.</small>
+        </span>
+      </label>
       <div id="results" class="results" aria-live="polite">
         <p class="empty-state">Carregando entradas…</p>
       </div>

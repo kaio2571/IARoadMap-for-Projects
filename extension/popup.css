@@ -274,3 +274,13 @@ h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
   border-bottom: 1px solid var(--border);
 }
 .advanced-controls > section.workspace:last-of-type { border-bottom: 0; }
+
+.agent-status {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.agent-status.success { color: var(--success); }
+.agent-status.warning { color: var(--warning); }
+.agent-status.error { color: var(--danger); }

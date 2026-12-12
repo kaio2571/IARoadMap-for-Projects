@@ -1,6 +1,7 @@
 import { getEntryContent, loadSnapshot } from "./lib/catalog.js";
 import { composeSelectedContext } from "./lib/automation.js";
-import { extractUserTask, rankEntriesForPrompt } from "./lib/auto-select.js";
+import { loadRoadmapAgent, extractTaskText, scoreRoadmapTask, retrieveRoadmapRules } from "./agent/agent-runtime.js";
+import { assembleRoadmapAgentContext } from "./agent/prompt-assembler.js";
 import { searchEntries } from "./lib/search.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
 
@@ -21,6 +22,7 @@ const state = {
   package: null,
   buildToken: 0,
   autoInjectionToken: 0,
+  agentBundle: null,
   building: false,
   targetSupported: false,
   targetTitle: "Verificando aba ativa…"
@@ -41,6 +43,12 @@ function setActionStatus(message, tone) {
   node.className = "action-status" + (tone ? " " + tone : "");
 }
 
+function setAgentStatus(message, tone) {
+  const node = $("agent-status");
+  node.textContent = message || "";
+  node.className = "agent-status" + (tone ? " " + tone : "");
+}
+
 function setAutoInjectionStatus(message, tone) {
   const node = $("auto-injection-status");
   node.textContent = message || "";
@@ -52,8 +60,8 @@ function renderAutoRules(matches) {
   root.replaceChildren();
   for (const match of matches || []) {
     const item = document.createElement("li");
-    item.textContent = match.entry.title + " · sinais: " + match.matchedTerms.slice(0, 4).join(", ") +
-      (match.entry.status === "draft" ? " · Rascunho experimental" : " · Aprovada");
+    item.textContent = match.card.title + " · score bruto " + match.score.toFixed(2) +
+      " · " + match.card.authority_status;
     root.append(item);
   }
 }
@@ -281,11 +289,11 @@ async function refreshCatalog(force) {
     } else {
       setConnection("Catálogo em cache", "Revisão verificada anteriormente. " + fetched, "success");
     }
-    clearPreview();
+    if (!state.package) clearPreview();
     renderCategories();
     renderResults();
     renderSelected();
-    if (selectedEntries().length) await buildPreview({ automatic: true });
+    if (!state.package && selectedEntries().length) await buildPreview({ automatic: true });
   } catch (error) {
     state.snapshot = null;
     $("revision-detail").textContent = "";
@@ -358,7 +366,17 @@ async function autoAnalyzeAndInject() {
   setAutoInjectionStatus("Lendo somente o texto atual do campo de mensagem…");
 
   try {
-    if (!state.snapshot) throw new Error("O catálogo ainda não está disponível.");
+    setAgentStatus("Carregando o modelo neural local e a base de regras…");
+    state.agentBundle = state.agentBundle || await loadRoadmapAgent(browser);
+    const { model, knowledgeBase, report } = state.agentBundle;
+    $("agent-training-badge").textContent = model.training_steps.toLocaleString("pt-BR") + " passos";
+    setAgentStatus(
+      "Modelo " + model.model_version + " carregado · " + model.training_steps.toLocaleString("pt-BR") +
+      " atualizações · base " + knowledgeBase.source_commit.slice(0, 12) +
+      " · teste F1 " + report.test.macro_f1.toFixed(3),
+      "success"
+    );
+
     const tabs = await browser.tabs.query({ active: true, currentWindow: true });
     const tab = tabs && tabs[0];
     if (!tab || !tab.id || !isSupportedChatGptUrl(tab.url)) {
@@ -373,48 +391,36 @@ async function autoAnalyzeAndInject() {
       throw new Error(draft && draft.reason ? draft.reason : "Não foi possível ler o prompt atual.");
     }
 
-    const taskText = extractUserTask(draft.text);
-    if (!taskText.trim()) throw new Error("Escreva sua solicitação no campo de mensagem antes de acionar o injetor.");
+    const taskText = extractTaskText(draft.text);
+    if (!taskText.trim()) {
+      throw new Error("Escreva sua solicitação no campo de mensagem antes de acionar o agente.");
+    }
 
-    const includeDrafts = $("include-drafts").checked;
-    const ranking = rankEntriesForPrompt(getEntries(), taskText, {
-      includeDrafts,
-      maxEntries: 3
-    });
-
-    if (!ranking.matches.length) {
-      if (!includeDrafts && ranking.draftMatches.length) {
-        const titles = ranking.draftMatches.slice(0, 3).map((match) => match.entry.title);
-        renderAutoRules(ranking.draftMatches.slice(0, 3));
-        setAutoInjectionStatus(
-          "Encontrei " + ranking.draftMatches.length + " regra(s) compatível(is), mas estão em rascunho. Ative “Permitir regras experimentais” uma vez para autorizar seu uso: " + titles.join("; ") + ".",
-          "warning"
-        );
-        setActionStatus("Nenhuma regra aprovada foi injetada. Conteúdo experimental exige opt-in.", "error");
-        return false;
-      }
-      const reason = ranking.eligibleCount === 0
-        ? "O catálogo não possui regras aprovadas disponíveis."
-        : "Não encontrei uma regra com correspondência suficientemente forte para esta solicitação.";
-      setAutoInjectionStatus(reason + " O prompt original foi mantido intacto.", "warning");
-      setActionStatus(reason, "error");
+    const decision = scoreRoadmapTask(taskText, model);
+    if (!decision.selected.length) {
+      const reason = "O agente não encontrou facetas do IA Roadmap com evidência suficiente. O texto original foi mantido intacto.";
+      setAutoInjectionStatus(reason, "warning");
+      setActionStatus("Classificação sem correspondência; nenhuma regra foi injetada.", "error");
       return false;
     }
 
+    const retrieved = retrieveRoadmapRules(decision, knowledgeBase);
+    const matches = retrieved.cards.map((card) => ({
+      card,
+      score: card.label
+        ? (decision.selected.find((item) => item.label === card.label)?.score || 0)
+        : 1
+    }));
+
     if (requestToken !== state.autoInjectionToken) return false;
-    renderAutoRules(ranking.matches);
+    renderAutoRules(matches);
     setAutoInjectionStatus(
-      "Identifiquei " + ranking.matches.length + " regra(s). Verificando conteúdo e preparando o contexto…"
+      "Identificadas " + decision.selected.length + " facetas. Recuperando " +
+      retrieved.cards.length + " cartões de regra do snapshot validado…"
     );
 
-    const result = await composeSelectedContext(state.snapshot, {
-      selectedIds: ranking.matches.map((match) => match.entry.id),
-      includeDrafts,
-      maxChars: Number($("max-chars").value),
-      taskText
-    }, {
-      api: browser,
-      getEntryContent
+    const result = await assembleRoadmapAgentContext(taskText, decision, knowledgeBase, {
+      maxChars: Number($("max-chars").value)
     });
     if (requestToken !== state.autoInjectionToken) return false;
 
@@ -431,22 +437,26 @@ async function autoAnalyzeAndInject() {
     state.package = result;
     $("preview").value = result.prompt;
     $("package-count").textContent = result.characterCount.toLocaleString("pt-BR") + " caracteres";
-    $("package-meta").textContent = ranking.matches.length + " regra(s) selecionada(s) · SHA-256 " +
-      result.digest + " · revisão " + result.revision.slice(0, 12);
+    $("package-meta").textContent = result.ruleIds.length + " referências · " + result.modelVersion +
+      " · 3.000 passos · SHA-256 " + result.digest.slice(0, 16);
     $("copy-button").disabled = false;
     $("insert-button").disabled = true;
     $("insert-button").textContent = "Contexto já inserido";
-    const usedDrafts = ranking.matches.some((match) => match.entry.status === "draft");
-    const ruleNames = ranking.matches.map((match) => match.entry.title).join("; ");
-    const success = "Contexto inserido e verificado. Regras: " + ruleNames +
-      (usedDrafts ? ". ATENÇÃO: há conteúdo em rascunho; revise criticamente." : "") +
-      " Revise o prompt antes de enviar. Este pacote orienta esta solicitação; não altera pesos nem treina o modelo permanentemente.";
-    setAutoInjectionStatus(success, usedDrafts ? "warning" : "success");
-    setActionStatus("Contexto inserido sem enviar a mensagem. Revise no composer.", "success");
+
+    const ruleNames = matches.map((match) => match.card.title).join("; ");
+    const success = "Contexto do agente inserido e verificado. Facetas: " +
+      decision.selected.map((item) => item.label).join(", ") +
+      ". Regras: " + ruleNames +
+      ". Referências pinadas ao commit " + result.sourceCommit.slice(0, 12) +
+      ". Revise no composer antes de enviar.";
+    setAutoInjectionStatus(success, "success");
+    setActionStatus("Agente especializado executado; mensagem não enviada. Revise o composer.", "success");
     return true;
   } catch (error) {
     if (requestToken !== state.autoInjectionToken) return false;
-    const message = error instanceof Error ? error.message : "Falha ao analisar o prompt.";
+    const message = error instanceof Error ? error.message : "Falha ao executar o agente.";
+    setAgentStatus(message, "error");
+    if (!state.agentBundle) $("agent-training-badge").textContent = "Indisponível";
     setAutoInjectionStatus(message + " O texto original não foi enviado.", "error");
     setActionStatus(message, "error");
     return false;
@@ -521,8 +531,8 @@ async function initialize() {
     }
 
     await renderTarget();
-    await refreshCatalog(false);
     await autoAnalyzeAndInject();
+    void refreshCatalog(false);
   } catch (error) {
     setConnection("Falha ao iniciar", error instanceof Error ? error.message : "Erro de inicialização.", "error");
   }
@@ -545,7 +555,6 @@ $("include-drafts").addEventListener("change", async () => {
   updateBuildAvailability();
   await persistSettings();
   scheduleAutoBuild();
-  await autoAnalyzeAndInject();
 });
 $("max-chars").addEventListener("change", async () => {
   clearPreview();
