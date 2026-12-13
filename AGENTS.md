@@ -184,6 +184,8 @@ Este procedimento direciona para as propostas de engenharia frontend/backend; n�
 
 ### Planejamento, domínio e especialização
 - [Domain Intelligence & Specialization System](architecture/domain-intelligence-and-specialization.md)
+- [Catálogo de Agent Skills](skills/README.md) — playbooks portáveis selecionados sob demanda; não concedem autoridade.
+- [Arquitetura do catálogo de skills](architecture/agent-skills-catalog.md) — contrato de seleção, progressive disclosure e integração pendente.
 - [Roadmap de engenharia web](roadmap/web-engineering.md)
 - [Roadmap de engenharia backend](roadmap/backend-engineering.md)
 

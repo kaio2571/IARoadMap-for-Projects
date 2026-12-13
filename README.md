@@ -305,6 +305,19 @@ O protótipo \`experiments/prototypes/interdisciplinary_planner.py\` transforma 
 **Limite:** a implementação é experimental e não está conectada ao Task Planner/Verification Engine de produção. Não extrai automaticamente todos os requisitos, não despacha agentes e não autoriza execução. Consulte o [roadmap DISS](roadmap/domain-intelligence.md), a [arquitetura](architecture/domain-intelligence-and-specialization.md) e o [ADR-0007](decisions/ADR-0007-interdisciplinary-task-planning.md).
 
 
+## Catálogo de 50 Agent Skills — 2026-12-12
+
+Foi criado um catálogo inicial de **50 playbooks especializados** no formato aberto `SKILL.md`, mapeados aos domínios da taxonomia DISS.
+
+- [Índice e instruções de uso](skills/README.md)
+- [Manifesto e mapeamento DISS](skills/catalog.json)
+- [Arquitetura e limites de integração](architecture/agent-skills-catalog.md)
+- [Validador estrutural](experiments/prototypes/validate_skill_catalog.py)
+
+As skills abrangem engenharia de software, infraestrutura e segurança, IA/LLMs, dados e ciência, hardware, design, educação, produto/negócios, áreas reguladas, computação gráfica e engenharia aplicada.
+
+**Limite:** o catálogo e seu validador são conteúdo versionado; carregamento automático, seleção em runtime pelo DISS e adaptadores por provedor/modelo ainda não estão implementados. Skills não alteram pesos nem concedem permissões.
+
 ## DISS Phase 5 — Benchmark, calibração e segurança
 
 A Fase 5 adiciona dataset multilabel versionado (35 casos; development/calibration/test), avaliador reprodutível, métricas macro/micro-F1, top-k, hierárquicas, OOD/ambiguidade, Brier/ECE, ajuste isotônico experimental, latência mediana/P95 e regressões para prompt injection, fontes vencidas, supersessão e conflitos de licença.
