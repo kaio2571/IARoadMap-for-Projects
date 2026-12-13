@@ -14,14 +14,14 @@ O FCI é uma estratégia de ingestão e disponibilização de contexto, não uma
 - todos os caminhos Git-tracked;
 - arquivos untracked, se o usuário optar explicitamente por incluí-los;
 - arquivos ignorados e motivos de exclusão;
-- arquivos binários e seus hashes/metadados;
+- arquivos binários, seus hashes e a representação de transporte escolhida (por exemplo, Base64 reversível);
 - symlinks e destino lógico, sem seguir caminhos externos por padrão;
 - arquivos vazios;
 - tamanho em bytes e hash SHA-256 dos arquivos incluídos;
 - codificação e estado de decodificação;
 - quantidade de tokens estimada por arquivo e total.
 
-O modo padrão inclui todos os arquivos textuais legíveis dentro do escopo aprovado. Segredos, credenciais, arquivos de configuração sensíveis e dados pessoais exigem política explícita; a detecção de segredo deve bloquear ou mascarar exportação externa. Arquivos binários não podem ser representados fielmente por concatenação textual: registrar sua existência e hash, e oferecer análise especializada separada quando necessária.
+O modo padrão inclui todos os arquivos textuais legíveis dentro do escopo aprovado. Segredos, credenciais, arquivos de configuração sensíveis e dados pessoais exigem política explícita; a detecção de segredo deve bloquear ou mascarar exportação externa. Arquivos binários não devem ser tratados como texto. Quando o orçamento permitir, podem ser serializados em uma codificação reversível como Base64, em chunks identificados e com hashes do original e da representação exportada. Isso preserva os bytes, mas não equivale a um anexo multimodal nem garante que a IA-alvo consiga interpretar visualmente imagens, áudio ou fontes. Se a política ou o orçamento não permitir a serialização, registrar metadados e exclusão explicitamente.
 
 Portanto, "integral" significa cobertura de 100% do conjunto elegível e declarado no manifesto, não inclusão cega de todo byte do disco.
 
@@ -159,7 +159,8 @@ A FCI mede cobertura do conjunto elegível. Ela não prova que o modelo processo
 | Manifesto de blobs e submódulos Git-tracked | Implementado no código; CI pendente |
 | Hash Git blob SHA-1 e SHA-256 sobre bytes | Implementado no código; CI pendente |
 | Texto UTF-8 integral e chunking determinístico | Implementado no código; CI pendente |
-| Binários, symlinks e submódulos contabilizados | Implementado como metadados; bytes/conteúdo externo não são injetados |
+| Bytes de blobs binários/indecodificáveis | Incluídos como Base64 reversível em chunks; CI pendente |
+| Symlinks e submódulos | Destino lógico/commit registrados; destinos e conteúdo externo não são seguidos |
 | Redação de padrões de segredos | Heurística parcial; não é DLP nem garante detecção |
 | Arquivos untracked/ignored do filesystem | Fora do escopo da extensão remota |
 | Conteúdo de submódulos e objetos LFS externos | Não expandido; apenas commit/pointer registrado |
@@ -168,6 +169,6 @@ A FCI mede cobertura do conjunto elegível. Ela não prova que o modelo processo
 | Prova de leitura/processamento/compreensão pelo modelo | Não observável pela extensão |
 | Homologação física Firefox + ChatGPT | Pendente |
 
-Os limites de implementação v0.8.0 são: 10.000 entradas Git, 20 MiB compactados, 64 MiB descompactados, 8 MiB por arquivo e 256 lotes. O orçamento configurável é por lote e medido em caracteres. Arquivos que excedam os limites bloqueiam a ingestão, não são omitidos silenciosamente.
+Os limites de implementação v0.8.0 são: 10.000 entradas Git, 20 MiB compactados, 64 MiB descompactados, 8 MiB por arquivo, 16 MiB acumulados de blobs binários Base64 e 256 lotes. O orçamento configurável é por lote e medido em caracteres. Arquivos que excedam os limites bloqueiam a ingestão, não são omitidos silenciosamente.
 
-**Importante:** FULL_CONTEXT significa que o conjunto textual elegível, manifesto e metadados couberam em um único pacote da extensão. DEEP_INSPECTION significa que a extensão distribuiu o conjunto em lotes ordenados. Nenhum dos modos prova que a IA-alvo processou uniformemente, reteve ou compreendeu todos os trechos. A plataforma de destino pode limitar o contexto acumulado na conversa.
+**Importante:** FULL_CONTEXT significa que o manifesto, o conjunto textual elegível e os blobs binários codificados em Base64 couberam em um único pacote da extensão. DEEP_INSPECTION significa que a extensão distribuiu o conjunto em lotes ordenados. Nenhum dos modos prova que a IA-alvo processou uniformemente, reteve ou compreendeu todos os trechos. A plataforma de destino pode limitar o contexto acumulado na conversa.

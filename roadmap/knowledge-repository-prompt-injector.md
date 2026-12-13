@@ -118,14 +118,14 @@ Não apagar protótipos nesta fase. Uma remoção exige inventário de dependên
 - [x] Enumerar todas as entradas Git-tracked do Git tree recursivo e criar manifesto por snapshot.
 - [x] Baixar archive do commit imutável e conferir paths, tipos, Git blob SHA-1 e SHA-256.
 - [x] Incluir conteúdo textual UTF-8 integral em chunks determinísticos, com offsets explícitos.
-- [x] Registrar binários, symlinks, submódulos, LFS pointers e bytes indecodificáveis sem fingir que seus conteúdos foram injetados.
+- [x] Incluir os bytes de blobs binários/indecodificáveis em Base64 reversível com hashes; registrar symlinks, submódulos e LFS pointers sem seguir conteúdo externo.
 - [x] Mascarar padrões conhecidos de credenciais e manter hashes original/exportado.
 - [x] Injetar sequencialmente, preservar checkpoint e exigir confirmação manual entre os lotes.
 - [x] Anexar a tarefa original somente no lote final.
 - [ ] Validar execução automatizada de FCI, retomada, limites e erros na CI desta revisão.
 - [ ] Homologar envio manual de todos os lotes no Firefox e ChatGPT reais.
 
-**Limites do FCI v0.8.0:** a cobertura é sobre o Git tree remoto, não arquivos locais untracked/ignored. Binários, conteúdo de submódulos e objetos LFS externos não são injetados; só metadados/pointers. O limite é medido em caracteres, não tokens reais. A extensão não consegue provar processamento ou retenção do contexto pela IA-alvo.
+**Limites do FCI v0.8.0:** a cobertura é sobre o Git tree remoto, não arquivos locais untracked/ignored. Bytes binários/indecodificáveis são incluídos em Base64 (até 16 MiB acumulados), mas não como anexos multimodais nativos; destinos de symlinks, conteúdo de submódulos e objetos LFS externos não são expandidos. O limite é medido em caracteres, não tokens reais. A extensão não consegue provar processamento ou retenção do contexto pela IA-alvo.
 
 **Gate:** CI automatizada aprovada, sequência de lotes e erros coberta por testes, seguida de homologação física no Firefox/ChatGPT.
 

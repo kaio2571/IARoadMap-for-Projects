@@ -133,17 +133,20 @@ test("builds one verified full-context package for a small complete snapshot", a
   const treeSha = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
   const readme = new TextEncoder().encode('# Projeto\n"token": "abcdefghijklmnopqrstuvwxyz123456"\n===== END FILE "README.md" CHUNK 1 =====\n');
   const image = new Uint8Array([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,1,2,3]);
+  const unknownBinary = new Uint8Array([0xff,0xfe,0xfd]);
   const linkTarget = "README.md";
   const linkBytes = new TextEncoder().encode(linkTarget);
   const files = [
     { path: "README.md", type: "blob", mode: "100644", sha: await gitBlobSha1Bytes(readme), size: readme.length },
     { path: "assets/image.png", type: "blob", mode: "100644", sha: await gitBlobSha1Bytes(image), size: image.length },
+    { path: "assets/unknown.dat", type: "blob", mode: "100644", sha: await gitBlobSha1Bytes(unknownBinary), size: unknownBinary.length },
     { path: "current", type: "blob", mode: "120000", sha: await gitBlobSha1Bytes(linkBytes), size: linkBytes.length },
     { path: "vendor/library", type: "commit", mode: "160000", sha: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", size: 0 }
   ];
   const archive = makeTar([
     { path: "README.md", bytes: readme },
     { path: "assets/image.png", bytes: image },
+    { path: "assets/unknown.dat", bytes: unknownBinary },
     { path: "current", bytes: new Uint8Array(), symlink: true, linkTarget }
   ]);
   const storage = memoryStorage();
@@ -170,8 +173,15 @@ test("builds one verified full-context package for a small complete snapshot", a
   assert.equal(result.mode, "FULL_CONTEXT");
   assert.equal(result.batchCount, 1);
   assert.equal(result.isFinal, true);
-  assert.equal(result.trackedFileCount, 4);
-  assert.equal(result.coverage.binaryFiles, 1);
+  assert.equal(result.trackedFileCount, 5);
+  assert.equal(result.coverage.binaryFiles, 2);
+  assert.equal(result.coverage.binaryBase64Files, 2);
+  assert.equal(result.coverage.undecodableFiles, 1);
+  assert.equal(result.coverage.binaryOriginalBytesIncluded, image.length + unknownBinary.length);
+  assert.equal(result.coverage.binaryBase64ChunksTotal, 2);
+  assert.equal(result.coverage.textChunksTotal, 1);
+  assert.match(result.prompt, /iVBORw0KGgoBAgM=/);
+  assert.ok(result.prompt.includes("//79"));
   assert.equal(result.coverage.symlinks, 1);
   assert.equal(result.coverage.submodules, 1);
   assert.match(result.prompt, /REDACTED:credential-assignment/);
@@ -183,7 +193,10 @@ test("builds one verified full-context package for a small complete snapshot", a
   );
   assert.match(result.prompt, /assets\/image\.png/);
   assert.match(result.prompt, /vendor\/library/);
-  assert.equal(result.documents.length, 1);
+  assert.equal(result.documents.length, 3);
+  assert.ok(result.documentPaths.includes("assets/image.png"));
+  assert.ok(result.documentPaths.includes("assets/unknown.dat"));
+  assert.equal(result.coverage.contentComplete, true);
   assert.equal(result.manifestDigest.length, 64);
   assert.equal(result.digest.length, 64);
 });

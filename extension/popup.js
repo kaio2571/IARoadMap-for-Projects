@@ -447,8 +447,11 @@ function showPackage(result) {
     " · " + (result.mainEligibleTextFileCount || 0) + " arquivos textuais elegíveis" +
     " · manifesto " + (coverage.manifestPercent ?? 0) + "%" +
     " · chunks textuais " + (coverage.textChunksDelivered || 0) + "/" + (coverage.textChunksTotal || 0) +
-    " · " + (coverage.binaryFiles || 0) + " binários" +
-    " · " + (coverage.undecodableFiles || 0) + " indecodificáveis" +
+    " · binários em Base64 " + (coverage.binaryFiles || 0) +
+    " (" + (coverage.binaryOriginalBytesIncluded || 0) + " bytes)" +
+    " · chunks Base64 " + (coverage.binaryBase64ChunksDelivered || 0) + "/" +
+      (coverage.binaryBase64ChunksTotal || 0) +
+    " · indecodificáveis " + (coverage.undecodableFiles || 0) + " codificados" +
     " · " + (coverage.symlinks || 0) + " symlinks" +
     " · " + (coverage.submodules || 0) + " submódulos" +
     " · " + (coverage.redactionOccurrences || 0) + " redações" +
@@ -800,11 +803,14 @@ async function autoAnalyzeAndInject() {
     const success = "Lote " + (mainContext.batchIndex + 1) + "/" + mainContext.batchCount +
       " inserido e verificado · " + result.mainTrackedFileCount + " entradas Git-tracked no manifesto · " +
       result.mainEligibleTextFileCount + " arquivos textuais elegíveis · " +
-      (coverage.binaryFiles || 0) + " binários em metadados · " +
+      (coverage.binaryFiles || 0) + " arquivos binários em Base64 (" +
+      (coverage.binaryOriginalBytesIncluded || 0) + " bytes) · " +
+      (coverage.binaryBase64ChunksDelivered || 0) + "/" +
+      (coverage.binaryBase64ChunksTotal || 0) + " chunks Base64 · " +
       (coverage.symlinks || 0) + " symlinks · " + (coverage.submodules || 0) +
       " submódulos · texto " + (coverage.textChunksDelivered || 0) + "/" +
       (coverage.textChunksTotal || 0) + " chunks · manifesto " +
-      (coverage.manifestPercent ?? 0) + "% acumulado · commit "
+      (coverage.manifestPercent ?? 0) + "% acumulado · commit " +
       result.mainRevision.slice(0, 12) +
       ". Envie esta mensagem manualmente para liberar o próximo lote.";
     setAutoInjectionStatus(success, "success");

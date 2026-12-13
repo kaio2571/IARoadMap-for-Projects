@@ -18,12 +18,14 @@ test("manifest limits page integration to supported ChatGPT hosts and avoids unu
   assert.equal(manifest.commands, undefined);
 });
 
-test("popup exposes exactly one action button for the complete workflow", () => {
+test("popup exposes one primary advance action and one explicit session-cancel action", () => {
   const buttons = popupHtml.match(/<button\b/gi) || [];
-  assert.equal(buttons.length, 1);
+  assert.equal(buttons.length, 2);
   assert.match(popupHtml, /id="auto-inject-button"/);
+  assert.match(popupHtml, /id="reset-ingestion-button"[^>]*hidden/);
   assert.doesNotMatch(popupHtml, /id="(?:refresh|build|copy|insert)-button"/);
   assert.match(popupScript, /\$\("auto-inject-button"\)\.addEventListener\("click", autoAnalyzeAndInject\)/);
+  assert.match(popupScript, /\$\("reset-ingestion-button"\)\.addEventListener\("click"/);
 });
 
 test("opening the popup does not read or replace the composer before explicit activation", () => {
@@ -64,5 +66,6 @@ test("catalog synchronization runs in the background without a separate popup ac
 test("remote content is fetched only from GitHub origins declared in the manifest", () => {
   assert.ok(manifest.host_permissions.includes("https://api.github.com/*"));
   assert.ok(manifest.host_permissions.includes("https://raw.githubusercontent.com/*"));
+  assert.ok(manifest.host_permissions.includes("https://codeload.github.com/*"));
   assert.ok(!manifest.host_permissions.some((host) => host.includes("*://*")));
 });
