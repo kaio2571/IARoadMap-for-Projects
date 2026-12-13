@@ -38,6 +38,7 @@ test("opening the popup does not read or attach a file to the composer before ex
 
 test("adapter attaches a generated Markdown file and preserves the typed prompt", () => {
   assert.match(adapter, /input\[type="file"\]/);
+  assert.match(adapter, /#upload-files\[type="file"\]/);
   assert.match(adapter, /new DataTransfer\(\)/);
   assert.match(adapter, /transfer\.items\.add\(file\)/);
   assert.match(adapter, /IA_ROADMAP_ATTACH_CONTEXT_FILE/);
