@@ -61,6 +61,21 @@ test("catalog synchronization runs in the background without a separate popup ac
   assert.doesNotMatch(background, /browser\.commands|insertSavedSelection|composeSelectedContext/);
 });
 
+
+test("live completion is debounced, opt-out aware, and never submits or reads conversation history", () => {
+  assert.match(popupHtml, /id="live-completion-enabled"[^>]*checked/);
+  assert.match(popupScript, /liveCompletionEnabled: true/);
+  assert.match(popupScript, /live-completion-enabled.*addEventListener\("change"/s);
+  assert.match(adapter, /LIVE_DEBOUNCE_MS = 900/);
+  assert.match(adapter, /IA_ROADMAP_LIVE_COMPLETE/);
+  assert.match(adapter, /caretIsAtEnd\(target\)/);
+  assert.match(adapter, /browser\.storage\.onChanged\.addListener\(onSettingsChanged\)/);
+  assert.match(background, /includeAllIndexedDocuments: false/);
+  assert.match(background, /IA_ROADMAP_LIVE_COMPLETE/);
+  assert.doesNotMatch(adapter, /sendButton|submitButton|\.click\(\)|KeyboardEvent\(["']Enter/);
+  assert.doesNotMatch(adapter, /conversation-history|chat-history|message-list/);
+});
+
 test("remote content is fetched only from GitHub origins declared in the manifest", () => {
   assert.ok(manifest.host_permissions.includes("https://api.github.com/*"));
   assert.ok(manifest.host_permissions.includes("https://raw.githubusercontent.com/*"));

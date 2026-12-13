@@ -1,7 +1,7 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.7.0  
-**Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
+**Versão:** 0.8.0  
+**Estado:** MVP funcional em código; complementação progressiva do composer e injeção manual implementadas. Homologação física prolongada no Firefox/ChatGPT ainda pendente.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
 
@@ -9,10 +9,10 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 
 ## Funcionalidades implementadas
 
-- O popup possui **um único botão de ação**. Ao clicar, a extensão lê o rascunho atual, classifica a solicitação, recupera as regras, compõe o pacote, valida seu digest e tenta substituir o rascunho no composer. Abrir o popup não lê nem altera o composer.
+- O composer possui **complementação automática durante a digitação**, ativada por padrão e controlável no popup. Após 900 ms sem edição, o roteador local classifica apenas o rascunho atual, recupera regras e documentos relacionados e atualiza um bloco gerenciado no próprio composer. O popup mantém um único botão para a composição manual integral; abrir o popup não lê nem altera o composer.
 - O **IA Roadmap Agent** executa um MLP local com nove saídas: oito facetas multilabel do Roadmap e uma cabeça `out_of_scope` para abstenção. A rede usa 1024 características de palavras, bigramas e subpalavras, com 32 unidades ocultas.
 - O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
-- A solicitação original é preservada como seção final. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise. Se a classificação for fora do escopo, não injeta nada.
+- A solicitação original é preservada em uma seção delimitada no final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise. Se a classificação for fora do escopo, abstém-se e remove eventual bloco automático obsoleto sem apagar a solicitação.
 - O painel informa facetas, regras escolhidas, status das fontes, revisão e métricas do agente. A seleção manual do catálogo permanece recolhida e serve apenas para acrescentar referências complementares.
 - Popup com pesquisa manual por título, descrição, tags e palavras-chave.
 - Filtros por categoria e tipo.
@@ -20,7 +20,7 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 - Seleção múltipla e persistência das preferências em browser.storage.local.
 - A extensão acompanha o HEAD de `main` com polling de cinco minutos enquanto o Firefox está ativo e força uma nova conferência quando o usuário aciona a análise.
 - A revisão e o Git tree são fixados por commit; os documentos técnicos são baixados da mesma revisão imutável e validados contra o Git blob SHA-1 e SHA-256.
-- O contexto envia o `AGENTS.md` integral e todos os 30 documentos Markdown internos listados no índice canônico da seção 8 do `AGENTS.md`, além de documentos técnicos extras encontrados pelas facetas/sinais da tarefa. Cada arquivo é enviado integralmente, sem resumo nem truncamento; o limite de documentos causa bloqueio explícito se o índice crescer além da capacidade configurada.
+- O fluxo manual do popup envia o `AGENTS.md` integral e todos os documentos Markdown internos listados no índice canônico da seção 8 do `AGENTS.md`, além de documentos técnicos extras encontrados pelas facetas/sinais da tarefa. O modo automático ao digitar usa `AGENTS.md` e documentos direcionados pelas facetas/sinais da tarefa, todos integrais e vinculados à mesma revisão imutável.
 - A lista de documentos, a razão de inclusão, o status declarado e os hashes são incluídos no pacote enviado ao composer.
 - Validação estrutural dos metadados e SHA-256 do Markdown do catálogo antes de uso.
 - Cache local de snapshot e conteúdos, com fallback para o último snapshot íntegro quando a rede falha.
@@ -104,7 +104,7 @@ Requer Node.js 22 ou superior:
 
 A suíte cobre validação do catálogo, seleção e integridade dos documentos da main, hashes Git/SHA-256, árvores truncadas, cache, pesquisa determinística, filtros, proteção contra rascunhos, composição, limites de contexto, allowlist de host e ausência de envio automático.
 
-A CI adicional executa web-ext lint e cria um pacote de distribuição não assinado. O popup contém exatamente um botão de ação; o processo de análise só começa após clique explícito.
+A CI adicional executa web-ext lint e cria um pacote de distribuição não assinado. O popup mantém exatamente um botão de ação manual; a complementação progressiva é ativada pela preferência local persistida.
 
 ## Limitações conhecidas
 
@@ -115,11 +115,11 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. Rascunhos ficam ocultos na seleção complementar por padrão; podem ser incluídos somente após opt-in explícito e permanecem identificados como não aprovados. Eles não alteram nem promovem a base de regras do agente.
 - O MLP é um roteador multilabel para oito famílias de regras, com uma cabeça de abstenção fora do escopo. Não implementa todo o DISS, não faz calibração de confiança e seus scores sigmoid são brutos, não probabilidades.
 - O agente é um roteador especializado, não um LLM generativo: não produz respostas livres, não executa ferramentas, não altera pesos durante a utilização e não realiza fine-tuning do modelo remoto.
-- A extensão lê somente o texto atual do composer após a abertura explícita do injetor; não lê o histórico nem mensagens anteriores.
+- O modo automático observa somente eventos de edição dos campos de mensagem nos hosts permitidos e processa localmente o rascunho atual após debounce; não lê o histórico nem mensagens anteriores. Para evitar deslocar o cursor, a atualização progressiva ocorre quando a seleção/cursor está no final do composer.
 - Antes da substituição, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise, a operação é cancelada sem sobrescrever a edição.
 - A sincronização em segundo plano depende de o Firefox estar aberto; alarmes não acordam o computador nem executam com o navegador encerrado. A instalação temporária continua sendo removida após reiniciar o Firefox.
 - O adaptador depende de o content script estar carregado na aba; páginas já abertas antes da instalação podem exigir recarga. O agente não é executado ao abrir o popup: requer clique explícito.
-- A inserção substitui somente o rascunho atual do composer pelo pacote USER_PREAMBLE e a solicitação original. Não envia a mensagem nem altera conversas já enviadas. A prévia mantém fallback manual se o DOM rejeitar a substituição.
+- A inserção automática atualiza somente o rascunho atual com um bloco de contexto delimitado e a solicitação original; alterações no texto durante o processamento invalidam a operação. Não envia a mensagem nem altera conversas já enviadas. A prévia mantém fallback manual se o DOM rejeitar a substituição.
 - A licença principal do repositório permanece indefinida. Não se presume uma licença GPL-3.0 nem direitos sobre marcas ou ativos de terceiros.
 
 ## Referências

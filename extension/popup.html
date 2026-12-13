@@ -37,9 +37,16 @@
         </div>
         <span id="agent-training-badge" class="count-pill">Carregando modelo…</span>
       </div>
-      <p class="hint">O agente analisa a solicitação, seleciona as regras pertinentes, verifica as fontes, monta o contexto e tenta inseri-lo no composer em uma única operação.</p>
+      <p class="hint">Ao digitar no ChatGPT, o agente classifica localmente a solicitação e completa o composer com as regras pertinentes após uma breve pausa. O texto continua editável e nunca é enviado automaticamente.</p>
+      <label class="draft-toggle live-completion-toggle">
+        <input id="live-completion-enabled" type="checkbox" checked>
+        <span>
+          <strong>Completar regras automaticamente ao digitar</strong>
+          <small>Ativado por padrão. A extensão atualiza apenas o rascunho atual, sem ler o histórico nem enviar mensagens.</small>
+        </span>
+      </label>
       <p id="agent-status" class="agent-status" role="status" aria-live="polite">Carregando o modelo especializado e a base de regras…</p>
-      <p id="auto-injection-status" class="auto-injection-status" role="status" aria-live="polite">Escreva sua solicitação no composer e acione o botão quando estiver pronta.</p>
+      <p id="auto-injection-status" class="auto-injection-status" role="status" aria-live="polite">Complementação automática ativa. Digite no composer e aguarde uma breve pausa.</p>
       <ul id="auto-injection-rules" class="auto-injection-rules" aria-label="Referências selecionadas pelo agente"></ul>
       <button id="auto-inject-button" class="primary-button" type="button" disabled>Preparando agente…</button>
     </section>
@@ -133,7 +140,7 @@
     </section>
 
     <footer class="footer">
-      <span>Atualização do catálogo a cada 6h · Agente executado sob ação explícita.</span>
+      <span>Regras atualizadas a partir da main · análise local após pausa na digitação.</span>
       <span>Não envia mensagens. Revise o composer antes do envio.</span>
     </footer>
   </main>
