@@ -479,7 +479,7 @@ function train(dataset, knowledgeBase) {
   const model = {
     agent_id: knowledgeBase.agent_id,
     model_id: knowledgeBase.policy_router_model_id,
-    model_version: "2.2.0",
+    model_version: "2.3.0",
     source_commit: SOURCE_COMMIT,
     dataset_version: dataset.dataset_version,
     feature_size: FEATURE_SIZE,
@@ -523,6 +523,7 @@ function train(dataset, knowledgeBase) {
   let bestValidationMacroF1 = evaluate(preparedValidation, model).macro_f1;
   let selectedOptimizerStep = 0;
   let bestWeights = cloneTrainableWeights(model);
+  const validationCheckpoints = [];
 
   for (let step = 1; step <= STEPS; step += 1) {
     if ((step - 1) % stepsPerEpoch === 0) order = shuffle(augmented, rng);
@@ -585,6 +586,12 @@ function train(dataset, knowledgeBase) {
 
     if (step % validationCheckpointInterval === 0) {
       const checkpointValidation = evaluate(preparedValidation, model);
+      validationCheckpoints.push({
+        optimizer_step: step,
+        macro_f1: checkpointValidation.macro_f1,
+        micro_f1: checkpointValidation.micro_f1,
+        exact_match_accuracy: checkpointValidation.exact_match_accuracy
+      });
       if (checkpointValidation.macro_f1 > bestValidationMacroF1 + 1e-8) {
         bestValidationMacroF1 = checkpointValidation.macro_f1;
         selectedOptimizerStep = step;
@@ -618,6 +625,9 @@ function train(dataset, knowledgeBase) {
     "SELECTED_CHECKPOINT optimizer_step=" + selectedOptimizerStep +
     " validation_macro_f1=" + bestValidationMacroF1.toFixed(4) + "\n"
   );
+  if (selectedOptimizerStep === 0) {
+    throw new Error("Nenhum checkpoint após treinamento superou a inicialização na validação.");
+  }
   const thresholdSelection = chooseThreshold(preparedValidation, model);
   const training = evaluate(augmented, model);
   const validation = evaluate(preparedValidation, model);
@@ -648,7 +658,10 @@ function train(dataset, knowledgeBase) {
     test,
     thresholdSelection,
     cycleHistory,
-    acceptedRefinements
+    acceptedRefinements,
+    selectedOptimizerStep,
+    bestValidationMacroF1,
+    validationCheckpoints
   };
 }
 
@@ -675,12 +688,13 @@ const datasetHash = createHash("sha256").update(datasetText).digest("hex");
 const knowledgeBaseHash = createHash("sha256").update(knowledgeText).digest("hex");
 const modelHash = createHash("sha256").update(modelText).digest("hex");
 const report = {
-  report_version: "2.2.0",
+  report_version: "2.3.0",
   agent_id: trained.model.agent_id,
   model_id: trained.model.model_id,
   model_version: trained.model.model_version,
   selected_optimizer_step: trained.model.selected_optimizer_step,
   best_validation_macro_f1: trained.model.best_validation_macro_f1,
+  validation_checkpoints: trained.validationCheckpoints,
   source_commit: trained.model.source_commit,
   dataset_version: trained.model.dataset_version,
   dataset_sha256: datasetHash,
