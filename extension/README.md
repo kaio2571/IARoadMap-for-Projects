@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.6.0  
+**Versão:** 0.7.0  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -18,8 +18,11 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 - Filtros por categoria e tipo.
 - Entradas approved visíveis por padrão; draft somente após opt-in explícito.
 - Seleção múltipla e persistência das preferências em browser.storage.local.
-- Catálogo carregado de uma revisão Git imutável: o SHA atual de main é obtido pela API do GitHub e usado para buscar knowledge/catalog.json e seus arquivos.
-- Validação estrutural dos metadados e SHA-256 do Markdown antes de uso.
+- A extensão acompanha o HEAD de `main` com polling de cinco minutos enquanto o Firefox está ativo e força uma nova conferência quando o usuário aciona a análise.
+- A revisão e o Git tree são fixados por commit; os documentos técnicos são baixados da mesma revisão imutável e validados contra o Git blob SHA-1 e SHA-256.
+- O contexto envia o `AGENTS.md` integral e documentos técnicos integrais selecionados pelas facetas do agente e por sinais determinísticos do pedido. Não resume nem trunca esses documentos.
+- A lista de documentos, a razão de inclusão, o status declarado e os hashes são incluídos no pacote enviado ao composer.
+- Validação estrutural dos metadados e SHA-256 do Markdown do catálogo antes de uso.
 - Cache local de snapshot e conteúdos, com fallback para o último snapshot íntegro quando a rede falha.
 - Prompt Engine determinístico, com origem, revisão, IDs, hashes e limite de caracteres.
 - Nenhum truncamento silencioso: excesso de orçamento bloqueia a composição.
@@ -41,7 +44,7 @@ A instalação temporária é removida quando o Firefox reinicia. Para instalaç
 
 O catálogo de seleção manual contém cinco entradas `draft` e nenhuma entrada `approved`. A opção de incluir rascunhos afeta somente esse seletor manual.
 
-O agente usa uma base local separada com cartões de referência derivados dos contratos canônicos do IA Roadmap, pinados ao commit `8a186159fd84537224e14602595cf66b5486eacb`. Esses cartões exibem o status de cada fonte e operam em modo `REFERENCE_ONLY`; não são um manifesto de políticas assinado por trust store.
+O classificador continua sendo o modelo local `iaroadmap-policy-router` v2.1.0, treinado no snapshot `8a186159fd84537224e14602595cf66b5486eacb`. Isso não significa que o modelo seja retreinado a cada commit. Para cada tarefa, a extensão recupera os documentos técnicos atuais da `main` em uma revisão única e imutável, incluindo `AGENTS.md` e os contratos pertinentes. Os cartões locais do roteador permanecem `REFERENCE_ONLY`; não são um manifesto de políticas assinado por trust store.
 
 Para gerar o agente em ambiente de desenvolvimento, entre na pasta `extension/` e execute:
 
@@ -67,22 +70,27 @@ Os cartões são referências de orientação. As fontes propostas ou especifica
 
 ## Sincronização e persistência
 
-- A extensão verifica a revisão atual de main no primeiro carregamento e, depois, no máximo uma vez a cada seis horas pelo processo de background.
-- O conteúdo remoto é solicitado em uma revisão fixada por SHA, não em uma branch mutável.
-- Conteúdos Markdown são armazenados após verificação do hash esperado no catálogo.
-- Falhas de rede permitem usar o último snapshot íntegro armazenado.
-- Uma atualização inválida não substitui o snapshot íntegro anterior.
-- Preferências, filtros e IDs selecionados são mantidos em browser.storage.local.
-- O background script sincroniza o catálogo na instalação/inicialização e em intervalo de seis horas enquanto o Firefox está aberto; alarmes são recriados a cada sessão.
+- A extensão consulta o HEAD de `main` a cada cinco minutos enquanto o Firefox está ativo; o popup também confere novamente o HEAD quando o usuário aciona a análise.
+- O polling não é webhook: não há atualização instantânea garantida, e nenhuma atualização ocorre enquanto o Firefox está fechado ou sem rede.
+- O commit SHA e o Git tree SHA identificam um snapshot imutável. Todos os documentos de um pacote vêm da mesma revisão.
+- Cada documento é conferido pelo Git blob SHA-1 da árvore e por SHA-256 calculado localmente antes de entrar no pacote.
+- O snapshot do roteador treinado permanece separado dos documentos técnicos vivos; atualizar a `main` atualiza o conhecimento recuperado, não retreina automaticamente os pesos do MLP.
+- Falha ao confirmar o HEAD atual bloqueia a injeção automática em vez de inserir silenciosamente contexto antigo. O último catálogo íntegro permanece em cache para diagnóstico.
+- Preferências, filtros, IDs selecionados e cache verificado são mantidos em `browser.storage.local`.
+- O background verifica a revisão na instalação/inicialização e por alarme de cinco minutos enquanto o Firefox está ativo; alarmes são recriados a cada sessão.
 - A prévia é criada durante a única ação de análise e inserção; não há ação separada de montar, copiar ou inserir.
 - A seleção complementar e o limite de contexto são mantidos em `browser.storage.local`.
 - Cache e configurações são locais ao perfil do Firefox e são removidos quando a extensão é desinstalada.
+
+O contexto integral é limitado aos documentos pertinentes selecionados para a tarefa, não a 100% de todos os arquivos do repositório. O orçamento pode ser configurado entre 8.000 e 300.000 caracteres. Se os documentos obrigatórios não couberem, a composição falha sem truncamento; o limite de caracteres não é uma medição exata de tokens nem uma garantia sobre a janela disponível do ChatGPT.
+
+A extensão entrega todo esse material como `USER_PREAMBLE`. Ela não consegue promover o conteúdo a instrução `system`/`developer`, alterar a hierarquia do ChatGPT ou garantir obediência. O modelo deve aplicá-lo somente quando pertinente e compatível com as instruções superiores.
 
 ## Permissões
 
 - storage: persistir catálogo, cache e preferências locais.
 - activeTab: limitar ações iniciadas pelo usuário à aba atual.
-- alarms: agendar atualização do catálogo em segundo plano a cada seis horas.
+- alarms: agendar verificação de `main` em segundo plano a cada cinco minutos enquanto o Firefox está ativo.
 - Hosts do GitHub: consultar revisão, catálogo e Markdown.
 - Hosts do ChatGPT: disponibilizar o adaptador somente nas duas origens declaradas.
 
@@ -94,7 +102,7 @@ Requer Node.js 22 ou superior:
 
     npm test
 
-A suíte cobre validação de catálogo, caminhos e hashes, cache e fallback, pesquisa determinística, filtros, proteção contra rascunhos, composição, limite de caracteres, allowlist de host e ausência de envio automático.
+A suíte cobre validação do catálogo, seleção e integridade dos documentos da main, hashes Git/SHA-256, árvores truncadas, cache, pesquisa determinística, filtros, proteção contra rascunhos, composição, limites de contexto, allowlist de host e ausência de envio automático.
 
 A CI adicional executa web-ext lint e cria um pacote de distribuição não assinado. O popup contém exatamente um botão de ação; o processo de análise só começa após clique explícito.
 

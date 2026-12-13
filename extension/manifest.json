@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IA Roadmap — Prompt Injector",
-  "version": "0.6.0",
-  "description": "Agente especializado do IA Roadmap: uma ação para classificar, recuperar regras, montar e inserir contexto verificável.",
+  "version": "0.7.0",
+  "description": "Agente local do IA Roadmap com sincronização frequente da main e inserção de documentação técnica verificável.",
   "permissions": [
     "storage",
     "activeTab",

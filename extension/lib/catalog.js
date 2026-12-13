@@ -1,7 +1,7 @@
 export const REPOSITORY = "kaio2571/IARoadMap-for-Projects";
 export const SNAPSHOT_KEY = "iaroadmap.snapshot.v1";
 export const ENTRY_CACHE_PREFIX = "iaroadmap.entry.";
-export const REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000;
+export const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 
 const API_COMMIT_URL = "https://api.github.com/repos/" + REPOSITORY + "/commits/main";
 const RAW_BASE = "https://raw.githubusercontent.com/" + REPOSITORY + "/";
@@ -128,9 +128,19 @@ export async function loadSnapshot(api, options = {}) {
     if (typeof revision !== "string" || !SHA_PATTERN.test(revision)) {
       throw new Error("O GitHub não retornou um SHA de commit válido.");
     }
+    const treeSha = commitInfo && commitInfo.commit && commitInfo.commit.tree &&
+      commitInfo.commit.tree.sha;
+    const verifiedTreeSha = typeof treeSha === "string" && SHA_PATTERN.test(treeSha)
+      ? treeSha
+      : (cached && cached.revision === revision ? cached.treeSha || null : null);
 
     if (cached && cached.revision === revision) {
-      const refreshed = { ...cached, lastAttemptAt: now, lastSyncError: null };
+      const refreshed = {
+        ...cached,
+        treeSha: verifiedTreeSha,
+        lastAttemptAt: now,
+        lastSyncError: null
+      };
       await api.storage.local.set({ [SNAPSHOT_KEY]: refreshed });
       return { snapshot: refreshed, source: "cache", warning: null };
     }
@@ -140,6 +150,7 @@ export async function loadSnapshot(api, options = {}) {
     const catalog = validateCatalog(await catalogResponse.json());
     const snapshot = {
       revision,
+      treeSha: verifiedTreeSha,
       catalog,
       fetchedAt: now,
       lastAttemptAt: now,

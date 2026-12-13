@@ -1,4 +1,5 @@
 import { getEntryContent, loadSnapshot } from "./lib/catalog.js";
+import { loadMainContext } from "./lib/main-context.js";
 import { composeSelectedContext } from "./lib/automation.js";
 import {
   loadRoadmapAgent,
@@ -17,7 +18,7 @@ const DEFAULT_SETTINGS = {
   type: "",
   includeDrafts: false,
   selectedIds: [],
-  maxChars: 18000
+  maxChars: 240000
 };
 
 const state = {
@@ -291,36 +292,37 @@ async function renderTarget() {
   updatePrimaryAction();
 }
 
-async function refreshCatalog() {
-  setConnection("Verificando catálogo…", "Carregando o último snapshot íntegro disponível.", "");
+async function refreshCatalog(force = false) {
+  setConnection("Verificando main…", "Conferindo o HEAD e o catálogo na revisão atual do repositório.", "");
   try {
-    const result = await loadSnapshot(browser, { force: false });
+    const result = await loadSnapshot(browser, { force });
     state.snapshot = result.snapshot;
-    $("revision-detail").textContent = "Revisão " + state.snapshot.revision.slice(0, 12) +
-      " · Catálogo " + state.snapshot.catalog.catalog_version;
-    const fetched = state.snapshot.fetchedAt
-      ? new Date(state.snapshot.fetchedAt).toLocaleString("pt-BR")
-      : "data desconhecida";
+    const checkedAt = state.snapshot.lastAttemptAt || state.snapshot.fetchedAt;
+    const checked = checkedAt ? new Date(checkedAt).toLocaleTimeString("pt-BR") : "horário desconhecido";
+    $("revision-detail").textContent = "main " + state.snapshot.revision.slice(0, 12) +
+      " · Catálogo " + state.snapshot.catalog.catalog_version + " · verificada " + checked;
     if (result.warning) {
-      setConnection("Usando último catálogo íntegro", result.warning, "error");
+      setConnection("Main não confirmada", result.warning, "error");
     } else if (result.source === "remote") {
-      setConnection("Catálogo atualizado", "Snapshot validado e armazenado localmente. " + fetched, "success");
+      setConnection("Main atualizada", "Novo snapshot validado e armazenado localmente.", "success");
     } else {
-      setConnection("Catálogo em cache", "Revisão verificada anteriormente. " + fetched, "success");
+      setConnection("Main verificada", "HEAD conferido; snapshot " + state.snapshot.revision.slice(0, 12) + ".", "success");
     }
     renderCategories();
     renderResults();
     renderSelected();
+    return result;
   } catch (error) {
     state.snapshot = null;
     $("revision-detail").textContent = "";
     setConnection(
-      "Catálogo indisponível",
+      "Main indisponível",
       error instanceof Error ? error.message : "Falha desconhecida.",
       "error"
     );
     renderResults();
     renderSelected();
+    return null;
   } finally {
     updatePrimaryAction();
   }
@@ -361,9 +363,10 @@ function showPackage(result) {
     ? " · " + result.omittedRuleIds.length + " referências opcionais omitidas pelo orçamento"
     : "";
   $("package-meta").textContent =
-    result.ruleIds.length + " regras do agente · " + manualCount +
-    " complementos manuais · " + result.modelVersion +
-    " · snapshot " + result.sourceCommit.slice(0, 12) +
+    result.ruleIds.length + " regras do roteador · " + manualCount +
+    " complementos manuais · main " + result.mainRevision.slice(0, 12) +
+    " · " + result.mainDocumentCount + " documentos integrais" +
+    " · roteador " + result.modelVersion +
     " · SHA-256 " + result.digest.slice(0, 16) + omitted;
 }
 
@@ -399,6 +402,15 @@ async function autoAnalyzeAndInject() {
     const tab = tabs && tabs[0];
     if (!tab || typeof tab.id !== "number" || !isSupportedChatGptUrl(tab.url)) {
       throw new Error("A aba ativa deixou de ser uma plataforma suportada.");
+    }
+
+    setAutoInjectionStatus("Conferindo agora o HEAD da main e sincronizando o catálogo…");
+    const synchronized = await refreshCatalog(true);
+    if (!synchronized || synchronized.warning || !state.snapshot) {
+      throw new Error("Não foi possível confirmar o estado atual da main. A inserção foi bloqueada para evitar contexto desatualizado.");
+    }
+    if (hasInvalidSelection()) {
+      throw new Error("A main mudou e a seleção complementar não existe mais no snapshot atual. Revise a seleção.");
     }
 
     setAutoInjectionStatus("Lendo somente o texto atual do campo de mensagem…");
@@ -448,6 +460,15 @@ async function autoAnalyzeAndInject() {
     }));
     renderAutoRules(matches);
 
+    setAutoInjectionStatus("Carregando os documentos técnicos integrais da revisão atual da main…");
+    const mainContext = await loadMainContext(
+      browser,
+      state.snapshot,
+      taskText,
+      decision.selected.map((item) => item.label),
+      { maxChars: actionSettings.maxChars }
+    );
+
     let additionalKnowledge = null;
     if (actionSettings.selectedIds.length) {
       if (!state.snapshot) {
@@ -475,7 +496,8 @@ async function autoAnalyzeAndInject() {
 
     const result = await assembleRoadmapAgentContext(taskText, decision, knowledgeBase, {
       maxChars: actionSettings.maxChars,
-      additionalKnowledge
+      additionalKnowledge,
+      mainContext
     });
     if (requestToken !== state.requestToken) return false;
     showPackage(result);
@@ -507,7 +529,8 @@ async function autoAnalyzeAndInject() {
     const success = "Contexto inserido e verificado. Facetas: " +
       decision.selected.map((item) => item.label).join(", ") +
       ". Regras: " + ruleNames +
-      ". Fontes pinadas ao commit " + result.sourceCommit.slice(0, 12) +
+      ". Documentos integrais da main: " + result.mainDocumentCount +
+      " · commit " + result.mainRevision.slice(0, 12) +
       ". Revise o composer antes de enviar.";
     setAutoInjectionStatus(success, "success");
     setActionStatus(
@@ -549,9 +572,9 @@ async function initialize() {
     $("include-drafts").checked = settings.includeDrafts === true;
     $("type-filter").value = settings.type || "";
     $("max-chars").value = String(
-      [8000, 18000, 32000, 60000].includes(Number(settings.maxChars))
+      [8000, 18000, 32000, 60000, 120000, 240000, 300000].includes(Number(settings.maxChars))
         ? Number(settings.maxChars)
-        : 18000
+        : 240000
     );
     state.selectedIds = Array.isArray(settings.selectedIds)
       ? settings.selectedIds.filter((id) => typeof id === "string")

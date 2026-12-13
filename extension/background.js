@@ -2,7 +2,7 @@ import { loadSnapshot } from "./lib/catalog.js";
 
 const SYNC_STATUS_KEY = "iaroadmap.automation.sync.v1";
 const SYNC_ALARM = "iaroadmap.catalog.sync";
-const SYNC_INTERVAL_MINUTES = 360;
+const SYNC_INTERVAL_MINUTES = 5;
 let syncInFlight = null;
 
 async function recordSync(status, detail, snapshot) {
@@ -24,7 +24,7 @@ async function syncCatalog(force = false) {
       const result = await loadSnapshot(browser, { force });
       await recordSync(
         result.warning ? "degraded" : "ready",
-        result.warning || "Catálogo validado.",
+        result.warning || "HEAD da main e catálogo verificados.",
         result.snapshot
       );
       return result;
