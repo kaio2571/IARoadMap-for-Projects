@@ -374,3 +374,11 @@ A segunda plataforma deve validar a independência dos adaptadores, não apenas 
 - Política de assinatura além de SHA-256 e commit imutável.
 - UX final entre Side Panel e popup por navegador.
 - Licença do próprio projeto.
+
+## Estado de implementação FCI v0.8.0
+
+A extensão usa o contrato Full Context Ingestion como referência. A versão experimental atual substitui a seleção limitada de documentos Markdown por um manifesto completo do Git tree do commit remoto, validação por hashes e batches determinísticos de conteúdo textual. O manifesto e os conteúdos são presos ao mesmo commit e ao mesmo digest.
+
+O adaptador de navegador continua restrito a leitura do composer atual e substituição verificada do rascunho. Não envia mensagens, não captura o histórico e não possui permissões de escrita no repositório. Cada lote continua sendo USER_PREAMBLE; os textos do repositório não podem alterar autoridade ou conceder capacidades.
+
+A confirmação de CI e a homologação física de múltiplos lotes ainda são gates abertos nesta revisão.

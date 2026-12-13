@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "IA Roadmap — Prompt Injector",
-  "version": "0.7.0",
-  "description": "Agente local do IA Roadmap com sincronização frequente da main e inserção de documentação técnica verificável.",
+  "version": "0.8.0",
+  "description": "Firefox extension for verified full Git snapshot ingestion and resumable manual context injection into ChatGPT.",
   "permissions": [
     "storage",
     "activeTab",
@@ -11,6 +11,7 @@
   "host_permissions": [
     "https://api.github.com/*",
     "https://raw.githubusercontent.com/*",
+    "https://codeload.github.com/*",
     "https://chatgpt.com/*",
     "https://chat.openai.com/*"
   ],
