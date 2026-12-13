@@ -1,6 +1,6 @@
 # ADR-0010 — Arquitetura Losango de Agentes e cinco gates internos
 
-- **Status:** Proposta para revisão; não aprovada para produção
+- **Status:** Aceito para protótipo experimental; integração de produção pendente
 - **Data:** 2026-12-13
 - **Área:** Orquestração multiagente do IA Local
 - **Relacionados:** ADR-0003, ADR-0007, contratos do núcleo, AIVP, Generation Efficiency e Inference Runtime
@@ -10,6 +10,8 @@
 O IA Local precisa transformar uma solicitação concentrada em investigação e execução paralelas, preservar divergências úteis, consolidar resultados e produzir uma entrega única verificável.
 
 A proposta também define cinco agentes internos de revisão usados para construir e revisar essa arquitetura: Segurança, Viabilidade, Desempenho, Qualidade e Refinamento. Eles são diferentes dos workers operacionais que o TaskGraph poderá despachar.
+
+O protótipo determinístico foi implementado em `experiments/prototypes/diamond_orchestrator.py` e integrado ao contrato do TaskGraph e ao ExecutionLedger opcional. A implementação valida WorkerResult, confronta afirmações, registra conflitos e decisões, gera pacotes dos cinco gates, valida GateReport e compõe DeliveryManifest somente após revisão independente. Não chama modelo, não despacha workers e não executa ações.
 
 O estado atual do IA Roadmap exige cautela: o TaskGraph interdisciplinar é uma proposta não executável; a fachada Agent Skills não chama modelos nem executa ações; e os contratos de eficiência/inference runtime ainda requerem integração e benchmark. Portanto, a primeira entrega é uma especificação arquitetural, não uma promessa de runtime.
 
@@ -80,4 +82,4 @@ A promoção para execução real exige, adicionalmente, integração validada c
 
 ## Estado
 
-Esta ADR registra uma proposta para revisão. Nenhum runtime, agente autônomo, concorrência, sandbox ou verificador de produção é declarado implementado por este documento.
+Esta ADR aprova somente o protótipo determinístico descrito e testado. Nenhum runtime de modelos, agente autônomo independente, dispatch, concorrência de inferência, sandbox ou verificador de produção é declarado implementado por esta decisão.
