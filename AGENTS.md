@@ -141,7 +141,7 @@ Quando a tarefa tocar múltiplos domínios, combinar os contratos aplicáveis e 
 
 Ao criar ou alterar HTML, CSS, JavaScript, landing pages, catálogos, dashboards ou interfaces:
 
-1. Consultar [Padrão de design e engenharia web](architecture/web-design-standard.md), [Roadmap de engenharia web](roadmap/web-engineering.md) e os contratos AIVP, eficiência e manipulação de código.
+1. Consultar [Padrão de design e engenharia web](architecture/web-design-standard.md), [Padrão de engenharia frontend](architecture/frontend-engineering-standard.md), [Roadmap de engenharia web](roadmap/web-engineering.md) e os contratos AIVP, eficiência e manipulação de código.
 2. Se a tarefa reproduzir ou adaptar explicitamente `references/web-design/exemplo.html`, consultar também [Especificação de referência visual](architecture/web-design-reference-spec.md). Essa referência não é um wireframe universal.
 3. Consultar [instruções da biblioteca de ícones](resources/icon-libraries/AGENTS.md), pesquisar o ativo exato na coleção local e preservar proveniência/licença. Não substituir logos de marcas por emoji, ícones aproximados ou ativos de outra entidade.
 4. Executar o validador estático sobre todas as páginas first-party tocadas pela mudança, a partir da raiz do repositório:
@@ -155,6 +155,21 @@ Ao criar ou alterar HTML, CSS, JavaScript, landing pages, catálogos, dashboards
 6. Preservar as regras de composição, navegação minimalista, detalhes avançados sob demanda com “Mostrar detalhes”, hierarquia editorial, composição adequada à função e uniformidade entre blocos equivalentes, sem transformar princípios em quotas rígidas ou layouts repetitivos.
 
 Este procedimento preserva as instruções web específicas que existiam neste arquivo; os critérios completos permanecem nos documentos canônicos.
+
+## 8.2. Procedimento obrigatório para tarefas backend
+
+Ao criar ou alterar APIs, serviços, workers, persistência, integrações ou processamento no servidor:
+
+1. Consultar [Padrão de engenharia backend](architecture/backend-engineering-standard.md), [Roadmap de engenharia backend](roadmap/backend-engineering.md), AIVP, Norma de Eficiência de Geração, Norma de Manipulação Inteligente de Código e threat model/ADRs relevantes.
+2. Inspecionar contratos existentes, consumidores, autenticação, autorização, dados, migrações, dependências e requisitos de operação antes de alterar interfaces.
+3. Definir schemas, limites de entrada, erros, versionamento, idempotência e efeitos colaterais por endpoint/worker afetado.
+4. Verificar autorização no servidor por objeto, propriedade e função. Testar tentativas negativas e escopo de tenant/principal.
+5. Definir timeout, cancelamento, retry, backoff, idempotência, transações e recuperação conforme o tipo de operação. Não introduzir retry ou fila universal sem necessidade.
+6. Reinspecionar migrações e contratos salvos; executar testes unitários, integração, contrato, concorrência e segurança aplicáveis. Para mudança de banco, testar migração/restore conforme risco.
+7. Registrar observabilidade e métricas sem secrets, credenciais ou conteúdo sensível desnecessário.
+8. Declarar explicitamente o que foi executado e o que permanece NOT_RUN/BLOCKED. CI verde não prova comportamento não coberto.
+
+Este procedimento direciona para as propostas de engenharia frontend/backend; não promove esses documentos a norma aprovada nem presume que os respectivos mecanismos estejam implementados.
 
 ## 8. Índice obrigatório de contratos e recursos
 
@@ -170,13 +185,19 @@ Este procedimento preserva as instruções web específicas que existiam neste a
 ### Planejamento, domínio e especialização
 - [Domain Intelligence & Specialization System](architecture/domain-intelligence-and-specialization.md)
 - [Roadmap de engenharia web](roadmap/web-engineering.md)
+- [Roadmap de engenharia backend](roadmap/backend-engineering.md)
 
 ### Web, interfaces e ativos
 - [Padrão de design e engenharia web](architecture/web-design-standard.md)
+- [Padrão de engenharia frontend](architecture/frontend-engineering-standard.md)
 - [Especificação de referência visual](architecture/web-design-reference-spec.md)
 - [Perfil visual Glass UI](architecture/glassmorphism-visual-profile.md)
 - [Instruções obrigatórias da biblioteca de ícones](resources/icon-libraries/AGENTS.md)
 - [Índice de recursos e proveniência](resources/README.md)
+
+### Backend, APIs e operação
+- [Padrão de engenharia backend](architecture/backend-engineering-standard.md)
+- [Pesquisa de boas práticas frontend/backend](research/frontend-backend-engineering-practices-2026-12-12.md)
 
 ### Segurança e integrações
 - [Threat Model Browser–Repository Bridge](architecture/threat-model-browser-repository-bridge.md)
