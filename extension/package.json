@@ -1,0 +1,14 @@
+{
+  "name": "iaroadmap-firefox-prompt-injector",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "Firefox WebExtension with a local IA Roadmap classifier, live main document retrieval, verified context assembly, and manual fallback.",
+  "scripts": {
+    "agent:train": "node agent/train.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

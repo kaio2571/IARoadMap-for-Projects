@@ -1,0 +1,61 @@
+name: Firefox Prompt Injector
+
+on:
+  pull_request:
+    paths:
+      - "extension/**"
+      - ".github/workflows/firefox-extension.yml"
+  push:
+    branches: [main]
+    paths:
+      - "extension/**"
+      - ".github/workflows/firefox-extension.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  firefox-extension:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate extension popup HTML
+        run: python3 experiments/prototypes/web_site_validator.py --root . --json /tmp/ia-roadmap-web-report.json extension/popup.html
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Train IA Roadmap Agent (100000 Adam steps + 1000 component refinements)
+        working-directory: extension
+        run: npm run agent:train
+
+      - name: Run extension unit tests
+        working-directory: extension
+        run: npm test
+
+      - name: Lint WebExtension manifest and package
+        run: npx --yes web-ext lint --source-dir extension
+
+      - name: Build installable extension package
+        run: npx --yes web-ext build --source-dir extension --artifacts-dir artifacts
+
+      - name: Upload Firefox extension package
+        uses: actions/upload-artifact@v4
+        with:
+          name: iaroadmap-firefox-prompt-injector
+          path: artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload agent training report
+        uses: actions/upload-artifact@v4
+        with:
+          name: iaroadmap-agent-training-report
+          path: extension/agent/training-report.json
+          if-no-files-found: error
+          retention-days: 30

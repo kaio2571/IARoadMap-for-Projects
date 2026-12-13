@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>IA Roadmap — Prompt Injector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">IA</div>
+        <div>
+          <p class="eyebrow">IA ROADMAP</p>
+          <h1>Knowledge Injector</h1>
+        </div>
+      </div>
+      <span class="sync-label">Sincronização automática</span>
+    </header>
+
+    <section class="connection-panel" aria-label="Estado da conexão e do catálogo">
+      <div class="connection-line">
+        <span id="connection-dot" class="status-dot" aria-hidden="true"></span>
+        <strong id="connection-title">Carregando catálogo…</strong>
+      </div>
+      <p id="connection-detail" class="muted" role="status" aria-live="polite">Consultando a revisão publicada do IA Roadmap.</p>
+      <p id="revision-detail" class="revision"></p>
+    </section>
+
+    <section class="workspace auto-inject-panel" aria-labelledby="auto-inject-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">01 / FLUXO AUTOMÁTICO</p>
+          <h2 id="auto-inject-heading">IA Roadmap Agent</h2>
+        </div>
+        <span id="agent-training-badge" class="count-pill">Carregando modelo…</span>
+      </div>
+      <p class="hint">O agente analisa a solicitação, seleciona as regras pertinentes, verifica as fontes, monta o contexto e tenta inseri-lo no composer em uma única operação.</p>
+      <p id="agent-status" class="agent-status" role="status" aria-live="polite">Carregando o modelo especializado e a base de regras…</p>
+      <p id="auto-injection-status" class="auto-injection-status" role="status" aria-live="polite">Escreva sua solicitação no composer e acione o botão quando estiver pronta.</p>
+      <ul id="auto-injection-rules" class="auto-injection-rules" aria-label="Referências selecionadas pelo agente"></ul>
+      <button id="auto-inject-button" class="primary-button" type="button" disabled>Preparando agente…</button>
+    </section>
+
+    <details class="advanced-controls">
+      <summary>Conhecimento complementar (opcional)</summary>
+      <section class="workspace" aria-labelledby="search-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">02 / CATÁLOGO</p>
+            <h2 id="search-heading">Adicionar referências específicas</h2>
+          </div>
+          <span id="catalog-count" class="count-pill">0 entradas</span>
+        </div>
+
+        <p class="hint">A seleção automática do agente continua sendo o fluxo padrão. Os itens escolhidos aqui são acrescentados como referências complementares, sem substituir as regras recuperadas automaticamente.</p>
+        <label class="field-label" for="search-input">Pesquisar por título, descrição, tags ou palavras-chave</label>
+        <input id="search-input" class="text-input" type="search" placeholder="Ex.: evidências, arquitetura, procedimentos" autocomplete="off">
+
+        <div class="filters">
+          <label class="filter-field" for="category-filter">
+            <span class="field-label">Categoria</span>
+            <select id="category-filter" class="select-input">
+              <option value="">Todas</option>
+            </select>
+          </label>
+          <label class="filter-field" for="type-filter">
+            <span class="field-label">Tipo</span>
+            <select id="type-filter" class="select-input">
+              <option value="">Todos</option>
+              <option value="answer">Resposta</option>
+              <option value="instruction">Instrução</option>
+              <option value="prompt">Prompt</option>
+              <option value="procedure">Procedimento</option>
+              <option value="reference">Referência</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="draft-toggle">
+          <input id="include-drafts" type="checkbox">
+          <span>
+            <strong>Permitir rascunhos como complemento</strong>
+            <small>O conteúdo será identificado como não aprovado. Esta opção não altera a base de regras do agente.</small>
+          </span>
+        </label>
+        <div id="results" class="results" aria-live="polite">
+          <p class="empty-state">Carregando entradas…</p>
+        </div>
+      </section>
+
+      <section class="workspace selected-section" aria-labelledby="selected-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">03 / COMPLEMENTOS</p>
+            <h2 id="selected-heading">Referências adicionais</h2>
+          </div>
+          <span id="selected-count" class="count-pill">0 selecionados</span>
+        </div>
+        <div id="selected-list" class="selected-list">
+          <p class="empty-state">Nenhum complemento manual. O agente fará a seleção automática das regras.</p>
+        </div>
+        <label class="filter-field budget-field" for="max-chars">
+          <span class="field-label">Limite total do contexto (caracteres)</span>
+          <select id="max-chars" class="select-input">
+            <option value="8000">8.000</option>
+            <option value="18000">18.000</option>
+            <option value="32000">32.000</option>
+            <option value="60000">60.000</option>
+            <option value="120000">120.000</option>
+            <option value="240000">240.000</option>
+            <option value="300000">300.000</option>
+            <option value="400000">400.000</option>
+            <option value="600000" selected>600.000</option>
+          </select>
+        </label>
+      </section>
+    </details>
+
+    <section class="workspace preview-section" aria-labelledby="preview-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">04 / RESULTADO</p>
+          <h2 id="preview-heading">Contexto e prévia</h2>
+        </div>
+        <span id="package-count" class="count-pill">Não gerado</span>
+      </div>
+      <textarea id="preview" class="preview" rows="9" readonly spellcheck="false" aria-label="Prévia do contexto montado" placeholder="Depois da execução, o pacote completo e sua proveniência aparecerão aqui. Se a inserção automática falhar, selecione este texto e use Ctrl+C para colar manualmente."></textarea>
+      <p id="package-meta" class="hint">O resultado contém as regras, as fontes, os IDs, a revisão e o digest de integridade.</p>
+      <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer class="footer">
+      <span>Atualização do catálogo a cada 6h · Agente executado sob ação explícita.</span>
+      <span>Não envia mensagens. Revise o composer antes do envio.</span>
+    </footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

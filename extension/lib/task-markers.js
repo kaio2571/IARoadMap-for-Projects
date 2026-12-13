@@ -1,0 +1,2 @@
+export const TASK_BEGIN_MARKER = "[[IA_ROADMAP_USER_TASK_BEGIN]]";
+export const TASK_END_MARKER = "[[IA_ROADMAP_USER_TASK_END]]";
