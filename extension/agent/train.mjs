@@ -23,6 +23,7 @@ const LEARNING_RATE = 0.0035;
 const MIN_LEARNING_RATE = 0.00035;
 const WEIGHT_DECAY = 0.0001;
 const LABEL_SMOOTHING = 0.04;
+const INPUT_DROPOUT_RATE = 0.12;
 const REFINEMENT_RATES = [2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625, 0.001953125, 0.0009765625, 0.00048828125, 0.000244140625, 0.0001220703125, 0.00006103515625];
 const SOURCE_COMMIT = "8a186159fd84537224e14602595cf66b5486eacb";
 
@@ -67,6 +68,20 @@ function features(text) {
   norm = Math.sqrt(norm) || 1;
   for (let i = 0; i < vector.length; i += 1) vector[i] /= norm;
   return vector;
+}
+
+function dropoutVector(vector, rng, rate) {
+  const output = new Float64Array(vector.length);
+  let squaredNorm = 0;
+  for (let i = 0; i < vector.length; i += 1) {
+    if (vector[i] !== 0 && rng() >= rate) {
+      output[i] = vector[i];
+      squaredNorm += vector[i] * vector[i];
+    }
+  }
+  const norm = Math.sqrt(squaredNorm) || 1;
+  for (let i = 0; i < output.length; i += 1) output[i] /= norm;
+  return output;
 }
 
 function makeRng(seed) {
@@ -476,10 +491,11 @@ function train(dataset, knowledgeBase) {
   const preparedTest = testCases.map((item) => ({ ...item, vector: features(item.prompt) }));
 
   const rng = makeRng(0x1A202612);
+  const dropoutRng = makeRng(0x1D09A712);
   const model = {
     agent_id: knowledgeBase.agent_id,
     model_id: knowledgeBase.policy_router_model_id,
-    model_version: "2.3.0",
+    model_version: "2.4.0",
     source_commit: SOURCE_COMMIT,
     dataset_version: dataset.dataset_version,
     feature_size: FEATURE_SIZE,
@@ -493,6 +509,7 @@ function train(dataset, knowledgeBase) {
     learning_rate: LEARNING_RATE,
     batch_size: BATCH_SIZE,
     label_smoothing: LABEL_SMOOTHING,
+    input_dropout_rate: INPUT_DROPOUT_RATE,
     weight_decay: WEIGHT_DECAY,
     minimum_learning_rate: MIN_LEARNING_RATE,
     learning_rate_schedule: "cosine_decay",
@@ -530,7 +547,11 @@ function train(dataset, knowledgeBase) {
     const batchStart = ((step - 1) * BATCH_SIZE) % order.length;
     const batch = [];
     for (let j = 0; j < BATCH_SIZE; j += 1) {
-      batch.push(order[(batchStart + j) % order.length]);
+      const sample = order[(batchStart + j) % order.length];
+      batch.push({
+        ...sample,
+        vector: dropoutVector(sample.vector, dropoutRng, INPUT_DROPOUT_RATE)
+      });
     }
 
     const gradients = computeGradients(batch, model);
@@ -688,7 +709,7 @@ const datasetHash = createHash("sha256").update(datasetText).digest("hex");
 const knowledgeBaseHash = createHash("sha256").update(knowledgeText).digest("hex");
 const modelHash = createHash("sha256").update(modelText).digest("hex");
 const report = {
-  report_version: "2.3.0",
+  report_version: "2.4.0",
   agent_id: trained.model.agent_id,
   model_id: trained.model.model_id,
   model_version: trained.model.model_version,
@@ -703,6 +724,7 @@ const report = {
   model_sha256: modelHash,
   optimizer: trained.model.optimizer,
   model_label_smoothing: trained.model.label_smoothing,
+  input_dropout_rate: trained.model.input_dropout_rate,
   model_weight_decay: trained.model.weight_decay,
   optimizer_steps: STEPS,
   refinement_interval: REFINEMENT_INTERVAL,
@@ -742,6 +764,7 @@ const report = {
     "São executadas 100.000 atualizações Adam e 1.000 refinamentos; os pesos entregues são selecionados entre checkpoints de 5.000 passos pelo macro-F1 de validação, sem consultar o split de teste.",
     "As saídas sigmoid são scores brutos, não probabilidades calibradas.",
     "Os refinamentos por ciclo são atualizações supervisionadas de subcomponentes, com backtracking no mesmo minibatch; não são reescritas autônomas do código-fonte.",
+    "O treinamento aplica input dropout determinístico de 12% e renormalização das características para reduzir dependência excessiva de palavras específicas.",
     "O modelo roteia famílias de políticas; não gera texto livre nem substitui um LLM.",
     "As regras incluídas são resumos de documentos pinados, não um manifesto de políticas aprovado por trust store."
   ]
