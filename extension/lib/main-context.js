@@ -199,7 +199,7 @@ export function extractIndexedPaths(agentsContent) {
   return [...paths].sort((a, b) => a.localeCompare(b, "en"));
 }
 
-export function selectMainDocumentPaths(taskText, labels, indexedPaths, treeEntries) {
+export function selectMainDocumentPaths(taskText, labels, indexedPaths, treeEntries, options = {}) {
   const available = new Map(
     (Array.isArray(treeEntries) ? treeEntries : [])
       .filter((entry) => entry && entry.type === "blob" && entry.mode !== "120000")
@@ -230,8 +230,10 @@ export function selectMainDocumentPaths(taskText, labels, indexedPaths, treeEntr
   }
 
   const indexed = new Set(Array.isArray(indexedPaths) ? indexedPaths : []);
-  for (const path of indexed) {
-    add(path, "documento Markdown listado no índice canônico de AGENTS.md; inclusão integral");
+  if (options.includeAllIndexedDocuments !== false) {
+    for (const path of indexed) {
+      add(path, "documento Markdown listado no índice canônico de AGENTS.md; inclusão integral");
+    }
   }
   const stop = new Set([
     "para", "como", "com", "sem", "uma", "umas", "uns", "que", "por", "pela",
@@ -355,7 +357,7 @@ export async function loadMainContext(api, snapshot, taskText, labels, options =
   );
   const agentsDocument = await loadVerifiedDocument(api, revision, agentsEntry, cachedDocuments, fetchImpl);
   const indexedPaths = extractIndexedPaths(agentsDocument.content);
-  const selection = selectMainDocumentPaths(taskText, labels, indexedPaths, treeEntries);
+  const selection = selectMainDocumentPaths(taskText, labels, indexedPaths, treeEntries, options);
   const documents = [];
 
   for (const selected of selection) {
