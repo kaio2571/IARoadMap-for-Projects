@@ -20,7 +20,7 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 - Seleção múltipla e persistência das preferências em browser.storage.local.
 - A extensão acompanha o HEAD de `main` com polling de cinco minutos enquanto o Firefox está ativo e força uma nova conferência quando o usuário aciona a análise.
 - A revisão e o Git tree são fixados por commit; os documentos técnicos são baixados da mesma revisão imutável e validados contra o Git blob SHA-1 e SHA-256.
-- O contexto envia o `AGENTS.md` integral e documentos técnicos integrais selecionados pelas facetas do agente e por sinais determinísticos do pedido. Não resume nem trunca esses documentos.
+- O contexto envia o `AGENTS.md` integral e todos os 30 documentos Markdown internos listados no índice canônico da seção 8 do `AGENTS.md`, além de documentos técnicos extras encontrados pelas facetas/sinais da tarefa. Cada arquivo é enviado integralmente, sem resumo nem truncamento; o limite de documentos causa bloqueio explícito se o índice crescer além da capacidade configurada.
 - A lista de documentos, a razão de inclusão, o status declarado e os hashes são incluídos no pacote enviado ao composer.
 - Validação estrutural dos metadados e SHA-256 do Markdown do catálogo antes de uso.
 - Cache local de snapshot e conteúdos, com fallback para o último snapshot íntegro quando a rede falha.
@@ -44,7 +44,7 @@ A instalação temporária é removida quando o Firefox reinicia. Para instalaç
 
 O catálogo de seleção manual contém cinco entradas `draft` e nenhuma entrada `approved`. A opção de incluir rascunhos afeta somente esse seletor manual.
 
-O classificador continua sendo o modelo local `iaroadmap-policy-router` v2.1.0, treinado no snapshot `8a186159fd84537224e14602595cf66b5486eacb`. Isso não significa que o modelo seja retreinado a cada commit. Para cada tarefa, a extensão recupera os documentos técnicos atuais da `main` em uma revisão única e imutável, incluindo `AGENTS.md` e os contratos pertinentes. Os cartões locais do roteador permanecem `REFERENCE_ONLY`; não são um manifesto de políticas assinado por trust store.
+O classificador continua sendo o modelo local `iaroadmap-policy-router` v2.1.0, treinado no snapshot `8a186159fd84537224e14602595cf66b5486eacb`. Isso não significa que o modelo seja retreinado a cada commit. Para cada tarefa, a extensão recupera todos os documentos indexados no `AGENTS.md` e os extras aplicáveis da `main` atual em uma revisão única e imutável. Os cartões locais servem ao roteamento; quando a documentação viva está disponível, seus corpos estáticos antigos não são reinjetados. O modo de autoridade continua `REFERENCE_ONLY`; não há manifesto assinado por trust store.
 
 Para gerar o agente em ambiente de desenvolvimento, entre na pasta `extension/` e execute:
 
@@ -82,7 +82,7 @@ Os cartões são referências de orientação. As fontes propostas ou especifica
 - A seleção complementar e o limite de contexto são mantidos em `browser.storage.local`.
 - Cache e configurações são locais ao perfil do Firefox e são removidos quando a extensão é desinstalada.
 
-O contexto integral é limitado aos documentos pertinentes selecionados para a tarefa, não a 100% de todos os arquivos do repositório. O orçamento pode ser configurado entre 8.000 e 300.000 caracteres. Se os documentos obrigatórios não couberem, a composição falha sem truncamento; o limite de caracteres não é uma medição exata de tokens nem uma garantia sobre a janela disponível do ChatGPT.
+O modo atual inclui integralmente o conjunto de documentos Markdown explicitamente indexados na seção 8 do `AGENTS.md` (30 documentos na revisão de referência desta implementação), além do próprio `AGENTS.md` e documentos adicionais aplicáveis. Isso não equivale a 100% de todos os arquivos Git-tracked: código, binários, dados e arquivos fora do índice não são enviados. O orçamento pode ser configurado entre 8.000 e 600.000 caracteres. Se a árvore Git estiver truncada, um arquivo exceder 512 KiB, a verificação de hash falhar ou o pacote exceder o orçamento, a composição falha sem truncamento nem omissão silenciosa. Caracteres não são uma medição exata de tokens nem uma garantia sobre a janela disponível do ChatGPT.
 
 A extensão entrega todo esse material como `USER_PREAMBLE`. Ela não consegue promover o conteúdo a instrução `system`/`developer`, alterar a hierarquia do ChatGPT ou garantir obediência. O modelo deve aplicá-lo somente quando pertinente e compatível com as instruções superiores.
 

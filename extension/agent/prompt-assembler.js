@@ -5,6 +5,9 @@ import { retrieveRoadmapRules } from "./agent-runtime.js";
 const SHA40 = /^[a-f0-9]{40}$/;
 const SHA64 = /^[a-f0-9]{64}$/;
 
+const SHA40 = /^[a-f0-9]{40}$/;
+const SHA64 = /^[a-f0-9]{64}$/;
+
 export async function assembleRoadmapAgentContext(taskText, decision, knowledgeBase, options = {}) {
   const originalTask = String(taskText || "").trim();
   if (!originalTask) throw new Error("A solicitação atual está vazia.");
@@ -20,8 +23,8 @@ export async function assembleRoadmapAgentContext(taskText, decision, knowledgeB
     throw new Error("A base de regras não corresponde ao snapshot ou ao modo de autoridade esperado.");
   }
 
-  const maximum = Number(options.maxChars || 240000);
-  if (!Number.isInteger(maximum) || maximum < 4000 || maximum > 300000) {
+  const maximum = Number(options.maxChars || 600000);
+  if (!Number.isInteger(maximum) || maximum < 4000 || maximum > 600000) {
     throw new Error("Orçamento de contexto inválido.");
   }
 
@@ -85,7 +88,9 @@ export async function assembleRoadmapAgentContext(taskText, decision, knowledgeB
   const mandatoryCards = retrieved.cards.filter((card) => mandatoryIds.has(card.id));
   const selectedCards = retrieved.cards.filter((card) => !mandatoryIds.has(card.id));
   const scores = new Map(decision.selected.map((item) => [item.label, item.score]));
-  const ordered = [
+  // Com documentação atual da main disponível, cartões estáticos derivados de
+  // snapshots antigos servem apenas ao roteamento; não são reinjetados como fonte.
+  const ordered = mainContext ? [] : [
     ...mandatoryCards,
     ...selectedCards.sort((a, b) =>
       (scores.get(b.label) || 0) - (scores.get(a.label) || 0)
@@ -152,8 +157,10 @@ export async function assembleRoadmapAgentContext(taskText, decision, knowledgeB
       "",
       mainContextBlock,
       "",
-      "## Referências recuperadas pelo agente",
-      sections.join("\n\n---\n\n"),
+      ...(sections.length ? [
+        "## Referências estáticas do roteador (fallback sem documentação atual da main)",
+        sections.join("\n\n---\n\n")
+      ] : []),
       "",
       additionalBlock,
       "",

@@ -18,7 +18,7 @@ const DEFAULT_SETTINGS = {
   type: "",
   includeDrafts: false,
   selectedIds: [],
-  maxChars: 240000
+  maxChars: 600000
 };
 
 const state = {
@@ -363,7 +363,7 @@ function showPackage(result) {
     ? " · " + result.omittedRuleIds.length + " referências opcionais omitidas pelo orçamento"
     : "";
   $("package-meta").textContent =
-    result.ruleIds.length + " regras do roteador · " + manualCount +
+    result.selectedLabels.length + " facetas do roteador · " + manualCount +
     " complementos manuais · main " + result.mainRevision.slice(0, 12) +
     " · " + result.mainDocumentCount + " documentos integrais" +
     " · roteador " + result.modelVersion +
@@ -525,12 +525,10 @@ async function autoAnalyzeAndInject() {
       return false;
     }
 
-    const ruleNames = matches.map((match) => match.card.title).join("; ");
-    const success = "Contexto inserido e verificado. Facetas: " +
+    const success = "Contexto inserido e verificado. Facetas do roteador: " +
       decision.selected.map((item) => item.label).join(", ") +
-      ". Regras: " + ruleNames +
-      ". Documentos integrais da main: " + result.mainDocumentCount +
-      " · commit " + result.mainRevision.slice(0, 12) +
+      ". Documentação técnica integral: " + result.mainDocumentCount +
+      " documentos do índice AGENTS.md · commit " + result.mainRevision.slice(0, 12) +
       ". Revise o composer antes de enviar.";
     setAutoInjectionStatus(success, "success");
     setActionStatus(
@@ -572,9 +570,9 @@ async function initialize() {
     $("include-drafts").checked = settings.includeDrafts === true;
     $("type-filter").value = settings.type || "";
     $("max-chars").value = String(
-      [8000, 18000, 32000, 60000, 120000, 240000, 300000].includes(Number(settings.maxChars))
+      [8000, 18000, 32000, 60000, 120000, 240000, 300000, 400000, 600000].includes(Number(settings.maxChars))
         ? Number(settings.maxChars)
-        : 240000
+        : 600000
     );
     state.selectedIds = Array.isArray(settings.selectedIds)
       ? settings.selectedIds.filter((id) => typeof id === "string")

@@ -7,7 +7,7 @@ const API_BASE = "https://api.github.com/repos/" + REPOSITORY;
 const RAW_BASE = "https://raw.githubusercontent.com/" + REPOSITORY + "/";
 const SHA40 = /^[a-f0-9]{40}$/;
 const SHA64 = /^[a-f0-9]{64}$/;
-const MAX_DOCUMENTS = 32;
+const MAX_DOCUMENTS = 40;
 const MAX_DOCUMENT_BYTES = 512 * 1024;
 
 const FACET_DOCUMENTS = {
@@ -230,6 +230,9 @@ export function selectMainDocumentPaths(taskText, labels, indexedPaths, treeEntr
   }
 
   const indexed = new Set(Array.isArray(indexedPaths) ? indexedPaths : []);
+  for (const path of indexed) {
+    add(path, "documento Markdown listado no índice canônico de AGENTS.md; inclusão integral");
+  }
   const stop = new Set([
     "para", "como", "com", "sem", "uma", "umas", "uns", "que", "por", "pela",
     "pelas", "pelo", "pelos", "sobre", "entre", "este", "esta", "isso", "essa",

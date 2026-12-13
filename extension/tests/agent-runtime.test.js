@@ -252,3 +252,40 @@ test("relatório contém métricas, hashes e splits isolados", () => {
   assert.ok(report.limitations.some((item) => item.includes("não probabilidades calibradas")));
   assert.ok(report.test.macro_f1 >= 0 && report.test.macro_f1 <= 1);
 });
+
+
+test("documentos atuais da main substituem corpos estáticos de cartões do snapshot antigo", async () => {
+  const task = "Atualizar a extensão e validar documentação técnica";
+  const decision = scoreRoadmapTask(
+    "Implemente a extensão Firefox e valide a sincronização da main com documentação técnica.",
+    model
+  );
+  const staleText = "CONTEUDO_ANTIGO_DO_CARTAO_QUE_NAO_DEVE_IR_AO_CHAT";
+  const liveText = "CONTEUDO_INTEGRAL_ATUAL_DA_MAIN";
+  const liveKnowledgeBase = {
+    ...knowledgeBase,
+    cards: (knowledgeBase.cards || []).map((card) => ({ ...card, content: staleText })),
+    always_include: (knowledgeBase.always_include || []).map((card) => ({ ...card, content: staleText }))
+  };
+  const prompt = ["## Documentação técnica integral — snapshot atual da main", liveText].join("\n");
+  const mainContext = {
+    prompt,
+    digest: await sha256Hex(prompt),
+    revision: "c".repeat(40),
+    treeSha: "d".repeat(40),
+    documents: [{
+      path: "AGENTS.md",
+      blobSha: "a".repeat(40),
+      sha256: "b".repeat(64),
+      status: "norma operacional"
+    }]
+  };
+  const result = await assembleRoadmapAgentContext(task, decision, liveKnowledgeBase, {
+    maxChars: 600000,
+    mainContext
+  });
+  assert.ok(result.prompt.includes(liveText));
+  assert.ok(!result.prompt.includes(staleText));
+  assert.equal(result.mainDocumentCount, 1);
+  assert.equal(result.mainRevision, "c".repeat(40));
+});

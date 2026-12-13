@@ -154,3 +154,13 @@ test("rejeita conteúdo cujo Git blob SHA diverge da árvore do commit", async (
   };
   await assert.rejects(loadMainContext(api, { revision, treeSha }, "teste", [], { fetchImpl }), /Git blob SHA divergente/);
 });
+
+
+test("inclui todos os documentos Markdown do índice AGENTS mesmo sem facetas específicas", () => {
+  const indexed = ["architecture/a.md", "architecture/b.md", "roadmap/c.md"];
+  const entries = ["AGENTS.md", ...indexed].map((path) => ({
+    path, type: "blob", mode: "100644", sha: "a".repeat(40), size: 100
+  }));
+  const selected = selectMainDocumentPaths("solicitação genérica", [], indexed, entries);
+  assert.deepEqual(new Set(selected.map((item) => item.path)), new Set(["AGENTS.md", ...indexed]));
+});
