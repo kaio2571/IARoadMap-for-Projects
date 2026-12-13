@@ -8,7 +8,7 @@ const popupHtml = await readFile(new URL("../popup.html", import.meta.url), "utf
 const popupScript = await readFile(new URL("../popup.js", import.meta.url), "utf8");
 const background = await readFile(new URL("../background.js", import.meta.url), "utf8");
 
-test("manifest limits page integration to supported ChatGPT hosts and avoids unused permissions", () => {
+test("manifest limits page integration to supported ChatGPT hosts and avoids broad permissions", () => {
   assert.deepEqual(manifest.content_scripts[0].matches, [
     "https://chatgpt.com/*",
     "https://chat.openai.com/*"
@@ -18,41 +18,46 @@ test("manifest limits page integration to supported ChatGPT hosts and avoids unu
   assert.equal(manifest.commands, undefined);
 });
 
-test("popup exposes exactly one action button for the complete workflow", () => {
+test("popup exposes one action and a non-button download fallback", () => {
   const buttons = popupHtml.match(/<button\b/gi) || [];
   assert.equal(buttons.length, 1);
   assert.match(popupHtml, /id="auto-inject-button"/);
+  assert.match(popupHtml, /id="download-context-file"/);
   assert.doesNotMatch(popupHtml, /id="(?:refresh|build|copy|insert)-button"/);
   assert.match(popupScript, /\$\("auto-inject-button"\)\.addEventListener\("click", autoAnalyzeAndInject\)/);
 });
 
-test("opening the popup does not read or replace the composer before explicit activation", () => {
+test("opening the popup does not read or attach a file to the composer before explicit activation", () => {
   assert.doesNotMatch(popupScript, /await\s+autoAnalyzeAndInject\s*\(/);
   assert.match(popupScript, /type:\s*"IA_ROADMAP_READ_COMPOSER_DRAFT"/);
-  assert.match(popupScript, /type:\s*"IA_ROADMAP_REPLACE_COMPOSER_DRAFT"/);
-  assert.match(popupScript, /composeSelectedContext\(/);
+  assert.match(popupScript, /type:\s*"IA_ROADMAP_ATTACH_CONTEXT_FILE"/);
+  assert.match(popupScript, /createContextAttachment\(result\.prompt, taskText\)/);
+  assert.doesNotMatch(popupScript, /type:\s*"IA_ROADMAP_REPLACE_COMPOSER_DRAFT"/);
   assert.match(popupScript, /assembleRoadmapAgentContext\(/);
 });
 
-test("adapter only reads and replaces the current draft; it never submits", () => {
-  assert.doesNotMatch(adapter, /sendButton|submitButton|\.click\(\)|KeyboardEvent\(["']Enter/);
-  assert.doesNotMatch(adapter, /IA_ROADMAP_INSERT_CONTEXT/);
-  assert.match(adapter, /IA_ROADMAP_READ_COMPOSER_DRAFT/);
-  assert.match(adapter, /IA_ROADMAP_REPLACE_COMPOSER_DRAFT/);
-  assert.match(adapter, /verified: true/);
+test("adapter attaches a generated Markdown file and preserves the typed prompt", () => {
+  assert.match(adapter, /input\[type="file"\]/);
+  assert.match(adapter, /new DataTransfer\(\)/);
+  assert.match(adapter, /transfer\.items\.add\(file\)/);
+  assert.match(adapter, /IA_ROADMAP_ATTACH_CONTEXT_FILE/);
   assert.match(adapter, /readText\(composer\) !== expectedDraft/);
+  assert.match(adapter, /waitForAttachmentPreview\(fileName\)/);
+  assert.match(adapter, /setComposerText\(composer, taskText\)/);
+  assert.match(adapter, /function showLiveDownloadFallback/);
 });
 
-test("adapter restaura o rascunho original quando a substituição falha e evita sobrescrever edição concorrente", () => {
-  assert.match(adapter, /async function restoreOriginalDraft/);
-  assert.match(adapter, /mutationStarted: false/);
-  assert.match(adapter, /restored,/);
-  assert.match(adapter, /rascunho original foi restaurado/);
-  assert.match(adapter, /não foi feita outra escrita/);
+test("adapter only removes extension-owned context attachments and never submits the prompt", () => {
+  assert.match(adapter, /IA-Roadmap-Contexto-\[a-f0-9\]\{16\}\\.md/);
+  assert.match(adapter, /removeManagedAttachment\(filename\)/);
+  assert.match(adapter, /composerAttachmentRoot\(\)/);
+  assert.doesNotMatch(adapter, /sendButton|submitButton|send-button|submit-button|KeyboardEvent\(["']Enter/);
+  assert.doesNotMatch(adapter, /conversation-history|chat-history|message-list/);
 });
 
-test("adapter accepts messages only from this extension", () => {
+test("adapter accepts file attachment messages only from this extension", () => {
   assert.match(adapter, /sender\.id !== browser\.runtime\.id/);
+  assert.match(adapter, /"IA_ROADMAP_ATTACH_CONTEXT_FILE"/);
 });
 
 test("catalog synchronization runs in the background without a separate popup action or keyboard shortcut", () => {
@@ -61,19 +66,27 @@ test("catalog synchronization runs in the background without a separate popup ac
   assert.doesNotMatch(background, /browser\.commands|insertSavedSelection|composeSelectedContext/);
 });
 
-
-test("live completion is debounced, opt-out aware, and never submits or reads conversation history", () => {
+test("live completion is debounced, attaches the full indexed Roadmap context, and preserves the message field", () => {
   assert.match(popupHtml, /id="live-completion-enabled"[^>]*checked/);
   assert.match(popupScript, /liveCompletionEnabled: true/);
   assert.match(popupScript, /live-completion-enabled.*addEventListener\("change"/s);
-  assert.match(adapter, /LIVE_DEBOUNCE_MS = 900/);
+  assert.match(adapter, /LIVE_DEBOUNCE_MS = 2200/);
   assert.match(adapter, /IA_ROADMAP_LIVE_COMPLETE/);
+  assert.match(adapter, /IA_ROADMAP_ATTACH_CONTEXT_FILE/);
   assert.match(adapter, /caretIsAtEnd\(target\)/);
   assert.match(adapter, /browser\.storage\.onChanged\.addListener\(onSettingsChanged\)/);
-  assert.match(background, /includeAllIndexedDocuments: false/);
-  assert.match(background, /IA_ROADMAP_LIVE_COMPLETE/);
-  assert.doesNotMatch(adapter, /sendButton|submitButton|\.click\(\)|KeyboardEvent\(["']Enter/);
-  assert.doesNotMatch(adapter, /conversation-history|chat-history|message-list/);
+  assert.match(background, /includeAllIndexedDocuments: true/);
+  assert.match(background, /createContextAttachment\(assembled\.prompt, taskText\)/);
+  assert.match(background, /fileContent:\s*attachment\.content/);
+  assert.doesNotMatch(background, /wrapLiveContext/);
+});
+
+test("attachment budgets stay below ChatGPT's documented text-file token ceiling", async () => {
+  const helper = await readFile(new URL("../lib/context-attachment.js", import.meta.url), "utf8");
+  const assembler = await readFile(new URL("../agent/prompt-assembler.js", import.meta.url), "utf8");
+  assert.match(helper, /MAX_CONTEXT_ATTACHMENT_CHARACTERS = 2_000_000/);
+  assert.match(helper, /MAX_ATTACHMENT|10 \* 1024 \* 1024/);
+  assert.match(assembler, /maximum > 2000000/);
 });
 
 test("remote content is fetched only from GitHub origins declared in the manifest", () => {
