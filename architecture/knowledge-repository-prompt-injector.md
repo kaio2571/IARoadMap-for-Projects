@@ -102,8 +102,8 @@ A anexação é considerada verificada somente quando o nome do arquivo aparece 
 Contrato lógico:
 - `detectPlatform()`
 - `detectComposer()`
-- `insertText(text)`
-- `verifyInsertedText(expected)`
+- `attachFile(file)`
+- `verifyAttachment(filename, digest)`
 - `reportCapabilities()`
 - `disable(reason)`
 
