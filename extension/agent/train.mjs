@@ -419,6 +419,21 @@ function tryRefinement(batch, model, component, gradients) {
   };
 }
 
+function cloneTrainableWeights(model) {
+  return {
+    w1: [...model.w1],
+    b1: [...model.b1],
+    w2: [...model.w2],
+    b2: [...model.b2]
+  };
+}
+
+function restoreTrainableWeights(model, snapshot) {
+  for (const key of ["w1", "b1", "w2", "b2"]) {
+    model[key] = [...snapshot[key]];
+  }
+}
+
 function train(dataset, knowledgeBase) {
   const labelIds = dataset.labels;
   if (labelIds.length !== 9 ||
@@ -504,6 +519,10 @@ function train(dataset, knowledgeBase) {
   let acceptedRefinements = 0;
   const cycleHistory = [];
   const stepsPerEpoch = Math.ceil(augmented.length / BATCH_SIZE);
+  const validationCheckpointInterval = 5000;
+  let bestValidationMacroF1 = evaluate(preparedValidation, model).macro_f1;
+  let selectedOptimizerStep = 0;
+  let bestWeights = cloneTrainableWeights(model);
 
   for (let step = 1; step <= STEPS; step += 1) {
     if ((step - 1) % stepsPerEpoch === 0) order = shuffle(augmented, rng);
@@ -564,6 +583,21 @@ function train(dataset, knowledgeBase) {
       );
     }
 
+    if (step % validationCheckpointInterval === 0) {
+      const checkpointValidation = evaluate(preparedValidation, model);
+      if (checkpointValidation.macro_f1 > bestValidationMacroF1 + 1e-8) {
+        bestValidationMacroF1 = checkpointValidation.macro_f1;
+        selectedOptimizerStep = step;
+        bestWeights = cloneTrainableWeights(model);
+      }
+      process.stdout.write(
+        "VALIDATION_CHECKPOINT step=" + step +
+        " macro_f1=" + checkpointValidation.macro_f1.toFixed(4) +
+        " selected_step=" + selectedOptimizerStep +
+        " selected_macro_f1=" + bestValidationMacroF1.toFixed(4) + "\n"
+      );
+    }
+
     if (step % 10000 === 0) {
       process.stdout.write(
         "TRAIN_PROGRESS " + step + "/" + STEPS +
@@ -577,6 +611,13 @@ function train(dataset, knowledgeBase) {
   if (refinementAcceptanceRate < 0.8) {
     throw new Error("Taxa de refinamento aceito abaixo de 80%: " + (refinementAcceptanceRate * 100).toFixed(1) + "%.");
   }
+  restoreTrainableWeights(model, bestWeights);
+  model.selected_optimizer_step = selectedOptimizerStep;
+  model.best_validation_macro_f1 = bestValidationMacroF1;
+  process.stdout.write(
+    "SELECTED_CHECKPOINT optimizer_step=" + selectedOptimizerStep +
+    " validation_macro_f1=" + bestValidationMacroF1.toFixed(4) + "\n"
+  );
   const thresholdSelection = chooseThreshold(preparedValidation, model);
   const training = evaluate(augmented, model);
   const validation = evaluate(preparedValidation, model);
@@ -638,6 +679,8 @@ const report = {
   agent_id: trained.model.agent_id,
   model_id: trained.model.model_id,
   model_version: trained.model.model_version,
+  selected_optimizer_step: trained.model.selected_optimizer_step,
+  best_validation_macro_f1: trained.model.best_validation_macro_f1,
   source_commit: trained.model.source_commit,
   dataset_version: trained.model.dataset_version,
   dataset_sha256: datasetHash,
@@ -682,6 +725,7 @@ const report = {
   trained_at: new Date().toISOString(),
   limitations: [
     "O corpus contém 1.000 variações determinísticas de 250 solicitações-base curadas (180 monofaceta e 70 multidomínio), com quatro enunciados por grupo; todos os enunciados de um grupo permanecem no mesmo split. Os dados são sintéticos e não representam tráfego real.",
+    "São executadas 100.000 atualizações Adam e 1.000 refinamentos; os pesos entregues são selecionados entre checkpoints de 5.000 passos pelo macro-F1 de validação, sem consultar o split de teste.",
     "As saídas sigmoid são scores brutos, não probabilidades calibradas.",
     "Os refinamentos por ciclo são atualizações supervisionadas de subcomponentes, com backtracking no mesmo minibatch; não são reescritas autônomas do código-fonte.",
     "O modelo roteia famílias de políticas; não gera texto livre nem substitui um LLM.",
