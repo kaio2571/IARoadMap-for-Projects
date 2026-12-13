@@ -37,12 +37,12 @@
         </div>
         <span id="agent-training-badge" class="count-pill">Carregando modelo…</span>
       </div>
-      <p class="hint">Ao digitar no ChatGPT, o agente classifica localmente a solicitação e completa o composer com as regras pertinentes após uma breve pausa. O texto continua editável e nunca é enviado automaticamente.</p>
+      <p class="hint">Ao digitar no ChatGPT, o agente classifica localmente sua solicitação e anexa um arquivo Markdown com as regras integrais da main e uma cópia do seu prompt. O campo de mensagem mantém apenas o texto que você escreveu.</p>
       <label class="draft-toggle live-completion-toggle">
         <input id="live-completion-enabled" type="checkbox" checked>
         <span>
           <strong>Completar regras automaticamente ao digitar</strong>
-          <small>Ativado por padrão. A extensão atualiza apenas o rascunho atual, sem ler o histórico nem enviar mensagens.</small>
+          <small>Ativado por padrão. Após uma pausa de 2,2 s, a extensão anexa ou atualiza o arquivo de regras. Não lê o histórico nem envia mensagens.</small>
         </span>
       </label>
       <p id="agent-status" class="agent-status" role="status" aria-live="polite">Carregando o modelo especializado e a base de regras…</p>
@@ -120,7 +120,11 @@
             <option value="240000">240.000</option>
             <option value="300000">300.000</option>
             <option value="400000">400.000</option>
-            <option value="600000" selected>600.000</option>
+            <option value="600000">600.000</option>
+            <option value="800000">800.000</option>
+            <option value="1000000">1.000.000</option>
+            <option value="1500000">1.500.000</option>
+            <option value="2000000" selected>2.000.000</option>
           </select>
         </label>
       </section>
@@ -134,13 +138,14 @@
         </div>
         <span id="package-count" class="count-pill">Não gerado</span>
       </div>
-      <textarea id="preview" class="preview" rows="9" readonly spellcheck="false" aria-label="Prévia do contexto montado" placeholder="Depois da execução, o pacote completo e sua proveniência aparecerão aqui. Se a inserção automática falhar, selecione este texto e use Ctrl+C para colar manualmente."></textarea>
-      <p id="package-meta" class="hint">O resultado contém as regras, as fontes, os IDs, a revisão e o digest de integridade.</p>
+      <textarea id="preview" class="preview" rows="9" readonly spellcheck="false" aria-label="Prévia do arquivo de contexto" placeholder="Depois da composição, o conteúdo integral do arquivo Markdown aparecerá aqui. O composer não será preenchido com este texto."></textarea>
+      <a id="download-context-file" class="download-context-file" hidden></a>
+      <p id="package-meta" class="hint">O arquivo contém as regras, os documentos integrais, a solicitação, as fontes, as revisões e os digests.</p>
       <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
     </section>
 
     <footer class="footer">
-      <span>Regras atualizadas a partir da main · análise local após pausa na digitação.</span>
+      <span>Arquivo Markdown anexado automaticamente · até 2.000.000 caracteres por pacote.</span>
       <span>Não envia mensagens. Revise o composer antes do envio.</span>
     </footer>
   </main>
