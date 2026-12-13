@@ -34,6 +34,15 @@ jobs:
         working-directory: extension
         run: npm run agent:train
 
+      - name: Upload agent training report for diagnostics
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: iaroadmap-agent-training-report
+          path: extension/agent/training-report.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Run extension unit tests
         working-directory: extension
         run: npm test
@@ -52,10 +61,3 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload agent training report
-        uses: actions/upload-artifact@v4
-        with:
-          name: iaroadmap-agent-training-report
-          path: extension/agent/training-report.json
-          if-no-files-found: error
-          retention-days: 30
