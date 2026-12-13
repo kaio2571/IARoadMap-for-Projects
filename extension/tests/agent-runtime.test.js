@@ -33,10 +33,16 @@ test("identidade do agente e ID do modelo são distintos e coerentes", () => {
 });
 
 test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinamento", () => {
-  assert.equal(report.report_version, "2.2.0");
-  assert.equal(model.model_version, "2.2.0");
+  assert.equal(report.report_version, "2.3.0");
+  assert.equal(model.model_version, "2.3.0");
   assert.equal(model.training_steps, 100000);
   assert.equal(report.optimizer_steps, 100000);
+  assert.ok(model.selected_optimizer_step >= 5000 && model.selected_optimizer_step <= 100000);
+  assert.equal(model.selected_optimizer_step % 5000, 0);
+  assert.equal(report.selected_optimizer_step, model.selected_optimizer_step);
+  assert.equal(report.validation_checkpoints.length, 20);
+  assert.equal(report.best_validation_macro_f1, model.best_validation_macro_f1);
+  assert.equal(report.validation_checkpoints.at(-1).optimizer_step, 100000);
   assert.equal(report.generated_case_count, 1000);
   assert.equal(report.generated_seed_count, 250);
   assert.equal(report.dataset_version, "0.3.0");
@@ -85,6 +91,17 @@ test("o corpus contém 1000 cenários únicos com separação por intenção-bas
     }
   }
   assert.equal(splitBySeed.size, 250);
+});
+
+test("os pesos finais vêm do melhor checkpoint de validação, sem consultar o teste", () => {
+  const best = [...report.validation_checkpoints].sort((a, b) =>
+    b.macro_f1 - a.macro_f1 || a.optimizer_step - b.optimizer_step
+  )[0];
+  assert.equal(model.selected_optimizer_step, best.optimizer_step);
+  assert.equal(model.best_validation_macro_f1, best.macro_f1);
+  assert.ok(report.validation_checkpoints.every((entry, index) =>
+    entry.optimizer_step === (index + 1) * 5000
+  ));
 });
 
 test("cada 100 atualizações existe um evento de refinamento em um componente", () => {
