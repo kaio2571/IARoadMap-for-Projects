@@ -1,8 +1,17 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 import unittest
+
+from interdisciplinary_planner import (
+    AcceptanceCriterion,
+    IntegrationCriterion,
+    InterdisciplinaryPlanner,
+    PlanRequest,
+    RequirementSpec,
+    WorkPackage,
+)
 
 from diamond_orchestrator import (
     CheckResult,
@@ -112,6 +121,105 @@ def make_gate_report(gate_id, *, verdict="PASS", report_id=None, review_round="I
         limitations=("Revisão não executada.",) if verdict == "INCONCLUSIVE" else (),
         created_at=datetime.now(timezone.utc).isoformat(),
     )
+
+
+def make_real_planner_graph():
+    now = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
+    resolution = SimpleNamespace(
+        intent="implement",
+        primary_domain_id="software_engineering",
+        secondary_domain_ids=("hardware_embedded",),
+        status="MULTI_DOMAIN",
+        taxonomy_version="1.0.0",
+        domain_resolution_id="resolution-real-001",
+        task_id="task-001",
+    )
+    bundle = SimpleNamespace(
+        bundle_id="bundle-real-001",
+        manifest_hash="b" * 64,
+        status="READY",
+        task_id="task-001",
+        workspace_id="workspace-real",
+        snapshot_id="snapshot-real",
+        taxonomy_version="1.0.0",
+        primary_domain_id="software_engineering",
+        secondary_domain_ids=("hardware_embedded",),
+        estimated_input_tokens=200,
+        available_context_tokens=2048,
+        expires_at=(now + timedelta(hours=1)).isoformat(),
+        limitations=(),
+        uncertainties=(),
+    )
+    requirements = (
+        RequirementSpec(
+            "REQ-SW", "Implement the service", "software_engineering", "HIGH",
+            (AcceptanceCriterion("AC-SW", "Service contract tests pass", "automated_test"),),
+        ),
+        RequirementSpec(
+            "REQ-HW", "Implement the hardware adapter", "hardware_embedded", "HIGH",
+            (AcceptanceCriterion("AC-HW", "Adapter conformance passes", "bench_test"),),
+        ),
+    )
+    packages = (
+        WorkPackage(
+            "WP-SW", "Service", "Implement the host service.",
+            ("software_engineering",), ("REQ-SW",), deliverables=("service",),
+        ),
+        WorkPackage(
+            "WP-HW", "Hardware adapter", "Implement the hardware adapter.",
+            ("hardware_embedded",), ("REQ-HW",),
+            depends_on_package_ids=("WP-SW",), deliverables=("adapter",),
+        ),
+    )
+    request = PlanRequest(
+        task_id="task-001",
+        task="Build a service and hardware adapter.",
+        resolution=resolution,
+        context_bundle=bundle,
+        requirements=requirements,
+        work_packages=packages,
+        integration_criteria=(
+            IntegrationCriterion(
+                "INT-001", "End-to-end service and adapter pass", "system_test",
+                ("REQ-SW", "REQ-HW"),
+            ),
+        ),
+        workspace_id="workspace-real",
+        snapshot_id="snapshot-real",
+        allow_provisional=False,
+        now=now,
+    )
+    return InterdisciplinaryPlanner().plan(request)
+
+
+class DiamondPlannerIntegrationTests(unittest.TestCase):
+    def test_consumes_real_interdisciplinary_planner_graph_and_preserves_contracts(self):
+        graph = make_real_planner_graph()
+        self.assertEqual(graph.status, "READY")
+        self.assertFalse(graph.may_execute)
+        self.assertFalse(graph.delegation_authorized)
+        orchestrator = DiamondOrchestrator(graph, artifact_digest=ARTIFACT_DIGEST)
+
+        packets = orchestrator.build_review_packets(("architecture/diamond-agent-orchestration.md",))
+        self.assertEqual(tuple(packet.gate_id for packet in packets), REQUIRED_GATES)
+        self.assertTrue(all(packet.task_id == graph.task_id for packet in packets))
+        self.assertTrue(all(packet.snapshot_id == graph.snapshot_id for packet in packets))
+
+        orchestrator.record_worker_result(WorkerResult(
+            "real-worker-sw", graph.task_id, "WP-SW", graph.snapshot_id,
+            graph.context_bundle_id, "COMPLETED",
+        ))
+        orchestrator.record_worker_result(WorkerResult(
+            "real-worker-hw", graph.task_id, "WP-HW", graph.snapshot_id,
+            graph.context_bundle_id, "COMPLETED",
+        ))
+        confrontation = orchestrator.confront()
+        self.assertEqual(set(confrontation.covered_work_packages), {"WP-SW", "WP-HW"})
+        self.assertEqual(confrontation.missing_work_packages, ())
+        proposal = orchestrator.converge()
+        self.assertEqual(proposal.status, "READY_FOR_INDEPENDENT_VERIFICATION")
+        self.assertFalse(proposal.may_execute)
+        self.assertFalse(proposal.delegation_authorized)
 
 
 class DiamondGraphValidationTests(unittest.TestCase):
