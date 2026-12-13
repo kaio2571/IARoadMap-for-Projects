@@ -102,7 +102,8 @@ export async function gitBlobSha1(content) {
 
 function bytesToBase64(bytes) {
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-  const output = [];
+  const encoded = new Uint8Array(Math.ceil(bytes.length / 3) * 4);
+  let outputIndex = 0;
   for (let index = 0; index < bytes.length; index += 3) {
     const first = bytes[index];
     const hasSecond = index + 1 < bytes.length;
@@ -110,14 +111,12 @@ function bytesToBase64(bytes) {
     const second = hasSecond ? bytes[index + 1] : 0;
     const third = hasThird ? bytes[index + 2] : 0;
     const combined = (first << 16) | (second << 8) | third;
-    output.push(
-      alphabet[(combined >>> 18) & 63],
-      alphabet[(combined >>> 12) & 63],
-      hasSecond ? alphabet[(combined >>> 6) & 63] : "=",
-      hasThird ? alphabet[combined & 63] : "="
-    );
+    encoded[outputIndex++] = alphabet.charCodeAt((combined >>> 18) & 63);
+    encoded[outputIndex++] = alphabet.charCodeAt((combined >>> 12) & 63);
+    encoded[outputIndex++] = hasSecond ? alphabet.charCodeAt((combined >>> 6) & 63) : 61;
+    encoded[outputIndex++] = hasThird ? alphabet.charCodeAt(combined & 63) : 61;
   }
-  return output.join("");
+  return new TextDecoder("ascii").decode(encoded);
 }
 
 function decodeUtf8(bytes) {
