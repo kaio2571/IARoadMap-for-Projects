@@ -97,7 +97,7 @@ class AgentSkillRegistry:
             raise SkillRegistryError("repository license must not be presumed")
         if taxonomy.get("version") != (self.manifest.get("taxonomy") or {}).get("version"):
             raise SkillRegistryError("taxonomy version mismatch")
-        self.domain_ids = {str(x.get("id")) for x in taxonomy.get("domains", []) if isinstance(x, Mapping) and x.get("id")}
+        self.domain_ids = {str(x.get("domain_id")) for x in taxonomy.get("domains", []) if isinstance(x, Mapping) and x.get("domain_id")}
         raw_skills = self.manifest.get("skills")
         if not isinstance(raw_skills, list) or self.manifest.get("skill_count") != len(raw_skills):
             raise SkillRegistryError("skill_count does not match skills array")
