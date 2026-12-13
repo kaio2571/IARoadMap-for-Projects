@@ -85,6 +85,23 @@ Requisitos:
 
 ### 2.5 Browser Prompt Injector
 
+Além do fluxo manual, o adaptador pode operar em **modo de complementação progressiva**:
+
+- observar somente eventos de edição no composer dos hosts permitidos;
+- aguardar debounce (900 ms no primeiro protótipo) antes de classificar o rascunho com o roteador local;
+- abster-se quando a tarefa estiver fora do escopo ou não houver facetas suficientes;
+- recuperar `AGENTS.md` e documentos direcionados pelas facetas/sinais da tarefa, todos da mesma revisão Git imutável;
+- validar o pacote e seu digest antes de atualizar o composer;
+- delimitar o contexto gerenciado e preservar a solicitação original em seção própria;
+- substituir o bloco gerenciado anterior, sem acumular cópias;
+- suspender a atualização quando o cursor não estiver no fim do composer, para não deslocar edições intermediárias;
+- nunca ler o histórico, enviar mensagens ou operar fora dos hosts permitidos;
+- oferecer preferência persistente para desativar o modo progressivo.
+
+O modo progressivo usa orçamento próprio de 60.000 caracteres e recuperação documental direcionada. O botão manual continua disponível para a composição integral do conjunto indexado. Falha ao confirmar o snapshot atual deve suspender a inserção automática; não se deve usar silenciosamente uma revisão desatualizada.
+
+### 2.5.1 Fluxo manual e painel de controle
+
 Interface da extensão:
 - popup com um único botão primário para executar o fluxo completo após clique explícito;
 - carregamento e verificação do agente no início da sessão do popup, sem ler o composer nessa etapa;
