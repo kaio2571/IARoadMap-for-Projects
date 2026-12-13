@@ -484,10 +484,45 @@ A especificação só poderá avançar para protótipo quando:
 - manter `may_execute=false` nesta fase.
 
 ### Fase 1 — Protótipo determinístico de losango
-- consumir TaskGraph explícito;
-- simular dispatch com workers de teste/stub, sem chamar modelos;
-- validar fan-out/fan-in, DAG, conflitos, deduplicação, gates e checkpoint;
-- testar retomada, cancelamento, fila cheia e resultados parciais.
+
+**Estado:** protótipo implementado em `experiments/prototypes/diamond_orchestrator.py`; suíte de contrato em `test_diamond_orchestrator.py`.
+
+Capacidades implementadas no protótipo:
+- consumir o contrato existente de TaskGraph, validar status, nós, arestas, ordem topológica, work packages, snapshot e contexto;
+- receber WorkerResult externo, validar task/workspace/snapshot/context bundle e recusar IDs duplicados;
+- confrontar afirmações por `subject_key`, agrupar duplicatas e preservar pares SUPPORTS/CONTRADICTS sem votação;
+- expor afirmações sem referências de evidência como unsupported;
+- registrar resoluções de conflito somente com referência e autoridade HUMAN ou INDEPENDENT_VERIFIER, mantendo `RESOLUTION_RECORDED_NOT_REVERIFIED`;
+- gerar os cinco GateReviewPacket com o mesmo snapshot/digest e instruções independentes;
+- validar GateReport versionado, vinculado a tarefa/snapshot/digest, permitir RECHECK sem apagar histórico;
+- bloquear a consolidação quando faltar work package, houver WorkerResult não concluído, conflito sem decisão ou gate que não esteja em PASS;
+- exigir IndependentVerification PASS e referências antes de compor DeliveryManifest;
+- integrar eventos opcionalmente ao ExecutionLedger existente, falhando fechado se o append falhar.
+
+**Limites:** não chama modelos, não despacha workers, não executa ferramentas/patches, não verifica a validade das fontes referenciadas, não autoriza delegação e não substitui Policy Gate, AIVP, runner isolado ou autoridade de evidência. Workers e relatórios são entradas externas tipadas; seu conteúdo não vira fato verificado apenas por passar no schema.
+
+Exemplo de composição (o chamador fornece o TaskGraph já produzido pelo planner):
+
+```python
+from diamond_orchestrator import DiamondOrchestrator
+
+diamond = DiamondOrchestrator(
+    task_graph,
+    artifact_digest=sha256_do_snapshot_revisado,
+    ledger=execution_ledger,  # opcional: ExecutionLedger existente
+)
+review_packets = diamond.build_review_packets(("architecture/diamond-agent-orchestration.md",))
+# O runtime/adaptador externo executa os workers e revisores e devolve resultados tipados.
+diamond.record_worker_result(worker_result)
+confrontation = diamond.confront()
+proposal = diamond.converge(conflict_resolutions)
+diamond.submit_gate_report(gate_report)
+summary = diamond.gate_summary()
+# Somente após os cinco gates PASS e relatório independente PASS:
+manifest = diamond.accept(independent_verification)
+```
+
+A API não tem dispatch oculto: `review_packets` e `WorkerResult` são contratos para um runtime futuro ou chamador externo.
 
 ### Fase 2 — Integração com inferência local
 - implementar adaptador para o servidor local;
@@ -507,15 +542,17 @@ A especificação só poderá avançar para protótipo quando:
 
 ## 13. Estado atual e limitações
 
-No snapshot usado para esta proposta:
+Estado verificado após a implementação experimental desta branch:
 
-- o Task Planner interdisciplinar existe como protótipo que gera TaskGraph proposto, mas não despacha subagentes nem executa tarefas;
-- a integração de Agent Skills é uma fachada experimental e mantém `may_execute=false`;
-- os contratos de eficiência e inference runtime são propostas; o scheduler adaptativo completo e os benchmarks de backend continuam pendentes;
-- AIVP, Policy Gate e execução isolada possuem protótipos/contratos com limitações; não são uma autoridade de produção integrada;
-- o repositório possui Skills reutilizáveis para modelagem de ameaças, arquitetura, orquestração, perfilamento, testes e revisão, mas Skill não equivale a agente executável.
+- o Task Planner interdisciplinar continua gerando TaskGraph proposto; não despacha subagentes nem executa tarefas;
+- `diamond_orchestrator.py` integra o contrato TaskGraph ao registro, confrontação, convergência, gates e DeliveryManifest determinístico;
+- os cinco perfis são convertidos em GateReviewPacket e seus GateReport são validados; isso ainda não instancia cinco processos de modelo;
+- a integração de Agent Skills continua sendo uma fachada experimental e mantém `may_execute=false`;
+- os contratos de eficiência e inference runtime são propostas; scheduler adaptativo e benchmark real por backend/hardware continuam pendentes;
+- AIVP, Policy Gate, autoridade de evidência e execução isolada possuem protótipos/contratos com limitações; não são uma autoridade de produção integrada;
+- o repositório possui Skills reutilizáveis para modelagem de ameaças, arquitetura, orquestração, perfilamento, testes e revisão.
 
-Portanto, este documento especifica a arquitetura e os cinco perfis de revisão. Não declara os cinco agentes como processos independentes em produção, nem declara o losango implementado.
+A implementação é um **protótipo determinístico integrado e testável**, não um runtime multiagente de produção. Nenhum modelo é chamado, nenhum worker é despachado, nenhuma ferramenta ou patch é executado e nenhum resultado de modelo é promovido a evidência verificada automaticamente.
 
 ## 14. Referências canônicas
 
@@ -527,6 +564,8 @@ Portanto, este documento especifica a arquitetura e os cinco perfis de revisão.
 - `architecture/artifact-intelligence-verification-protocol.md`
 - `architecture/agent-skills-catalog.md`
 - `architecture/agent-skills-runtime-integration.md`
+- `experiments/prototypes/diamond_orchestrator.py`
+- `experiments/prototypes/test_diamond_orchestrator.py`
 - `architecture/autonomous-execution-and-communication-standard.md`
 - `architecture/control-memory-spec.md`
 - `decisions/ADR-0007-interdisciplinary-task-planning.md`
