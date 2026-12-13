@@ -85,7 +85,7 @@ function validateModel(model) {
   if (!model ||
       model.agent_id !== EXPECTED_AGENT_ID ||
       model.model_id !== EXPECTED_MODEL_ID ||
-      model.model_version !== "2.2.0" ||
+      model.model_version !== "2.3.0" ||
       model.dataset_version !== "0.3.0" ||
       model.training_steps !== 100000 ||
       model.refinement_interval !== 100 ||
@@ -208,7 +208,7 @@ export async function loadRoadmapAgent(api) {
         knowledgeBase.agent_id !== model.agent_id ||
         knowledgeBase.policy_router_model_id !== model.model_id ||
         knowledgeBase.source_commit !== model.source_commit ||
-        report.report_version !== "2.2.0" ||
+        report.report_version !== "2.3.0" ||
         report.agent_id !== model.agent_id ||
         report.model_id !== model.model_id ||
         report.model_version !== model.model_version ||
@@ -217,6 +217,17 @@ export async function loadRoadmapAgent(api) {
         report.optimizer_steps !== 100000 ||
         report.generated_case_count !== 1000 ||
         report.generated_seed_count !== 250 ||
+        !Number.isInteger(model.selected_optimizer_step) ||
+        model.selected_optimizer_step < 5000 ||
+        model.selected_optimizer_step > 100000 ||
+        model.selected_optimizer_step % 5000 !== 0 ||
+        !Number.isFinite(model.best_validation_macro_f1) ||
+        model.best_validation_macro_f1 < 0 ||
+        model.best_validation_macro_f1 > 1 ||
+        report.selected_optimizer_step !== model.selected_optimizer_step ||
+        report.best_validation_macro_f1 !== model.best_validation_macro_f1 ||
+        !Array.isArray(report.validation_checkpoints) ||
+        report.validation_checkpoints.length !== 20 ||
         report.generated_split_counts?.train !== 700 ||
         report.generated_seed_split_counts?.train !== 175 ||
         report.generated_seed_split_counts?.validation !== 37 ||
