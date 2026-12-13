@@ -324,3 +324,29 @@ Executar a partir deste diretório:
 - Capacidades do host são filtros de compatibilidade, não permissões.
 - Skills são carregadas com hash verificado e omitidas integralmente quando não cabem no orçamento.
 - may_execute=false permanece invariável. Verification Engine, Policy Gate integrado, dispatcher e runtime de produção continuam pendentes.
+
+
+## Diamond Agent Orchestration prototype
+
+- `diamond_orchestrator.py` — núcleo determinístico que consome um TaskGraph proposto, valida worker results, confronta afirmações, preserva contradições, prepara os cinco pacotes de gate e consolida uma saída somente após os cinco gates e uma verificação independente passarem.
+- `test_diamond_orchestrator.py` — testes de contrato para DAG/snapshot/contexto, duplicatas e contradições, cobertura de work packages, decisões explícitas, cinco gates, recheck, bloqueio de aprovação por maioria e integração com ExecutionLedger.
+
+Executar a partir desta pasta:
+
+    python -m unittest -v test_diamond_orchestrator
+
+A suíte completa também inclui estes testes:
+
+    python -m unittest -v
+
+### Limites explícitos
+
+- Não chama modelos nem instancia processos independentes de agentes.
+- Não despacha WorkerResult; recebe resultados produzidos por um chamador/adaptador externo.
+- Não executa shell, ferramentas, patches, commits, publicação ou merge.
+- Referências de evidência são preservadas, mas a validade da fonte/recibo deve ser verificada pelo AIVP/autoridade independente.
+- Resolução de conflito é registrada com autoridade e referência; `RESOLUTION_RECORDED_NOT_REVERIFIED` não equivale a evidência revalidada.
+- O protótipo nunca altera `may_execute` ou autoriza delegação.
+- O ExecutionLedger é opcional e mantém suas limitações documentadas: a cadeia SHA-256 e os triggers são tamper-evident, não imutabilidade forte contra quem controla o arquivo SQLite.
+
+A aprovação dos testes deste protótipo demonstra somente os contratos exercitados no runner CI. Não demonstra integração com Ollama, inferência paralela, sandbox de produção, qualidade semântica dos revisores ou capacidade/performance no Zyphon.
