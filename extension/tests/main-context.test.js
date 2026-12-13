@@ -156,6 +156,35 @@ test("rejeita conteúdo cujo Git blob SHA diverge da árvore do commit", async (
 });
 
 
+
+test("modo live seleciona AGENTS e documentos da tarefa sem carregar todo o índice", () => {
+  const indexed = [
+    "architecture/knowledge-repository-prompt-injector.md",
+    "architecture/threat-model-browser-repository-bridge.md",
+    "architecture/frontend-engineering-standard.md",
+    "architecture/unrelated-reference.md"
+  ];
+  const entries = [
+    "AGENTS.md",
+    ...indexed,
+    "roadmap/knowledge-repository-prompt-injector.md"
+  ].map((path) => ({
+    path, type: "blob", mode: "100644", sha: "a".repeat(40), size: 100
+  }));
+  const selected = selectMainDocumentPaths(
+    "Atualize a extensão Firefox no composer do ChatGPT.",
+    ["extension_delivery"],
+    indexed,
+    entries,
+    { includeAllIndexedDocuments: false }
+  );
+  const paths = new Set(selected.map((item) => item.path));
+  assert.ok(paths.has("AGENTS.md"));
+  assert.ok(paths.has("architecture/knowledge-repository-prompt-injector.md"));
+  assert.ok(paths.has("architecture/threat-model-browser-repository-bridge.md"));
+  assert.ok(!paths.has("architecture/unrelated-reference.md"));
+});
+
 test("inclui todos os documentos Markdown do índice AGENTS mesmo sem facetas específicas", () => {
   const indexed = ["architecture/a.md", "architecture/b.md", "roadmap/c.md"];
   const entries = ["AGENTS.md", ...indexed].map((path) => ({
