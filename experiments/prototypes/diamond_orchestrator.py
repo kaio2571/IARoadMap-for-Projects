@@ -630,8 +630,9 @@ class DiamondOrchestrator:
             claim_ids = tuple(sorted(item.claim_id for _, item in items))
             worker_ids = tuple(sorted({worker.worker_id for worker, _ in items}))
             refs = tuple(sorted({ref for _, claim in items for ref in claim.evidence_refs}))
-            if not refs:
-                unsupported.extend(claim_ids)
+            unsupported.extend(
+                claim.claim_id for _, claim in items if not claim.evidence_refs
+            )
             stances = {claim.stance for _, claim in items}
             conflict = "SUPPORTS" in stances and "CONTRADICTS" in stances
             stance = "CONTRADICTORY" if conflict else sorted(stances)[0]
