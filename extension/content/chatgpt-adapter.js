@@ -2,7 +2,20 @@
   "use strict";
 
   const SUPPORTED_HOSTS = new Set(["chatgpt.com", "chat.openai.com"]);
-  const MAX_CONTEXT_CHARACTERS = 60000;
+  const MAX_CONTEXT_CHARACTERS = 600000;
+  const SETTINGS_KEY = "iaroadmap.settings.v1";
+  const LIVE_CONTEXT_BEGIN = "[[IA_ROADMAP_LIVE_CONTEXT_BEGIN]]";
+  const LIVE_CONTEXT_END = "[[IA_ROADMAP_LIVE_CONTEXT_END]]";
+  const TASK_BEGIN_MARKER = "[[IA_ROADMAP_USER_TASK_BEGIN]]";
+  const TASK_END_MARKER = "[[IA_ROADMAP_USER_TASK_END]]";
+  const LIVE_DEBOUNCE_MS = 900;
+  const MIN_TASK_CHARACTERS = 12;
+
+  let liveCompletionEnabled = true;
+  let liveCompletionTimer = null;
+  let liveRequestId = 0;
+  let lastProcessedTask = null;
+  let applyingLiveCompletion = false;
 
   function normalizeForVerification(value) {
     return String(value || "").replace(/\s+/g, " ").trim();
@@ -58,7 +71,7 @@
     }
     const text = readText(composer);
     if (text.length > MAX_CONTEXT_CHARACTERS) {
-      return { ok: false, reason: "O texto do composer excede o limite de 60.000 caracteres." };
+      return { ok: false, reason: "O texto do composer excede o limite de 600.000 caracteres." };
     }
     if (!text.trim()) {
       return { ok: false, reason: "Escreva sua solicitação no campo de mensagem antes de acionar o injetor." };
@@ -143,7 +156,13 @@
     if (sameComposerText(current, expectedDraft)) return true;
     if (!sameComposerText(current, replacementText)) return false;
 
-    setComposerText(composer, expectedDraft);
+    const wasApplying = applyingLiveCompletion;
+    applyingLiveCompletion = true;
+    try {
+      setComposerText(composer, expectedDraft);
+    } finally {
+      applyingLiveCompletion = wasApplying;
+    }
     await new Promise((resolve) => requestAnimationFrame(() => resolve()));
     return sameComposerText(readText(composer), expectedDraft);
   }
@@ -177,7 +196,13 @@
     }
 
     try {
-      setComposerText(composer, text);
+      const wasApplying = applyingLiveCompletion;
+      applyingLiveCompletion = true;
+      try {
+        setComposerText(composer, text);
+      } finally {
+        applyingLiveCompletion = wasApplying;
+      }
       await new Promise((resolve) => requestAnimationFrame(() => resolve()));
       if (sameComposerText(readText(composer), text)) {
         return { ok: true, digest, verified: true, mutationStarted: true, restored: false };
@@ -213,6 +238,178 @@
 
   if (typeof browser === "undefined" || !browser.runtime || !browser.runtime.onMessage) return;
 
+
+  function hasLiveContext(value) {
+    const source = String(value || "");
+    const begin = source.indexOf(LIVE_CONTEXT_BEGIN);
+    return begin >= 0 &&
+      source.indexOf(LIVE_CONTEXT_END, begin + LIVE_CONTEXT_BEGIN.length) >= 0;
+  }
+
+  function extractTaskTextFromDraft(value) {
+    const source = String(value || "").trim();
+    const begin = source.lastIndexOf(TASK_BEGIN_MARKER);
+    if (begin < 0) return hasLiveContext(source) ? "" : source;
+    const contentStart = begin + TASK_BEGIN_MARKER.length;
+    const end = source.indexOf(TASK_END_MARKER, contentStart);
+    if (end < 0) return hasLiveContext(source) ? "" : source;
+    const currentTask = source.slice(contentStart, end).trim();
+    const appended = source.slice(end + TASK_END_MARKER.length).trim();
+    return [currentTask, appended].filter(Boolean).join("\n\n").trim();
+  }
+
+  function caretIsAtEnd(element) {
+    if (element && typeof element.value === "string") {
+      return element.selectionStart === element.value.length &&
+        element.selectionEnd === element.value.length;
+    }
+    const selection = window.getSelection();
+    if (!selection || !selection.isCollapsed || !selection.focusNode ||
+        !element.contains(selection.focusNode)) return false;
+    const end = document.createRange();
+    end.selectNodeContents(element);
+    end.collapse(false);
+    return selection.focusNode === end.endContainer &&
+      selection.focusOffset === end.endOffset;
+  }
+
+  async function restoreManagedContext(expectedDraft, taskText) {
+    if (!hasLiveContext(expectedDraft)) return false;
+    const composer = findComposer();
+    if (!composer || readText(composer) !== expectedDraft) return false;
+    const restoredText = String(taskText || "").trim();
+    const wasApplying = applyingLiveCompletion;
+    applyingLiveCompletion = true;
+    try {
+      setComposerText(composer, restoredText);
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      const restored = sameComposerText(readText(composer), restoredText);
+      if (restored) lastProcessedTask = restoredText;
+      return restored;
+    } catch {
+      return false;
+    } finally {
+      applyingLiveCompletion = wasApplying;
+    }
+  }
+
+  async function runLiveCompletion(composer, expectedDraft, taskText, requestId) {
+    if (requestId !== liveRequestId || !liveCompletionEnabled || applyingLiveCompletion) return;
+    if (!composer || !composer.isConnected || readText(composer) !== expectedDraft) return;
+
+    try {
+      const reply = await browser.runtime.sendMessage({
+        type: "IA_ROADMAP_LIVE_COMPLETE",
+        draft: expectedDraft
+      });
+      if (requestId !== liveRequestId || !liveCompletionEnabled) return;
+
+      const currentComposer = findComposer();
+      if (!currentComposer || currentComposer !== composer ||
+          readText(currentComposer) !== expectedDraft) return;
+
+      if (!reply || reply.ok !== true || reply.status === "ERROR" ||
+          reply.status === "REJECTED") {
+        if (hasLiveContext(expectedDraft)) {
+          await restoreManagedContext(expectedDraft, taskText);
+        }
+        return;
+      }
+
+      if (reply.status === "READY" && typeof reply.text === "string" &&
+          typeof reply.digest === "string" && reply.taskText === taskText) {
+        const result = await replaceComposerDraft(expectedDraft, reply.text, reply.digest);
+        if (result.ok === true && result.verified === true) {
+          lastProcessedTask = taskText;
+        } else if (readText(composer) !== expectedDraft) {
+          scheduleLiveCompletion(composer);
+        } else {
+          lastProcessedTask = taskText;
+        }
+        return;
+      }
+
+      if (reply.status === "ABSTAIN" || reply.status === "TOO_SHORT" ||
+          reply.status === "DISABLED") {
+        if (hasLiveContext(expectedDraft)) {
+          await restoreManagedContext(expectedDraft, reply.taskText || taskText);
+        } else {
+          lastProcessedTask = taskText;
+        }
+      }
+    } catch {
+      if (requestId === liveRequestId && hasLiveContext(expectedDraft)) {
+        await restoreManagedContext(expectedDraft, taskText);
+      }
+    }
+  }
+
+  function scheduleLiveCompletion(composer) {
+    if (!liveCompletionEnabled || applyingLiveCompletion) return;
+    const target = composer || findComposer();
+    if (!target || !target.isConnected) return;
+
+    if (liveCompletionTimer !== null) {
+      clearTimeout(liveCompletionTimer);
+      liveCompletionTimer = null;
+    }
+
+    const draft = readText(target);
+    const taskText = extractTaskTextFromDraft(draft);
+    const requestId = ++liveRequestId;
+
+    if (taskText.length < MIN_TASK_CHARACTERS) {
+      if (hasLiveContext(draft)) {
+        liveCompletionTimer = setTimeout(() => {
+          liveCompletionTimer = null;
+          void restoreManagedContext(draft, taskText);
+        }, LIVE_DEBOUNCE_MS);
+      }
+      return;
+    }
+
+    if (taskText === lastProcessedTask || !caretIsAtEnd(target)) return;
+    liveCompletionTimer = setTimeout(() => {
+      liveCompletionTimer = null;
+      void runLiveCompletion(target, draft, taskText, requestId);
+    }, LIVE_DEBOUNCE_MS);
+  }
+
+  function handleComposerInput(event) {
+    if (applyingLiveCompletion || !liveCompletionEnabled) return;
+    const composer = findComposer();
+    if (!composer || !(event.target === composer || composer.contains(event.target))) return;
+    scheduleLiveCompletion(composer);
+  }
+
+  async function loadLiveCompletionSetting() {
+    try {
+      const stored = await browser.storage.local.get(SETTINGS_KEY);
+      const settings = stored && stored[SETTINGS_KEY];
+      liveCompletionEnabled = !(settings && settings.liveCompletionEnabled === false);
+    } catch {
+      liveCompletionEnabled = true;
+    }
+  }
+
+  function onSettingsChanged(changes, areaName) {
+    if (areaName !== "local" || !changes || !changes[SETTINGS_KEY]) return;
+    const settings = changes[SETTINGS_KEY].newValue;
+    liveCompletionEnabled = !(settings && settings.liveCompletionEnabled === false);
+    if (!liveCompletionEnabled) {
+      if (liveCompletionTimer !== null) clearTimeout(liveCompletionTimer);
+      liveCompletionTimer = null;
+      liveRequestId += 1;
+      const composer = findComposer();
+      if (composer) {
+        const draft = readText(composer);
+        if (hasLiveContext(draft)) {
+          void restoreManagedContext(draft, extractTaskTextFromDraft(draft));
+        }
+      }
+    }
+  }
+
   browser.runtime.onMessage.addListener((message, sender) => {
     if (!message || ![
       "IA_ROADMAP_READ_COMPOSER_DRAFT",
@@ -228,4 +425,11 @@
     }
     return replaceComposerDraft(message.expectedDraft, message.text, message.digest);
   });
+
+  document.addEventListener("input", handleComposerInput, true);
+  document.addEventListener("compositionend", handleComposerInput, true);
+  if (browser.storage && browser.storage.onChanged) {
+    browser.storage.onChanged.addListener(onSettingsChanged);
+  }
+  void loadLiveCompletionSetting();
 })();
