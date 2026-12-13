@@ -51,7 +51,7 @@ Para gerar o agente em ambiente de desenvolvimento, entre na pasta `extension/` 
     npm run agent:train
     npm test
 
-O treinamento monta deterministicamente um corpus de 1.000 solicitações variantes a partir de 200 cenários-base curados. Os cinco enunciados de cada cenário permanecem no mesmo split, evitando que uma paráfrase do mesmo caso apareça simultaneamente em treino e teste. O corpus preserva os 231 casos-base da versão 0.2.0 e acrescenta 700 casos de treino, 150 de validação e 150 de teste (totais: 890/172/169). Esses exemplos são sintéticos e não representam tráfego real.
+O treinamento monta deterministicamente um corpus de 1.000 solicitações variantes a partir de 250 cenários-base curados (180 monofaceta e 70 multidomínio). Os quatro enunciados de cada cenário permanecem no mesmo split, evitando que uma paráfrase do mesmo caso apareça simultaneamente em treino e teste. O corpus preserva os 231 casos-base da versão 0.2.0 e acrescenta 700 casos de treino, 148 de validação e 152 de teste (totais: 890/170/171). Esses exemplos são sintéticos e não representam tráfego real.
 
 O treinamento executa 100.000 atualizações do otimizador Adam. A cada 100 atualizações ocorre um ciclo de refinamento dirigido a um dos dez componentes: representação compartilhada, oito cabeças de faceta e cabeça `out_of_scope`. O método usa hard-example mining, label smoothing, cosine decay da taxa de aprendizado, weight decay e backtracking. A CI exige que pelo menos 80% dos 1.000 refinamentos sejam aceitos antes de permitir o empacotamento.
 
@@ -140,7 +140,7 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, referências opcionais do catálogo, caminhos de fonte, status, commits, IDs e digests. O mesmo botão executa análise, composição, verificação e inserção; não envia a mensagem.
 - **Treinamento:** 100.000 atualizações Adam, com refinamento a cada 100 passos (1.000 ciclos). O refinamento alterna entre dez componentes: representação compartilhada e nove cabeças. Usa hard-example mining, label smoothing de 0,04, weight decay de 0,0001, cosine decay e backtracking.
 - **Critério de qualidade:** pelo menos 80% dos ciclos precisam demonstrar redução de perda no minibatch focado. A validação e o teste permanecem separados; o threshold é escolhido somente com o split de validação.
-- **Dataset:** base v0.2.0 com 190 casos de treino, 22 de validação e 19 de teste, acrescida de 1.000 variações determinísticas derivadas de 200 cenários-base curados; o corpus v0.3.0 final contém 890/172/169 casos nos splits. Os grupos-base não atravessam splits. Os exemplos são sintéticos, pinados à base `8a186159fd84537224e14602595cf66b5486eacb`, e não contêm telemetria nem conversas de usuários.
+- **Dataset:** base v0.2.0 com 190 casos de treino, 22 de validação e 19 de teste, acrescida de 1.000 variações determinísticas derivadas de 250 cenários-base (180 monofaceta e 70 multidomínio); o corpus v0.3.0 final contém 890/170/171 casos nos splits. Os grupos-base não atravessam splits. Os exemplos são sintéticos, pinados à base `8a186159fd84537224e14602595cf66b5486eacb`, e não contêm telemetria nem conversas de usuários.
 - **Proveniência:** cada cartão identifica caminho, seção e status da fonte (contrato operacional, especificação ou proposta).
 - **Autoridade:** `REFERENCE_ONLY`. As fontes ainda não constituem manifesto de políticas aprovado e assinado por uma trust store. O modelo não promove documentos a política aprovada.
 
