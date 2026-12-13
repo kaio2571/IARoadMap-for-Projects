@@ -38,7 +38,7 @@ test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinament
   assert.equal(model.training_steps, 100000);
   assert.equal(report.optimizer_steps, 100000);
   assert.equal(report.generated_case_count, 1000);
-  assert.equal(report.generated_seed_count, 200);
+  assert.equal(report.generated_seed_count, 250);
   assert.equal(report.dataset_version, "0.3.0");
   assert.equal(model.refinement_interval, 100);
   assert.equal(model.refinement_cycles, 1000);
@@ -55,8 +55,8 @@ test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinament
   assert.equal(model.threshold_method, "macro_f1_grid_search_on_validation_only");
   assert.equal(report.train_cases, 890);
   assert.equal(report.augmented_train_cases, 3560);
-  assert.equal(report.validation_cases, 172);
-  assert.equal(report.test_cases, 169);
+  assert.equal(report.validation_cases, 170);
+  assert.equal(report.test_cases, 171);
   assert.ok([...model.w1, ...model.b1, ...model.w2, ...model.b2].every(Number.isFinite));
 });
 
@@ -64,12 +64,12 @@ test("o corpus contém 1000 cenários únicos com separação por intenção-bas
   const generated = dataset.cases.filter((item) => typeof item.seed_id === "string");
   assert.equal(dataset.dataset_version, "0.3.0");
   assert.equal(dataset.generated_case_count, 1000);
-  assert.equal(dataset.generated_seed_count, 200);
+  assert.equal(dataset.generated_seed_count, 250);
   assert.deepEqual(dataset.generated_split_counts, {
-    train: 700, validation: 150, test: 150
+    train: 700, validation: 148, test: 152
   });
   assert.deepEqual(dataset.generated_seed_split_counts, {
-    train: 140, validation: 30, test: 30
+    train: 175, validation: 37, test: 38
   });
   assert.equal(generated.length, 1000);
   assert.equal(new Set(generated.map((item) => item.id)).size, 1000);
@@ -84,7 +84,7 @@ test("o corpus contém 1000 cenários únicos com separação por intenção-bas
       splitBySeed.set(item.seed_id, item.split);
     }
   }
-  assert.equal(splitBySeed.size, 200);
+  assert.equal(splitBySeed.size, 250);
 });
 
 test("cada 100 atualizações existe um evento de refinamento em um componente", () => {
@@ -272,8 +272,8 @@ test("relatório contém métricas, hashes e splits isolados", () => {
   assert.ok(report.dataset_sha256);
   assert.ok(report.knowledge_base_sha256);
   assert.ok(report.model_sha256);
-  assert.equal(report.validation.sample_count, 172);
-  assert.equal(report.test.sample_count, 169);
+  assert.equal(report.validation.sample_count, 170);
+  assert.equal(report.test.sample_count, 171);
   assert.equal(report.refinement_cycles, 1000);
   assert.equal(report.optimizer_steps, 100000);
   assert.equal(report.label_smoothing, 0.04);
