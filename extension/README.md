@@ -75,7 +75,7 @@ Os cartões são referências de orientação. As fontes propostas ou especifica
 - O commit SHA e o Git tree SHA identificam um snapshot imutável. Todos os documentos de um pacote vêm da mesma revisão.
 - Cada documento é conferido pelo Git blob SHA-1 da árvore e por SHA-256 calculado localmente antes de entrar no pacote.
 - O snapshot do roteador treinado permanece separado dos documentos técnicos vivos; atualizar a `main` atualiza o conhecimento recuperado, não retreina automaticamente os pesos do MLP.
-- Falha ao confirmar o HEAD atual bloqueia a injeção automática em vez de inserir silenciosamente contexto antigo. O último catálogo íntegro permanece em cache para diagnóstico.
+- Falha ao confirmar o HEAD atual bloqueia a anexação automática em vez de anexar silenciosamente contexto antigo. O último catálogo íntegro permanece em cache para diagnóstico.
 - Preferências, filtros, IDs selecionados e cache verificado são mantidos em `browser.storage.local`.
 - O background verifica a revisão na instalação/inicialização e por alarme de cinco minutos enquanto o Firefox está ativo; alarmes são recriados a cada sessão.
 - A prévia integral é criada durante a ação manual; no modo automático, a extensão compõe e anexa o arquivo diretamente após o debounce.
@@ -134,7 +134,7 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 ## Agente interno — arquitetura e validação
 
 - **Policy Router:** MLP local com 1024 características hash de palavras, bigramas e subpalavras de 3–5 caracteres, 32 unidades ocultas e nove saídas (oito facetas + abstenção).
-- **Policy Context Retriever:** seleciona automaticamente cartões das famílias identificadas; `out_of_scope` não injeta regras e preserva o texto original. Entradas manuais, quando escolhidas, são adicionadas como referências complementares com proveniência.
+- **Policy Context Retriever:** seleciona automaticamente cartões das famílias identificadas; `out_of_scope` não anexa um arquivo de regras e preserva o texto original. Entradas manuais, quando escolhidas, são adicionadas como referências complementares com proveniência.
 - **Prompt Assembler:** produz um arquivo Markdown com tarefa original, regras, documentos da `main`, referências opcionais do catálogo, caminhos de fonte, status, commits, IDs e digests. O fluxo verifica a integridade, anexa o arquivo e preserva o prompt no composer; não envia a mensagem.
 - **Treinamento:** 100.000 atualizações Adam, com refinamento a cada 100 passos (1.000 ciclos). O refinamento alterna entre dez componentes: representação compartilhada e nove cabeças. Usa hard-example mining, label smoothing de 0,04, weight decay de 0,0001, cosine decay e backtracking.
 - **Critério de qualidade:** pelo menos 80% dos ciclos precisam demonstrar redução de perda no minibatch focado. A validação e o teste permanecem separados; o threshold é escolhido somente com o split de validação.
