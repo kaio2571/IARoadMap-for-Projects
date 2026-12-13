@@ -280,6 +280,44 @@
   }
 
   let statusToastTimer = null;
+  let liveDownloadObjectUrl = null;
+
+  function showLiveDownloadFallback(fileName, fileContent) {
+    let link = document.getElementById("ia-roadmap-live-download");
+    if (!link) {
+      link = document.createElement("a");
+      link.id = "ia-roadmap-live-download";
+      Object.assign(link.style, {
+        position: "fixed",
+        right: "18px",
+        bottom: "92px",
+        zIndex: "2147483647",
+        maxWidth: "min(440px, calc(100vw - 36px))",
+        padding: "10px 14px",
+        borderRadius: "10px",
+        background: "#e8f1ff",
+        color: "#153b70",
+        font: "600 13px/1.4 system-ui, sans-serif",
+        boxShadow: "0 8px 28px rgba(0,0,0,.22)"
+      });
+      document.documentElement.append(link);
+    }
+    if (liveDownloadObjectUrl) URL.revokeObjectURL(liveDownloadObjectUrl);
+    liveDownloadObjectUrl = URL.createObjectURL(
+      new Blob([fileContent], { type: "text/markdown;charset=utf-8" })
+    );
+    link.href = liveDownloadObjectUrl;
+    link.download = fileName;
+    link.textContent = "Baixar arquivo de contexto: " + fileName;
+    link.style.display = "block";
+  }
+
+  function hideLiveDownloadFallback() {
+    const link = document.getElementById("ia-roadmap-live-download");
+    if (link) link.style.display = "none";
+    if (liveDownloadObjectUrl) URL.revokeObjectURL(liveDownloadObjectUrl);
+    liveDownloadObjectUrl = null;
+  }
 
   function showLiveStatus(message, tone = "info") {
     let toast = document.getElementById("ia-roadmap-live-status");
@@ -566,8 +604,10 @@
 
       if (!reply || reply.ok !== true || reply.status === "ERROR" ||
           reply.status === "REJECTED") {
+        const removed = await removeAllManagedAttachments();
         showLiveStatus(
-          reply && reply.reason ? reply.reason : "Não foi possível preparar o arquivo de regras.",
+          (reply && reply.reason ? reply.reason : "Não foi possível preparar o arquivo de regras.") +
+          (removed ? " Anexos automáticos anteriores foram retirados." : " Remova manualmente o anexo automático antigo antes de enviar."),
           "warning"
         );
         return;
@@ -592,13 +632,17 @@
         }
         if (result.ok === true && result.verified === true) {
           lastProcessedTask = taskText;
+          hideLiveDownloadFallback();
           showLiveStatus(
             "Arquivo " + reply.fileName + " anexado e verificado. Sua solicitação continua no campo de mensagem.",
             "success"
           );
         } else {
+          const removed = await removeAllManagedAttachments();
+          showLiveDownloadFallback(reply.fileName, reply.fileContent);
           showLiveStatus(
-            result.reason || "O arquivo não foi anexado. Seu texto permaneceu no campo de mensagem.",
+            (result.reason || "O arquivo não foi anexado. Seu texto permaneceu no campo de mensagem.") +
+            (removed ? "" : " Remova anexos automáticos anteriores antes de enviar."),
             "warning"
           );
         }
