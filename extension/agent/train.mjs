@@ -2,9 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { buildTrainingCorpus } from "./training-corpus.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATASET_PATH = path.join(ROOT, "training-data.json");
+const GENERATED_DATASET_PATH = path.join(ROOT, "training-corpus.generated.json");
 const KNOWLEDGE_PATH = path.join(ROOT, "knowledge-base.json");
 const MODEL_PATH = path.join(ROOT, "model.json");
 const REPORT_PATH = path.join(ROOT, "training-report.json");
@@ -462,7 +464,7 @@ function train(dataset, knowledgeBase) {
   const model = {
     agent_id: knowledgeBase.agent_id,
     model_id: knowledgeBase.policy_router_model_id,
-    model_version: "2.1.0",
+    model_version: "2.2.0",
     source_commit: SOURCE_COMMIT,
     dataset_version: dataset.dataset_version,
     feature_size: FEATURE_SIZE,
@@ -605,11 +607,21 @@ function train(dataset, knowledgeBase) {
   };
 }
 
-const [datasetText, knowledgeText] = await Promise.all([
+const [baseDatasetText, knowledgeText] = await Promise.all([
   readFile(DATASET_PATH, "utf8"),
   readFile(KNOWLEDGE_PATH, "utf8")
 ]);
-const dataset = JSON.parse(datasetText);
+const baseDataset = JSON.parse(baseDatasetText);
+const dataset = buildTrainingCorpus(baseDataset);
+const datasetText = JSON.stringify(dataset, null, 2) + "\n";
+await writeFile(GENERATED_DATASET_PATH, datasetText, "utf8");
+process.stdout.write(
+  "CORPUS generated=" + dataset.generated_case_count +
+  " semantic_seeds=" + dataset.generated_seed_count +
+  " train=" + dataset.generated_split_counts.train +
+  " validation=" + dataset.generated_split_counts.validation +
+  " test=" + dataset.generated_split_counts.test + "\n"
+);
 const knowledgeBase = JSON.parse(knowledgeText);
 const trained = train(dataset, knowledgeBase);
 
@@ -618,13 +630,14 @@ const datasetHash = createHash("sha256").update(datasetText).digest("hex");
 const knowledgeBaseHash = createHash("sha256").update(knowledgeText).digest("hex");
 const modelHash = createHash("sha256").update(modelText).digest("hex");
 const report = {
-  report_version: "2.1.0",
+  report_version: "2.2.0",
   agent_id: trained.model.agent_id,
   model_id: trained.model.model_id,
   model_version: trained.model.model_version,
   source_commit: trained.model.source_commit,
   dataset_version: trained.model.dataset_version,
   dataset_sha256: datasetHash,
+  base_dataset_sha256: createHash("sha256").update(baseDatasetText).digest("hex"),
   knowledge_base_sha256: knowledgeBaseHash,
   model_sha256: modelHash,
   optimizer: trained.model.optimizer,
@@ -648,6 +661,10 @@ const report = {
   augmented_train_cases: trained.augmented_count,
   validation_cases: trained.validation_count,
   test_cases: trained.test_count,
+  generated_case_count: dataset.generated_case_count,
+  generated_seed_count: dataset.generated_seed_count,
+  generated_split_counts: dataset.generated_split_counts,
+  generated_seed_split_counts: dataset.generated_seed_split_counts,
   final_training_batch_loss: trained.last_loss,
   validation: trained.validation,
   test: trained.test,
@@ -659,7 +676,7 @@ const report = {
   },
   trained_at: new Date().toISOString(),
   limitations: [
-    "Corpus pequeno, curado e sintético a partir dos contratos declarados; não representa tráfego real.",
+    "O corpus contém 1.000 variações determinísticas de 200 solicitações-base curadas; os grupos-base permanecem no mesmo split para reduzir vazamento lexical, mas continuam sendo dados sintéticos e não representam tráfego real.",
     "As saídas sigmoid são scores brutos, não probabilidades calibradas.",
     "Os refinamentos por ciclo são atualizações supervisionadas de subcomponentes, com backtracking no mesmo minibatch; não são reescritas autônomas do código-fonte.",
     "O modelo roteia famílias de políticas; não gera texto livre nem substitui um LLM.",
