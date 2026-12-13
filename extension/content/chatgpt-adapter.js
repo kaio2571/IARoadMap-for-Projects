@@ -11,7 +11,8 @@
   const LIVE_DEBOUNCE_MS = 900;
   const MIN_TASK_CHARACTERS = 12;
 
-  let liveCompletionEnabled = true;
+  let liveCompletionEnabled = false;
+  let liveSettingsLoaded = false;
   let liveCompletionTimer = null;
   let liveRequestId = 0;
   let lastProcessedTask = null;
@@ -347,7 +348,7 @@
   }
 
   function scheduleLiveCompletion(composer) {
-    if (!liveCompletionEnabled || applyingLiveCompletion) return;
+    if (!liveSettingsLoaded || !liveCompletionEnabled || applyingLiveCompletion) return;
     const target = composer || findComposer();
     if (!target || !target.isConnected) return;
 
@@ -378,7 +379,7 @@
   }
 
   function handleComposerInput(event) {
-    if (applyingLiveCompletion || !liveCompletionEnabled) return;
+    if (applyingLiveCompletion || !liveSettingsLoaded || !liveCompletionEnabled) return;
     const composer = findComposer();
     if (!composer || !(event.target === composer || composer.contains(event.target))) return;
     scheduleLiveCompletion(composer);
@@ -389,8 +390,12 @@
       const stored = await browser.storage.local.get(SETTINGS_KEY);
       const settings = stored && stored[SETTINGS_KEY];
       liveCompletionEnabled = !(settings && settings.liveCompletionEnabled === false);
+      liveSettingsLoaded = true;
+      if (liveCompletionEnabled) scheduleLiveCompletion(findComposer());
     } catch {
       liveCompletionEnabled = true;
+      liveSettingsLoaded = true;
+      scheduleLiveCompletion(findComposer());
     }
   }
 
@@ -398,6 +403,7 @@
     if (areaName !== "local" || !changes || !changes[SETTINGS_KEY]) return;
     const settings = changes[SETTINGS_KEY].newValue;
     liveCompletionEnabled = !(settings && settings.liveCompletionEnabled === false);
+    liveSettingsLoaded = true;
     if (!liveCompletionEnabled) {
       if (liveCompletionTimer !== null) clearTimeout(liveCompletionTimer);
       liveCompletionTimer = null;
