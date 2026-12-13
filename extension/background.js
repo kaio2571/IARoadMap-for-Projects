@@ -7,13 +7,13 @@ import {
 } from "./agent/agent-runtime.js";
 import { assembleRoadmapAgentContext } from "./agent/prompt-assembler.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
-import { wrapLiveContext } from "./lib/live-completion.js";
+import { createContextAttachment } from "./lib/context-attachment.js";
 
 const SYNC_STATUS_KEY = "iaroadmap.automation.sync.v1";
 const SETTINGS_KEY = "iaroadmap.settings.v1";
 const SYNC_ALARM = "iaroadmap.catalog.sync";
 const SYNC_INTERVAL_MINUTES = 5;
-const LIVE_MAX_CHARACTERS = 60000;
+const LIVE_MAX_CHARACTERS = 2000000;
 const MAX_DRAFT_CHARACTERS = 600000;
 let syncInFlight = null;
 
@@ -109,15 +109,14 @@ async function buildLiveCompletion(draft, sender) {
     );
   }
 
-  // Live mode keeps the composer responsive: AGENTS.md plus only documents
-  // selected by the current task/facets. The manual popup action remains the
-  // route for the full indexed documentation bundle.
+  // The complete indexed Markdown policy set is attached as one file. The
+  // composer keeps only the user's original task, avoiding its text limit.
   const mainContext = await loadMainContext(
     browser,
     synchronized.snapshot,
     taskText,
     decision.selected.map((item) => item.label),
-    { includeAllIndexedDocuments: false }
+    { includeAllIndexedDocuments: true }
   );
 
   const assembled = await assembleRoadmapAgentContext(
@@ -126,19 +125,15 @@ async function buildLiveCompletion(draft, sender) {
     agentBundle.knowledgeBase,
     { maxChars: LIVE_MAX_CHARACTERS, mainContext }
   );
-  const text = wrapLiveContext(assembled.prompt);
-  if (text.length > LIVE_MAX_CHARACTERS) {
-    throw new Error(
-      "O contexto relevante excede 60.000 caracteres. Nada foi inserido; use o fluxo manual do popup para ajustar o orçamento."
-    );
-  }
-
-  const digest = await sha256Hex(text);
+  const attachment = await createContextAttachment(assembled.prompt, taskText);
   return {
     ok: true,
     status: "READY",
-    text,
-    digest,
+    fileName: attachment.fileName,
+    fileContent: attachment.content,
+    digest: attachment.digest,
+    byteLength: attachment.byteLength,
+    characterCount: attachment.characterCount,
     taskText,
     selectedLabels: assembled.selectedLabels,
     mainRevision: assembled.mainRevision,
