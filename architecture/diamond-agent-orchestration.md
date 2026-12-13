@@ -390,14 +390,14 @@ Cada revisor produz estrutura equivalente a:
     }
   ],
   "blocking_findings": [],
-  "risidual_risks": [],
+  "residual_risks": [],
   "required_actions": [],
   "limitations": [],
   "created_at": "RFC3339"
 }
 ```
 
-O campo `risidual_risks` deve ser serializado como `residual_risks` na implementação; a forma apresentada acima é apenas ilustrativa e não deve virar contrato incompatível. O schema canônico deverá ser validado e versionado antes da implementação.
+O schema canônico deverá ser validado e versionado antes da implementação.
 
 ### 8.2 Regras de decisão
 
