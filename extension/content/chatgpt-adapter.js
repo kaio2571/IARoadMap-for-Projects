@@ -21,10 +21,6 @@
   let lastProcessedTask = null;
   let applyingLiveCompletion = false;
 
-  function normalizeForVerification(value) {
-    return String(value || "").replace(/\s+/g, " ").trim();
-  }
-
   function isVisible(element) {
     if (!element || !element.isConnected) return false;
     const rect = element.getBoundingClientRect();
@@ -152,92 +148,6 @@
   function sameComposerText(actual, expected) {
     return actual === expected ||
       normalizeForVerification(actual) === normalizeForVerification(expected);
-  }
-
-  async function restoreOriginalDraft(composer, expectedDraft, replacementText) {
-    if (!composer.isConnected) return false;
-    const current = readText(composer);
-    if (sameComposerText(current, expectedDraft)) return true;
-    if (!sameComposerText(current, replacementText)) return false;
-
-    const wasApplying = applyingLiveCompletion;
-    applyingLiveCompletion = true;
-    try {
-      setComposerText(composer, expectedDraft);
-    } finally {
-      applyingLiveCompletion = wasApplying;
-    }
-    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
-    return sameComposerText(readText(composer), expectedDraft);
-  }
-
-  async function replaceComposerDraft(expectedDraft, text, digest) {
-    const unchangedFailure = (reason) => ({
-      ok: false,
-      mutationStarted: false,
-      restored: true,
-      reason
-    });
-    if (!SUPPORTED_HOSTS.has(window.location.hostname) || window.location.protocol !== "https:") {
-      return unchangedFailure("Esta página não é um destino permitido.");
-    }
-    if (typeof expectedDraft !== "string" || !expectedDraft.trim()) {
-      return unchangedFailure("A solicitação original está vazia ou inválida.");
-    }
-    if (typeof text !== "string" || !text.trim() || text.length > MAX_CONTEXT_CHARACTERS) {
-      return unchangedFailure("O pacote está vazio ou excede o limite de 60.000 caracteres.");
-    }
-    if (typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest) || await sha256Hex(text) !== digest) {
-      return unchangedFailure("A integridade do pacote não pôde ser confirmada.");
-    }
-
-    const composer = findComposer();
-    if (!composer) {
-      return unchangedFailure("Campo de mensagem não detectado. Use a prévia para copiar manualmente.");
-    }
-    if (readText(composer) !== expectedDraft) {
-      return unchangedFailure("O texto do prompt mudou durante a análise. Nada foi substituído; clique novamente para reanalisar.");
-    }
-
-    try {
-      const wasApplying = applyingLiveCompletion;
-      applyingLiveCompletion = true;
-      try {
-        setComposerText(composer, text);
-      } finally {
-        applyingLiveCompletion = wasApplying;
-      }
-      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
-      if (sameComposerText(readText(composer), text)) {
-        return { ok: true, digest, verified: true, mutationStarted: true, restored: false };
-      }
-
-      const restored = await restoreOriginalDraft(composer, expectedDraft, text);
-      return {
-        ok: false,
-        mutationStarted: true,
-        restored,
-        reason: restored
-          ? "A substituição não foi verificada; o rascunho original foi restaurado."
-          : "A verificação falhou e o composer divergiu do texto esperado. Para não sobrescrever uma edição concorrente, não foi feita outra escrita; confira o rascunho."
-      };
-    } catch (error) {
-      let restored = false;
-      try {
-        restored = await restoreOriginalDraft(composer, expectedDraft, text);
-      } catch {
-        restored = false;
-      }
-      return {
-        ok: false,
-        mutationStarted: true,
-        restored,
-        reason: (error instanceof Error ? error.message : "O editor rejeitou a substituição.") +
-          (restored
-            ? " O rascunho original foi restaurado."
-            : " A restauração não pôde ser confirmada; confira o composer antes de continuar.")
-      };
-    }
   }
 
   if (typeof browser === "undefined" || !browser.runtime || !browser.runtime.onMessage) return;
@@ -772,7 +682,6 @@
   browser.runtime.onMessage.addListener((message, sender) => {
     if (!message || ![
       "IA_ROADMAP_READ_COMPOSER_DRAFT",
-      "IA_ROADMAP_REPLACE_COMPOSER_DRAFT",
       "IA_ROADMAP_ATTACH_CONTEXT_FILE"
     ].includes(message.type)) return undefined;
 
@@ -783,13 +692,10 @@
     if (message.type === "IA_ROADMAP_READ_COMPOSER_DRAFT") {
       return Promise.resolve(readComposerDraft());
     }
-    if (message.type === "IA_ROADMAP_ATTACH_CONTEXT_FILE") {
-      return attachContextFile(
-        message.expectedDraft, message.fileName, message.fileContent,
-        message.digest, message.cleanDraft
-      );
-    }
-    return replaceComposerDraft(message.expectedDraft, message.text, message.digest);
+    return attachContextFile(
+      message.expectedDraft, message.fileName, message.fileContent,
+      message.digest, message.cleanDraft
+    );
   });
 
   document.addEventListener("input", handleComposerInput, true);
