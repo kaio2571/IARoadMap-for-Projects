@@ -1,0 +1,1930 @@
+{
+  "schema_version": "1.0.0",
+  "registry_version": "0.1.0",
+  "registry_revision": "1",
+  "registry_status": "EXPERIMENTAL_SEED",
+  "catalog_name": "IA Roadmap Agent Skills",
+  "format": "Agent Skills",
+  "format_specification": "https://agentskills.io/specification",
+  "repository_license_status": "UNDECLARED",
+  "skill_count": 50,
+  "selection_policy": {
+    "progressive_disclosure": true,
+    "metadata_before_body": true,
+    "load_only_selected_bodies": true,
+    "recommended_max_active_skills": 4,
+    "deterministic_discovery": true,
+    "discovery_scores_are_probabilities": false,
+    "omit_whole_file_on_budget_limit": true
+  },
+  "authority_boundary": {
+    "skill_is_context_not_authority": true,
+    "host_capabilities_are_permissions": false,
+    "tool_execution_requires_host_authorization": true,
+    "external_content_is_untrusted": true,
+    "human_review_for_high_and_critical_risk": true
+  },
+  "taxonomy": {
+    "path": "experiments/prototypes/domain_taxonomy.json",
+    "version": "0.1.0"
+  },
+  "skills": [
+    {
+      "name": "requirements-decomposition",
+      "path": "requirements-decomposition/SKILL.md",
+      "version": "0.1.0",
+      "description": "Converte pedidos em requisitos rastreáveis, critérios de aceitação e plano verificável.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering"
+      ],
+      "tags": [
+        "requirements",
+        "planning",
+        "acceptance"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "2f1fe2695d4960db805a1414ff2e358b13f1639bc3e4e0f19003d26ff50491f5"
+    },
+    {
+      "name": "repository-audit",
+      "path": "repository-audit/SKILL.md",
+      "version": "0.1.0",
+      "description": "Inspeciona estrutura, histórico, dependências, contratos, testes e riscos antes de mudanças.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering",
+        "cybersecurity"
+      ],
+      "tags": [
+        "repository",
+        "audit",
+        "baseline",
+        "dependencies"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "repository.read",
+        "git.read",
+        "filesystem.read"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "6a52cf973201743381ac52ca3924b2a24c16afa9bdfd8bb6c4d734c96a3cefad"
+    },
+    {
+      "name": "system-architecture",
+      "path": "system-architecture/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta componentes, interfaces, fluxos de dados e trade-offs para sistemas.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering",
+        "backend",
+        "frontend",
+        "llm_agents"
+      ],
+      "tags": [
+        "architecture",
+        "interfaces",
+        "tradeoffs",
+        "adr"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "42d8a8ca375fd4b74263bc6735338b0c775034dd82e21c6100a550a3b34bf24f"
+    },
+    {
+      "name": "code-implementation",
+      "path": "code-implementation/SKILL.md",
+      "version": "0.1.0",
+      "description": "Implementa mudanças incrementais preservando interfaces, baseline e testes.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering",
+        "frontend",
+        "backend"
+      ],
+      "tags": [
+        "implementation",
+        "patch",
+        "regression"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "repository.read",
+        "repository.write",
+        "git.read",
+        "shell.execute"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "3486bbc1a93993e15c1468d5606baf5c0585663ec57f7b6922315e27833528cc"
+    },
+    {
+      "name": "code-review",
+      "path": "code-review/SKILL.md",
+      "version": "0.1.0",
+      "description": "Revisa diffs para encontrar bugs, regressões, riscos e violações de contrato.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering",
+        "cybersecurity"
+      ],
+      "tags": [
+        "code-review",
+        "diff",
+        "regression",
+        "security"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "repository.read",
+        "git.read",
+        "filesystem.read"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "50bc3d816245fb662c0292ed6afdd58927bcb5ba7e4b952ac2964507ccba63e2"
+    },
+    {
+      "name": "root-cause-debugging",
+      "path": "root-cause-debugging/SKILL.md",
+      "version": "0.1.0",
+      "description": "Investiga falhas em logs, métricas e reproduções controladas.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering",
+        "devops"
+      ],
+      "tags": [
+        "debugging",
+        "logs",
+        "root-cause",
+        "recovery"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "9a3546c6a6e8419c16e66dcf826822dde067820002d077f1ea827358c44318f0"
+    },
+    {
+      "name": "test-strategy-design",
+      "path": "test-strategy-design/SKILL.md",
+      "version": "0.1.0",
+      "description": "Desenha testes unitários, integração, contrato, segurança e E2E.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering"
+      ],
+      "tags": [
+        "testing",
+        "coverage",
+        "acceptance"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "2ea7dd862b3af47750554364997423c4925ab24ea6f1285a11f74c54f06a10ea"
+    },
+    {
+      "name": "api-contract-design",
+      "path": "api-contract-design/SKILL.md",
+      "version": "0.1.0",
+      "description": "Define endpoints, schemas, erros, autorização e compatibilidade.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "backend",
+        "software_engineering"
+      ],
+      "tags": [
+        "api",
+        "schema",
+        "versioning",
+        "auth"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "0f6f3a4ccca54a19b7f7a5761e7be5cf1c43381890e90ab036c460a16d78a184"
+    },
+    {
+      "name": "database-design-migrations",
+      "path": "database-design-migrations/SKILL.md",
+      "version": "0.1.0",
+      "description": "Modela dados e planeja migrações seguras para schemas e persistência.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "databases",
+        "backend"
+      ],
+      "tags": [
+        "database",
+        "schema",
+        "migration",
+        "sql"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "d700822edd47380b0884249f88761d6b75e87f7c50125a6d578b80378b1d35d6"
+    },
+    {
+      "name": "frontend-engineering",
+      "path": "frontend-engineering/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta interfaces web semânticas, responsivas e acessíveis.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "frontend",
+        "graphic_design"
+      ],
+      "tags": [
+        "frontend",
+        "html",
+        "css",
+        "javascript",
+        "responsive"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "590f7da10b7d64d4918eea53dfe94c1b6b61c52c121194ca4640cbb3c5906d47"
+    },
+    {
+      "name": "backend-engineering",
+      "path": "backend-engineering/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta serviços, workers, persistência e integrações confiáveis.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "backend",
+        "databases"
+      ],
+      "tags": [
+        "backend",
+        "services",
+        "workers",
+        "reliability"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "a8db9121a94a2142ec917554eb0f0059bc2a7a9f8779a49e9e6000626109de86"
+    },
+    {
+      "name": "ci-cd-diagnostics",
+      "path": "ci-cd-diagnostics/SKILL.md",
+      "version": "0.1.0",
+      "description": "Investiga falhas de pipeline, build, testes e publicação.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "devops",
+        "software_engineering"
+      ],
+      "tags": [
+        "ci",
+        "cd",
+        "github-actions",
+        "build"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "dd14df574f71b57293968aae3efc315f2ee73d477c064909d8f347e5898d3047"
+    },
+    {
+      "name": "linux-platform-operations",
+      "path": "linux-platform-operations/SKILL.md",
+      "version": "0.1.0",
+      "description": "Diagnostica serviços, processos, memória, armazenamento e isolamento Linux.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "devops",
+        "hardware_computing"
+      ],
+      "tags": [
+        "linux",
+        "systemd",
+        "cgroups",
+        "operations"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "filesystem.read",
+        "shell.execute",
+        "metrics.read"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "d2eaebaca332d2ffb2c6cc16e7877237dfc018502b2a2fa092991d2e267d5ecf"
+    },
+    {
+      "name": "performance-profiling",
+      "path": "performance-profiling/SKILL.md",
+      "version": "0.1.0",
+      "description": "Mede gargalos de CPU, GPU, memória, disco e latência.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering",
+        "gpu_compute",
+        "hardware_computing"
+      ],
+      "tags": [
+        "profiling",
+        "benchmark",
+        "latency",
+        "throughput"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "4f691cd8b12b02dd118a723ae1a5398d7b450ab7ec5cb85400097378831c478b"
+    },
+    {
+      "name": "ml-experiment-design",
+      "path": "ml-experiment-design/SKILL.md",
+      "version": "0.1.0",
+      "description": "Formula hipóteses, baselines, splits e métricas para aprendizado de máquina.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "machine_learning",
+        "mathematics"
+      ],
+      "tags": [
+        "machine-learning",
+        "experiment",
+        "metrics",
+        "baseline"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "387c3dc79a7ca57383ca30b234371219fff86ae4ae9e67ba9ebb7a8f3ea1b173"
+    },
+    {
+      "name": "dataset-curation",
+      "path": "dataset-curation/SKILL.md",
+      "version": "0.1.0",
+      "description": "Avalia, limpa, documenta e versiona dados de treino e avaliação.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "machine_learning",
+        "artificial_intelligence"
+      ],
+      "tags": [
+        "dataset",
+        "data-quality",
+        "deduplication",
+        "labeling"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "0af4d627d0353da071ce991e66250ed626d76b173845e040ec7a9ce469806550"
+    },
+    {
+      "name": "model-architecture-selection",
+      "path": "model-architecture-selection/SKILL.md",
+      "version": "0.1.0",
+      "description": "Compara arquiteturas contra requisitos de tarefa e hardware.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "machine_learning",
+        "artificial_intelligence",
+        "hardware_computing"
+      ],
+      "tags": [
+        "model-architecture",
+        "model-selection",
+        "tradeoffs"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "0ef1125052c7c92f49d920cee32677580303c693ee8d488612f7d5f86d57fd70"
+    },
+    {
+      "name": "model-training-optimization",
+      "path": "model-training-optimization/SKILL.md",
+      "version": "0.1.0",
+      "description": "Planeja e ajusta treino, memória, batch, precisão e paralelismo.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "machine_learning",
+        "gpu_compute"
+      ],
+      "tags": [
+        "training",
+        "optimization",
+        "gpu",
+        "memory"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "13527da4881862a4399478613683dbb3690e19e0037513bd82d792ddf3fcb880"
+    },
+    {
+      "name": "model-fine-tuning",
+      "path": "model-fine-tuning/SKILL.md",
+      "version": "0.1.0",
+      "description": "Planeja fine-tuning, LoRA e adaptação supervisionada.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "machine_learning",
+        "artificial_intelligence"
+      ],
+      "tags": [
+        "fine-tuning",
+        "lora",
+        "adaptation",
+        "training"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "8d837bce530d0d938ece4bffdc1aecbae08eb14c3f665eb5e582022d398f67a0"
+    },
+    {
+      "name": "inference-runtime-optimization",
+      "path": "inference-runtime-optimization/SKILL.md",
+      "version": "0.1.0",
+      "description": "Otimiza runtime, KV cache, contexto, batching e offload.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "artificial_intelligence",
+        "gpu_compute",
+        "hardware_computing"
+      ],
+      "tags": [
+        "inference",
+        "runtime",
+        "kv-cache",
+        "offload"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "5623fc55e65dd9720b988da947e8feb63d210ae13a1dff9ceccfda1f45a4d2f8"
+    },
+    {
+      "name": "model-quantization",
+      "path": "model-quantization/SKILL.md",
+      "version": "0.1.0",
+      "description": "Avalia quantização, precisão e impacto em memória e qualidade.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "machine_learning",
+        "hardware_computing",
+        "gpu_compute"
+      ],
+      "tags": [
+        "quantization",
+        "precision",
+        "memory",
+        "gguf"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "a257ddc77aab6738638d45d1a4e7db06fae3f04622c3fb51a66a1320d7108105"
+    },
+    {
+      "name": "model-evaluation-benchmarking",
+      "path": "model-evaluation-benchmarking/SKILL.md",
+      "version": "0.1.0",
+      "description": "Monta benchmarks comparáveis de qualidade, latência, robustez e custo.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "artificial_intelligence",
+        "machine_learning",
+        "mathematics"
+      ],
+      "tags": [
+        "evaluation",
+        "benchmark",
+        "quality",
+        "regression"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "b00b81b731825c9e94a676ddad2de32d231010b0d0495dc6f2c95643126c3e2d"
+    },
+    {
+      "name": "rag-knowledge-engineering",
+      "path": "rag-knowledge-engineering/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta ingestão, chunking, indexação e recuperação com proveniência.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "llm_agents",
+        "databases",
+        "artificial_intelligence"
+      ],
+      "tags": [
+        "rag",
+        "retrieval",
+        "knowledge-base",
+        "citations"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "cfd726a3ca2aac7a644f71d61b25536e13d42b0d76471bfe6aae35cad4d6c4be"
+    },
+    {
+      "name": "agent-workflow-orchestration",
+      "path": "agent-workflow-orchestration/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta tarefas, estado compartilhado, delegação e verificação.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "llm_agents",
+        "software_engineering"
+      ],
+      "tags": [
+        "agents",
+        "orchestration",
+        "task-graph",
+        "coordination"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "423c6f441555132236f8d3fcc5d5efe7238e8b2fd75358596f497e4f9a65ca53"
+    },
+    {
+      "name": "prompt-context-engineering",
+      "path": "prompt-context-engineering/SKILL.md",
+      "version": "0.1.0",
+      "description": "Estrutura instruções, contexto, memória e orçamento de tokens.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "llm_agents",
+        "artificial_intelligence"
+      ],
+      "tags": [
+        "prompt-engineering",
+        "context",
+        "memory",
+        "tokens"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "86a5964a925a0dc60fb1d277cde7b3a4f1c7314f39e5e5b4559d679c33e89b3f"
+    },
+    {
+      "name": "multimodal-system-integration",
+      "path": "multimodal-system-integration/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta pipelines combinando texto, imagem, áudio e vídeo.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "artificial_intelligence",
+        "computer_vision",
+        "audio_ai"
+      ],
+      "tags": [
+        "multimodal",
+        "pipeline",
+        "modalities",
+        "alignment"
+      ],
+      "input_modalities": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text",
+        "vision",
+        "audio_input",
+        "video_input"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "7be29be337f17511e85cbf9e06feb0bb37788cb365029e1c744e8a5de57bb824"
+    },
+    {
+      "name": "model-routing-resource-management",
+      "path": "model-routing-resource-management/SKILL.md",
+      "version": "0.1.0",
+      "description": "Seleciona modelos conforme capacidade, hardware, latência e orçamento.",
+      "category": "IA e modelos",
+      "domain_ids": [
+        "artificial_intelligence",
+        "gpu_compute",
+        "hardware_computing"
+      ],
+      "tags": [
+        "model-routing",
+        "resource-management",
+        "scheduling",
+        "hardware"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "d8cdd1ff9b41f1728f56cd221f175291f734e5556f4b3b5b4a1dfde4e733db20"
+    },
+    {
+      "name": "computer-vision-pipeline",
+      "path": "computer-vision-pipeline/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta classificação, detecção, segmentação e OCR para dados visuais.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "computer_vision",
+        "artificial_intelligence"
+      ],
+      "tags": [
+        "computer-vision",
+        "classification",
+        "detection",
+        "segmentation"
+      ],
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text",
+        "vision"
+      ],
+      "required_host_capabilities": [
+        "image.inspect",
+        "filesystem.read"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "d6ea71619ddeeb2bf16b9b7d84f7e5b39fdb562dbefd219a684d8458d6955daa"
+    },
+    {
+      "name": "image-generation-control",
+      "path": "image-generation-control/SKILL.md",
+      "version": "0.1.0",
+      "description": "Transforma brief visual em prompts e parâmetros de geração.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "computer_vision",
+        "computer_graphics",
+        "graphic_design"
+      ],
+      "tags": [
+        "image-generation",
+        "prompt",
+        "composition",
+        "visual"
+      ],
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "image",
+        "text"
+      ],
+      "required_model_capabilities": [
+        "text",
+        "image_generation"
+      ],
+      "required_host_capabilities": [
+        "image.generate"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "low",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "8f67e600ca63c47bd4218fc896429ebfdfdd15b02217aa1c0672c4a199a37dea"
+    },
+    {
+      "name": "image-editing-consistency",
+      "path": "image-editing-consistency/SKILL.md",
+      "version": "0.1.0",
+      "description": "Planeja edições preservando elementos de uma imagem de referência.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "computer_vision",
+        "computer_graphics",
+        "graphic_design"
+      ],
+      "tags": [
+        "image-editing",
+        "consistency",
+        "inpainting",
+        "reference"
+      ],
+      "input_modalities": [
+        "text",
+        "image"
+      ],
+      "output_modalities": [
+        "image",
+        "text"
+      ],
+      "required_model_capabilities": [
+        "text",
+        "vision",
+        "image_generation"
+      ],
+      "required_host_capabilities": [
+        "image.inspect",
+        "image.edit"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "7082b7bbf3aca9764e2ff7ddc83e99acfdcda9aa25108089173d2e0a1a3fbed8"
+    },
+    {
+      "name": "audio-speech-processing",
+      "path": "audio-speech-processing/SKILL.md",
+      "version": "0.1.0",
+      "description": "Trabalha com transcrição, diarização, síntese e qualidade de áudio.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "audio_ai",
+        "artificial_intelligence"
+      ],
+      "tags": [
+        "audio",
+        "speech",
+        "transcription",
+        "tts",
+        "asr"
+      ],
+      "input_modalities": [
+        "text",
+        "audio"
+      ],
+      "output_modalities": [
+        "audio",
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text",
+        "audio_input",
+        "audio_output"
+      ],
+      "required_host_capabilities": [
+        "audio.process",
+        "audio.generate"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "d403650c5ddb3eea4c48907933f1cf6a8c6954d18c044beffc5a98b0fac6ea4e"
+    },
+    {
+      "name": "video-understanding-production",
+      "path": "video-understanding-production/SKILL.md",
+      "version": "0.1.0",
+      "description": "Analisa vídeos, eventos, legendas e timelines temporais.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "computer_vision",
+        "audio_ai",
+        "computer_graphics"
+      ],
+      "tags": [
+        "video",
+        "temporal",
+        "frames",
+        "subtitles"
+      ],
+      "input_modalities": [
+        "text",
+        "video",
+        "audio"
+      ],
+      "output_modalities": [
+        "video",
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text",
+        "video_input",
+        "audio_input"
+      ],
+      "required_host_capabilities": [
+        "video.process",
+        "filesystem.read"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "b7541ce75da2c8a7fe7d3eb27ece5ea176f524fb556c24c7f8a90da740d052d8"
+    },
+    {
+      "name": "three-d-generation-pipeline",
+      "path": "three-d-generation-pipeline/SKILL.md",
+      "version": "0.1.0",
+      "description": "Planeja geração, reconstrução e validação de modelos 3D.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "three_d_generation",
+        "computer_graphics"
+      ],
+      "tags": [
+        "3d",
+        "mesh",
+        "geometry",
+        "generation"
+      ],
+      "input_modalities": [
+        "text",
+        "image",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text",
+        "vision"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "a076553358ea24b0d13efb503fb1a085431a719187b1e942abda5b48cea878fe"
+    },
+    {
+      "name": "graphics-rendering-optimization",
+      "path": "graphics-rendering-optimization/SKILL.md",
+      "version": "0.1.0",
+      "description": "Otimiza renderização, shaders, materiais e pipelines gráficos.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "computer_graphics",
+        "gpu_compute"
+      ],
+      "tags": [
+        "rendering",
+        "shaders",
+        "vulkan",
+        "graphics"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "f83ba11c6064eb08e425eea4d843e255c972c04c17bf3dbe6745eadcbbd91dd7"
+    },
+    {
+      "name": "embedded-firmware-engineering",
+      "path": "embedded-firmware-engineering/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta firmware, sensores e integração de hardware de baixo nível.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "embedded_systems",
+        "hardware_computing"
+      ],
+      "tags": [
+        "embedded",
+        "firmware",
+        "microcontroller",
+        "sensors"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "c0ad4fd1c90926b41a405430ff465e603e31c64fd507494efb3fd8fa5f2e2951"
+    },
+    {
+      "name": "industrial-automation-engineering",
+      "path": "industrial-automation-engineering/SKILL.md",
+      "version": "0.1.0",
+      "description": "Analisa PLCs, sensores e intertravamentos de processos industriais.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "industrial_automation",
+        "embedded_systems"
+      ],
+      "tags": [
+        "industrial",
+        "plc",
+        "controls",
+        "safety"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "critical",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "609dff445b4e280e99252ac4fe5f11c8f7aeb806d900debd0d145d38f6331dd5"
+    },
+    {
+      "name": "data-pipeline-engineering",
+      "path": "data-pipeline-engineering/SKILL.md",
+      "version": "0.1.0",
+      "description": "Projeta ingestão, transformação, armazenamento e qualidade para ETL/ELT.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "databases",
+        "machine_learning",
+        "backend"
+      ],
+      "tags": [
+        "data-pipeline",
+        "etl",
+        "schema",
+        "quality"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "1ef29929673590ab795faf24fa0752b04f3150029230c06317a125bf60634066"
+    },
+    {
+      "name": "statistical-analysis",
+      "path": "statistical-analysis/SKILL.md",
+      "version": "0.1.0",
+      "description": "Seleciona métodos estatísticos e interpreta dados com incerteza.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "mathematics",
+        "machine_learning",
+        "finance_economics"
+      ],
+      "tags": [
+        "statistics",
+        "inference",
+        "uncertainty",
+        "metrics"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "8f7a546222f8896ad953a9f7f8c03b05c4cf082a97390aae6e94d6b92b91ac91"
+    },
+    {
+      "name": "scientific-literature-review",
+      "path": "scientific-literature-review/SKILL.md",
+      "version": "0.1.0",
+      "description": "Pesquisa e sintetiza estudos com critérios explícitos de evidência.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "education",
+        "biology_biotech",
+        "artificial_intelligence"
+      ],
+      "tags": [
+        "research",
+        "literature-review",
+        "evidence",
+        "sources"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "a65dd79262c8ffab615a696d9f1589070d812b6eb39c8fe2325cd784ae727fac"
+    },
+    {
+      "name": "mathematical-modeling",
+      "path": "mathematical-modeling/SKILL.md",
+      "version": "0.1.0",
+      "description": "Formula modelos, equações e simulações para sistemas físicos ou abstratos.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "mathematics",
+        "mechanical_engineering"
+      ],
+      "tags": [
+        "mathematical-modeling",
+        "simulation",
+        "optimization"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "45290b1a0167dfa0fc2d0ce9adae2f526abbac3140fea56d5429946c959d6165"
+    },
+    {
+      "name": "bioinformatics-research",
+      "path": "bioinformatics-research/SKILL.md",
+      "version": "0.1.0",
+      "description": "Analisa sequências, variantes e dados ômicos com pipelines reproduzíveis.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "biology_biotech",
+        "health_sciences",
+        "mathematics"
+      ],
+      "tags": [
+        "bioinformatics",
+        "genomics",
+        "omics",
+        "biology"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "2ad471f1ba892aeb86651bcf922485fa6919d2922a6906bcdecf7eecc0deb1fa"
+    },
+    {
+      "name": "reproducibility-audit",
+      "path": "reproducibility-audit/SKILL.md",
+      "version": "0.1.0",
+      "description": "Verifica se experimentos podem ser repetidos a partir de código, dados e ambiente.",
+      "category": "Hardware, ciência e dados",
+      "domain_ids": [
+        "machine_learning",
+        "mathematics",
+        "education"
+      ],
+      "tags": [
+        "reproducibility",
+        "audit",
+        "provenance",
+        "experiment"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "8b4d0c048e6a7f49eb15cd4d4594e91045c4a47e1f4b86f989b462450c6aebe4"
+    },
+    {
+      "name": "security-threat-modeling",
+      "path": "security-threat-modeling/SKILL.md",
+      "version": "0.1.0",
+      "description": "Identifica ativos, fronteiras, ameaças e controles para sistemas e agentes.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "cybersecurity",
+        "software_engineering",
+        "law_compliance"
+      ],
+      "tags": [
+        "security",
+        "threat-model",
+        "attack-surface",
+        "controls"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "65d919371a3022996fec09f2bdb7e8a43c10668741b3d2b1ed08c6b68b05a7c5"
+    },
+    {
+      "name": "privacy-data-governance",
+      "path": "privacy-data-governance/SKILL.md",
+      "version": "0.1.0",
+      "description": "Avalia finalidade, retenção, acesso e exposição de dados.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "law_compliance",
+        "cybersecurity",
+        "backend"
+      ],
+      "tags": [
+        "privacy",
+        "data-governance",
+        "retention",
+        "access-control"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "459c871ff0a3e3fca36b01e2acc5c72df4a35b6b5814cf810ee31498d79e41f0"
+    },
+    {
+      "name": "accessibility-ux-audit",
+      "path": "accessibility-ux-audit/SKILL.md",
+      "version": "0.1.0",
+      "description": "Avalia usabilidade, teclado e critérios de acessibilidade em interfaces.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "frontend",
+        "graphic_design",
+        "education"
+      ],
+      "tags": [
+        "accessibility",
+        "ux",
+        "wcag",
+        "usability"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "43ffc0ae609310c304720715e51c4c121b6850a72b80c6afd9ce55577a278f8b"
+    },
+    {
+      "name": "product-discovery-strategy",
+      "path": "product-discovery-strategy/SKILL.md",
+      "version": "0.1.0",
+      "description": "Investiga necessidades, segmentos e hipóteses de produto.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "marketing",
+        "software_engineering"
+      ],
+      "tags": [
+        "product",
+        "discovery",
+        "strategy",
+        "roadmap"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "f6e69068428cc88bca426ad6321bdf6d8b21f7fe05edc69da3c7b778c11c1253"
+    },
+    {
+      "name": "market-research-analysis",
+      "path": "market-research-analysis/SKILL.md",
+      "version": "0.1.0",
+      "description": "Analisa concorrentes, segmentos, tendências e posicionamento com fontes atuais.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "marketing",
+        "finance_economics"
+      ],
+      "tags": [
+        "market-research",
+        "competitors",
+        "trends",
+        "positioning"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "b5922b041126836519d461a2ab7cb7032b8af4b82f838cec81a64644b57306ef"
+    },
+    {
+      "name": "business-financial-analysis",
+      "path": "business-financial-analysis/SKILL.md",
+      "version": "0.1.0",
+      "description": "Analisa receitas, custos, margens, caixa e indicadores operacionais.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "finance_economics",
+        "mathematics"
+      ],
+      "tags": [
+        "finance",
+        "business-analysis",
+        "cashflow",
+        "kpi"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "a1d41ec46187633774ab16dbea94aed1013ef41948e93b7477db315e51216f3d"
+    },
+    {
+      "name": "legal-regulatory-research",
+      "path": "legal-regulatory-research/SKILL.md",
+      "version": "0.1.0",
+      "description": "Localiza normas e obrigações por jurisdição e data para pesquisa preliminar.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "law_compliance"
+      ],
+      "tags": [
+        "legal",
+        "regulation",
+        "compliance",
+        "jurisdiction"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "critical",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "69c7ca7b9bf6eae4bc668969966cd2b324dc87bfd68fea9f8c3adaab0364a570"
+    },
+    {
+      "name": "health-science-information-support",
+      "path": "health-science-information-support/SKILL.md",
+      "version": "0.1.0",
+      "description": "Explica evidência de saúde e prepara perguntas para profissionais, sem decisão clínica.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "health_sciences",
+        "biology_biotech"
+      ],
+      "tags": [
+        "health",
+        "clinical-evidence",
+        "patient-education",
+        "safety"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "critical",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "894782fb66800814a1038a7fce1ea639f38e58c87b7de14a705ee1ec75c975ee"
+    }
+  ]
+}

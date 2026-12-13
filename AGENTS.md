@@ -182,6 +182,10 @@ Este procedimento direciona para as propostas de engenharia frontend/backend; n�
 - [Política de Recuperação e Autoridade de Fontes](architecture/retrieval-policy.md)
 - [Full Context Ingestion](architecture/full-context-ingestion.md)
 
+### Skills reutilizáveis para modelos e agentes
+- [Arquitetura do catálogo de Agent Skills](architecture/agent-skills-catalog.md)
+- [Catálogo das 50 skills](.agents/skills/README.md)
+
 ### Planejamento, domínio e especialização
 - [Domain Intelligence & Specialization System](architecture/domain-intelligence-and-specialization.md)
 - [Roadmap de engenharia web](roadmap/web-engineering.md)
