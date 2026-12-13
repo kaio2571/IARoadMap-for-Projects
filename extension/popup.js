@@ -10,6 +10,7 @@ import {
 import { assembleRoadmapAgentContext } from "./agent/prompt-assembler.js";
 import { searchEntries } from "./lib/search.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
+import { createContextAttachment } from "./lib/context-attachment.js";
 
 const SETTINGS_KEY = "iaroadmap.settings.v1";
 const DEFAULT_SETTINGS = {
@@ -18,7 +19,7 @@ const DEFAULT_SETTINGS = {
   type: "",
   includeDrafts: false,
   selectedIds: [],
-  maxChars: 600000,
+  maxChars: 2000000,
   liveCompletionEnabled: true
 };
 
@@ -370,6 +371,19 @@ function showPackage(result) {
     " · " + result.mainDocumentCount + " documentos integrais" +
     " · roteador " + result.modelVersion +
     " · SHA-256 " + result.digest.slice(0, 16) + omitted;
+  $("download-context-file").hidden = true;
+}
+
+function exposeAttachmentFallback(attachment) {
+  const link = $("download-context-file");
+  if (link.dataset.objectUrl) URL.revokeObjectURL(link.dataset.objectUrl);
+  const blob = new Blob([attachment.content], { type: "text/markdown;charset=utf-8" });
+  const objectUrl = URL.createObjectURL(blob);
+  link.href = objectUrl;
+  link.download = attachment.fileName;
+  link.textContent = "Baixar " + attachment.fileName + " para anexar manualmente";
+  link.dataset.objectUrl = objectUrl;
+  link.hidden = false;
 }
 
 async function autoAnalyzeAndInject() {
@@ -504,34 +518,34 @@ async function autoAnalyzeAndInject() {
     if (requestToken !== state.requestToken) return false;
     showPackage(result);
 
-    const injection = await browser.tabs.sendMessage(tab.id, {
-      type: "IA_ROADMAP_REPLACE_COMPOSER_DRAFT",
+    const attachment = await createContextAttachment(result.prompt, taskText);
+    const attached = await browser.tabs.sendMessage(tab.id, {
+      type: "IA_ROADMAP_ATTACH_CONTEXT_FILE",
       expectedDraft: draft.text,
-      text: result.prompt,
-      digest: result.digest
+      cleanDraft: taskText,
+      fileName: attachment.fileName,
+      fileContent: attachment.content,
+      digest: attachment.digest
     });
-    if (!injection || injection.ok !== true || injection.verified !== true) {
-      const reason = injection && injection.reason
-        ? injection.reason
-        : "A inserção não pôde ser verificada.";
-      const composerState = injection && (injection.restored === true || injection.mutationStarted === false)
-        ? "O rascunho original foi preservado ou restaurado."
-        : "O estado final do composer não pôde ser confirmado; confira o campo antes de continuar.";
-      $("preview").focus();
-      $("preview").select();
+    if (!attached || attached.ok !== true || attached.verified !== true) {
+      const reason = attached && attached.reason
+        ? attached.reason
+        : "O ChatGPT não confirmou a anexação do arquivo.";
+      exposeAttachmentFallback(attachment);
       setAutoInjectionStatus(
-        reason + " " + composerState + " O pacote está selecionável na prévia; use Ctrl+C se necessário.",
+        reason + " Sua solicitação permaneceu no composer. Use o link de download para anexar o arquivo manualmente.",
         "warning"
       );
-      setActionStatus("Fallback manual disponível na prévia. O envio não foi realizado.", "warning");
+      setActionStatus("Anexo automático não confirmado; fallback de download disponível.", "warning");
       return false;
     }
 
-    const success = "Contexto inserido e verificado. Facetas do roteador: " +
+    $("download-context-file").hidden = true;
+    const success = "Arquivo " + attachment.fileName + " anexado e verificado. Facetas: " +
       decision.selected.map((item) => item.label).join(", ") +
-      ". Documentação técnica integral: " + result.mainDocumentCount +
-      " documentos do índice AGENTS.md · commit " + result.mainRevision.slice(0, 12) +
-      ". Revise o composer antes de enviar.";
+      ". Documentação integral: " + result.mainDocumentCount +
+      " documentos da main · commit " + result.mainRevision.slice(0, 12) +
+      ". Sua solicitação original continua no composer; revise o anexo antes de enviar.";
     setAutoInjectionStatus(success, "success");
     setActionStatus(
       "Fluxo concluído · " + model.training_steps.toLocaleString("pt-BR") +
@@ -573,9 +587,9 @@ async function initialize() {
     $("live-completion-enabled").checked = settings.liveCompletionEnabled !== false;
     $("type-filter").value = settings.type || "";
     $("max-chars").value = String(
-      [8000, 18000, 32000, 60000, 120000, 240000, 300000, 400000, 600000].includes(Number(settings.maxChars))
+      [8000, 18000, 32000, 60000, 120000, 240000, 300000, 400000, 600000, 800000, 1000000, 1500000, 2000000].includes(Number(settings.maxChars))
         ? Number(settings.maxChars)
-        : 600000
+        : 2000000
     );
     state.selectedIds = Array.isArray(settings.selectedIds)
       ? settings.selectedIds.filter((id) => typeof id === "string")
