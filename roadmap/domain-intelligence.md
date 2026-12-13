@@ -202,3 +202,18 @@ Artefatos:
 ## Critério global de conclusão
 
 O DISS não estará implementado porque o catálogo ou os documentos existam. A conclusão depende de runtime funcional, perfis versionados, classificação calibrada, recuperação especializada, avaliações tecnológicas reproduzíveis, benchmarks por domínio, testes de segurança e integração validada com o Task Planner e o Verification Engine.
+
+## Catálogo de Agent Skills — próxima integração
+
+**Estado:** catálogo inicial de 50 pacotes `SKILL.md` e validador estrutural implementados; seleção e carregamento no runtime permanecem pendentes.
+
+- [x] Definir 50 playbooks portáveis e mapeá-los a IDs existentes da taxonomia.
+- [x] Criar manifesto e índice com descoberta por nome/descrição.
+- [x] Validar contagem, frontmatter, paths, IDs DISS e estrutura mínima na CI.
+- [ ] Implementar loader progressivo no Context Engine, sem injetar corpos completos por padrão.
+- [ ] Integrar seleção com intenção, resolução multilabel, risco, orçamento e validade do Domain Context Bundle.
+- [ ] Testar seleção/abstenção com prompts positivos, negativos, ambiguidades e OOD.
+- [ ] Comparar tarefas com/sem skill por qualidade, custo de contexto, latência e regressões.
+- [ ] Adicionar revisão especializada e governança de versões antes de promoção.
+
+**Gate:** existência dos 50 arquivos e validação estrutural não comprovam qualidade semântica nem ativação funcional. A produção exige integração DISS/Context Engine, testes de runtime e avaliação independente.

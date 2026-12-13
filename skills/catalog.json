@@ -1,0 +1,573 @@
+{
+  "catalog_version": "1.0.0",
+  "format": "Agent Skills",
+  "format_specification": "https://agentskills.io/specification",
+  "status": "CONTENT_CATALOG_ONLY_RUNTIME_NOT_INTEGRATED",
+  "count": 50,
+  "taxonomy_version": "0.1.0",
+  "skills": [
+    {
+      "name": "software-architecture-review",
+      "title": "Revisão de arquitetura de software",
+      "category": "Engenharia de software",
+      "path": "skills/software-architecture-review/SKILL.md",
+      "domain_ids": [
+        "software_engineering",
+        "backend",
+        "frontend"
+      ],
+      "description": "Avalia arquitetura de aplicações, módulos, limites e dependências. Ative ao revisar um sistema existente, escolher padrões ou planejar mudanças estruturais."
+    },
+    {
+      "name": "requirements-and-contract-design",
+      "title": "Engenharia de requisitos e contratos",
+      "category": "Engenharia de software",
+      "path": "skills/requirements-and-contract-design/SKILL.md",
+      "domain_ids": [
+        "software_engineering",
+        "backend"
+      ],
+      "description": "Transforma objetivos em requisitos, interfaces e critérios de aceitação verificáveis. Ative quando uma solicitação estiver vaga, atravessar componentes ou exigir contratos estáveis."
+    },
+    {
+      "name": "code-implementation",
+      "title": "Implementação de código",
+      "category": "Engenharia de software",
+      "path": "skills/code-implementation/SKILL.md",
+      "domain_ids": [
+        "software_engineering"
+      ],
+      "description": "Implementa mudanças de software pequenas, coerentes e verificáveis. Ative para criar funcionalidades, corrigir comportamento ou integrar componentes em repositório existente."
+    },
+    {
+      "name": "debugging-root-cause",
+      "title": "Diagnóstico e causa raiz",
+      "category": "Engenharia de software",
+      "path": "skills/debugging-root-cause/SKILL.md",
+      "domain_ids": [
+        "software_engineering",
+        "backend",
+        "devops"
+      ],
+      "description": "Investiga falhas de software a partir de sintomas, logs e evidências reproduzíveis. Ative para bugs, crashes, regressões e erros de integração."
+    },
+    {
+      "name": "safe-refactoring-and-migration",
+      "title": "Refatoração e migração segura",
+      "category": "Engenharia de software",
+      "path": "skills/safe-refactoring-and-migration/SKILL.md",
+      "domain_ids": [
+        "software_engineering",
+        "databases",
+        "backend"
+      ],
+      "description": "Reorganiza código, APIs ou estruturas de dados preservando comportamento e compatibilidade. Ative para refatorações, renomeações, migrations e substituições graduais."
+    },
+    {
+      "name": "test-strategy-engineering",
+      "title": "Estratégia de testes e qualidade",
+      "category": "Engenharia de software",
+      "path": "skills/test-strategy-engineering/SKILL.md",
+      "domain_ids": [
+        "software_engineering"
+      ],
+      "description": "Define testes proporcionais ao risco e ao contrato do sistema. Ative ao criar funcionalidade, investigar regressão ou avaliar uma entrega."
+    },
+    {
+      "name": "api-contract-design",
+      "title": "Projeto de APIs e contratos",
+      "category": "Engenharia de software",
+      "path": "skills/api-contract-design/SKILL.md",
+      "domain_ids": [
+        "backend",
+        "software_engineering"
+      ],
+      "description": "Projeta APIs HTTP/RPC e interfaces de serviços com contratos estáveis, erros previsíveis e autorização por objeto. Ative ao criar endpoints, webhooks e integrações."
+    },
+    {
+      "name": "frontend-experience-engineering",
+      "title": "Engenharia de experiência frontend",
+      "category": "Engenharia de software",
+      "path": "skills/frontend-experience-engineering/SKILL.md",
+      "domain_ids": [
+        "frontend",
+        "graphic_design"
+      ],
+      "description": "Constrói interfaces web responsivas, semânticas e funcionais. Ative para páginas, painéis, formulários e componentes interativos."
+    },
+    {
+      "name": "database-design-and-query-optimization",
+      "title": "Modelagem e otimização de bancos de dados",
+      "category": "Engenharia de software",
+      "path": "skills/database-design-and-query-optimization/SKILL.md",
+      "domain_ids": [
+        "databases",
+        "backend"
+      ],
+      "description": "Modela dados, índices e consultas para integridade e desempenho. Ative ao projetar schemas, diagnosticar queries lentas e planejar persistência."
+    },
+    {
+      "name": "devops-ci-cd-engineering",
+      "title": "DevOps e engenharia de CI/CD",
+      "category": "Infraestrutura e segurança",
+      "path": "skills/devops-ci-cd-engineering/SKILL.md",
+      "domain_ids": [
+        "devops",
+        "software_engineering"
+      ],
+      "description": "Projeta pipelines reprodutíveis de build, teste e entrega. Ative para CI, releases, artefatos e promoção entre ambientes."
+    },
+    {
+      "name": "linux-systems-operations",
+      "title": "Administração e diagnóstico Linux",
+      "category": "Infraestrutura e segurança",
+      "path": "skills/linux-systems-operations/SKILL.md",
+      "domain_ids": [
+        "devops",
+        "hardware_computing"
+      ],
+      "description": "Diagnostica e administra Linux, serviços, armazenamento, memória e processos. Ative para Arch Linux, systemd, recursos do host e operação local."
+    },
+    {
+      "name": "application-security-review",
+      "title": "Revisão de segurança de aplicações",
+      "category": "Infraestrutura e segurança",
+      "path": "skills/application-security-review/SKILL.md",
+      "domain_ids": [
+        "cybersecurity",
+        "backend",
+        "frontend"
+      ],
+      "description": "Avalia ameaças, autenticação, autorização e superfícies de ataque. Ative para threat modeling, revisão segura, XSS, SSRF, injection e hardening."
+    },
+    {
+      "name": "privacy-and-data-governance",
+      "title": "Privacidade e governança de dados",
+      "category": "Infraestrutura e segurança",
+      "path": "skills/privacy-and-data-governance/SKILL.md",
+      "domain_ids": [
+        "cybersecurity",
+        "law_compliance",
+        "databases"
+      ],
+      "description": "Mapeia dados pessoais, finalidades, retenção e controles de privacidade. Ative para inventário, minimização, políticas de acesso e avaliação de impacto."
+    },
+    {
+      "name": "distributed-systems-reliability",
+      "title": "Confiabilidade de sistemas distribuídos",
+      "category": "Infraestrutura e segurança",
+      "path": "skills/distributed-systems-reliability/SKILL.md",
+      "domain_ids": [
+        "backend",
+        "devops"
+      ],
+      "description": "Projeta tolerância a falhas, consistência e operação de serviços distribuídos. Ative para filas, workers, microserviços, replicação e recuperação."
+    },
+    {
+      "name": "machine-learning-experiment-design",
+      "title": "Projeto de experimentos de machine learning",
+      "category": "IA e modelos",
+      "path": "skills/machine-learning-experiment-design/SKILL.md",
+      "domain_ids": [
+        "machine_learning",
+        "artificial_intelligence",
+        "mathematics"
+      ],
+      "description": "Planeja experimentos de ML com baselines, dados, métricas e ablações. Ative para comparar arquiteturas, features, datasets e hipóteses de treinamento."
+    },
+    {
+      "name": "llm-agent-architecture",
+      "title": "Arquitetura de agentes com LLM",
+      "category": "IA e modelos",
+      "path": "skills/llm-agent-architecture/SKILL.md",
+      "domain_ids": [
+        "llm_agents",
+        "artificial_intelligence",
+        "software_engineering"
+      ],
+      "description": "Projeta agentes com modelos de linguagem, ferramentas, memória e ciclos de controle. Ative para orquestração, estados, delegação e verificação."
+    },
+    {
+      "name": "rag-knowledge-engineering",
+      "title": "Engenharia de RAG e bases de conhecimento",
+      "category": "IA e modelos",
+      "path": "skills/rag-knowledge-engineering/SKILL.md",
+      "domain_ids": [
+        "llm_agents",
+        "artificial_intelligence",
+        "databases"
+      ],
+      "description": "Projeta ingestão, indexação, recuperação e fundamentação em fontes. Ative para RAG, busca híbrida, bases vetoriais, citações e atualização de conhecimento."
+    },
+    {
+      "name": "prompt-and-context-engineering",
+      "title": "Engenharia de prompts e contexto",
+      "category": "IA e modelos",
+      "path": "skills/prompt-and-context-engineering/SKILL.md",
+      "domain_ids": [
+        "llm_agents",
+        "artificial_intelligence"
+      ],
+      "description": "Desenha instruções, contexto e formatos de saída para modelos de linguagem. Ative para reduzir ambiguidades, estruturar contexto e testar prompts."
+    },
+    {
+      "name": "model-evaluation-and-benchmarking",
+      "title": "Avaliação e benchmarking de modelos",
+      "category": "IA e modelos",
+      "path": "skills/model-evaluation-and-benchmarking/SKILL.md",
+      "domain_ids": [
+        "machine_learning",
+        "artificial_intelligence"
+      ],
+      "description": "Compara modelos por qualidade, latência, custo e recursos. Ative para selecionar LLMs, modelos multimodais ou runtimes em condições equivalentes."
+    },
+    {
+      "name": "model-training-and-finetuning",
+      "title": "Treinamento e fine-tuning de modelos",
+      "category": "IA e modelos",
+      "path": "skills/model-training-and-finetuning/SKILL.md",
+      "domain_ids": [
+        "machine_learning",
+        "artificial_intelligence"
+      ],
+      "description": "Planeja e avalia treino do zero, fine-tuning e adaptação de modelos. Ative para LoRA/QLoRA, SFT, continued pretraining, datasets e checkpoints."
+    },
+    {
+      "name": "inference-runtime-optimization",
+      "title": "Otimização de runtime de inferência",
+      "category": "IA e modelos",
+      "path": "skills/inference-runtime-optimization/SKILL.md",
+      "domain_ids": [
+        "artificial_intelligence",
+        "gpu_compute",
+        "hardware_computing"
+      ],
+      "description": "Otimiza execução de modelos em CPU, GPU e memória heterogênea. Ative para loaders, quantização, batching, KV cache, offload, Vulkan e ROCm."
+    },
+    {
+      "name": "computer-vision-pipelines",
+      "title": "Pipelines de visão computacional",
+      "category": "IA e modelos",
+      "path": "skills/computer-vision-pipelines/SKILL.md",
+      "domain_ids": [
+        "computer_vision",
+        "artificial_intelligence"
+      ],
+      "description": "Projeta detecção, classificação, segmentação e inspeção visual. Ative para datasets de imagens, preprocessing, inferência e validação de modelos de visão."
+    },
+    {
+      "name": "image-generation-workflows",
+      "title": "Fluxos de geração e edição de imagens",
+      "category": "IA e modelos",
+      "path": "skills/image-generation-workflows/SKILL.md",
+      "domain_ids": [
+        "computer_vision",
+        "computer_graphics"
+      ],
+      "description": "Planeja geração, edição e regeneração com controle de composição e consistência. Ative para diffusion, inpainting, outpainting, máscaras e preservação de cenas."
+    },
+    {
+      "name": "speech-and-audio-intelligence",
+      "title": "Inteligência de áudio e voz",
+      "category": "IA e modelos",
+      "path": "skills/speech-and-audio-intelligence/SKILL.md",
+      "domain_ids": [
+        "audio_ai",
+        "artificial_intelligence"
+      ],
+      "description": "Projeta transcrição, síntese e análise de áudio/voz. Ative para ASR, TTS, diarização, classificação acústica e processamento de fala."
+    },
+    {
+      "name": "data-engineering-and-quality",
+      "title": "Engenharia e qualidade de dados",
+      "category": "Dados e ciência",
+      "path": "skills/data-engineering-and-quality/SKILL.md",
+      "domain_ids": [
+        "databases",
+        "machine_learning"
+      ],
+      "description": "Projeta pipelines de ingestão, transformação e validação de dados. Ative para ETL/ELT, schemas, lineage, qualidade e preparação de datasets."
+    },
+    {
+      "name": "statistical-data-analysis",
+      "title": "Análise estatística e exploração de dados",
+      "category": "Dados e ciência",
+      "path": "skills/statistical-data-analysis/SKILL.md",
+      "domain_ids": [
+        "mathematics",
+        "finance_economics"
+      ],
+      "description": "Analisa dados quantitativos e incerteza com métodos estatísticos. Ative para EDA, testes, regressão, intervalos, amostragem e interpretação de métricas."
+    },
+    {
+      "name": "scientific-literature-synthesis",
+      "title": "Síntese de literatura científica",
+      "category": "Dados e ciência",
+      "path": "skills/scientific-literature-synthesis/SKILL.md",
+      "domain_ids": [
+        "education",
+        "biology_biotech",
+        "mathematics"
+      ],
+      "description": "Pesquisa e sintetiza literatura científica com proveniência e avaliação crítica. Ative para revisões narrativas, estado da arte e comparação de estudos."
+    },
+    {
+      "name": "applied-mathematical-modeling",
+      "title": "Modelagem matemática aplicada",
+      "category": "Dados e ciência",
+      "path": "skills/applied-mathematical-modeling/SKILL.md",
+      "domain_ids": [
+        "mathematics",
+        "mechanical_engineering"
+      ],
+      "description": "Formula modelos matemáticos para sistemas físicos, econômicos e computacionais. Ative para equações, otimização, simulação e análise de sensibilidade."
+    },
+    {
+      "name": "experimental-design-and-reproducibility",
+      "title": "Desenho experimental e reprodutibilidade",
+      "category": "Dados e ciência",
+      "path": "skills/experimental-design-and-reproducibility/SKILL.md",
+      "domain_ids": [
+        "mathematics",
+        "machine_learning"
+      ],
+      "description": "Estrutura experimentos controlados, ablações e reprodutibilidade. Ative para A/B, experimentos técnicos e comparação de intervenções."
+    },
+    {
+      "name": "hardware-architecture-analysis",
+      "title": "Análise de arquitetura de hardware",
+      "category": "Hardware e sistemas",
+      "path": "skills/hardware-architecture-analysis/SKILL.md",
+      "domain_ids": [
+        "hardware_computing"
+      ],
+      "description": "Avalia CPU, memória, interconexões e capacidade do sistema. Ative para dimensionar computadores, comparar arquiteturas e diagnosticar gargalos físicos."
+    },
+    {
+      "name": "gpu-compute-optimization",
+      "title": "Otimização de computação em GPU",
+      "category": "Hardware e sistemas",
+      "path": "skills/gpu-compute-optimization/SKILL.md",
+      "domain_ids": [
+        "gpu_compute",
+        "hardware_computing"
+      ],
+      "description": "Otimiza kernels e cargas paralelas em GPU. Ative para Vulkan, ROCm, CUDA quando disponível, memória, ocupação e profiling."
+    },
+    {
+      "name": "embedded-firmware-development",
+      "title": "Desenvolvimento embarcado e firmware",
+      "category": "Hardware e sistemas",
+      "path": "skills/embedded-firmware-development/SKILL.md",
+      "domain_ids": [
+        "embedded_systems",
+        "hardware_computing"
+      ],
+      "description": "Desenvolve firmware e integração de microcontroladores, sensores e periféricos. Ative para drivers, protocolos, boot e sistemas em tempo real."
+    },
+    {
+      "name": "robotics-control-systems",
+      "title": "Robótica e sistemas de controle",
+      "category": "Hardware e sistemas",
+      "path": "skills/robotics-control-systems/SKILL.md",
+      "domain_ids": [
+        "industrial_automation",
+        "embedded_systems",
+        "mathematics"
+      ],
+      "description": "Projeta controle, percepção e integração de robôs e atuadores. Ative para cinemática, planejamento, sensores e controle em malha fechada."
+    },
+    {
+      "name": "industrial-automation-engineering",
+      "title": "Engenharia de automação industrial",
+      "category": "Hardware e sistemas",
+      "path": "skills/industrial-automation-engineering/SKILL.md",
+      "domain_ids": [
+        "industrial_automation",
+        "embedded_systems"
+      ],
+      "description": "Projeta lógica de controle, sensores, PLCs e integração industrial. Ative para sequências de processo, supervisórios, intertravamentos e diagnóstico."
+    },
+    {
+      "name": "ux-research-and-usability",
+      "title": "Pesquisa UX e usabilidade",
+      "category": "Design e comunicação",
+      "path": "skills/ux-research-and-usability/SKILL.md",
+      "domain_ids": [
+        "graphic_design",
+        "frontend"
+      ],
+      "description": "Investiga necessidades, tarefas e fricções de usuários. Ative para entrevistas, pesquisa contextual, testes de usabilidade e jornada."
+    },
+    {
+      "name": "accessible-interface-design",
+      "title": "Design de interfaces acessíveis",
+      "category": "Design e comunicação",
+      "path": "skills/accessible-interface-design/SKILL.md",
+      "domain_ids": [
+        "graphic_design",
+        "frontend"
+      ],
+      "description": "Projeta e verifica acessibilidade digital. Ative para semântica, teclado, contraste, foco, leitores de tela, formulários e WCAG."
+    },
+    {
+      "name": "visual-design-systems",
+      "title": "Sistemas visuais e design systems",
+      "category": "Design e comunicação",
+      "path": "skills/visual-design-systems/SKILL.md",
+      "domain_ids": [
+        "graphic_design",
+        "computer_graphics",
+        "frontend"
+      ],
+      "description": "Cria e mantém tokens, componentes visuais e padrões de interface. Ative para paletas, tipografia, espaçamento, iconografia e consistência."
+    },
+    {
+      "name": "technical-documentation-engineering",
+      "title": "Engenharia de documentação técnica",
+      "category": "Design e comunicação",
+      "path": "skills/technical-documentation-engineering/SKILL.md",
+      "domain_ids": [
+        "software_engineering",
+        "education"
+      ],
+      "description": "Produz documentação verificável para APIs, sistemas e operação. Ative para README, guias, ADRs, runbooks, referência de configuração e arquitetura."
+    },
+    {
+      "name": "instructional-design-and-assessment",
+      "title": "Design instrucional e avaliação",
+      "category": "Educação",
+      "path": "skills/instructional-design-and-assessment/SKILL.md",
+      "domain_ids": [
+        "education",
+        "mathematics"
+      ],
+      "description": "Desenha experiências de aprendizagem, sequências didáticas e avaliação. Ative para cursos, trilhas, planos de aula, exercícios e rubricas."
+    },
+    {
+      "name": "product-strategy-and-roadmapping",
+      "title": "Estratégia de produto e roadmap",
+      "category": "Produto e negócios",
+      "path": "skills/product-strategy-and-roadmapping/SKILL.md",
+      "domain_ids": [
+        "software_engineering",
+        "marketing"
+      ],
+      "description": "Transforma necessidades e objetivos de negócio em estratégia e prioridades de produto. Ative para discovery, roadmap, priorização e definição de MVP."
+    },
+    {
+      "name": "growth-marketing-experimentation",
+      "title": "Marketing e experimentação de crescimento",
+      "category": "Produto e negócios",
+      "path": "skills/growth-marketing-experimentation/SKILL.md",
+      "domain_ids": [
+        "marketing",
+        "mathematics"
+      ],
+      "description": "Planeja marketing, aquisição e experimentos de crescimento com métricas. Ative para campanhas, funis, SEO, CAC, retenção e testes A/B."
+    },
+    {
+      "name": "sales-pipeline-intelligence",
+      "title": "Inteligência de pipeline comercial",
+      "category": "Produto e negócios",
+      "path": "skills/sales-pipeline-intelligence/SKILL.md",
+      "domain_ids": [
+        "marketing",
+        "finance_economics"
+      ],
+      "description": "Analisa pipeline, conversão, previsão e desempenho comercial. Ative para qualificação, estágios, forecast, churn e eficiência de vendas."
+    },
+    {
+      "name": "business-operations-optimization",
+      "title": "Otimização de operações e processos",
+      "category": "Produto e negócios",
+      "path": "skills/business-operations-optimization/SKILL.md",
+      "domain_ids": [
+        "marketing",
+        "mathematics",
+        "industrial_automation"
+      ],
+      "description": "Analisa processos, capacidade e desperdício. Ative para mapear fluxos, reduzir gargalos, definir KPIs e padronizar execução."
+    },
+    {
+      "name": "financial-scenario-analysis",
+      "title": "Análise financeira e cenários",
+      "category": "Produto e negócios",
+      "path": "skills/financial-scenario-analysis/SKILL.md",
+      "domain_ids": [
+        "finance_economics",
+        "mathematics"
+      ],
+      "description": "Constrói análises financeiras, cenários e sensibilidade com premissas explícitas. Ative para orçamento, fluxo de caixa e comparação de alternativas."
+    },
+    {
+      "name": "legal-and-regulatory-research",
+      "title": "Pesquisa jurídica e regulatória",
+      "category": "Áreas reguladas",
+      "path": "skills/legal-and-regulatory-research/SKILL.md",
+      "domain_ids": [
+        "law_compliance"
+      ],
+      "description": "Localiza e compara leis, regulamentos, normas e decisões por jurisdição e vigência. Ative para pesquisa jurídica, compliance, contratos e requisitos regulatórios."
+    },
+    {
+      "name": "health-evidence-literacy",
+      "title": "Leitura crítica de evidências em saúde",
+      "category": "Áreas reguladas",
+      "path": "skills/health-evidence-literacy/SKILL.md",
+      "domain_ids": [
+        "health_sciences",
+        "biology_biotech"
+      ],
+      "description": "Interpreta literatura e informação de saúde com cautela metodológica. Ative para compreender estudos e preparar perguntas para profissionais."
+    },
+    {
+      "name": "three-dimensional-asset-production",
+      "title": "Produção de ativos 3D",
+      "category": "Computação gráfica",
+      "path": "skills/three-dimensional-asset-production/SKILL.md",
+      "domain_ids": [
+        "three_d_generation",
+        "computer_graphics"
+      ],
+      "description": "Planeja e produz ativos 3D para render, jogos, CAD e visualização. Ative para modelagem, malha, UV, materiais, rigging e otimização."
+    },
+    {
+      "name": "audio-video-production-pipeline",
+      "title": "Pipeline de produção audiovisual",
+      "category": "Computação gráfica",
+      "path": "skills/audio-video-production-pipeline/SKILL.md",
+      "domain_ids": [
+        "audio_ai",
+        "computer_graphics"
+      ],
+      "description": "Organiza edição e processamento de áudio/vídeo, render e entrega. Ative para transcodificação, codecs, timeline, sincronização, mixagem e legendas."
+    },
+    {
+      "name": "energy-and-sustainability-analysis",
+      "title": "Análise de energia e sustentabilidade",
+      "category": "Engenharia aplicada",
+      "path": "skills/energy-and-sustainability-analysis/SKILL.md",
+      "domain_ids": [
+        "mechanical_engineering",
+        "mathematics"
+      ],
+      "description": "Analisa consumo energético, eficiência e impactos ambientais com fronteiras explícitas. Ative para balanço energético, emissões e cenários."
+    },
+    {
+      "name": "interdisciplinary-systems-synthesis",
+      "title": "Síntese e integração interdisciplinar",
+      "category": "Engenharia de sistemas",
+      "path": "skills/interdisciplinary-systems-synthesis/SKILL.md",
+      "domain_ids": [
+        "software_engineering",
+        "mathematics",
+        "hardware_computing",
+        "marketing",
+        "education",
+        "mechanical_engineering"
+      ],
+      "description": "Integra requisitos e evidências de várias disciplinas em uma solução coerente. Ative quando uma tarefa atravessar domínios, interfaces ou critérios potencialmente conflitantes."
+    }
+  ]
+}
