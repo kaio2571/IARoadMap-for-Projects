@@ -1,6 +1,6 @@
 # ADR-0011 — Complementação progressiva das regras no composer
 
-- **Status:** proposta de implementação; revisão e CI deste branch pendentes.
+- **Status:** superseded by ADR-0012 — o roteamento progressivo permanece, mas o mecanismo de entrega inline foi substituído por anexos Markdown.
 - **Data:** 2026-12-13.
 - **Escopo:** Firefox WebExtension do IA Roadmap, inicialmente em `chatgpt.com` e `chat.openai.com`.
 
@@ -8,9 +8,9 @@
 
 O fluxo anterior da extensão somente classificava a solicitação e montava o contexto quando o usuário acionava o botão do popup. Isso obrigava o usuário a redigir toda a solicitação antes de receber as regras pertinentes do IA Roadmap.
 
-## Decisão
+## Decisão histórica (substituída)
 
-Adicionar um modo de complementação progressiva no campo de mensagem:
+A proposta original inseria um bloco delimitado no campo de mensagem. O mecanismo de entrega foi substituído por anexação de arquivo conforme ADR-0012. Permanecem válidos o debounce, a classificação local, a abstenção fora de escopo, a verificação do snapshot e a preservação da solicitação original.
 
 1. O content script observa eventos de edição apenas no composer visível dos hosts permitidos.
 2. A extensão aguarda 900 ms sem edição antes de iniciar uma nova avaliação.
@@ -32,7 +32,7 @@ Adicionar um modo de complementação progressiva no campo de mensagem:
 - Suspender a atualização se a revisão atual da `main` não puder ser confirmada.
 - Se a solicitação não corresponder às regras ou a composição falhar, remover apenas o bloco automático gerenciado, preservando o texto do usuário.
 - Para evitar deslocamento de seleção/cursor, o primeiro protótipo só atualiza quando o cursor está no final do composer.
-- O modo progressivo limita o pacote a 60.000 caracteres e recupera documentos direcionados. A ação manual permanece responsável pela composição de contexto integral.
+- Este limite e a recuperação documental direcionada pertenciam à entrega inline original e não se aplicam ao modo de arquivo definido em ADR-0012.
 - O preâmbulo permanece conteúdo de nível usuário; não equivale a instrução system/developer e não concede autoridade ou permissões.
 
 ## Consequências
