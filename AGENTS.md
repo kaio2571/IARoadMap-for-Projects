@@ -175,6 +175,8 @@ Este procedimento direciona para as propostas de engenharia frontend/backend; n�
 
 ### Núcleo, arquitetura e execução
 - [Contratos do Núcleo](architecture/core-contracts.md)
+- [Arquitetura Losango de Agentes](architecture/diamond-agent-orchestration.md)
+- [ADR-0010 — Arquitetura Losango e cinco gates internos](decisions/ADR-0010-diamond-agent-orchestration.md)
 - [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md)
 - [AIVP — Artifact Intelligence & Verification Protocol](architecture/artifact-intelligence-verification-protocol.md)
 - [Norma de Manipulação Inteligente de Código](architecture/intelligent-code-manipulation.md)
