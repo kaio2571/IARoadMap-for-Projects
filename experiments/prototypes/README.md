@@ -302,3 +302,25 @@ Run from this directory:
 - Passing tests/CI validates the implementation and test fixtures, not generalization, production calibration or security compliance.
 
 The GitHub Actions workflow runs the benchmark and uploads \`diss-benchmark-report.json\` as a versioned run artifact for inspection.
+
+
+## Agent Skills Runtime — integração experimental
+
+Files:
+- agent_skills_runtime.py — fachada que conecta DISS, Domain Context Builder, Agent Skills registry e Task Planner.
+- test_agent_skills_runtime.py — testes de ativação, capacidades, orçamento integral, bloqueios e associação de skills a pacotes.
+
+Executar a partir da raiz:
+
+    python experiments/prototypes/agent_skills_runtime.py --self-check
+
+Executar a partir deste diretório:
+
+    python -m unittest -v test_agent_skills_runtime
+
+### Limites
+- A fachada prepara contexto e DAG proposto; não executa modelos, agentes, ferramentas, patches ou comandos.
+- PlanRequest exige requisitos, pacotes e critérios estruturados fornecidos pelo chamador.
+- Capacidades do host são filtros de compatibilidade, não permissões.
+- Skills são carregadas com hash verificado e omitidas integralmente quando não cabem no orçamento.
+- may_execute=false permanece invariável. Verification Engine, Policy Gate integrado, dispatcher e runtime de produção continuam pendentes.

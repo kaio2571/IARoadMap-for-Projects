@@ -185,6 +185,24 @@ Artefatos:
 
 **Gate final:** melhoria mensurável de qualidade ou eficiência, sem regressão de segurança, autoridade, precisão ou continuidade.
 
+## Fase 7 — Agent Skills reutilizáveis
+
+**Estado:** catálogo experimental com 50 skills; integração ao runtime e validação de qualidade pendentes.
+
+- [x] Adotar o formato aberto em `.agents/skills/<name>/SKILL.md`.
+- [x] Criar 50 skills de engenharia, IA/modelos, multimodalidade, hardware, ciência, segurança e gestão.
+- [x] Criar manifesto com domínios DISS, modalidades, capacidades, risco, versão e SHA-256.
+- [x] Implementar validador, descoberta determinística e carregamento progressivo experimental.
+- [x] Omitir arquivos inteiros quando excederem orçamento, sem truncamento.
+- [ ] Revisão por especialistas, especialmente riscos altos/críticos.
+- [ ] Benchmark positivo/negativo de ativação em português e inglês.
+- [ ] Integração com DISS, Context Engine, Task Planner e Verification Engine.
+- [ ] Medir benefício por tarefa aceita, custo, redundância e regressões.
+- [ ] Definir licença antes de redistribuir o catálogo.
+
+**Gate:** integridade das 50 skills verificada; nenhuma skill concede permissões; integração operacional exige carregamento seletivo e melhoria mensurável.
+
+Artefatos: `.agents/skills/registry.json`, `.agents/skills/*/SKILL.md`, `architecture/agent-skills-catalog.md`, `experiments/prototypes/agent_skills_registry.py` e testes.
 ## Benchmark canônico
 
 - [Matriz de benchmark de resolução e especialização](../experiments/domain-routing-benchmark.md).
