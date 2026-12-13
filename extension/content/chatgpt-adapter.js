@@ -466,7 +466,11 @@
     if (existingNames.includes(fileName) && visibleFilename(fileName)) {
       const removedPrevious = await Promise.all(olderNames.map(removeManagedAttachment));
       if (removedPrevious.every(Boolean)) {
-        if (hasLiveContext(expectedDraft) && readText(composer) === expectedDraft) {
+        if (readText(composer) !== expectedDraft) {
+          await removeAllManagedAttachments();
+          return failure("O prompt mudou enquanto os anexos eram reconciliados. A extensão retirou os anexos automáticos para evitar contexto divergente.");
+        }
+        if (hasLiveContext(expectedDraft)) {
           const wasApplying = applyingLiveCompletion;
           applyingLiveCompletion = true;
           try {
@@ -510,6 +514,10 @@
         await removeManagedAttachment(fileName);
         return failure("Não consegui substituir com segurança o anexo anterior do IA Roadmap. Nenhuma versão nova foi mantida.");
       }
+    }
+    if (readText(composer) !== expectedDraft) {
+      await removeManagedAttachment(fileName);
+      return failure("O prompt foi editado durante a substituição de anexos. A nova versão foi retirada sem sobrescrever sua edição.");
     }
 
     if (hasLiveContext(expectedDraft)) {
@@ -636,10 +644,18 @@
     const requestId = ++liveRequestId;
 
     if (taskText.length < MIN_TASK_CHARACTERS) {
-      if (hasLiveContext(draft)) {
+      if (getManagedAttachmentNames().length) {
         liveCompletionTimer = setTimeout(() => {
           liveCompletionTimer = null;
-          void restoreManagedContext(draft, taskText);
+          if (requestId !== liveRequestId) return;
+          void removeAllManagedAttachments().then((removed) => {
+            showLiveStatus(
+              removed
+                ? "A solicitação foi removida ou está curta demais; anexos automáticos anteriores foram retirados."
+                : "A solicitação está curta demais. Remova manualmente os anexos automáticos anteriores.",
+              removed ? "info" : "warning"
+            );
+          });
         }, LIVE_DEBOUNCE_MS);
       }
       return;
