@@ -1,6 +1,6 @@
 # Full Context Ingestion (FCI)
 
-Status: proposta arquitetural para avaliação. Ainda não implementada no runtime.
+Status: contrato arquitetural implementado parcialmente na extensão Firefox v0.8.0 (branch experimental); CI desta revisão e homologação física ainda pendentes. Os requisitos abaixo continuam sendo o alvo de conformidade, não uma certificação.
 
 ## Objetivo
 
@@ -14,14 +14,14 @@ O FCI é uma estratégia de ingestão e disponibilização de contexto, não uma
 - todos os caminhos Git-tracked;
 - arquivos untracked, se o usuário optar explicitamente por incluí-los;
 - arquivos ignorados e motivos de exclusão;
-- arquivos binários e seus hashes/metadados;
+- arquivos binários, seus hashes e a representação de transporte escolhida (por exemplo, Base64 reversível);
 - symlinks e destino lógico, sem seguir caminhos externos por padrão;
 - arquivos vazios;
 - tamanho em bytes e hash SHA-256 dos arquivos incluídos;
 - codificação e estado de decodificação;
 - quantidade de tokens estimada por arquivo e total.
 
-O modo padrão inclui todos os arquivos textuais legíveis dentro do escopo aprovado. Segredos, credenciais, arquivos de configuração sensíveis e dados pessoais exigem política explícita; a detecção de segredo deve bloquear ou mascarar exportação externa. Arquivos binários não podem ser representados fielmente por concatenação textual: registrar sua existência e hash, e oferecer análise especializada separada quando necessária.
+O modo padrão inclui todos os arquivos textuais legíveis dentro do escopo aprovado. Segredos, credenciais, arquivos de configuração sensíveis e dados pessoais exigem política explícita; a detecção de segredo deve bloquear ou mascarar exportação externa. Arquivos binários não devem ser tratados como texto. Quando o orçamento permitir, podem ser serializados em uma codificação reversível como Base64, em chunks identificados e com hashes do original e da representação exportada. Isso preserva os bytes, mas não equivale a um anexo multimodal nem garante que a IA-alvo consiga interpretar visualmente imagens, áudio ou fontes. Se a política ou o orçamento não permitir a serialização, registrar metadados e exclusão explicitamente.
 
 Portanto, "integral" significa cobertura de 100% do conjunto elegível e declarado no manifesto, não inclusão cega de todo byte do disco.
 
@@ -132,3 +132,43 @@ A FCI deve fornecer um pacote fiel e rastreável; a [Norma de eficiência de ger
 - Medir o custo de empacotamento e a qualidade da tarefa para decidir entre Full Context e recuperação seletiva.
 
 A FCI mede cobertura do conjunto elegível. Ela não prova que o modelo processou simultaneamente todos os arquivos nem que prestou atenção uniforme a todo o contexto.
+
+## Implementação experimental na extensão Firefox v0.8.0
+
+**Estado da implementação:** código em branch, aguardando CI e validação manual no Firefox/ChatGPT. A implementação cobre o snapshot Git remoto de kaio2571/IARoadMap-for-Projects; não lê o filesystem local do usuário.
+
+### Caminho implementado
+
+1. Consultar o commit por SHA e exigir que a resposta corresponda exatamente à revisão solicitada.
+2. Obter o Git tree recursivo e bloquear árvores truncadas ou acima do limite de entradas.
+3. Baixar o archive tar.gz do mesmo commit imutável e extrair em memória, com limites explícitos de tamanho compactado/descompactado.
+4. Comparar todos os caminhos extraídos com as entradas rastreadas no Git tree. Paths ausentes, duplicados, inesperados, traversal e tipos divergentes bloqueiam a ingestão.
+5. Verificar cada blob regular por Git blob SHA-1 calculado sobre os bytes originais e SHA-256. Symlinks têm o hash do destino lógico verificado, sem seguir o link.
+6. Construir manifesto determinístico com caminho, modo, tipo, bytes, hashes, estado de decodificação, inclusão/exclusão e motivo. Submódulos permanecem como gitlinks com commit SHA; conteúdo externo não é seguido.
+7. Classificar UTF-8 textual, binário reconhecido e bytes não decodificáveis. SVG e outros arquivos textuais são elegíveis. Blobs binários e indecodificáveis dentro dos limites são incluídos em Base64 reversível; a representação é identificada e fragmentada sem ser tratada como texto-fonte.
+8. Mascarar padrões conhecidos de credenciais antes de exportar texto. O manifesto conserva o hash do original e registra separadamente o hash do texto exportado e a quantidade de redações.
+9. Dividir o manifesto e os arquivos textuais em unidades determinísticas. Arquivos longos usam offsets UTF-16 explícitos e chunks não sobrepostos; o empacotador bloqueia unidades que não caibam no orçamento.
+10. Fixar a sequência ao mesmo commit, tree SHA, digest do manifesto e número de lotes. A extensão persiste somente checkpoint, tarefa, facetas e progresso — não o archive nem os corpos de código.
+11. Inserir lote por lote no composer. O usuário envia manualmente cada lote e confirma antes de avançar. A solicitação original somente acompanha o lote final. Se o HEAD, manifesto ou total de lotes mudar, a sequência é bloqueada.
+
+### Limites atuais e conformidade ainda pendente
+
+| Requisito FCI | Estado v0.8.0 |
+|---|---|
+| Snapshot Git imutável e árvore completa | Implementado no código; CI pendente |
+| Manifesto de blobs e submódulos Git-tracked | Implementado no código; CI pendente |
+| Hash Git blob SHA-1 e SHA-256 sobre bytes | Implementado no código; CI pendente |
+| Texto UTF-8 integral e chunking determinístico | Implementado no código; CI pendente |
+| Bytes de blobs binários/indecodificáveis | Incluídos como Base64 reversível em chunks; CI pendente |
+| Symlinks e submódulos | Destino lógico/commit registrados; destinos e conteúdo externo não são seguidos |
+| Redação de padrões de segredos | Heurística parcial; não é DLP nem garante detecção |
+| Arquivos untracked/ignored do filesystem | Fora do escopo da extensão remota |
+| Conteúdo de submódulos e objetos LFS externos | Não expandido; apenas commit/pointer registrado |
+| Tokenização real e orçamento do modelo de destino | Não implementados; orçamento usa caracteres |
+| Checkpoint determinístico e retomada de lote | Implementado no código; CI e uso real pendentes |
+| Prova de leitura/processamento/compreensão pelo modelo | Não observável pela extensão |
+| Homologação física Firefox + ChatGPT | Pendente |
+
+Os limites de implementação v0.8.0 são: 10.000 entradas Git, 20 MiB compactados, 64 MiB descompactados, 8 MiB por arquivo, 16 MiB acumulados de blobs binários Base64 e 256 lotes. O orçamento configurável é por lote e medido em caracteres. Arquivos que excedam os limites bloqueiam a ingestão, não são omitidos silenciosamente.
+
+**Importante:** FULL_CONTEXT significa que o manifesto, o conjunto textual elegível e os blobs binários codificados em Base64 couberam em um único pacote da extensão. DEEP_INSPECTION significa que a extensão distribuiu o conjunto em lotes ordenados. Nenhum dos modos prova que a IA-alvo processou uniformemente, reteve ou compreendeu todos os trechos. A plataforma de destino pode limitar o contexto acumulado na conversa.

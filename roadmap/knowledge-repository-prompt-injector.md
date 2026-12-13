@@ -106,25 +106,28 @@ Não apagar protótipos nesta fase. Uma remoção exige inventário de dependên
 - [x] Ausência de envio automático.
 - [ ] Homologação física no Firefox e no composer real do ChatGPT, incluindo alterações concorrentes e recuperação.
 
-**Estado v0.7.0:** código e pacote CI aprovados; 61/61 testes, web-ext lint e build passaram no run https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/49054318108. A etapa de homologação real continua pendente.
+**Estado v0.8.0:** extensão ampliada para FCI de todo o snapshot Git-tracked, manifesto verificável e injeção em lotes retomáveis. A revisão está em branch experimental; CI desta revisão e homologação física no Firefox/ChatGPT pendentes.
 
 **Gate:** permanece aberto até inserção real e verificada com fallback manual em Firefox e ChatGPT declarados.
 
-## Fase 5 — Atualização e cache
+## Fase 5 — Atualização e ingestão integral
 
 - [x] Fixar distribuição e leitura em commit SHA e Git tree SHA imutáveis.
 - [x] Consultar HEAD da main em intervalo de cinco minutos enquanto o Firefox está ativo.
 - [x] Forçar verificação do HEAD ao acionar a análise, bloqueando inserção quando a revisão atual não puder ser confirmada.
-- [x] Incluir integralmente AGENTS.md e os 30 documentos Markdown internos listados no índice canônico da seção 8, além de documentos extras aplicáveis.
-- [x] Validar cada documento com Git blob SHA-1 e SHA-256; rejeitar árvore truncada, hash divergente e limites excedidos.
-- [x] Cache local por revisão de árvore e conteúdo; reaproveitar conteúdo somente quando o blob SHA continuar idêntico.
-- [x] Exibir revisão atual da main e status da sincronização.
-- [x] Bloquear o uso de snapshot antigo quando a revisão atual não puder ser confirmada.
-- [ ] Homologar em Firefox real a atualização após push, falha de rede, arquivo ausente, mudança de hash e retomada após reinício.
+- [x] Enumerar todas as entradas Git-tracked do Git tree recursivo e criar manifesto por snapshot.
+- [x] Baixar archive do commit imutável e conferir paths, tipos, Git blob SHA-1 e SHA-256.
+- [x] Incluir conteúdo textual UTF-8 integral em chunks determinísticos, com offsets explícitos.
+- [x] Incluir os bytes de blobs binários/indecodificáveis em Base64 reversível com hashes; registrar symlinks, submódulos e LFS pointers sem seguir conteúdo externo.
+- [x] Mascarar padrões conhecidos de credenciais e manter hashes original/exportado.
+- [x] Injetar sequencialmente, preservar checkpoint e exigir confirmação manual entre os lotes.
+- [x] Anexar a tarefa original somente no lote final.
+- [ ] Validar execução automatizada de FCI, retomada, limites e erros na CI desta revisão.
+- [ ] Homologar envio manual de todos os lotes no Firefox e ChatGPT reais.
 
-**Limites do mecanismo:** polling de cinco minutos não é webhook nem atualização instantânea; não ocorre com o Firefox fechado. O conjunto integral refere-se aos documentos Markdown indexados, não a 100% de todos os arquivos Git-tracked. O orçamento está expresso em caracteres, não em tokens reais.
+**Limites do FCI v0.8.0:** a cobertura é sobre o Git tree remoto, não arquivos locais untracked/ignored. Bytes binários/indecodificáveis são incluídos em Base64 (até 16 MiB acumulados), mas não como anexos multimodais nativos; destinos de symlinks, conteúdo de submódulos e objetos LFS externos não são expandidos. O limite é medido em caracteres, não tokens reais. A extensão não consegue provar processamento ou retenção do contexto pela IA-alvo.
 
-**Gate:** controles automatizados aprovados; fechamento definitivo depende dos testes de atualização/rede no Firefox real.
+**Gate:** CI automatizada aprovada, sequência de lotes e erros coberta por testes, seguida de homologação física no Firefox/ChatGPT.
 
 ## Fase 6 — Segunda plataforma e compatibilidade
 

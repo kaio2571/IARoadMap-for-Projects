@@ -319,3 +319,53 @@ h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
     transition-duration: .01ms !important;
   }
 }
+
+
+.repo-ingestion-progress {
+  margin: 10px 0 0;
+  padding: 9px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.batch-confirm {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 1.45;
+}
+.batch-confirm[hidden],
+.secondary-button[hidden] { display: none !important; }
+.batch-confirm input {
+  flex: 0 0 auto;
+  width: 15px;
+  height: 15px;
+  margin: 1px 0 0;
+  accent-color: var(--accent);
+}
+.secondary-button {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 7px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.secondary-button:hover { color: var(--text); border-color: var(--muted); }
+.secondary-button:disabled { opacity: .5; cursor: not-allowed; }

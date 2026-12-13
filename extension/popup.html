@@ -37,11 +37,17 @@
         </div>
         <span id="agent-training-badge" class="count-pill">Carregando modelo…</span>
       </div>
-      <p class="hint">O agente analisa a solicitação, seleciona as regras pertinentes, verifica as fontes, monta o contexto e tenta inseri-lo no composer em uma única operação.</p>
+      <p class="hint">O agente cria um manifesto verificável de todo o snapshot Git, classifica arquivos textuais/binários e insere o conteúdo textual em lotes determinísticos. Cada lote usa o mesmo commit; você envia manualmente e confirma antes da continuação. A tarefa só é anexada ao lote final.</p>
       <p id="agent-status" class="agent-status" role="status" aria-live="polite">Carregando o modelo especializado e a base de regras…</p>
       <p id="auto-injection-status" class="auto-injection-status" role="status" aria-live="polite">Escreva sua solicitação no composer e acione o botão quando estiver pronta.</p>
       <ul id="auto-injection-rules" class="auto-injection-rules" aria-label="Referências selecionadas pelo agente"></ul>
+      <p id="repo-ingestion-progress" class="repo-ingestion-progress" role="status" aria-live="polite"></p>
+      <label id="confirm-batch-wrap" class="batch-confirm" hidden>
+        <input id="confirm-batch-sent" type="checkbox">
+        <span id="confirm-batch-text">Confirmo que enviei manualmente o lote anterior e que o composer está vazio.</span>
+      </label>
       <button id="auto-inject-button" class="primary-button" type="button" disabled>Preparando agente…</button>
+      <button id="reset-ingestion-button" class="secondary-button" type="button" hidden>Cancelar ingestão integral</button>
     </section>
 
     <details class="advanced-controls">
@@ -103,17 +109,14 @@
           <p class="empty-state">Nenhum complemento manual. O agente fará a seleção automática das regras.</p>
         </div>
         <label class="filter-field budget-field" for="max-chars">
-          <span class="field-label">Limite total do contexto (caracteres)</span>
+          <span class="field-label">Limite de cada lote (caracteres)</span>
           <select id="max-chars" class="select-input">
-            <option value="8000">8.000</option>
-            <option value="18000">18.000</option>
-            <option value="32000">32.000</option>
             <option value="60000">60.000</option>
-            <option value="120000">120.000</option>
+            <option value="120000" selected>120.000</option>
             <option value="240000">240.000</option>
             <option value="300000">300.000</option>
             <option value="400000">400.000</option>
-            <option value="600000" selected>600.000</option>
+            <option value="600000">600.000</option>
           </select>
         </label>
       </section>

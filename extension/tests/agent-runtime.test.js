@@ -273,10 +273,20 @@ test("documentos atuais da main substituem corpos estáticos de cartões do snap
     digest: await sha256Hex(prompt),
     revision: "c".repeat(40),
     treeSha: "d".repeat(40),
+    manifestDigest: "e".repeat(64),
+    mode: "FULL_CONTEXT",
+    batchIndex: 0,
+    batchCount: 1,
+    batchKind: "CONTENT",
+    isFinal: true,
+    coverage: { manifestPercent: 100, manifestComplete: true, contentComplete: true },
+    trackedFileCount: 1,
+    eligibleTextFileCount: 1,
     documents: [{
       path: "AGENTS.md",
       blobSha: "a".repeat(40),
       sha256: "b".repeat(64),
+      exportedSha256: "b".repeat(64),
       status: "norma operacional"
     }]
   };
@@ -288,4 +298,38 @@ test("documentos atuais da main substituem corpos estáticos de cartões do snap
   assert.ok(!result.prompt.includes(staleText));
   assert.equal(result.mainDocumentCount, 1);
   assert.equal(result.mainRevision, "c".repeat(40));
+});
+
+test("assembler não inclui a tarefa original até o último lote da ingestão", async () => {
+  const task = "Corrija o módulo e execute a validação integral.";
+  const decision = scoreRoadmapTask(
+    "Atualize a extensão do navegador e implemente ingestão integral do repositório.",
+    model
+  );
+  const prompt = "## lote 1 de 2\\nconteúdo inicial";
+  const mainContext = {
+    prompt,
+    digest: await sha256Hex(prompt),
+    revision: "1".repeat(40),
+    treeSha: "2".repeat(40),
+    manifestDigest: "3".repeat(64),
+    mode: "DEEP_INSPECTION",
+    batchIndex: 0,
+    batchCount: 2,
+    batchKind: "MANIFEST",
+    isFinal: false,
+    coverage: { manifestPercent: 50, manifestComplete: false, contentComplete: false },
+    trackedFileCount: 20,
+    eligibleTextFileCount: 15,
+    documents: []
+  };
+  const result = await assembleRoadmapAgentContext(task, decision, knowledgeBase, {
+    maxChars: 600000,
+    mainContext
+  });
+  assert.equal(result.mainBatchIndex, 0);
+  assert.equal(result.mainBatchCount, 2);
+  assert.equal(result.mainIsFinal, false);
+  assert.ok(result.prompt.includes("aguarde a próxima mensagem"));
+  assert.ok(!result.prompt.includes(task));
 });

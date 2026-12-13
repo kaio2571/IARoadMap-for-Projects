@@ -18,12 +18,15 @@ test("manifest limits page integration to supported ChatGPT hosts and avoids unu
   assert.equal(manifest.commands, undefined);
 });
 
-test("popup exposes exactly one action button for the complete workflow", () => {
+test("popup exposes one primary injection action and an explicit session cancel action", () => {
   const buttons = popupHtml.match(/<button\b/gi) || [];
-  assert.equal(buttons.length, 1);
+  assert.equal(buttons.length, 2);
   assert.match(popupHtml, /id="auto-inject-button"/);
+  assert.match(popupHtml, /id="reset-ingestion-button"/);
   assert.doesNotMatch(popupHtml, /id="(?:refresh|build|copy|insert)-button"/);
   assert.match(popupScript, /\$\("auto-inject-button"\)\.addEventListener\("click", autoAnalyzeAndInject\)/);
+  assert.match(popupScript, /\$\("reset-ingestion-button"\)\.addEventListener\("click"/);
+  assert.match(popupScript, /remove\(MAIN_INGESTION_SESSION_KEY\)/);
 });
 
 test("opening the popup does not read or replace the composer before explicit activation", () => {
