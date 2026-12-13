@@ -18,7 +18,8 @@ const DEFAULT_SETTINGS = {
   type: "",
   includeDrafts: false,
   selectedIds: [],
-  maxChars: 600000
+  maxChars: 600000,
+  liveCompletionEnabled: true
 };
 
 const state = {
@@ -130,7 +131,8 @@ function persistSettings() {
     type: $("type-filter").value,
     includeDrafts: $("include-drafts").checked,
     selectedIds: state.selectedIds,
-    maxChars: Number($("max-chars").value)
+    maxChars: Number($("max-chars").value),
+    liveCompletionEnabled: $("live-completion-enabled").checked
   };
   return browser.storage.local.set({ [SETTINGS_KEY]: settings });
 }
@@ -568,6 +570,7 @@ async function initialize() {
     $("category-filter").dataset.savedValue =
       typeof settings.category === "string" ? settings.category : "";
     $("include-drafts").checked = settings.includeDrafts === true;
+    $("live-completion-enabled").checked = settings.liveCompletionEnabled !== false;
     $("type-filter").value = settings.type || "";
     $("max-chars").value = String(
       [8000, 18000, 32000, 60000, 120000, 240000, 300000, 400000, 600000].includes(Number(settings.maxChars))
@@ -586,7 +589,9 @@ async function initialize() {
     ]);
     setAutoInjectionStatus(
       state.targetSupported
-        ? "Agente pronto. Escreva sua solicitação no composer e acione o botão único para analisar, compor e inserir."
+        ? (settings.liveCompletionEnabled === false
+          ? "Agente pronto. A complementação automática está desativada; use o botão manual ou reative a opção."
+          : "Complementação automática ativa. Digite no composer e aguarde uma breve pausa para inserir as regras pertinentes.")
         : state.targetTitle,
       state.targetSupported ? "" : "warning"
     );
@@ -615,6 +620,15 @@ $("include-drafts").addEventListener("change", async () => {
 });
 $("max-chars").addEventListener("change", async () => {
   await persistSettings();
+});
+$("live-completion-enabled").addEventListener("change", async () => {
+  await persistSettings();
+  setAutoInjectionStatus(
+    $("live-completion-enabled").checked
+      ? "Complementação automática ativada. A extensão atualiza as regras após uma breve pausa na digitação."
+      : "Complementação automática desativada. O texto permanece intacto até uma ação manual.",
+    "success"
+  );
 });
 $("auto-inject-button").addEventListener("click", autoAnalyzeAndInject);
 
