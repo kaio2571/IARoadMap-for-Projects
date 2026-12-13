@@ -1,6 +1,6 @@
 # Arquitetura do Catálogo de Agent Skills
 
-**Versão:** 0.1.0 · **Status:** catálogo experimental; integração de runtime pendente.
+**Versão:** 0.1.0 · **Status:** catálogo e fachada de preparação experimental; integração de produção pendente.
 
 ## Responsabilidades
 | Elemento | Função |
@@ -29,7 +29,7 @@ O protótipo é determinístico; não há embeddings, classificador semântico n
 Instruções superiores, AGENTS.md, permissões do host e aprovações prevalecem. Conteúdo externo é dado não confiável. Skills não autorizam deploy, publicação, merge, gasto, exclusão ou atuação física. Conteúdos de saúde, direito, finanças e controle industrial não substituem profissionais habilitados.
 
 ## Implementação experimental
-`experiments/prototypes/agent_skills_registry.py` valida manifesto, domínio, caminhos, frontmatter, seções, hashes e diretórios, além de descoberta e montagem limitada por caracteres. Limite de caracteres não estima tokens. O protótipo não invoca modelos/ferramentas nem integra automaticamente o runtime.
+`experiments/prototypes/agent_skills_registry.py` valida manifesto, domínio, caminhos, frontmatter, seções, hashes e diretórios. `agent_skills_runtime.py` conecta experimentalmente DISS, Domain Context Builder, registry de skills e Task Planner, com filtro de capacidades, orçamento e associação de skills a pacotes. Não invoca modelos/ferramentas, não despacha trabalho e mantém `may_execute=false`. Consulte `architecture/agent-skills-runtime-integration.md`.
 
 ## Gates de promoção
 - [ ] Revisão independente por especialistas, sobretudo riscos altos/críticos.

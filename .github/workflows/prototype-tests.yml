@@ -90,6 +90,8 @@ jobs:
         run: python -m unittest -v
       - name: Validate Agent Skills catalog
         run: python experiments/prototypes/agent_skills_registry.py --validate
+      - name: Smoke test Agent Skills runtime integration
+        run: python experiments/prototypes/agent_skills_runtime.py --self-check
       - name: Run memory retrieval benchmark smoke test
         working-directory: experiments/prototypes
         run: python benchmark_memory_retrieval.py
