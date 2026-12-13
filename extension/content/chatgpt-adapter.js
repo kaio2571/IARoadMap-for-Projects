@@ -303,6 +303,17 @@
   function findRemoveButtonForAttachment(filename) {
     const root = composerAttachmentRoot();
     if (!root) return null;
+
+    // Prefer ChatGPT's accessible per-file removal control, e.g. "Remove <filename>".
+    for (const control of root.querySelectorAll('button[aria-label], [role="button"][aria-label]')) {
+      const label = String(control.getAttribute("aria-label") || "");
+      if (isVisible(control) && !control.disabled &&
+          /remove|delete|remover|excluir|descartar/i.test(label) &&
+          label.includes(filename)) {
+        return control;
+      }
+    }
+
     const matches = [];
     for (const element of root.querySelectorAll("*")) {
       if (element.closest("#ia-roadmap-live-status, #ia-roadmap-live-download")) continue;
@@ -318,19 +329,17 @@
 
     for (const match of matches) {
       let container = match;
-      for (let depth = 0; container && depth < 8; depth += 1, container = container.parentElement) {
-        const controls = container.querySelectorAll('button, [role="button"]');
-        for (const control of controls) {
+      for (let depth = 0; container && depth < 6; depth += 1, container = container.parentElement) {
+        const controls = [...container.querySelectorAll('button, [role="button"]')].filter((control) => {
           const label = [
             control.getAttribute("aria-label") || "",
             control.getAttribute("title") || "",
             control.getAttribute("data-testid") || ""
           ].join(" ").toLowerCase();
-          if (isVisible(control) && !control.disabled &&
-              /remove|delete|remover|excluir|descartar/.test(label)) {
-            return control;
-          }
-        }
+          return isVisible(control) && !control.disabled &&
+            /remove|delete|remover|excluir|descartar/.test(label);
+        });
+        if (controls.length === 1) return controls[0];
       }
     }
     return null;
@@ -356,8 +365,12 @@
   }
 
   function findContextFileInput() {
-    const inputs = [...document.querySelectorAll('input[type="file"]')]
-      .filter((input) => !input.disabled);
+    const primary = document.querySelector('#upload-files[type="file"]');
+    if (primary && !primary.disabled) return primary;
+
+    const inputs = [...document.querySelectorAll(
+      'input[type="file"]:not(#upload-photos):not(#upload-camera)'
+    )].filter((input) => !input.disabled);
     const scored = inputs.map((input) => {
       const accept = String(input.accept || "").toLowerCase();
       if (accept && !/\.md|\.txt|text\/|\*\//.test(accept)) return { input, score: -1 };
