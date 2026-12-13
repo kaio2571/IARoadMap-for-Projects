@@ -266,11 +266,13 @@
     const selection = window.getSelection();
     if (!selection || !selection.isCollapsed || !selection.focusNode ||
         !element.contains(selection.focusNode)) return false;
+    const focus = document.createRange();
+    focus.setStart(selection.focusNode, selection.focusOffset);
+    focus.collapse(true);
     const end = document.createRange();
     end.selectNodeContents(element);
     end.collapse(false);
-    return selection.focusNode === end.endContainer &&
-      selection.focusOffset === end.endOffset;
+    return focus.compareBoundaryPoints(Range.START_TO_START, end) === 0;
   }
 
   async function restoreManagedContext(expectedDraft, taskText) {
