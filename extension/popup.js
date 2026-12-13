@@ -122,7 +122,7 @@ function updatePrimaryAction() {
     return;
   }
   button.disabled = false;
-  button.textContent = state.package ? "Executar novamente" : "Analisar e inserir contexto";
+  button.textContent = state.package ? "Anexar contexto atualizado" : "Analisar e anexar arquivo";
 }
 
 function persistSettings() {
@@ -423,7 +423,7 @@ async function autoAnalyzeAndInject() {
     setAutoInjectionStatus("Conferindo agora o HEAD da main e sincronizando o catálogo…");
     const synchronized = await refreshCatalog(true);
     if (!synchronized || synchronized.warning || !state.snapshot) {
-      throw new Error("Não foi possível confirmar o estado atual da main. A inserção foi bloqueada para evitar contexto desatualizado.");
+      throw new Error("Não foi possível confirmar o estado atual da main. A anexação foi bloqueada para evitar contexto desatualizado.");
     }
     if (hasInvalidSelection()) {
       throw new Error("A main mudou e a seleção complementar não existe mais no snapshot atual. Revise a seleção.");
@@ -450,7 +450,7 @@ async function autoAnalyzeAndInject() {
       $("package-meta").textContent = "A solicitação foi preservada sem alteração.";
       setAutoInjectionStatus(
         "A solicitação foi classificada fora do escopo do IA Roadmap (score bruto " +
-        decision.outOfScopeScore.toFixed(3) + "). Nenhuma regra foi inserida; o texto original foi preservado.",
+        decision.outOfScopeScore.toFixed(3) + "). Nenhum arquivo foi anexado; o texto original foi preservado.",
         "warning"
       );
       setActionStatus("Abstenção correta: o composer não foi alterado.", "success");
@@ -463,7 +463,7 @@ async function autoAnalyzeAndInject() {
         "Não há facetas com evidência suficiente. O agente se absteve e preservou o texto original.",
         "warning"
       );
-      setActionStatus("Nenhum contexto foi inserido.", "warning");
+      setActionStatus("Nenhum arquivo foi anexado; o prompt permanece intacto.", "warning");
       return false;
     }
 
@@ -605,7 +605,7 @@ async function initialize() {
       state.targetSupported
         ? (settings.liveCompletionEnabled === false
           ? "Agente pronto. A complementação automática está desativada; use o botão manual ou reative a opção."
-          : "Complementação automática ativa. Digite no composer e aguarde uma breve pausa para inserir as regras pertinentes.")
+          : "Complementação automática ativa. Digite no composer e aguarde uma breve pausa para anexar o arquivo de regras.")
         : state.targetTitle,
       state.targetSupported ? "" : "warning"
     );
