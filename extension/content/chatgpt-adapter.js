@@ -353,10 +353,30 @@
     }, 6500);
   }
 
+  function composerAttachmentRoot() {
+    const composer = findComposer();
+    if (!composer) return null;
+    const form = composer.closest("form");
+    if (form) return form;
+
+    let node = composer.parentElement;
+    let fallback = node;
+    for (let depth = 0; node && depth < 7; depth += 1, node = node.parentElement) {
+      fallback = node;
+      if (node.querySelector('input[type="file"], [data-testid*="attachment"], [data-testid*="file"]')) {
+        return node;
+      }
+    }
+    return fallback || document.body;
+  }
+
   function getManagedAttachmentNames() {
     const names = new Set();
+    const root = composerAttachmentRoot();
+    if (!root) return [];
     const matcher = /IA-Roadmap-Contexto-[a-f0-9]{16}\.md/g;
-    for (const element of document.querySelectorAll("body *")) {
+    for (const element of root.querySelectorAll("*")) {
+      if (element.closest("#ia-roadmap-live-status, #ia-roadmap-live-download")) continue;
       const values = [
         element.textContent || "",
         element.getAttribute("aria-label") || "",
@@ -371,8 +391,11 @@
   }
 
   function findRemoveButtonForAttachment(filename) {
+    const root = composerAttachmentRoot();
+    if (!root) return null;
     const matches = [];
-    for (const element of document.querySelectorAll("body *")) {
+    for (const element of root.querySelectorAll("*")) {
+      if (element.closest("#ia-roadmap-live-status, #ia-roadmap-live-download")) continue;
       const values = [
         element.textContent || "",
         element.getAttribute("aria-label") || "",
@@ -440,7 +463,10 @@
   }
 
   function visibleFilename(filename) {
-    for (const element of document.querySelectorAll("body *")) {
+    const root = composerAttachmentRoot();
+    if (!root) return false;
+    for (const element of root.querySelectorAll("*")) {
+      if (element.closest("#ia-roadmap-live-status, #ia-roadmap-live-download")) continue;
       if (!isVisible(element)) continue;
       if ((element.textContent || "").includes(filename) ||
           (element.getAttribute("aria-label") || "").includes(filename) ||
