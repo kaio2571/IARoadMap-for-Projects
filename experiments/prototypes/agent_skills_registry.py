@@ -50,7 +50,7 @@ class SkillBundle:
 
 
 def _frontmatter(text: str) -> dict[str, str]:
-    if not text.startswith("---\\n"):
+    if not text.startswith("---\n"):
         raise SkillRegistryError("SKILL.md must start with YAML frontmatter")
     lines = text.splitlines()
     try:
@@ -115,7 +115,7 @@ class AgentSkillRegistry:
         path = PurePosixPath(str(raw.get("path", "")))
         if path.is_absolute() or ".." in path.parts or path.parts != (name, "SKILL.md"):
             raise SkillRegistryError(f"unsafe path for {name}")
-        if not re.fullmatch(r"\\d+\\.\\d+\\.\\d+", str(raw.get("version", ""))):
+        if not re.fullmatch(r"\d+\.\d+\.\d+", str(raw.get("version", ""))):
             raise SkillRegistryError(f"invalid version for {name}")
         description = str(raw.get("description", ""))
         domains, tags = tuple(raw.get("domain_ids", [])), tuple(raw.get("tags", []))

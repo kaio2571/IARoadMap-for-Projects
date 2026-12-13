@@ -19,7 +19,7 @@ class AgentSkillRegistryTests(unittest.TestCase):
     def test_frontmatter_and_body_contract(self):
         for item in self.registry.list_skills():
             loaded=self.registry.load_skill(item.name)
-            self.assertTrue(loaded.content.startswith("---\\nname: "))
+            self.assertTrue(loaded.content.startswith("---\nname: "))
             self.assertIn("## Workflow",loaded.content)
 
     def test_discovery_is_deterministic_and_bounded(self):
@@ -73,7 +73,7 @@ class AgentSkillRegistryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp); skills=root/".agents"/"skills"
             target=skills/"repository-audit";target.mkdir(parents=True)
-            (target/"SKILL.md").write_text(source.content+"\\nTampered\\n",encoding="utf-8")
+            (target/"SKILL.md").write_text(source.content+"\nTampered\n",encoding="utf-8")
             tax=root/"experiments"/"prototypes";tax.mkdir(parents=True)
             (tax/"domain_taxonomy.json").write_text(self.registry.taxonomy_path.read_text(encoding="utf-8"),encoding="utf-8")
             manifest=json.loads(json.dumps(self.registry.manifest))
