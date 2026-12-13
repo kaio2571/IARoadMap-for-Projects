@@ -122,11 +122,11 @@ const SINGLE = {
     "Atualize o código, os testes e a documentação afetados pelo mesmo contrato."
   ],
   generation_efficiency: [
-    "Otimize o treinamento do roteador comparando número de atualizações, taxa de aprendizado e loss de validação.",
-    "Calcule o orçamento de passos e ciclos de refinamento para treinar um classificador dentro do tempo disponível.",
-    "Ajuste a quantidade de exemplos por lote para melhorar a convergência sem exceder RAM e VRAM.",
-    "Compare estratégias Adam e cosine decay pelo custo e pela qualidade medida após o treinamento.",
-    "Distribua o treinamento e o refinamento de componentes sem repetir minibatches desnecessariamente.",
+    "Treine o agente especializado nas regras do IA Roadmap em 3 mil passos e acompanhe a loss de validação.",
+    "Defina o orçamento de treinamento do roteador local para 3000 atualizações e refine os pesos em ciclos de 100 passos.",
+    "Ajuste passos, minibatch e taxa de aprendizado para treinar um agente que classifica as normas do repositório.",
+    "Compare o treinamento de pesos do agente por ciclos sucessivos, verificando convergência e generalização antes da integração.",
+    "Reduza o custo do treinamento do agente especializado sem diminuir a cobertura das regras nem a qualidade do modelo.",
     "Aumente a eficiência do treinamento reduzindo atualizações redundantes e preservando a cobertura das classes.",
     "Defina a duração do treinamento para um modelo local com base no tamanho do corpus e na capacidade computacional.",
     "Evite sobreajuste ao ajustar o número de épocas, batch size e learning rate.",
@@ -212,10 +212,14 @@ const SINGLE = {
 };
 
 const MULTI = [
-  { labels: ["domain_specialization", "task_planning"], prompt: "Identifique as áreas de engenharia envolvidas em um sistema embarcado e organize a investigação em etapas dependentes." },
-  { labels: ["domain_specialization", "knowledge_retrieval"], prompt: "Classifique o domínio de um problema de visão computacional e recupere os contratos técnicos aplicáveis." },
-  { labels: ["policy_governance", "knowledge_retrieval"], prompt: "Recupere a política vigente, confira sua proveniência e resolva conflitos de versão sem promover rascunhos." },
-  { labels: ["policy_governance", "extension_delivery"], prompt: "Implemente a entrega contextual na extensão respeitando a autoridade humana e a allowlist do navegador." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Crie um especialista do IA Roadmap, classifique o domínio, recupere políticas, planeje e implemente o código, otimize o treinamento, valide métricas e integre o resultado à extensão Firefox." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Desenvolva o roteador local: identifique as facetas, use fontes autorizadas, divida o trabalho, treine os pesos, refine componentes, execute testes e empacote o addon." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Implemente um agente especializado para o repositório, recupere regras atuais, respeite a autoridade, planeje a arquitetura, escreva o código, otimize os passos de treinamento, verifique o resultado e integre ao browser." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Construa um modelo multilabel para o Roadmap, selecione políticas pela origem, organize dependências, implemente o runtime, ajuste a eficiência, avalie generalização e entregue o pacote Firefox." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Crie um agente próprio especializado nas regras do IA Roadmap, treine os pesos em 3 mil passos, avalie o resultado e integre o agente à extensão." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Desenvolva o especialista do Roadmap: recupere as normas atuais, organize as tarefas, treine o roteador por 3000 atualizações, implemente o runtime e valide a extensão Firefox." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Implemente um agente de política para o projeto, consulte os contratos, ajuste seus parâmetros em ciclos de treinamento, meça generalização e publique a integração como pacote do navegador." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Treine e integre um agente especializado que classifica as regras do repositório, coordena a implementação, otimiza as atualizações de pesos e comprova o funcionamento na extensão." },
   { labels: ["task_planning", "code_modification"], prompt: "Planeje a correção do parser, mapeie os chamadores e aplique um patch incremental com rollback." },
   { labels: ["code_modification", "evidence_verification"], prompt: "Altere o endpoint e crie testes de contrato que comprovem a compatibilidade dos consumidores." },
   { labels: ["generation_efficiency", "evidence_verification"], prompt: "Compare dois perfis de inferência com medições reproduzíveis de latência, memória e qualidade." },
@@ -277,10 +281,6 @@ const MULTI = [
   { labels: ["knowledge_retrieval", "task_planning", "generation_efficiency", "extension_delivery"], prompt: "Recupere o contexto necessário, planeje a montagem incremental e reduza o custo de inserção no navegador." },
   { labels: ["task_planning", "code_modification", "generation_efficiency", "extension_delivery"], prompt: "Planeje as mudanças do roteador, otimize a execução local e integre os arquivos atualizados à extensão." },
   { labels: ["code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Ajuste o loop de inferência, compare latência e precisão e gere o pacote Firefox com relatório de teste." },
-  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Crie um especialista do IA Roadmap, classifique o domínio, recupere políticas, planeje e implemente o código, otimize o treinamento, valide métricas e integre o resultado à extensão Firefox." },
-  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Desenvolva o roteador local: identifique as facetas, use fontes autorizadas, divida o trabalho, treine os pesos, refine componentes, execute testes e empacote o addon." },
-  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Implemente um agente especializado para o repositório, recupere regras atuais, respeite a autoridade, planeje a arquitetura, escreva o código, otimize os passos de treinamento, verifique o resultado e integre ao browser." },
-  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Construa um modelo multilabel para o Roadmap, selecione políticas pela origem, organize dependências, implemente o runtime, ajuste a eficiência, avalie generalização e entregue o pacote Firefox." },
   { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Treine o especialista do projeto com um corpus curado, recupere os contratos pertinentes, mantenha o gate de política, altere os módulos, refine o treinamento e prove a integração no navegador." }
 ];
 
