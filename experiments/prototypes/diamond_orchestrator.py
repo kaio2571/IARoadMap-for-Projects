@@ -715,10 +715,12 @@ class DiamondOrchestrator:
                 resolved_claims.append(claim)
                 continue
             resolution = resolution_by_subject.get(claim.subject_key)
-            if resolution is None or resolution.selected_claim_id not in claim.claim_ids:
+            if resolution is None:
                 unresolved.append(claim.subject_key)
                 resolved_claims.append(claim)
                 continue
+            if resolution.selected_claim_id not in claim.claim_ids:
+                raise DiamondError("selected_claim_id is not part of the referenced conflict")
             resolved_claims.append(ConvergedClaim(
                 subject_key=claim.subject_key,
                 stance=next(
