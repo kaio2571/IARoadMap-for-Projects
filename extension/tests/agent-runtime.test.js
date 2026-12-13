@@ -18,7 +18,7 @@ const [modelText, knowledgeText, reportText, datasetText] = await Promise.all([
   readFile(path.join(agentRoot, "model.json"), "utf8"),
   readFile(path.join(agentRoot, "knowledge-base.json"), "utf8"),
   readFile(path.join(agentRoot, "training-report.json"), "utf8"),
-  readFile(path.join(agentRoot, "training-data.json"), "utf8")
+  readFile(path.join(agentRoot, "training-corpus.generated.json"), "utf8")
 ]);
 const model = JSON.parse(modelText);
 const knowledgeBase = JSON.parse(knowledgeText);
@@ -33,10 +33,13 @@ test("identidade do agente e ID do modelo são distintos e coerentes", () => {
 });
 
 test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinamento", () => {
-  assert.equal(report.report_version, "2.1.0");
-  assert.equal(model.model_version, "2.1.0");
+  assert.equal(report.report_version, "2.2.0");
+  assert.equal(model.model_version, "2.2.0");
   assert.equal(model.training_steps, 100000);
   assert.equal(report.optimizer_steps, 100000);
+  assert.equal(report.generated_case_count, 1000);
+  assert.equal(report.generated_seed_count, 200);
+  assert.equal(report.dataset_version, "0.3.0");
   assert.equal(model.refinement_interval, 100);
   assert.equal(model.refinement_cycles, 1000);
   assert.equal(report.refinement_interval, 100);
@@ -50,11 +53,38 @@ test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinament
   assert.equal(model.feature_size, 1024);
   assert.equal(model.hidden_size, 32);
   assert.equal(model.threshold_method, "macro_f1_grid_search_on_validation_only");
-  assert.equal(report.train_cases, 190);
-  assert.equal(report.augmented_train_cases, 760);
-  assert.equal(report.validation_cases, 22);
-  assert.equal(report.test_cases, 19);
+  assert.equal(report.train_cases, 890);
+  assert.equal(report.augmented_train_cases, 3560);
+  assert.equal(report.validation_cases, 172);
+  assert.equal(report.test_cases, 169);
   assert.ok([...model.w1, ...model.b1, ...model.w2, ...model.b2].every(Number.isFinite));
+});
+
+test("o corpus contém 1000 cenários únicos com separação por intenção-base", () => {
+  const generated = dataset.cases.filter((item) => typeof item.seed_id === "string");
+  assert.equal(dataset.dataset_version, "0.3.0");
+  assert.equal(dataset.generated_case_count, 1000);
+  assert.equal(dataset.generated_seed_count, 200);
+  assert.deepEqual(dataset.generated_split_counts, {
+    train: 700, validation: 150, test: 150
+  });
+  assert.deepEqual(dataset.generated_seed_split_counts, {
+    train: 140, validation: 30, test: 30
+  });
+  assert.equal(generated.length, 1000);
+  assert.equal(new Set(generated.map((item) => item.id)).size, 1000);
+  assert.equal(new Set(generated.map((item) => item.prompt)).size, 1000);
+  const splitBySeed = new Map();
+  for (const item of generated) {
+    assert.ok(item.labels.length > 0);
+    assert.ok(item.labels.every((label) => dataset.labels.includes(label)));
+    if (splitBySeed.has(item.seed_id)) {
+      assert.equal(splitBySeed.get(item.seed_id), item.split);
+    } else {
+      splitBySeed.set(item.seed_id, item.split);
+    }
+  }
+  assert.equal(splitBySeed.size, 200);
 });
 
 test("cada 100 atualizações existe um evento de refinamento em um componente", () => {
@@ -242,8 +272,8 @@ test("relatório contém métricas, hashes e splits isolados", () => {
   assert.ok(report.dataset_sha256);
   assert.ok(report.knowledge_base_sha256);
   assert.ok(report.model_sha256);
-  assert.equal(report.validation.sample_count, 22);
-  assert.equal(report.test.sample_count, 19);
+  assert.equal(report.validation.sample_count, 172);
+  assert.equal(report.test.sample_count, 169);
   assert.equal(report.refinement_cycles, 1000);
   assert.equal(report.optimizer_steps, 100000);
   assert.equal(report.label_smoothing, 0.04);
