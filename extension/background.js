@@ -1,4 +1,4 @@
-import { loadSnapshot, sha256Hex } from "./lib/catalog.js";
+import { loadSnapshot } from "./lib/catalog.js";
 import { loadMainContext } from "./lib/main-context.js";
 import {
   extractTaskText,
