@@ -578,9 +578,12 @@ function train(dataset, knowledgeBase) {
     throw new Error("Taxa de refinamento aceito abaixo de 80%: " + (refinementAcceptanceRate * 100).toFixed(1) + "%.");
   }
   const thresholdSelection = chooseThreshold(preparedValidation, model);
+  const training = evaluate(augmented, model);
   const validation = evaluate(preparedValidation, model);
   const test = evaluate(preparedTest, model);
   model.training_metrics = {
+    training_macro_f1: training.macro_f1,
+    training_micro_f1: training.micro_f1,
     validation_macro_f1: validation.macro_f1,
     validation_micro_f1: validation.micro_f1,
     test_macro_f1: test.macro_f1,
@@ -599,6 +602,7 @@ function train(dataset, knowledgeBase) {
     validation_count: validationCases.length,
     test_count: testCases.length,
     last_loss: lastLoss,
+    training,
     validation,
     test,
     thresholdSelection,
@@ -666,6 +670,7 @@ const report = {
   generated_split_counts: dataset.generated_split_counts,
   generated_seed_split_counts: dataset.generated_seed_split_counts,
   final_training_batch_loss: trained.last_loss,
+  training: trained.training,
   validation: trained.validation,
   test: trained.test,
   threshold: trained.model.threshold,
@@ -676,7 +681,7 @@ const report = {
   },
   trained_at: new Date().toISOString(),
   limitations: [
-    "O corpus contém 1.000 variações determinísticas de 200 solicitações-base curadas; os grupos-base permanecem no mesmo split para reduzir vazamento lexical, mas continuam sendo dados sintéticos e não representam tráfego real.",
+    "O corpus contém 1.000 variações determinísticas de 250 solicitações-base curadas (180 monofaceta e 70 multidomínio), com quatro enunciados por grupo; todos os enunciados de um grupo permanecem no mesmo split. Os dados são sintéticos e não representam tráfego real.",
     "As saídas sigmoid são scores brutos, não probabilidades calibradas.",
     "Os refinamentos por ciclo são atualizações supervisionadas de subcomponentes, com backtracking no mesmo minibatch; não são reescritas autônomas do código-fonte.",
     "O modelo roteia famílias de políticas; não gera texto livre nem substitui um LLM.",
@@ -711,9 +716,18 @@ process.stdout.write("THRESHOLD selected=" + trained.model.threshold.toFixed(3) 
   " method=" + trained.model.threshold_method + "\n");
 process.stdout.write("VALIDATION macro_f1=" + trained.validation.macro_f1.toFixed(4) +
   " micro_f1=" + trained.validation.micro_f1.toFixed(4) + "\n");
+process.stdout.write("TRAINING macro_f1=" + trained.training.macro_f1.toFixed(4) +
+  " micro_f1=" + trained.training.micro_f1.toFixed(4) + "\n");
 process.stdout.write("TEST macro_f1=" + trained.test.macro_f1.toFixed(4) +
   " micro_f1=" + trained.test.micro_f1.toFixed(4) +
   " exact_match=" + trained.test.exact_match_accuracy.toFixed(4) + "\n");
+for (const [label, counts] of Object.entries(trained.test.per_label)) {
+  const precision = counts.tp + counts.fp ? counts.tp / (counts.tp + counts.fp) : 0;
+  const recall = counts.tp + counts.fn ? counts.tp / (counts.tp + counts.fn) : 0;
+  const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+  process.stdout.write("TEST_LABEL " + label + " f1=" + f1.toFixed(4) +
+    " tp=" + counts.tp + " fp=" + counts.fp + " fn=" + counts.fn + "\n");
+}
 process.stdout.write("TARGET_PROMPT_SELECTED " + targetSelection.join(",") + "\n");
 process.stdout.write("TARGET_PROMPT_SCORES " + JSON.stringify(Object.fromEntries(targetScores.map((item) => [item.label, Number(item.score.toFixed(4))]))) + "\n");
 process.stdout.write("TARGET_PROMPT_OOD_SCORE " + targetOutOfScope.score.toFixed(4) + "\n");
