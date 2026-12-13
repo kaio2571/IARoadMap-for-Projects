@@ -21,7 +21,7 @@ export async function buildPromptPackage(entries, contentById, options = {}) {
   if (!/^[a-f0-9]{40}$/.test(String(revision || ""))) {
     throw new Error("A composição exige um snapshot Git identificado.");
   }
-  if (!Number.isInteger(maximum) || maximum < 1000 || maximum > 100000) {
+  if (!Number.isInteger(maximum) || maximum < 1000 || maximum > 2000000) {
     throw new Error("Limite de caracteres inválido.");
   }
   if (!Array.isArray(entries) || entries.length === 0) {
