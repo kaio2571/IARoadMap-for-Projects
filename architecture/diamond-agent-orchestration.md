@@ -373,10 +373,14 @@ Cada revisor produz estrutura equivalente a:
 
 ```json
 {
+  "schema_version": "0.1.0",
+  "report_id": "gate-report-id",
   "gate_id": "gate.security",
   "agent_profile_version": "0.1.0",
   "task_id": "task-id",
   "artifact_snapshot_id": "snapshot-id",
+  "artifact_digest": "sha256:...",
+  "review_round": "INDEPENDENT | RECHECK",
   "scope": ["architecture/diamond-agent-orchestration.md"],
   "verdict": "PASS | FAIL | BLOCKED | NOT_RUN | UNKNOWN | INCONCLUSIVE",
   "checks": [
