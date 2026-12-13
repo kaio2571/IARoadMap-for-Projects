@@ -57,7 +57,7 @@ test("adapter accepts messages only from this extension", () => {
 
 test("catalog synchronization runs in the background without a separate popup action or keyboard shortcut", () => {
   assert.match(background, /browser\.alarms\.onAlarm/);
-  assert.match(background, /SYNC_INTERVAL_MINUTES = 360/);
+  assert.match(background, /SYNC_INTERVAL_MINUTES = 5/);
   assert.doesNotMatch(background, /browser\.commands|insertSavedSelection|composeSelectedContext/);
 });
 

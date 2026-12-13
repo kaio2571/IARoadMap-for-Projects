@@ -303,7 +303,7 @@ async function loadTree(api, revision, treeSha, fetchImpl) {
     .filter((entry) => entry && typeof entry.path === "string" &&
       entry.type === "blob" && SHA40.test(String(entry.sha || "")))
     .map((entry) => ({
-      path: entry.path, sha: entry.sha,
+      path: entry.path, type: entry.type, sha: entry.sha,
       size: Number.isFinite(entry.size) ? entry.size : null,
       mode: entry.mode
     }));
