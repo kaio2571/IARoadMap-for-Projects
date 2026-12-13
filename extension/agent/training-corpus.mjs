@@ -122,16 +122,16 @@ const SINGLE = {
     "Atualize o código, os testes e a documentação afetados pelo mesmo contrato."
   ],
   generation_efficiency: [
-    "Meça o custo por tarefa aceita antes de trocar o modelo de inferência.",
-    "Calcule o orçamento de contexto incluindo instruções, histórico e reserva de saída.",
-    "Reduza chamadas redundantes sem descartar regras obrigatórias.",
-    "Ajuste a concorrência conforme a pressão observada de RAM e VRAM.",
-    "Compare cache, batching e offloading somente em backends que exponham esses controles.",
-    "Registre latência e tokens quando o adaptador realmente fornecer essas métricas.",
-    "Selecione o menor modelo que cumpra a qualidade medida para esta classe de tarefa.",
-    "Evite repetir a mesma chamada após uma falha não transitória sem nova hipótese.",
-    "Reduza o contexto opcional antes de diminuir a cobertura de testes.",
-    "Compare o tempo de preparação com o tempo de geração para localizar o gargalo.",
+    "Otimize o treinamento do roteador comparando número de atualizações, taxa de aprendizado e loss de validação.",
+    "Calcule o orçamento de passos e ciclos de refinamento para treinar um classificador dentro do tempo disponível.",
+    "Ajuste a quantidade de exemplos por lote para melhorar a convergência sem exceder RAM e VRAM.",
+    "Compare estratégias Adam e cosine decay pelo custo e pela qualidade medida após o treinamento.",
+    "Distribua o treinamento e o refinamento de componentes sem repetir minibatches desnecessariamente.",
+    "Aumente a eficiência do treinamento reduzindo atualizações redundantes e preservando a cobertura das classes.",
+    "Defina a duração do treinamento para um modelo local com base no tamanho do corpus e na capacidade computacional.",
+    "Evite sobreajuste ao ajustar o número de épocas, batch size e learning rate.",
+    "Compare treinamento com e sem hard-example mining para reduzir o tempo até a convergência.",
+    "Ajuste o orçamento de inferência e saída para reduzir latência sem perder contexto necessário.",
     "Não anuncie speculative decoding quando o motor local não declarar suporte.",
     "Aplique backpressure quando os recursos disponíveis não comportarem novas tarefas.",
     "Meça throughput e latência individual em cargas concorrentes equivalentes.",
@@ -230,23 +230,78 @@ const MULTI = [
   { labels: ["policy_governance", "task_planning", "evidence_verification"], prompt: "Planeje a aprovação de uma mudança de política e associe cada gate a evidências verificáveis." },
   { labels: ["domain_specialization", "generation_efficiency", "evidence_verification"], prompt: "Selecione um motor de inferência para visão computacional com base em benchmarks de hardware e precisão." },
   { labels: ["knowledge_retrieval", "extension_delivery"], prompt: "Sincronize a documentação do repositório e injete apenas os documentos pertinentes no composer da extensão." },
-  { labels: ["policy_governance", "code_modification", "extension_delivery"], prompt: "Ajuste o adaptador de navegador sem ampliar permissões e preserve as barreiras de envio e autorização." },
-  { labels: ["task_planning", "generation_efficiency", "code_modification", "evidence_verification"], prompt: "Divida a otimização do scheduler em mudanças controladas, meça recursos e revalide as regressões." }
+  { labels: ["task_planning", "generation_efficiency", "code_modification", "evidence_verification"], prompt: "Divida a otimização do scheduler em mudanças controladas, meça recursos e revalide as regressões." },
+  { labels: ["domain_specialization", "task_planning", "code_modification"], prompt: "Classifique o domínio do serviço de áudio, estruture as etapas de implementação e altere somente o módulo de processamento responsável." },
+  { labels: ["domain_specialization", "knowledge_retrieval", "evidence_verification"], prompt: "Identifique as especialidades de uma solução de visão computacional, recupere as especificações técnicas e confira a revisão das fontes." },
+  { labels: ["domain_specialization", "generation_efficiency", "task_planning"], prompt: "Determine o domínio de inferência em borda, estime o orçamento de memória e organize a execução conforme os recursos locais." },
+  { labels: ["policy_governance", "knowledge_retrieval", "extension_delivery"], prompt: "Recupere as regras aprovadas, confirme a origem e inclua somente o contexto autorizado no injetor Firefox." },
+  { labels: ["policy_governance", "task_planning"], prompt: "Organize a aprovação de uma alteração de política com responsáveis, precedência e pontos de decisão humana." },
+  { labels: ["policy_governance", "code_modification"], prompt: "Implemente a verificação de permissões no serviço e bloqueie operações que não tenham autorização válida." },
+  { labels: ["policy_governance", "evidence_verification"], prompt: "Audite a política ativa comparando sua assinatura, digest, revisão e recibos de aprovação." },
+  { labels: ["policy_governance", "extension_delivery"], prompt: "Configure a extensão para respeitar a allowlist e manter o envio de mensagens sob controle do usuário." },
+  { labels: ["knowledge_retrieval", "task_planning"], prompt: "Localize os contratos e as dependências atuais antes de ordenar a sequência de implementação." },
+  { labels: ["knowledge_retrieval", "code_modification"], prompt: "Encontre a função que implementa o endpoint, leia seus chamadores e aplique uma correção localizada." },
+  { labels: ["knowledge_retrieval", "extension_delivery"], prompt: "Recupere os documentos pertinentes da revisão atual e prepare o contexto para o composer do navegador." },
+  { labels: ["task_planning", "generation_efficiency"], prompt: "Planeje as etapas do treinamento distribuindo o orçamento de atualizações e o custo de execução por lote." },
+  { labels: ["task_planning", "code_modification"], prompt: "Defina dependências entre os módulos e implemente o patch na ordem que evita conflitos de escrita." },
+  { labels: ["task_planning", "evidence_verification"], prompt: "Associe cada fase do plano a um critério de aceitação e a uma evidência que deverá ser coletada." },
+  { labels: ["task_planning", "extension_delivery"], prompt: "Organize a implementação do popup, a atualização do adaptador e a preparação do pacote Firefox em etapas." },
+  { labels: ["code_modification", "generation_efficiency"], prompt: "Otimize a rotina de cálculo de gradientes reduzindo operações repetidas sem alterar a atualização matemática." },
+  { labels: ["code_modification", "evidence_verification"], prompt: "Corrija o parser de arquivos e acrescente verificações automatizadas para os casos inválidos." },
+  { labels: ["code_modification", "extension_delivery"], prompt: "Altere o content script para substituir somente o rascunho e preserve o fluxo manual de envio." },
+  { labels: ["generation_efficiency", "evidence_verification"], prompt: "Compare o tempo de treinamento e a qualidade final por meio de métricas registradas em validação e teste." },
+  { labels: ["generation_efficiency", "extension_delivery"], prompt: "Reduza o custo de classificação no Firefox sem bloquear a interface nem ampliar permissões da extensão." },
+  { labels: ["evidence_verification", "extension_delivery"], prompt: "Execute os testes do popup, confira o pacote Firefox e registre o resultado de lint e build." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval"], prompt: "Classifique o domínio da tarefa, recupere os contratos aplicáveis e confirme se as fontes têm autoridade para orientar a solução." },
+  { labels: ["domain_specialization", "task_planning", "evidence_verification"], prompt: "Identifique as disciplinas envolvidas no projeto e proponha um plano de validação com critérios observáveis." },
+  { labels: ["domain_specialization", "code_modification", "extension_delivery"], prompt: "Determine as áreas técnicas da WebExtension, modifique o adaptador apropriado e prepare a integração no Firefox." },
+  { labels: ["domain_specialization", "generation_efficiency", "code_modification"], prompt: "Classifique o gargalo de inferência, otimize a implementação e compare o uso de CPU e memória." },
+  { labels: ["policy_governance", "knowledge_retrieval", "task_planning"], prompt: "Recupere as normas vigentes, verifique sua precedência e planeje a execução sem ultrapassar permissões." },
+  { labels: ["policy_governance", "task_planning", "code_modification"], prompt: "Planeje e implemente o gate de autorização preservando o princípio do menor privilégio." },
+  { labels: ["policy_governance", "code_modification", "evidence_verification"], prompt: "Altere a política de acesso, teste tentativas negativas e comprove que operações não autorizadas são bloqueadas." },
+  { labels: ["knowledge_retrieval", "task_planning", "evidence_verification"], prompt: "Recupere os arquivos do snapshot correto, organize a inspeção e comprove a cobertura por hashes e intervalos." },
+  { labels: ["knowledge_retrieval", "code_modification", "evidence_verification"], prompt: "Localize a origem de um defeito, modifique o código afetado e verifique o resultado no ambiente de teste." },
+  { labels: ["knowledge_retrieval", "extension_delivery", "evidence_verification"], prompt: "Obtenha o manifesto da extensão, confira os domínios permitidos e valide o pacote gerado." },
+  { labels: ["task_planning", "code_modification", "evidence_verification"], prompt: "Planeje a correção por dependências, aplique o patch e execute os testes que cobrem o comportamento alterado." },
+  { labels: ["task_planning", "generation_efficiency", "evidence_verification"], prompt: "Planeje um experimento de treinamento, defina orçamento de passos e compare a loss de validação com o baseline." },
+  { labels: ["task_planning", "generation_efficiency", "extension_delivery"], prompt: "Organize a otimização do classificador local e sua integração no pacote Firefox sem ultrapassar o orçamento de recursos." },
+  { labels: ["code_modification", "generation_efficiency", "evidence_verification"], prompt: "Otimize o loop de treinamento, execute o benchmark e compare as métricas antes e depois da alteração." },
+  { labels: ["code_modification", "generation_efficiency", "extension_delivery"], prompt: "Ajuste o modelo de roteamento para reduzir latência e integre os pesos atualizados ao injector." },
+  { labels: ["generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Meça o custo de inferência do roteador, valide a precisão e empacote a versão aprovada para Firefox." },
+  { labels: ["domain_specialization", "policy_governance", "task_planning", "evidence_verification"], prompt: "Classifique uma tarefa de alto risco, aplique a política de revisão humana e defina os critérios de validação." },
+  { labels: ["domain_specialization", "knowledge_retrieval", "task_planning", "code_modification"], prompt: "Identifique o domínio, recupere os arquivos envolvidos, ordene as dependências e corrija o módulo responsável." },
+  { labels: ["policy_governance", "knowledge_retrieval", "code_modification", "evidence_verification"], prompt: "Recupere a norma ativa, implemente sua regra no backend e comprove o bloqueio de operações indevidas." },
+  { labels: ["policy_governance", "task_planning", "extension_delivery", "evidence_verification"], prompt: "Planeje a entrega do injetor, preserve a autoridade do usuário e valide que a extensão não envia mensagens automaticamente." },
+  { labels: ["knowledge_retrieval", "task_planning", "code_modification", "extension_delivery"], prompt: "Recupere os contratos do navegador, planeje a atualização do adaptador e implemente a mudança na extensão." },
+  { labels: ["task_planning", "code_modification", "generation_efficiency", "evidence_verification"], prompt: "Planeje a otimização do runtime, altere o scheduler e meça latência, memória e regressões." },
+  { labels: ["domain_specialization", "generation_efficiency", "task_planning", "extension_delivery"], prompt: "Avalie os requisitos de hardware do classificador, planeje o roteamento e integre a configuração eficiente no Firefox." },
+  { labels: ["knowledge_retrieval", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Recupere a configuração vigente do roteador, reduza o custo de carregamento e valide o pacote da extensão." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "evidence_verification"], prompt: "Classifique o risco e o domínio, recupere as regras autorizadas e prepare um plano com evidências por etapa." },
+  { labels: ["domain_specialization", "policy_governance", "code_modification", "extension_delivery"], prompt: "Analise o domínio do adaptador, preserve a política de permissões e implemente a mudança no pacote Firefox." },
+  { labels: ["domain_specialization", "knowledge_retrieval", "generation_efficiency", "evidence_verification"], prompt: "Classifique a carga de inferência, recupere seus limites conhecidos e compare desempenho e memória com medições." },
+  { labels: ["policy_governance", "knowledge_retrieval", "task_planning", "code_modification"], prompt: "Recupere a decisão arquitetural aprovada, planeje as alterações dependentes e implemente apenas o escopo autorizado." },
+  { labels: ["policy_governance", "code_modification", "generation_efficiency", "evidence_verification"], prompt: "Implemente o gate de segurança, meça seu impacto de desempenho e execute testes de autorização." },
+  { labels: ["knowledge_retrieval", "task_planning", "generation_efficiency", "extension_delivery"], prompt: "Recupere o contexto necessário, planeje a montagem incremental e reduza o custo de inserção no navegador." },
+  { labels: ["task_planning", "code_modification", "generation_efficiency", "extension_delivery"], prompt: "Planeje as mudanças do roteador, otimize a execução local e integre os arquivos atualizados à extensão." },
+  { labels: ["code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Ajuste o loop de inferência, compare latência e precisão e gere o pacote Firefox com relatório de teste." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Crie um especialista do IA Roadmap, classifique o domínio, recupere políticas, planeje e implemente o código, otimize o treinamento, valide métricas e integre o resultado à extensão Firefox." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Desenvolva o roteador local: identifique as facetas, use fontes autorizadas, divida o trabalho, treine os pesos, refine componentes, execute testes e empacote o addon." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Implemente um agente especializado para o repositório, recupere regras atuais, respeite a autoridade, planeje a arquitetura, escreva o código, otimize os passos de treinamento, verifique o resultado e integre ao browser." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Construa um modelo multilabel para o Roadmap, selecione políticas pela origem, organize dependências, implemente o runtime, ajuste a eficiência, avalie generalização e entregue o pacote Firefox." },
+  { labels: ["domain_specialization", "policy_governance", "knowledge_retrieval", "task_planning", "code_modification", "generation_efficiency", "evidence_verification", "extension_delivery"], prompt: "Treine o especialista do projeto com um corpus curado, recupere os contratos pertinentes, mantenha o gate de política, altere os módulos, refine o treinamento e prove a integração no navegador." }
 ];
 
 const WRAPPERS = [
   prompt => prompt,
   prompt => "Solicito a seguinte atividade: " + prompt,
   prompt => "No contexto deste projeto, " + prompt,
-  prompt => "Tarefa para a equipe: " + prompt,
-  prompt => "Considere o objetivo a seguir: " + prompt
+  prompt => "Tarefa para a equipe: " + prompt
 ];
 const OUT_OF_SCOPE_WRAPPERS = [
   prompt => prompt,
   prompt => "Tenho uma dúvida: " + prompt,
   prompt => "Pode me ajudar com isto? " + prompt,
-  prompt => "Pergunta geral: " + prompt,
-  prompt => "Preciso de uma recomendação: " + prompt
+  prompt => "Pergunta geral: " + prompt
 ];
 
 export function buildTrainingCorpus(baseDataset) {
@@ -266,15 +321,18 @@ export function buildTrainingCorpus(baseDataset) {
     prompts.forEach((prompt, index) => seeds.push({
       id: label.replaceAll("_", "-") + "-seed-" + String(index + 1).padStart(2, "0"),
       prompt,
-      labels: [label]
+      labels: [label],
+      split: index < 14 ? "train" : index < 17 ? "validation" : "test"
     }));
   }
+  if (MULTI.length !== 70) throw new Error("O corpus precisa possuir 70 cenários multidomínio.");
   MULTI.forEach((item, index) => seeds.push({
     id: "multifacet-seed-" + String(index + 1).padStart(2, "0"),
     prompt: item.prompt,
-    labels: [...item.labels]
+    labels: [...item.labels],
+    split: index < 49 ? "train" : index < 59 ? "validation" : "test"
   }));
-  if (seeds.length !== 200) throw new Error("O corpus precisa possuir 200 cenários semânticos-base.");
+  if (seeds.length !== 250) throw new Error("O corpus precisa possuir 250 cenários semânticos-base.");
 
   const expanded = [];
   const splitCounts = { train: 0, validation: 0, test: 0 };
