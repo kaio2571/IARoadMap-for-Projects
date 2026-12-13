@@ -319,3 +319,16 @@ h2 { margin: 0; font-size: 15px; letter-spacing: -.02em; }
     transition-duration: .01ms !important;
   }
 }
+
+.download-context-file {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--accent, #6aa7ff);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.download-context-file[hidden] {
+  display: none;
+}

@@ -21,8 +21,8 @@ export async function assembleRoadmapAgentContext(taskText, decision, knowledgeB
   }
 
   const maximum = Number(options.maxChars || 600000);
-  if (!Number.isInteger(maximum) || maximum < 4000 || maximum > 600000) {
-    throw new Error("Orçamento de contexto inválido.");
+  if (!Number.isInteger(maximum) || maximum < 4000 || maximum > 2000000) {
+    throw new Error("Orçamento de contexto inválido. O limite máximo de arquivo é 2.000.000 caracteres.");
   }
 
   let mainContext = null;

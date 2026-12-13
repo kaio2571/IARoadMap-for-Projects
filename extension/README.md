@@ -1,7 +1,7 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.8.0  
-**Estado:** MVP funcional em código; complementação progressiva do composer e injeção manual implementadas. Homologação física prolongada no Firefox/ChatGPT ainda pendente.  
+**Versão:** 0.9.0  
+**Estado:** MVP funcional em código; geração e anexação progressiva de arquivos Markdown de contexto implementadas. Homologação física prolongada no Firefox/ChatGPT ainda pendente.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
 
@@ -9,10 +9,10 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 
 ## Funcionalidades implementadas
 
-- O composer possui **complementação automática durante a digitação**, ativada por padrão e controlável no popup. Após 900 ms sem edição, o roteador local classifica apenas o rascunho atual, recupera regras e documentos relacionados e atualiza um bloco gerenciado no próprio composer. O popup mantém um único botão para a composição manual integral; abrir o popup não lê nem altera o composer.
+- O composer possui **anexação automática de contexto durante a digitação**, ativada por padrão e controlável no popup. Após 2,2 s sem edição, o roteador local classifica o rascunho, monta um arquivo Markdown com o conjunto integral de documentos indexados da `main` e uma cópia da solicitação, e anexa esse arquivo à conversa. O campo de mensagem permanece com o texto digitado pelo usuário. O popup mantém um único botão para o mesmo fluxo manual; abrir o popup não lê nem altera o composer.
 - O **IA Roadmap Agent** executa um MLP local com nove saídas: oito facetas multilabel do Roadmap e uma cabeça `out_of_scope` para abstenção. A rede usa 1024 características de palavras, bigramas e subpalavras, com 32 unidades ocultas.
 - O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
-- A solicitação original é preservada em uma seção delimitada no final do pacote. Antes de substituir o composer, a extensão verifica se o texto não mudou durante a análise. Se a classificação for fora do escopo, abstém-se e remove eventual bloco automático obsoleto sem apagar a solicitação.
+- A solicitação original é preservada em uma seção delimitada dentro do arquivo anexado e continua no composer como texto normal. Antes de anexar, a extensão verifica se o texto não mudou durante a composição e confere o digest SHA-256 do arquivo. Se a classificação for fora do escopo, abstém-se e remove apenas anexos automáticos anteriores do IA Roadmap.
 - O painel informa facetas, regras escolhidas, status das fontes, revisão e métricas do agente. A seleção manual do catálogo permanece recolhida e serve apenas para acrescentar referências complementares.
 - Popup com pesquisa manual por título, descrição, tags e palavras-chave.
 - Filtros por categoria e tipo.
@@ -20,14 +20,14 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 - Seleção múltipla e persistência das preferências em browser.storage.local.
 - A extensão acompanha o HEAD de `main` com polling de cinco minutos enquanto o Firefox está ativo e força uma nova conferência quando o usuário aciona a análise.
 - A revisão e o Git tree são fixados por commit; os documentos técnicos são baixados da mesma revisão imutável e validados contra o Git blob SHA-1 e SHA-256.
-- O fluxo manual do popup envia o `AGENTS.md` integral e todos os documentos Markdown internos listados no índice canônico da seção 8 do `AGENTS.md`, além de documentos técnicos extras encontrados pelas facetas/sinais da tarefa. O modo automático ao digitar usa `AGENTS.md` e documentos direcionados pelas facetas/sinais da tarefa, todos integrais e vinculados à mesma revisão imutável.
-- A lista de documentos, a razão de inclusão, o status declarado e os hashes são incluídos no pacote enviado ao composer.
+- Tanto o fluxo automático quanto o botão manual empacotam o `AGENTS.md` e todos os documentos Markdown internos listados no índice canônico da seção 8 do `AGENTS.md`, além dos documentos complementares aplicáveis. Cada arquivo-fonte é recuperado integralmente e validado por Git blob SHA-1 e SHA-256; o pacote mantém uma única revisão imutável da `main`.
+- A lista de documentos, a razão de inclusão, o status declarado, os hashes e a solicitação original são incluídos no arquivo Markdown anexado à conversa.
 - Validação estrutural dos metadados e SHA-256 do Markdown do catálogo antes de uso.
 - Cache local de snapshot e conteúdos, com fallback para o último snapshot íntegro quando a rede falha.
 - Prompt Engine determinístico, com origem, revisão, IDs, hashes e limite de caracteres.
-- Nenhum truncamento silencioso: excesso de orçamento bloqueia a composição.
-- Prévia integral do pacote. Se a inserção falhar, a prévia permanece selecionável para cópia manual com Ctrl+A/Ctrl+C.
-- Verificação pós-inserção com fallback manual.
+- Nenhum truncamento silencioso: o orçamento padrão do arquivo é de 2.000.000 caracteres e 10 MiB; excesso bloqueia a composição.
+- Prévia integral do arquivo. Se o ChatGPT não expuser um campo de arquivo reconhecível ou a anexação não for confirmada, a extensão oferece um link para baixar o `.md` e anexá-lo manualmente.
+- Verificação do nome do arquivo na prévia de anexos do composer e remoção apenas de versões anteriores geradas pela própria extensão.
 - A extensão nunca clica em Enviar, nunca captura o histórico da conversa e não carrega código remoto.
 
 ## Instalação temporária para desenvolvimento
@@ -58,13 +58,13 @@ O treinamento produz `agent/model.json` e `agent/training-report.json`. O relat�
 Para usar o agente:
 1. Instale o pacote de CI que contém o modelo treinado; a pasta fonte exige executar `npm run agent:train` antes de carregar a extensão.
 2. Abra uma conversa em `chatgpt.com` ou `chat.openai.com` e escreva sua solicitação no composer, sem enviá-la.
-3. Clique no ícone da extensão e acione o único botão **Analisar e inserir contexto**. O agente classifica a solicitação em oito facetas ou se abstém com `out_of_scope`, recupera as regras pertinentes, valida a integridade e substitui o rascunho.
-4. Revise a prévia e, principalmente, o texto inserido no composer. A extensão não envia a mensagem.
+3. A complementação automática fica ativada por padrão: após uma pausa de aproximadamente 2,2 s, a extensão anexa um arquivo `.md` com os documentos integrais indexados e uma cópia da solicitação. O texto que você digitou permanece no campo de mensagem.
+4. Para gerar/anexar manualmente, clique no ícone da extensão e acione **Analisar e anexar arquivo de contexto**. O fluxo é o mesmo; o popup mostra a prévia integral e disponibiliza download manual se a anexação não puder ser verificada.
 5. Quando satisfeito, envie manualmente pela própria interface do ChatGPT.
 
 A área recolhida **Conhecimento complementar (opcional)** permite pesquisar e selecionar entradas adicionais do catálogo. Quando houver seleção, o mesmo botão acrescenta essas entradas ao pacote, com revisão, IDs e hashes validados. A seleção não é necessária para executar o agente.
 
-Se a inserção não puder ser confirmada, selecione o conteúdo da prévia com Ctrl+A e copie com Ctrl+C. Nenhum envio é realizado pelo Injector.
+Se a anexação não puder ser confirmada, use o link de download apresentado no popup ou na página do ChatGPT e anexe o arquivo pelo menu `+` / `Adicionar fotos e arquivos`. O Injector nunca envia a mensagem.
 
 Os cartões são referências de orientação. As fontes propostas ou especificadas não passam a ser políticas aprovadas por serem incluídas no agente.
 
@@ -75,16 +75,16 @@ Os cartões são referências de orientação. As fontes propostas ou especifica
 - O commit SHA e o Git tree SHA identificam um snapshot imutável. Todos os documentos de um pacote vêm da mesma revisão.
 - Cada documento é conferido pelo Git blob SHA-1 da árvore e por SHA-256 calculado localmente antes de entrar no pacote.
 - O snapshot do roteador treinado permanece separado dos documentos técnicos vivos; atualizar a `main` atualiza o conhecimento recuperado, não retreina automaticamente os pesos do MLP.
-- Falha ao confirmar o HEAD atual bloqueia a injeção automática em vez de inserir silenciosamente contexto antigo. O último catálogo íntegro permanece em cache para diagnóstico.
+- Falha ao confirmar o HEAD atual bloqueia a anexação automática em vez de anexar silenciosamente contexto antigo. O último catálogo íntegro permanece em cache para diagnóstico.
 - Preferências, filtros, IDs selecionados e cache verificado são mantidos em `browser.storage.local`.
 - O background verifica a revisão na instalação/inicialização e por alarme de cinco minutos enquanto o Firefox está ativo; alarmes são recriados a cada sessão.
-- A prévia é criada durante a única ação de análise e inserção; não há ação separada de montar, copiar ou inserir.
+- A prévia integral é criada durante a ação manual; no modo automático, a extensão compõe e anexa o arquivo diretamente após o debounce.
 - A seleção complementar e o limite de contexto são mantidos em `browser.storage.local`.
 - Cache e configurações são locais ao perfil do Firefox e são removidos quando a extensão é desinstalada.
 
-O modo atual inclui integralmente o conjunto de documentos Markdown explicitamente indexados na seção 8 do `AGENTS.md` (30 documentos na revisão de referência desta implementação), além do próprio `AGENTS.md` e documentos adicionais aplicáveis. Isso não equivale a 100% de todos os arquivos Git-tracked: código, binários, dados e arquivos fora do índice não são enviados. O orçamento pode ser configurado entre 8.000 e 600.000 caracteres. Se a árvore Git estiver truncada, um arquivo exceder 512 KiB, a verificação de hash falhar ou o pacote exceder o orçamento, a composição falha sem truncamento nem omissão silenciosa. Caracteres não são uma medição exata de tokens nem uma garantia sobre a janela disponível do ChatGPT.
+O arquivo anexado inclui integralmente o conjunto de documentos Markdown explicitamente indexados na seção 8 do `AGENTS.md` (30 documentos na revisão de referência desta implementação), o próprio `AGENTS.md`, documentos adicionais aplicáveis e a solicitação original. Isso não equivale a 100% de todos os arquivos Git-tracked: código, binários, dados e arquivos fora do índice não são enviados. O orçamento local do arquivo pode chegar a 2.000.000 caracteres e 10 MiB; cada fonte individual continua limitada a 512 KiB e o conjunto não é truncado silenciosamente. O ChatGPT aceita arquivos Markdown e texto e documenta limite de até 2 milhões de tokens por arquivo de texto/documento, sujeito a cotas de upload e conta. Caracteres não são uma medição exata de tokens.
 
-A extensão entrega todo esse material como `USER_PREAMBLE`. Ela não consegue promover o conteúdo a instrução `system`/`developer`, alterar a hierarquia do ChatGPT ou garantir obediência. O modelo deve aplicá-lo somente quando pertinente e compatível com as instruções superiores.
+A extensão entrega o material como arquivo anexado à mensagem do usuário. O arquivo não equivale a uma instrução `system`/`developer`, não altera a hierarquia do ChatGPT e não concede permissões. A aplicação do conteúdo continua sujeita às instruções superiores e à capacidade do modelo de processar anexos.
 
 ## Permissões
 
@@ -94,7 +94,7 @@ A extensão entrega todo esse material como `USER_PREAMBLE`. Ela não consegue p
 - Hosts do GitHub: consultar revisão, catálogo e Markdown.
 - Hosts do ChatGPT: disponibilizar o adaptador somente nas duas origens declaradas.
 
-A declaração Firefox data_collection_permissions.required: ["none"] reflete que a extensão não coleta conversas nem envia telemetria ao mantenedor. O contexto selecionado só é inserido na plataforma de destino após ação explícita do usuário.
+A declaração Firefox data_collection_permissions.required: ["none"] reflete que a extensão não coleta histórico nem envia telemetria ao mantenedor. O rascunho é lido localmente somente para compor o arquivo e o pacote é anexado à conversa nos hosts permitidos quando a complementação automática está ativa ou quando o usuário inicia o fluxo manual.
 
 ## Testes
 
@@ -108,18 +108,18 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 
 ## Limitações conhecidas
 
-- O adaptador depende do DOM visível do ChatGPT. Mudanças no composer podem exigir atualização dos seletores.
+- O adaptador depende do DOM visível do ChatGPT, inclusive do campo de seleção de arquivos e da prévia de anexos. Mudanças na interface podem exigir atualização dos seletores.
 - O pacote do modelo é gerado no build por `npm run agent:train`; carregar a pasta fonte sem executar o treino deixa o modelo indisponível.
-- A verificação de inserção comprova que o texto esperado aparece no editor; ela não prova que o site o persistiu nem que será aceito pelo backend do ChatGPT.
+- A verificação da anexação comprova que o nome do arquivo aparece na prévia de anexos do composer; não comprova que o upload remoto terminou com sucesso nem que o backend aceitará o arquivo.
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
 - O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. Rascunhos ficam ocultos na seleção complementar por padrão; podem ser incluídos somente após opt-in explícito e permanecem identificados como não aprovados. Eles não alteram nem promovem a base de regras do agente.
 - O MLP é um roteador multilabel para oito famílias de regras, com uma cabeça de abstenção fora do escopo. Não implementa todo o DISS, não faz calibração de confiança e seus scores sigmoid são brutos, não probabilidades.
 - O agente é um roteador especializado, não um LLM generativo: não produz respostas livres, não executa ferramentas, não altera pesos durante a utilização e não realiza fine-tuning do modelo remoto.
-- O modo automático observa somente eventos de edição dos campos de mensagem nos hosts permitidos e processa localmente o rascunho atual após debounce; não lê o histórico nem mensagens anteriores. Para evitar deslocar o cursor, a atualização progressiva ocorre quando a seleção/cursor está no final do composer.
-- Antes da substituição, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise, a operação é cancelada sem sobrescrever a edição.
+- O modo automático observa somente eventos de edição do campo de mensagem nos hosts permitidos e processa localmente o rascunho atual após debounce de 2,2 s; não lê o histórico nem mensagens anteriores. Para evitar deslocar o cursor, a anexação progressiva ocorre quando a seleção/cursor está no final do composer.
+- Antes da anexação e novamente após a prévia aparecer, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise ou upload, a versão recém-criada é descartada, sem sobrescrever a edição.
 - A sincronização em segundo plano depende de o Firefox estar aberto; alarmes não acordam o computador nem executam com o navegador encerrado. A instalação temporária continua sendo removida após reiniciar o Firefox.
 - O adaptador depende de o content script estar carregado na aba; páginas já abertas antes da instalação podem exigir recarga. O agente não é executado ao abrir o popup: requer clique explícito.
-- A inserção automática atualiza somente o rascunho atual com um bloco de contexto delimitado e a solicitação original; alterações no texto durante o processamento invalidam a operação. Não envia a mensagem nem altera conversas já enviadas. A prévia mantém fallback manual se o DOM rejeitar a substituição.
+- A anexação automática cria um arquivo novo com as regras e a solicitação; versões automáticas anteriores são removidas apenas quando identificadas pelo prefixo de nome próprio da extensão e por um controle de remoção dentro do composer. Arquivos anexados pelo usuário não são removidos. O campo de mensagem mantém o texto digitado. Não envia mensagens nem altera conversas já enviadas. Se a anexação automática não puder ser confirmada, a extensão oferece download manual.
 - A licença principal do repositório permanece indefinida. Não se presume uma licença GPL-3.0 nem direitos sobre marcas ou ativos de terceiros.
 
 ## Referências
@@ -134,8 +134,8 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 ## Agente interno — arquitetura e validação
 
 - **Policy Router:** MLP local com 1024 características hash de palavras, bigramas e subpalavras de 3–5 caracteres, 32 unidades ocultas e nove saídas (oito facetas + abstenção).
-- **Policy Context Retriever:** seleciona automaticamente cartões das famílias identificadas; `out_of_scope` não injeta regras e preserva o texto original. Entradas manuais, quando escolhidas, são adicionadas como referências complementares com proveniência.
-- **Prompt Assembler:** produz um USER_PREAMBLE com tarefa original, regras, referências opcionais do catálogo, caminhos de fonte, status, commits, IDs e digests. O mesmo botão executa análise, composição, verificação e inserção; não envia a mensagem.
+- **Policy Context Retriever:** seleciona automaticamente cartões das famílias identificadas; `out_of_scope` não anexa um arquivo de regras e preserva o texto original. Entradas manuais, quando escolhidas, são adicionadas como referências complementares com proveniência.
+- **Prompt Assembler:** produz um arquivo Markdown com tarefa original, regras, documentos da `main`, referências opcionais do catálogo, caminhos de fonte, status, commits, IDs e digests. O fluxo verifica a integridade, anexa o arquivo e preserva o prompt no composer; não envia a mensagem.
 - **Treinamento:** 100.000 atualizações Adam, com refinamento a cada 100 passos (1.000 ciclos). O refinamento alterna entre dez componentes: representação compartilhada e nove cabeças. Usa hard-example mining, label smoothing de 0,04, weight decay de 0,0001, cosine decay e backtracking.
 - **Critério de qualidade:** pelo menos 80% dos ciclos precisam demonstrar redução de perda no minibatch focado. A validação e o teste permanecem separados; o threshold é escolhido somente com o split de validação.
 - **Dataset:** corpus curado e sintético, com 190 casos de treino, 22 de validação e 19 de teste antes do aumento determinístico; pinado ao commit `8a186159fd84537224e14602595cf66b5486eacb`. Não contém telemetria nem conversas de usuários.

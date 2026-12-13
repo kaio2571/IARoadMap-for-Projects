@@ -3,12 +3,15 @@
 
   const SUPPORTED_HOSTS = new Set(["chatgpt.com", "chat.openai.com"]);
   const MAX_CONTEXT_CHARACTERS = 600000;
+  const MAX_ATTACHMENT_CHARACTERS = 2000000;
+  const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+  const ATTACHMENT_PREFIX = "IA-Roadmap-Contexto-";
   const SETTINGS_KEY = "iaroadmap.settings.v1";
   const LIVE_CONTEXT_BEGIN = "[[IA_ROADMAP_LIVE_CONTEXT_BEGIN]]";
   const LIVE_CONTEXT_END = "[[IA_ROADMAP_LIVE_CONTEXT_END]]";
   const TASK_BEGIN_MARKER = "[[IA_ROADMAP_USER_TASK_BEGIN]]";
   const TASK_END_MARKER = "[[IA_ROADMAP_USER_TASK_END]]";
-  const LIVE_DEBOUNCE_MS = 900;
+  const LIVE_DEBOUNCE_MS = 2200;
   const MIN_TASK_CHARACTERS = 12;
 
   let liveCompletionEnabled = false;
@@ -17,10 +20,6 @@
   let liveRequestId = 0;
   let lastProcessedTask = null;
   let applyingLiveCompletion = false;
-
-  function normalizeForVerification(value) {
-    return String(value || "").replace(/\s+/g, " ").trim();
-  }
 
   function isVisible(element) {
     if (!element || !element.isConnected) return false;
@@ -151,92 +150,6 @@
       normalizeForVerification(actual) === normalizeForVerification(expected);
   }
 
-  async function restoreOriginalDraft(composer, expectedDraft, replacementText) {
-    if (!composer.isConnected) return false;
-    const current = readText(composer);
-    if (sameComposerText(current, expectedDraft)) return true;
-    if (!sameComposerText(current, replacementText)) return false;
-
-    const wasApplying = applyingLiveCompletion;
-    applyingLiveCompletion = true;
-    try {
-      setComposerText(composer, expectedDraft);
-    } finally {
-      applyingLiveCompletion = wasApplying;
-    }
-    await new Promise((resolve) => requestAnimationFrame(() => resolve()));
-    return sameComposerText(readText(composer), expectedDraft);
-  }
-
-  async function replaceComposerDraft(expectedDraft, text, digest) {
-    const unchangedFailure = (reason) => ({
-      ok: false,
-      mutationStarted: false,
-      restored: true,
-      reason
-    });
-    if (!SUPPORTED_HOSTS.has(window.location.hostname) || window.location.protocol !== "https:") {
-      return unchangedFailure("Esta página não é um destino permitido.");
-    }
-    if (typeof expectedDraft !== "string" || !expectedDraft.trim()) {
-      return unchangedFailure("A solicitação original está vazia ou inválida.");
-    }
-    if (typeof text !== "string" || !text.trim() || text.length > MAX_CONTEXT_CHARACTERS) {
-      return unchangedFailure("O pacote está vazio ou excede o limite de 60.000 caracteres.");
-    }
-    if (typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest) || await sha256Hex(text) !== digest) {
-      return unchangedFailure("A integridade do pacote não pôde ser confirmada.");
-    }
-
-    const composer = findComposer();
-    if (!composer) {
-      return unchangedFailure("Campo de mensagem não detectado. Use a prévia para copiar manualmente.");
-    }
-    if (readText(composer) !== expectedDraft) {
-      return unchangedFailure("O texto do prompt mudou durante a análise. Nada foi substituído; clique novamente para reanalisar.");
-    }
-
-    try {
-      const wasApplying = applyingLiveCompletion;
-      applyingLiveCompletion = true;
-      try {
-        setComposerText(composer, text);
-      } finally {
-        applyingLiveCompletion = wasApplying;
-      }
-      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
-      if (sameComposerText(readText(composer), text)) {
-        return { ok: true, digest, verified: true, mutationStarted: true, restored: false };
-      }
-
-      const restored = await restoreOriginalDraft(composer, expectedDraft, text);
-      return {
-        ok: false,
-        mutationStarted: true,
-        restored,
-        reason: restored
-          ? "A substituição não foi verificada; o rascunho original foi restaurado."
-          : "A verificação falhou e o composer divergiu do texto esperado. Para não sobrescrever uma edição concorrente, não foi feita outra escrita; confira o rascunho."
-      };
-    } catch (error) {
-      let restored = false;
-      try {
-        restored = await restoreOriginalDraft(composer, expectedDraft, text);
-      } catch {
-        restored = false;
-      }
-      return {
-        ok: false,
-        mutationStarted: true,
-        restored,
-        reason: (error instanceof Error ? error.message : "O editor rejeitou a substituição.") +
-          (restored
-            ? " O rascunho original foi restaurado."
-            : " A restauração não pôde ser confirmada; confira o composer antes de continuar.")
-      };
-    }
-  }
-
   if (typeof browser === "undefined" || !browser.runtime || !browser.runtime.onMessage) return;
 
 
@@ -276,24 +189,359 @@
     return focus.compareBoundaryPoints(Range.START_TO_START, end) === 0;
   }
 
-  async function restoreManagedContext(expectedDraft, taskText) {
-    if (!hasLiveContext(expectedDraft)) return false;
-    const composer = findComposer();
-    if (!composer || readText(composer) !== expectedDraft) return false;
-    const restoredText = String(taskText || "").trim();
-    const wasApplying = applyingLiveCompletion;
-    applyingLiveCompletion = true;
-    try {
-      setComposerText(composer, restoredText);
-      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
-      const restored = sameComposerText(readText(composer), restoredText);
-      if (restored) lastProcessedTask = restoredText;
-      return restored;
-    } catch {
-      return false;
-    } finally {
-      applyingLiveCompletion = wasApplying;
+  let statusToastTimer = null;
+  let liveDownloadObjectUrl = null;
+
+  function showLiveDownloadFallback(fileName, fileContent) {
+    let link = document.getElementById("ia-roadmap-live-download");
+    if (!link) {
+      link = document.createElement("a");
+      link.id = "ia-roadmap-live-download";
+      Object.assign(link.style, {
+        position: "fixed",
+        right: "18px",
+        bottom: "92px",
+        zIndex: "2147483647",
+        maxWidth: "min(440px, calc(100vw - 36px))",
+        padding: "10px 14px",
+        borderRadius: "10px",
+        background: "#e8f1ff",
+        color: "#153b70",
+        font: "600 13px/1.4 system-ui, sans-serif",
+        boxShadow: "0 8px 28px rgba(0,0,0,.22)"
+      });
+      document.documentElement.append(link);
     }
+    if (liveDownloadObjectUrl) URL.revokeObjectURL(liveDownloadObjectUrl);
+    liveDownloadObjectUrl = URL.createObjectURL(
+      new Blob([fileContent], { type: "text/markdown;charset=utf-8" })
+    );
+    link.href = liveDownloadObjectUrl;
+    link.download = fileName;
+    link.textContent = "Baixar arquivo de contexto: " + fileName;
+    link.style.display = "block";
+  }
+
+  function hideLiveDownloadFallback() {
+    const link = document.getElementById("ia-roadmap-live-download");
+    if (link) link.style.display = "none";
+    if (liveDownloadObjectUrl) URL.revokeObjectURL(liveDownloadObjectUrl);
+    liveDownloadObjectUrl = null;
+  }
+
+  function showLiveStatus(message, tone = "info") {
+    let toast = document.getElementById("ia-roadmap-live-status");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "ia-roadmap-live-status";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      Object.assign(toast.style, {
+        position: "fixed",
+        right: "18px",
+        bottom: "18px",
+        zIndex: "2147483647",
+        maxWidth: "min(440px, calc(100vw - 36px))",
+        padding: "12px 16px",
+        borderRadius: "12px",
+        background: "rgba(18, 20, 25, 0.96)",
+        color: "#fff",
+        font: "13px/1.45 system-ui, sans-serif",
+        boxShadow: "0 8px 28px rgba(0,0,0,.28)",
+        border: "1px solid rgba(255,255,255,.16)"
+      });
+      document.documentElement.append(toast);
+    }
+    toast.textContent = "IA Roadmap · " + message;
+    toast.style.borderColor = tone === "error" ? "#d95f68" :
+      tone === "success" ? "#55b889" : tone === "warning" ? "#d8a34e" : "rgba(255,255,255,.16)";
+    toast.style.display = "block";
+    if (statusToastTimer !== null) clearTimeout(statusToastTimer);
+    statusToastTimer = setTimeout(() => {
+      toast.style.display = "none";
+      statusToastTimer = null;
+    }, 6500);
+  }
+
+  function composerAttachmentRoot() {
+    const composer = findComposer();
+    if (!composer) return null;
+    const form = composer.closest("form");
+    if (form) return form;
+
+    let node = composer.parentElement;
+    let fallback = node;
+    for (let depth = 0; node && depth < 7; depth += 1, node = node.parentElement) {
+      fallback = node;
+      if (node.querySelector('input[type="file"], [data-testid*="attachment"], [data-testid*="file"]')) {
+        return node;
+      }
+    }
+    return fallback || document.body;
+  }
+
+  function getManagedAttachmentNames() {
+    const names = new Set();
+    const root = composerAttachmentRoot();
+    if (!root) return [];
+    const matcher = /IA-Roadmap-Contexto-[a-f0-9]{16}\.md/g;
+    for (const element of root.querySelectorAll("*")) {
+      if (element.closest("#ia-roadmap-live-status, #ia-roadmap-live-download")) continue;
+      const values = [
+        element.textContent || "",
+        element.getAttribute("aria-label") || "",
+        element.getAttribute("title") || ""
+      ];
+      for (const value of values) {
+        const matches = value.match(matcher);
+        for (const name of matches || []) names.add(name);
+      }
+    }
+    return [...names];
+  }
+
+  function findRemoveButtonForAttachment(filename) {
+    const root = composerAttachmentRoot();
+    if (!root) return null;
+
+    // Prefer ChatGPT's accessible per-file removal control, e.g. "Remove <filename>".
+    for (const control of root.querySelectorAll('button[aria-label], [role="button"][aria-label]')) {
+      const label = String(control.getAttribute("aria-label") || "");
+      if (isVisible(control) && !control.disabled &&
+          /remove|delete|remover|excluir|descartar/i.test(label) &&
+          label.includes(filename)) {
+        return control;
+      }
+    }
+
+    const matches = [];
+    for (const element of root.querySelectorAll("*")) {
+      if (element.closest("#ia-roadmap-live-status, #ia-roadmap-live-download")) continue;
+      const values = [
+        element.textContent || "",
+        element.getAttribute("aria-label") || "",
+        element.getAttribute("title") || ""
+      ];
+      if (values.some((value) => value.includes(filename)) && isVisible(element)) {
+        matches.push(element);
+      }
+    }
+
+    for (const match of matches) {
+      let container = match;
+      for (let depth = 0; container && depth < 6; depth += 1, container = container.parentElement) {
+        const controls = [...container.querySelectorAll('button, [role="button"]')].filter((control) => {
+          const label = [
+            control.getAttribute("aria-label") || "",
+            control.getAttribute("title") || "",
+            control.getAttribute("data-testid") || ""
+          ].join(" ").toLowerCase();
+          return isVisible(control) && !control.disabled &&
+            /remove|delete|remover|excluir|descartar/.test(label);
+        });
+        if (controls.length === 1) return controls[0];
+      }
+    }
+    return null;
+  }
+
+  async function removeManagedAttachment(filename) {
+    if (!/^IA-Roadmap-Contexto-[a-f0-9]{16}\.md$/.test(String(filename || ""))) return false;
+    if (!getManagedAttachmentNames().includes(filename)) return true;
+    const button = findRemoveButtonForAttachment(filename);
+    if (!button) return false;
+    button.click();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    return !getManagedAttachmentNames().includes(filename);
+  }
+
+  async function removeAllManagedAttachments() {
+    let complete = true;
+    for (const filename of getManagedAttachmentNames()) {
+      const removed = await removeManagedAttachment(filename);
+      if (!removed) complete = false;
+    }
+    return complete;
+  }
+
+  function findContextFileInput() {
+    const primary = document.querySelector('#upload-files[type="file"]');
+    if (primary && !primary.disabled) return primary;
+
+    const inputs = [...document.querySelectorAll(
+      'input[type="file"]:not(#upload-photos):not(#upload-camera)'
+    )].filter((input) => !input.disabled);
+    const scored = inputs.map((input) => {
+      const accept = String(input.accept || "").toLowerCase();
+      if (accept && !/\.md|\.txt|text\/|\*\//.test(accept)) return { input, score: -1 };
+      const score = /\.md/.test(accept) ? 12 :
+        /\.txt/.test(accept) ? 11 :
+        /text\//.test(accept) ? 10 :
+        accept.includes("*/*") ? 8 :
+        accept ? 2 : 5;
+      return { input, score };
+    }).filter((item) => item.score >= 0)
+      .sort((a, b) => b.score - a.score);
+    return scored.length ? scored[0].input : null;
+  }
+
+  function visibleFilename(filename) {
+    const root = composerAttachmentRoot();
+    if (!root) return false;
+    for (const element of root.querySelectorAll("*")) {
+      if (element.closest("#ia-roadmap-live-status, #ia-roadmap-live-download")) continue;
+      if (!isVisible(element)) continue;
+      if ((element.textContent || "").includes(filename) ||
+          (element.getAttribute("aria-label") || "").includes(filename) ||
+          (element.getAttribute("title") || "").includes(filename)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async function waitForAttachmentPreview(filename) {
+    for (let attempt = 0; attempt < 35; attempt += 1) {
+      if (visibleFilename(filename)) return true;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    return visibleFilename(filename);
+  }
+
+  async function setComposerFile(input, file) {
+    if (typeof DataTransfer !== "function") {
+      throw new Error("Este Firefox não disponibiliza DataTransfer para anexar arquivos automaticamente.");
+    }
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "files");
+    if (!descriptor || typeof descriptor.set !== "function") {
+      throw new Error("O campo de arquivos do ChatGPT não permite a atribuição segura do anexo.");
+    }
+    descriptor.set.call(input, transfer.files);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  async function attachContextFile(expectedDraft, fileName, fileContent, digest, cleanDraft) {
+    const failure = (reason) => ({ ok: false, verified: false, reason });
+    if (!SUPPORTED_HOSTS.has(window.location.hostname) || window.location.protocol !== "https:") {
+      return failure("Esta página não é um destino permitido.");
+    }
+    if (typeof expectedDraft !== "string" || !expectedDraft.trim() ||
+        typeof fileContent !== "string" || !fileContent.trim() ||
+        fileContent.length > MAX_ATTACHMENT_CHARACTERS ||
+        new TextEncoder().encode(fileContent).length > MAX_ATTACHMENT_BYTES) {
+      return failure("A solicitação ou o arquivo está vazio ou excede o limite seguro de 2.000.000 caracteres / 10 MiB.");
+    }
+    if (typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest) ||
+        await sha256Hex(fileContent) !== digest ||
+        fileName !== ATTACHMENT_PREFIX + digest.slice(0, 16) + ".md") {
+      return failure("A integridade ou a identidade do arquivo de contexto não foi confirmada.");
+    }
+
+    const composer = findComposer();
+    if (!composer || readText(composer) !== expectedDraft) {
+      return failure("O texto do prompt mudou durante a preparação. Nada foi anexado.");
+    }
+
+    const taskText = extractTaskTextFromDraft(expectedDraft);
+    const expectedCleanDraft = typeof cleanDraft === "string" ? cleanDraft : taskText;
+    if (!taskText || expectedCleanDraft.trim() !== taskText) {
+      return failure("A solicitação original mudou entre o prompt e o conteúdo do arquivo.");
+    }
+    const taskBegin = fileContent.lastIndexOf(TASK_BEGIN_MARKER);
+    const taskEnd = taskBegin >= 0
+      ? fileContent.indexOf(TASK_END_MARKER, taskBegin + TASK_BEGIN_MARKER.length)
+      : -1;
+    const embeddedTask = taskEnd >= 0
+      ? fileContent.slice(taskBegin + TASK_BEGIN_MARKER.length, taskEnd).trim()
+      : "";
+    if (embeddedTask !== taskText) {
+      return failure("O arquivo não contém exatamente a solicitação original digitada.");
+    }
+
+    const existingNames = getManagedAttachmentNames();
+    const olderNames = existingNames.filter((name) => name !== fileName);
+    if (existingNames.includes(fileName) && visibleFilename(fileName)) {
+      const removedPrevious = await Promise.all(olderNames.map(removeManagedAttachment));
+      if (removedPrevious.every(Boolean)) {
+        if (readText(composer) !== expectedDraft) {
+          await removeAllManagedAttachments();
+          return failure("O prompt mudou enquanto os anexos eram reconciliados. A extensão retirou os anexos automáticos para evitar contexto divergente.");
+        }
+        if (hasLiveContext(expectedDraft)) {
+          const wasApplying = applyingLiveCompletion;
+          applyingLiveCompletion = true;
+          try {
+            setComposerText(composer, taskText);
+          } finally {
+            applyingLiveCompletion = wasApplying;
+          }
+        }
+        return { ok: true, verified: true, fileName, digest, reused: true };
+      }
+      return failure("O arquivo atual já está anexado, mas não consegui retirar uma versão anterior. Remova manualmente os anexos antigos do IA Roadmap.");
+    }
+
+    const input = findContextFileInput();
+    if (!input) {
+      return failure("Não encontrei o campo de anexos do ChatGPT. Recarregue a conversa e tente novamente; seu texto permaneceu intacto.");
+    }
+
+    const file = new File([fileContent], fileName, {
+      type: "text/markdown;charset=utf-8",
+      lastModified: Date.now()
+    });
+    try {
+      await setComposerFile(input, file);
+    } catch (error) {
+      return failure(error instanceof Error ? error.message : "Não foi possível preparar o arquivo.");
+    }
+
+    const previewVerified = await waitForAttachmentPreview(fileName);
+    if (!previewVerified) {
+      return failure("O ChatGPT não confirmou visualmente o novo anexo. O composer não foi alterado; confira se o arquivo apareceu antes de enviar.");
+    }
+    if (readText(composer) !== expectedDraft) {
+      await removeManagedAttachment(fileName);
+      return failure("O prompt foi editado enquanto o arquivo era anexado. A nova anexação foi cancelada.");
+    }
+
+    for (const oldName of olderNames) {
+      const removed = await removeManagedAttachment(oldName);
+      if (!removed) {
+        await removeManagedAttachment(fileName);
+        return failure("Não consegui substituir com segurança o anexo anterior do IA Roadmap. Nenhuma versão nova foi mantida.");
+      }
+    }
+    if (readText(composer) !== expectedDraft) {
+      await removeManagedAttachment(fileName);
+      return failure("O prompt foi editado durante a substituição de anexos. A nova versão foi retirada sem sobrescrever sua edição.");
+    }
+
+    if (hasLiveContext(expectedDraft)) {
+      const wasApplying = applyingLiveCompletion;
+      applyingLiveCompletion = true;
+      try {
+        setComposerText(composer, taskText);
+      } finally {
+        applyingLiveCompletion = wasApplying;
+      }
+      await new Promise((resolve) => requestAnimationFrame(() => resolve()));
+      if (!sameComposerText(readText(composer), taskText)) {
+        return failure("O arquivo foi anexado, mas não consegui remover com segurança o bloco de texto antigo do composer. Revise o campo antes de enviar.");
+      }
+    }
+
+    return {
+      ok: true,
+      verified: true,
+      fileName,
+      digest,
+      byteLength: file.size,
+      reused: false
+    };
   }
 
   async function runLiveCompletion(composer, expectedDraft, taskText, requestId) {
@@ -313,36 +561,70 @@
 
       if (!reply || reply.ok !== true || reply.status === "ERROR" ||
           reply.status === "REJECTED") {
-        if (hasLiveContext(expectedDraft)) {
-          await restoreManagedContext(expectedDraft, taskText);
-        }
+        const removed = await removeAllManagedAttachments();
+        showLiveStatus(
+          (reply && reply.reason ? reply.reason : "Não foi possível preparar o arquivo de regras.") +
+          (removed ? " Anexos automáticos anteriores foram retirados." : " Remova manualmente o anexo automático antigo antes de enviar."),
+          "warning"
+        );
         return;
       }
 
-      if (reply.status === "READY" && typeof reply.text === "string" &&
-          typeof reply.digest === "string" && reply.taskText === taskText) {
-        const result = await replaceComposerDraft(expectedDraft, reply.text, reply.digest);
+      if (reply.status === "READY" &&
+          typeof reply.fileName === "string" &&
+          typeof reply.fileContent === "string" &&
+          typeof reply.digest === "string" &&
+          reply.taskText === taskText) {
+        showLiveStatus("Preparando o arquivo com as regras e sua solicitação…", "info");
+        const result = await attachContextFile(
+          expectedDraft,
+          reply.fileName,
+          reply.fileContent,
+          reply.digest,
+          taskText
+        );
+        if (requestId !== liveRequestId) {
+          if (result.ok) await removeManagedAttachment(reply.fileName);
+          return;
+        }
         if (result.ok === true && result.verified === true) {
           lastProcessedTask = taskText;
-        } else if (readText(composer) !== expectedDraft) {
-          scheduleLiveCompletion(composer);
+          hideLiveDownloadFallback();
+          showLiveStatus(
+            "Arquivo " + reply.fileName + " anexado e verificado. Sua solicitação continua no campo de mensagem.",
+            "success"
+          );
         } else {
-          lastProcessedTask = taskText;
+          const removed = await removeAllManagedAttachments();
+          showLiveDownloadFallback(reply.fileName, reply.fileContent);
+          showLiveStatus(
+            (result.reason || "O arquivo não foi anexado. Seu texto permaneceu no campo de mensagem.") +
+            (removed ? "" : " Remova anexos automáticos anteriores antes de enviar."),
+            "warning"
+          );
         }
         return;
       }
 
-      if (reply.status === "ABSTAIN" || reply.status === "TOO_SHORT" ||
-          reply.status === "DISABLED") {
-        if (hasLiveContext(expectedDraft)) {
-          await restoreManagedContext(expectedDraft, reply.taskText || taskText);
-        } else {
-          lastProcessedTask = taskText;
-        }
+      if (reply.status === "ABSTAIN") {
+        const removed = await removeAllManagedAttachments();
+        lastProcessedTask = taskText;
+        showLiveStatus(
+          removed
+            ? "Esta solicitação não corresponde às regras do IA Roadmap; os anexos automáticos anteriores foram retirados."
+            : "Solicitação fora do escopo. Remova manualmente qualquer anexo IA-Roadmap-Contexto antigo.",
+          removed ? "info" : "warning"
+        );
+        return;
       }
-    } catch {
-      if (requestId === liveRequestId && hasLiveContext(expectedDraft)) {
-        await restoreManagedContext(expectedDraft, taskText);
+
+      if (reply.status === "TOO_SHORT" || reply.status === "DISABLED") return;
+    } catch (error) {
+      if (requestId === liveRequestId) {
+        showLiveStatus(
+          error instanceof Error ? error.message : "Falha ao gerar/anexar o arquivo de contexto.",
+          "error"
+        );
       }
     }
   }
@@ -362,10 +644,18 @@
     const requestId = ++liveRequestId;
 
     if (taskText.length < MIN_TASK_CHARACTERS) {
-      if (hasLiveContext(draft)) {
+      if (getManagedAttachmentNames().length) {
         liveCompletionTimer = setTimeout(() => {
           liveCompletionTimer = null;
-          void restoreManagedContext(draft, taskText);
+          if (requestId !== liveRequestId) return;
+          void removeAllManagedAttachments().then((removed) => {
+            showLiveStatus(
+              removed
+                ? "A solicitação foi removida ou está curta demais; anexos automáticos anteriores foram retirados."
+                : "A solicitação está curta demais. Remova manualmente os anexos automáticos anteriores.",
+              removed ? "info" : "warning"
+            );
+          });
         }, LIVE_DEBOUNCE_MS);
       }
       return;
@@ -408,20 +698,20 @@
       if (liveCompletionTimer !== null) clearTimeout(liveCompletionTimer);
       liveCompletionTimer = null;
       liveRequestId += 1;
-      const composer = findComposer();
-      if (composer) {
-        const draft = readText(composer);
-        if (hasLiveContext(draft)) {
-          void restoreManagedContext(draft, extractTaskTextFromDraft(draft));
-        }
-      }
+      void removeAllManagedAttachments().then((removed) => {
+        showLiveStatus(
+          removed ? "Complementação automática desativada; anexos automáticos removidos." :
+            "Complementação automática desativada. Remova manualmente os anexos automáticos que permanecerem.",
+          removed ? "info" : "warning"
+        );
+      });
     }
   }
 
   browser.runtime.onMessage.addListener((message, sender) => {
     if (!message || ![
       "IA_ROADMAP_READ_COMPOSER_DRAFT",
-      "IA_ROADMAP_REPLACE_COMPOSER_DRAFT"
+      "IA_ROADMAP_ATTACH_CONTEXT_FILE"
     ].includes(message.type)) return undefined;
 
     if (!sender || sender.id !== browser.runtime.id) {
@@ -431,7 +721,10 @@
     if (message.type === "IA_ROADMAP_READ_COMPOSER_DRAFT") {
       return Promise.resolve(readComposerDraft());
     }
-    return replaceComposerDraft(message.expectedDraft, message.text, message.digest);
+    return attachContextFile(
+      message.expectedDraft, message.fileName, message.fileContent,
+      message.digest, message.cleanDraft
+    );
   });
 
   document.addEventListener("input", handleComposerInput, true);
