@@ -216,10 +216,13 @@ export async function loadRoadmapAgent(api) {
         report.source_commit !== model.source_commit ||
         report.optimizer_steps !== 100000 ||
         report.generated_case_count !== 1000 ||
-        report.generated_seed_count !== 200 ||
+        report.generated_seed_count !== 250 ||
         report.generated_split_counts?.train !== 700 ||
-        report.generated_split_counts?.validation !== 150 ||
-        report.generated_split_counts?.test !== 150 ||
+        report.generated_seed_split_counts?.train !== 175 ||
+        report.generated_seed_split_counts?.validation !== 37 ||
+        report.generated_seed_split_counts?.test !== 38 ||
+        report.generated_split_counts?.validation !== 148 ||
+        report.generated_split_counts?.test !== 152 ||
         report.refinement_interval !== 100 ||
         report.refinement_cycles !== 1000 ||
         !Array.isArray(report.cycle_history) ||
