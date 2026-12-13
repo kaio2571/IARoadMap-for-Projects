@@ -232,13 +232,6 @@ const MULTI = [
   { labels: ["knowledge_retrieval", "extension_delivery"], prompt: "Sincronize a documentação do repositório e injete apenas os documentos pertinentes no composer da extensão." },
   { labels: ["task_planning", "generation_efficiency", "code_modification", "evidence_verification"], prompt: "Divida a otimização do scheduler em mudanças controladas, meça recursos e revalide as regressões." },
   { labels: ["domain_specialization", "task_planning", "code_modification"], prompt: "Classifique o domínio do serviço de áudio, estruture as etapas de implementação e altere somente o módulo de processamento responsável." },
-  { labels: ["domain_specialization", "knowledge_retrieval", "evidence_verification"], prompt: "Identifique as especialidades de uma solução de visão computacional, recupere as especificações técnicas e confira a revisão das fontes." },
-  { labels: ["domain_specialization", "generation_efficiency", "task_planning"], prompt: "Determine o domínio de inferência em borda, estime o orçamento de memória e organize a execução conforme os recursos locais." },
-  { labels: ["policy_governance", "knowledge_retrieval", "extension_delivery"], prompt: "Recupere as regras aprovadas, confirme a origem e inclua somente o contexto autorizado no injetor Firefox." },
-  { labels: ["policy_governance", "task_planning"], prompt: "Organize a aprovação de uma alteração de política com responsáveis, precedência e pontos de decisão humana." },
-  { labels: ["policy_governance", "code_modification"], prompt: "Implemente a verificação de permissões no serviço e bloqueie operações que não tenham autorização válida." },
-  { labels: ["policy_governance", "evidence_verification"], prompt: "Audite a política ativa comparando sua assinatura, digest, revisão e recibos de aprovação." },
-  { labels: ["policy_governance", "extension_delivery"], prompt: "Configure a extensão para respeitar a allowlist e manter o envio de mensagens sob controle do usuário." },
   { labels: ["knowledge_retrieval", "task_planning"], prompt: "Localize os contratos e as dependências atuais antes de ordenar a sequência de implementação." },
   { labels: ["knowledge_retrieval", "code_modification"], prompt: "Encontre a função que implementa o endpoint, leia seus chamadores e aplique uma correção localizada." },
   { labels: ["knowledge_retrieval", "extension_delivery"], prompt: "Recupere os documentos pertinentes da revisão atual e prepare o contexto para o composer do navegador." },
@@ -338,8 +331,7 @@ export function buildTrainingCorpus(baseDataset) {
   const splitCounts = { train: 0, validation: 0, test: 0 };
   const seedSplitCounts = { train: 0, validation: 0, test: 0 };
   for (const seed of seeds) {
-    const index = Number(seed.id.match(/(\d+)$/)?.[1] || 1) - 1;
-    const split = index < 14 ? "train" : index < 17 ? "validation" : "test";
+    const split = seed.split;
     seedSplitCounts[split] += 1;
     for (let variant = 0; variant < WRAPPERS.length; variant += 1) {
       expanded.push({
