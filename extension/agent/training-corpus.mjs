@@ -241,6 +241,13 @@ const WRAPPERS = [
   prompt => "Tarefa para a equipe: " + prompt,
   prompt => "Considere o objetivo a seguir: " + prompt
 ];
+const OUT_OF_SCOPE_WRAPPERS = [
+  prompt => prompt,
+  prompt => "Tenho uma dúvida: " + prompt,
+  prompt => "Pode me ajudar com isto? " + prompt,
+  prompt => "Pergunta geral: " + prompt,
+  prompt => "Preciso de uma recomendação: " + prompt
+];
 
 export function buildTrainingCorpus(baseDataset) {
   if (!baseDataset || !Array.isArray(baseDataset.cases) || baseDataset.dataset_version !== "0.2.0") {
@@ -279,7 +286,9 @@ export function buildTrainingCorpus(baseDataset) {
     for (let variant = 0; variant < WRAPPERS.length; variant += 1) {
       expanded.push({
         id: seed.id + "-v" + (variant + 1),
-        prompt: WRAPPERS[variant](seed.prompt),
+        prompt: (seed.labels.length === 1 && seed.labels[0] === "out_of_scope"
+          ? OUT_OF_SCOPE_WRAPPERS
+          : WRAPPERS)[variant](seed.prompt),
         labels: [...seed.labels],
         split,
         seed_id: seed.id,
