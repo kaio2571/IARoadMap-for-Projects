@@ -98,6 +98,25 @@ Este roadmap complementa o AIVP, a Norma de Eficiência de Geração e a Norma d
 - [ ] Considerar threat model de acordo com dados, autenticação, pagamentos e privilégios do produto.
 - [ ] Não armazenar secrets no cliente nem confiar em validação exclusivamente client-side.
 
+## Fase 6 — Engenharia de aplicação frontend
+
+**Estado:** pesquisa e proposta documental adicionadas em 2026-12-12; gates automatizados adicionais pendentes.
+
+- [x] Consolidar pesquisa sobre arquitetura modular frontend, estado, HTML semântico, formulários, WCAG 2.2, Core Web Vitals e CSP.
+- [x] Criar [Padrão de engenharia frontend](../architecture/frontend-engineering-standard.md) como proposta técnica.
+- [x] Registrar fontes, limites e práticas que não devem ser universais.
+- [ ] Mapear o validador estático atual aos critérios frontend FE-001–FE-013.
+- [ ] Criar suíte browser com teclado, foco, navegação, formulários, concorrência e estados de falha.
+- [ ] Integrar auditoria automatizada de acessibilidade e revisão manual por critério WCAG aplicável.
+- [ ] Capturar Core Web Vitals de campo/lab por dispositivo, documentar baseline e budgets específicos do produto.
+- [ ] Adicionar checagens de CSP, sinks DOM, dependências e exposição acidental de segredos.
+
+**Gate:** nenhuma nova aplicação é declarada validada apenas por parser estático; fluxos interativos precisam de browser tests e claims de acessibilidade/performance precisam de evidência apropriada.
+
+### Dependências adicionais
+- [Padrão de engenharia frontend](../architecture/frontend-engineering-standard.md)
+- [Registro de pesquisa frontend/backend](../research/frontend-backend-engineering-practices-2026-12-12.md)
+
 ## Gate de conclusão de um site
 
 Uma entrega é aceita por escopo, não por checklist cego:
