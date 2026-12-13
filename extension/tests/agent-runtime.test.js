@@ -33,10 +33,12 @@ test("identidade do agente e ID do modelo são distintos e coerentes", () => {
 });
 
 test("o agente foi treinado em 100000 atualizações e 1000 ciclos de refinamento", () => {
-  assert.equal(report.report_version, "2.3.0");
-  assert.equal(model.model_version, "2.3.0");
+  assert.equal(report.report_version, "2.4.0");
+  assert.equal(model.model_version, "2.4.0");
   assert.equal(model.training_steps, 100000);
   assert.equal(report.optimizer_steps, 100000);
+  assert.equal(model.input_dropout_rate, 0.12);
+  assert.equal(report.input_dropout_rate, 0.12);
   assert.ok(model.selected_optimizer_step >= 5000 && model.selected_optimizer_step <= 100000);
   assert.equal(model.selected_optimizer_step % 5000, 0);
   assert.equal(report.selected_optimizer_step, model.selected_optimizer_step);
