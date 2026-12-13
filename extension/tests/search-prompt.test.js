@@ -93,6 +93,21 @@ test("draft content requires explicit opt-in and remains labelled", async () => 
   assert.match(result.prompt, /RASCUNHO — NÃO APROVADO/);
 });
 
+test("accepts large context packages for a file attachment without truncation", async () => {
+  const content = "R".repeat(120000);
+  const hash = await sha256Hex(content);
+  const item = entry("core.large", "Documentação extensa");
+  item.content_sha256 = hash;
+  const result = await buildPromptPackage(
+    [item],
+    new Map([[item.id, { content, sha256: hash }]]),
+    { revision, catalogVersion: "0.1.0", maxChars: 140000 }
+  );
+  assert.ok(result.prompt.length > 120000);
+  assert.ok(result.prompt.includes(content));
+  assert.equal(result.characterCount, result.prompt.length);
+});
+
 test("package budget rejects rather than truncating content", async () => {
   const content = "x".repeat(2000);
   const hash = await sha256Hex(content);
