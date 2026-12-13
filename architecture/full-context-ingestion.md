@@ -145,7 +145,7 @@ A FCI mede cobertura do conjunto elegível. Ela não prova que o modelo processo
 4. Comparar todos os caminhos extraídos com as entradas rastreadas no Git tree. Paths ausentes, duplicados, inesperados, traversal e tipos divergentes bloqueiam a ingestão.
 5. Verificar cada blob regular por Git blob SHA-1 calculado sobre os bytes originais e SHA-256. Symlinks têm o hash do destino lógico verificado, sem seguir o link.
 6. Construir manifesto determinístico com caminho, modo, tipo, bytes, hashes, estado de decodificação, inclusão/exclusão e motivo. Submódulos permanecem como gitlinks com commit SHA; conteúdo externo não é seguido.
-7. Classificar UTF-8 textual, binário reconhecido e bytes não decodificáveis. SVG e outros arquivos textuais são elegíveis. Binários e arquivos indecodificáveis entram no manifesto, mas não têm seus bytes convertidos em texto.
+7. Classificar UTF-8 textual, binário reconhecido e bytes não decodificáveis. SVG e outros arquivos textuais são elegíveis. Blobs binários e indecodificáveis dentro dos limites são incluídos em Base64 reversível; a representação é identificada e fragmentada sem ser tratada como texto-fonte.
 8. Mascarar padrões conhecidos de credenciais antes de exportar texto. O manifesto conserva o hash do original e registra separadamente o hash do texto exportado e a quantidade de redações.
 9. Dividir o manifesto e os arquivos textuais em unidades determinísticas. Arquivos longos usam offsets UTF-16 explícitos e chunks não sobrepostos; o empacotador bloqueia unidades que não caibam no orçamento.
 10. Fixar a sequência ao mesmo commit, tree SHA, digest do manifesto e número de lotes. A extensão persiste somente checkpoint, tarefa, facetas e progresso — não o archive nem os corpos de código.

@@ -69,13 +69,12 @@ Para usar o agente:
 4. Se o modo for `DEEP_INSPECTION`, envie manualmente o lote no ChatGPT, aguarde a resposta terminar, marque a confirmação no popup e acione novamente o botão primário para inserir o próximo lote. Repita a sequência até o lote final; somente ele recebe a solicitação original.
 5. Envie manualmente o lote final. Depois que a resposta terminar e o composer estiver vazio, confirme no popup para encerrar o checkpoint da ingestão.
 6. Se ocorrer erro ou a `main` mudar durante a sequência, não misture os snapshots. Confira o composer e cancele a sessão antes de começar uma nova.
-5. Quando satisfeito, envie manualmente pela própria interface do ChatGPT.
 
 A área recolhida **Conhecimento complementar (opcional)** permite pesquisar e selecionar entradas adicionais do catálogo. Quando houver seleção, o mesmo botão acrescenta essas entradas ao pacote, com revisão, IDs e hashes validados. A seleção não é necessária para executar o agente.
 
 Se a inserção não puder ser confirmada, selecione o conteúdo da prévia com Ctrl+A e copie com Ctrl+C. Nenhum envio é realizado pelo Injector.
 
-Os cartões são referências de orientação. As fontes propostas ou especificadas não passam a ser políticas aprovadas por serem incluídas no agente.
+Os cartões são referências de orientação. As fontes propostas ou especificadas não passam a ser políticas aprovadas por serem incluídas no agente. O pacote binário em Base64 preserva os bytes, mas o ChatGPT pode não tratá-lo como imagem, áudio ou fonte anexada; a inclusão comprova transporte dos bytes, não interpretação multimodal.
 
 ## Sincronização e persistência
 

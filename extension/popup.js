@@ -549,7 +549,7 @@ async function autoAnalyzeAndInject() {
     }
 
     setAutoInjectionStatus("Conferindo agora o HEAD da main e a revisão do catálogo…");
-    const synchronized = await refreshCatalog(!existingSession);
+    const synchronized = await refreshCatalog(true);
     if (!synchronized || synchronized.warning || !state.snapshot) {
       throw new Error("Não foi possível confirmar a main atual. A inserção foi bloqueada para evitar mistura de snapshots.");
     }
@@ -664,7 +664,7 @@ async function autoAnalyzeAndInject() {
     );
     if (requestToken !== state.requestToken) return false;
     setAutoInjectionStatus("Revalidando HEAD da main após a extração e antes de inserir o lote…");
-    const verifiedHead = await refreshCatalog();
+    const verifiedHead = await refreshCatalog(true);
     if (!verifiedHead || verifiedHead.warning || !state.snapshot ||
         state.snapshot.revision !== mainContext.revision) {
       throw new Error("A main mudou durante a preparação do lote. A inserção foi bloqueada; reinicie a sessão para usar um único snapshot.");
