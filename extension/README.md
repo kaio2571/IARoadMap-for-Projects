@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.7.0  
+**Versão:** 0.7.1  
 **Estado:** MVP funcional em código; homologação física no Firefox e inserção na interface real do ChatGPT ainda pendentes.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -44,16 +44,16 @@ A instalação temporária é removida quando o Firefox reinicia. Para instalaç
 
 O catálogo de seleção manual contém cinco entradas `draft` e nenhuma entrada `approved`. A opção de incluir rascunhos afeta somente esse seletor manual.
 
-O classificador continua sendo o modelo local `iaroadmap-policy-router` v2.1.0, treinado no snapshot `8a186159fd84537224e14602595cf66b5486eacb`. Isso não significa que o modelo seja retreinado a cada commit. Para cada tarefa, a extensão recupera todos os documentos indexados no `AGENTS.md` e os extras aplicáveis da `main` atual em uma revisão única e imutável. Os cartões locais servem ao roteamento; quando a documentação viva está disponível, seus corpos estáticos antigos não são reinjetados. O modo de autoridade continua `REFERENCE_ONLY`; não há manifesto assinado por trust store.
+O classificador continua sendo o modelo local `iaroadmap-policy-router` v2.2.0, treinado no snapshot `8a186159fd84537224e14602595cf66b5486eacb`. Isso não significa que o modelo seja retreinado a cada commit. Para cada tarefa, a extensão recupera todos os documentos indexados no `AGENTS.md` e os extras aplicáveis da `main` atual em uma revisão única e imutável. Os cartões locais servem ao roteamento; quando a documentação viva está disponível, seus corpos estáticos antigos não são reinjetados. O modo de autoridade continua `REFERENCE_ONLY`; não há manifesto assinado por trust store.
 
 Para gerar o agente em ambiente de desenvolvimento, entre na pasta `extension/` e execute:
 
     npm run agent:train
     npm test
 
-O treinamento executa 100.000 atualizações do otimizador Adam. A cada 100 atualizações ocorre um ciclo de refinamento dirigido a um dos dez componentes: representação compartilhada, oito cabeças de faceta e cabeça `out_of_scope`. O método usa hard-example mining, label smoothing, cosine decay da taxa de aprendizado, weight decay e backtracking. A CI exige que pelo menos 80% dos 1.000 refinamentos sejam aceitos antes de permitir o empacotamento.
+O treinamento monta deterministicamente um corpus de 1.000 solicitações variantes a partir de 200 cenários-base curados. Os cinco enunciados de cada cenário permanecem no mesmo split, evitando que uma paráfrase do mesmo caso apareça simultaneamente em treino e teste. O corpus preserva os 231 casos-base da versão 0.2.0 e acrescenta 700 casos de treino, 150 de validação e 150 de teste (totais: 890/172/169). Esses exemplos são sintéticos e não representam tráfego real.\n\nO treinamento executa 100.000 atualizações do otimizador Adam. A cada 100 atualizações ocorre um ciclo de refinamento dirigido a um dos dez componentes: representação compartilhada, oito cabeças de faceta e cabeça `out_of_scope`. O método usa hard-example mining, label smoothing, cosine decay da taxa de aprendizado, weight decay e backtracking. A CI exige que pelo menos 80% dos 1.000 refinamentos sejam aceitos antes de permitir o empacotamento.
 
-O treinamento produz `agent/model.json` e `agent/training-report.json`. O relatório inclui métricas, hashes, proveniência e histórico dos 1.000 ciclos.
+O treinamento produz `agent/model.json`, `agent/training-report.json` e `agent/training-corpus.generated.json`. O relatório inclui métricas por faceta, hashes do corpus-base e expandido, proveniência, contagens de cada split e histórico dos 1.000 ciclos. O runtime recusa modelos com versão ou corpus incompatíveis.
 
 Para usar o agente:
 1. Instale o pacote de CI que contém o modelo treinado; a pasta fonte exige executar `npm run agent:train` antes de carregar a extensão.
