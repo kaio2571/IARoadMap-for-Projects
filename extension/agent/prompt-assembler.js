@@ -5,6 +5,9 @@ import { retrieveRoadmapRules } from "./agent-runtime.js";
 const SHA40 = /^[a-f0-9]{40}$/;
 const SHA64 = /^[a-f0-9]{64}$/;
 
+const SHA40 = /^[a-f0-9]{40}$/;
+const SHA64 = /^[a-f0-9]{64}$/;
+
 export async function assembleRoadmapAgentContext(taskText, decision, knowledgeBase, options = {}) {
   const originalTask = String(taskText || "").trim();
   if (!originalTask) throw new Error("A solicitação atual está vazia.");

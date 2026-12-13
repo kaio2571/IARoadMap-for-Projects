@@ -98,27 +98,33 @@ Não apagar protótipos nesta fase. Uma remoção exige inventário de dependên
 
 ## Fase 4 — Browser Injector
 
-- Criar extensão WXT + TypeScript.
-- Implementar popup com uma única ação primária explícita para executar análise, recuperação, composição e inserção verificada.
-- Executar a seleção automática das regras pelo agente; manter pesquisa e seleção manual do catálogo como complemento opcional.
-- Apresentar preview integral e fallback de cópia manual por seleção de texto, sem botão de ação separado.
-- Carregar e validar o agente ao abrir o popup, mas não ler nem alterar o composer antes do clique explícito.
-- Escolher primeiro alvo de plataforma por teste de viabilidade.
-- Criar adaptador isolado, com leitura do rascunho e substituição condicionada à comparação do texto original.
-- Não implementar envio automático.
+- [x] Popup Manifest V3 com uma única ação primária explícita para análise, recuperação, composição e inserção verificada.
+- [x] Seleção automática do roteador; seleção manual do catálogo permanece complementar e opcional.
+- [x] Prévia integral e fallback de cópia manual.
+- [x] Carregamento/validação do agente sem ler o composer até o clique explícito.
+- [x] Adaptador isolado para leitura do rascunho e substituição condicionada à comparação do texto original.
+- [x] Ausência de envio automático.
+- [ ] Homologação física no Firefox e no composer real do ChatGPT, incluindo alterações concorrentes e recuperação.
 
-**Gate:** inserção real e verificada, com fallback manual, em um navegador e uma plataforma declarados.
+**Estado v0.7.0:** código e pacote CI aprovados; 61/61 testes, web-ext lint e build passaram no run https://github.com/kaio2571/IARoadMap-for-Projects/actions/runs/49054318108. A etapa de homologação real continua pendente.
+
+**Gate:** permanece aberto até inserção real e verificada com fallback manual em Firefox e ChatGPT declarados.
 
 ## Fase 5 — Atualização e cache
 
-- Definir distribuição por revisão imutável.
-- Implementar download e validação atômica.
-- Implementar cache local.
-- Implementar last-known-good.
-- Implementar aviso de versão desatualizada.
-- Testar falha de rede, arquivo ausente, hash divergente e catálogo incompleto.
+- [x] Fixar distribuição e leitura em commit SHA e Git tree SHA imutáveis.
+- [x] Consultar HEAD da main em intervalo de cinco minutos enquanto o Firefox está ativo.
+- [x] Forçar verificação do HEAD ao acionar a análise, bloqueando inserção quando a revisão atual não puder ser confirmada.
+- [x] Incluir integralmente AGENTS.md e os 30 documentos Markdown internos listados no índice canônico da seção 8, além de documentos extras aplicáveis.
+- [x] Validar cada documento com Git blob SHA-1 e SHA-256; rejeitar árvore truncada, hash divergente e limites excedidos.
+- [x] Cache local por revisão de árvore e conteúdo; reaproveitar conteúdo somente quando o blob SHA continuar idêntico.
+- [x] Exibir revisão atual da main e status da sincronização.
+- [x] Bloquear o uso de snapshot antigo quando a revisão atual não puder ser confirmada.
+- [ ] Homologar em Firefox real a atualização após push, falha de rede, arquivo ausente, mudança de hash e retomada após reinício.
 
-**Gate:** nenhuma atualização inválida substitui a última versão íntegra.
+**Limites do mecanismo:** polling de cinco minutos não é webhook nem atualização instantânea; não ocorre com o Firefox fechado. O conjunto integral refere-se aos documentos Markdown indexados, não a 100% de todos os arquivos Git-tracked. O orçamento está expresso em caracteres, não em tokens reais.
+
+**Gate:** controles automatizados aprovados; fechamento definitivo depende dos testes de atualização/rede no Firefox real.
 
 ## Fase 6 — Segunda plataforma e compatibilidade
 
