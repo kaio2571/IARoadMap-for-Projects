@@ -1,6 +1,6 @@
 {
   "name": "iaroadmap-firefox-prompt-injector",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "type": "module",
   "description": "Firefox WebExtension with debounced Roadmap context-file attachments, local classification, full indexed-main retrieval, and task-preserving composer integration.",

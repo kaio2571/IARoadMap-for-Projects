@@ -15,6 +15,7 @@ test("manifest limits page integration to supported ChatGPT hosts and avoids bro
   ]);
   assert.ok(!manifest.permissions.includes("<all_urls>"));
   assert.ok(!manifest.permissions.includes("clipboardWrite"));
+  assert.ok(manifest.permissions.includes("scripting"));
   assert.equal(manifest.commands, undefined);
 });
 
@@ -36,16 +37,22 @@ test("opening the popup does not read or attach a file to the composer before ex
   assert.match(popupScript, /assembleRoadmapAgentContext\(/);
 });
 
-test("adapter attaches a generated Markdown file and preserves the typed prompt", () => {
+test("adapter delegates File construction to the ChatGPT page realm and preserves the typed prompt", () => {
   assert.match(adapter, /input\[type="file"\]/);
-  assert.match(adapter, /#upload-files\[type="file"\]/);
-  assert.match(adapter, /new DataTransfer\(\)/);
-  assert.match(adapter, /transfer\.items\.add\(file\)/);
-  assert.match(adapter, /IA_ROADMAP_ATTACH_CONTEXT_FILE/);
+  assert.match(adapter, /IA_ROADMAP_SET_FILE_IN_PAGE/);
   assert.match(adapter, /readText\(composer\) !== expectedDraft/);
   assert.match(adapter, /waitForAttachmentPreview\(fileName\)/);
-  assert.match(adapter, /setComposerText\(composer, taskText\)/);
   assert.match(adapter, /function showLiveDownloadFallback/);
+  assert.doesNotMatch(adapter, /new DataTransfer\(\)/);
+});
+
+test("background validates and assigns the context File in Firefox MAIN world", () => {
+  assert.match(background, /IA_ROADMAP_SET_FILE_IN_PAGE/);
+  assert.match(background, /browser\.scripting\.executeScript/);
+  assert.match(background, /world:\s*"MAIN"/);
+  assert.match(background, /sender\.id !== browser\.runtime\.id/);
+  assert.match(background, /actualDigest !== digest/);
+  assert.match(background, /selectedBeforeEvents/);
 });
 
 test("adapter only removes extension-owned context attachments and never submits the prompt", () => {

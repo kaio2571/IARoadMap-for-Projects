@@ -401,26 +401,11 @@
   }
 
   async function waitForAttachmentPreview(filename) {
-    for (let attempt = 0; attempt < 35; attempt += 1) {
+    for (let attempt = 0; attempt < 60; attempt += 1) {
       if (visibleFilename(filename)) return true;
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
     return visibleFilename(filename);
-  }
-
-  async function setComposerFile(input, file) {
-    if (typeof DataTransfer !== "function") {
-      throw new Error("Este Firefox não disponibiliza DataTransfer para anexar arquivos automaticamente.");
-    }
-    const transfer = new DataTransfer();
-    transfer.items.add(file);
-    const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "files");
-    if (!descriptor || typeof descriptor.set !== "function") {
-      throw new Error("O campo de arquivos do ChatGPT não permite a atribuição segura do anexo.");
-    }
-    descriptor.set.call(input, transfer.files);
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
   async function attachContextFile(expectedDraft, fileName, fileContent, digest, cleanDraft) {
@@ -489,14 +474,20 @@
       return failure("Não encontrei o campo de anexos do ChatGPT. Recarregue a conversa e tente novamente; seu texto permaneceu intacto.");
     }
 
-    const file = new File([fileContent], fileName, {
-      type: "text/markdown;charset=utf-8",
-      lastModified: Date.now()
-    });
     try {
-      await setComposerFile(input, file);
+      const pageResult = await browser.runtime.sendMessage({
+        type: "IA_ROADMAP_SET_FILE_IN_PAGE",
+        fileName,
+        fileContent,
+        digest
+      });
+      if (!pageResult || pageResult.ok !== true) {
+        return failure(pageResult && pageResult.reason
+          ? pageResult.reason
+          : "O contexto da página não confirmou a seleção do arquivo.");
+      }
     } catch (error) {
-      return failure(error instanceof Error ? error.message : "Não foi possível preparar o arquivo.");
+      return failure(error instanceof Error ? error.message : "Não foi possível anexar o arquivo no contexto da página.");
     }
 
     const previewVerified = await waitForAttachmentPreview(fileName);

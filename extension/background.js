@@ -141,6 +141,134 @@ async function buildLiveCompletion(draft, sender) {
   };
 }
 
+
+const MAX_PAGE_ATTACHMENT_CHARACTERS = 2000000;
+const MAX_PAGE_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+
+async function attachGeneratedFileInMainWorld(message, sender) {
+  if (!sender || sender.id !== browser.runtime.id ||
+      !sender.tab || !Number.isInteger(sender.tab.id) ||
+      !isSupportedChatGptUrl(sender.tab.url)) {
+    return { ok: false, reason: "Origem ou aba não autorizada para anexar o arquivo." };
+  }
+
+  const { fileName, fileContent, digest } = message || {};
+  if (typeof fileName !== "string" ||
+      typeof fileContent !== "string" ||
+      fileContent.length === 0 ||
+      fileContent.length > MAX_PAGE_ATTACHMENT_CHARACTERS ||
+      new TextEncoder().encode(fileContent).byteLength > MAX_PAGE_ATTACHMENT_BYTES ||
+      typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest)) {
+    return { ok: false, reason: "O arquivo de contexto excede os limites ou possui metadados inválidos." };
+  }
+
+  const digestBytes = new TextEncoder().encode(fileContent);
+  const digestBuffer = await globalThis.crypto.subtle.digest("SHA-256", digestBytes);
+  const actualDigest = Array.from(new Uint8Array(digestBuffer),
+    (byte) => byte.toString(16).padStart(2, "0")).join("");
+  if (actualDigest !== digest ||
+      fileName !== "IA-Roadmap-Contexto-" + actualDigest.slice(0, 16) + ".md") {
+    return { ok: false, reason: "O digest ou o nome do arquivo não corresponde ao conteúdo." };
+  }
+
+  if (!browser.scripting || typeof browser.scripting.executeScript !== "function") {
+    return { ok: false, reason: "O Firefox não disponibiliza a API scripting necessária para anexar no contexto da página." };
+  }
+
+  let injections;
+  try {
+    injections = await browser.scripting.executeScript({
+      target: { tabId: sender.tab.id },
+      world: "MAIN",
+      func: (name, content) => {
+        try {
+          const primary = document.querySelector('#upload-files[type="file"]');
+          let input = primary && !primary.disabled ? primary : null;
+
+          if (!input) {
+            const candidates = [...document.querySelectorAll(
+              'input[type="file"]:not(#upload-photos):not(#upload-camera)'
+            )].filter((candidate) => !candidate.disabled);
+            const scored = candidates.map((candidate) => {
+              const accept = String(candidate.accept || "").toLowerCase();
+              if (accept && !/\.md|\.txt|text\/|\*\//.test(accept)) {
+                return { candidate, score: -1 };
+              }
+              const score = /\.md/.test(accept) ? 12 :
+                /\.txt/.test(accept) ? 11 :
+                /text\//.test(accept) ? 10 :
+                accept.includes("*/*") ? 8 : accept ? 2 : 5;
+              return { candidate, score };
+            }).filter((item) => item.score >= 0)
+              .sort((a, b) => b.score - a.score);
+            input = scored.length ? scored[0].candidate : null;
+          }
+
+          if (!input) {
+            return { ok: false, reason: "O input de arquivos gerais do ChatGPT não foi encontrado na página." };
+          }
+          if (typeof DataTransfer !== "function" || typeof File !== "function") {
+            return { ok: false, reason: "O contexto da página não disponibiliza File/DataTransfer." };
+          }
+
+          const file = new File([content], name, {
+            type: "text/markdown;charset=utf-8",
+            lastModified: Date.now()
+          });
+          const transfer = new DataTransfer();
+          transfer.items.add(file);
+          const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "files");
+          if (!descriptor || typeof descriptor.set !== "function") {
+            return { ok: false, reason: "O input de arquivos não aceita atribuição de FileList." };
+          }
+
+          descriptor.set.call(input, transfer.files);
+          const selectedBeforeEvents = Boolean(
+            input.files && input.files.length === 1 &&
+            input.files[0].name === name && input.files[0].size === file.size
+          );
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+
+          return {
+            ok: selectedBeforeEvents,
+            fileName: name,
+            byteLength: file.size,
+            inputId: input.id || null,
+            inputAccept: input.accept || "",
+            selectedBeforeEvents,
+            selectedAfterEvents: Boolean(
+              input.files && [...input.files].some((entry) => entry.name === name)
+            )
+          };
+        } catch (error) {
+          return {
+            ok: false,
+            reason: error instanceof Error ? error.message : "Falha ao preparar o FileList no contexto da página."
+          };
+        }
+      },
+      args: [fileName, fileContent]
+    });
+  } catch (error) {
+    return {
+      ok: false,
+      reason: error instanceof Error ? error.message : "Falha ao executar a ponte de anexação na página."
+    };
+  }
+
+  const mainFrame = Array.isArray(injections)
+    ? injections.find((item) => item && item.frameId === 0)
+    : null;
+  if (!mainFrame || mainFrame.error || !mainFrame.result) {
+    const detail = mainFrame && mainFrame.error
+      ? String(mainFrame.error.message || mainFrame.error)
+      : "A página não retornou confirmação do input de arquivos.";
+    return { ok: false, reason: detail };
+  }
+  return mainFrame.result;
+}
+
 browser.runtime.onInstalled.addListener(() => { void initializeBackground(true); });
 browser.runtime.onStartup.addListener(() => { void initializeBackground(false); });
 browser.alarms.onAlarm.addListener((alarm) => {
@@ -149,7 +277,14 @@ browser.alarms.onAlarm.addListener((alarm) => {
   }
 });
 browser.runtime.onMessage.addListener((message, sender) => {
-  if (!message || message.type !== "IA_ROADMAP_LIVE_COMPLETE") return undefined;
+  if (!message) return undefined;
+  if (message.type === "IA_ROADMAP_SET_FILE_IN_PAGE") {
+    return attachGeneratedFileInMainWorld(message, sender).catch((error) => ({
+      ok: false,
+      reason: error instanceof Error ? error.message : "Falha desconhecida ao anexar o arquivo."
+    }));
+  }
+  if (message.type !== "IA_ROADMAP_LIVE_COMPLETE") return undefined;
   return buildLiveCompletion(message.draft, sender).catch((error) => ({
     ok: false,
     status: "ERROR",
