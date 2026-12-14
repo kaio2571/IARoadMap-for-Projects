@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.9.0  
+**Versão:** 0.9.1  
 **Estado:** MVP funcional em código; geração e anexação progressiva de arquivos Markdown de contexto implementadas. Homologação física prolongada no Firefox/ChatGPT ainda pendente.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -107,6 +107,8 @@ A suíte cobre validação do catálogo, seleção e integridade dos documentos 
 A CI adicional executa web-ext lint e cria um pacote de distribuição não assinado. O popup mantém exatamente um botão de ação manual; a complementação progressiva é ativada pela preferência local persistida.
 
 ## Limitações conhecidas
+
+- O arquivo é construído no mundo `MAIN` usando `browser.scripting.executeScript`, pois o input de arquivos pertence ao contexto da página. O background isolado valida origem, nome e digest antes de encaminhar conteúdo somente para `chatgpt.com` ou `chat.openai.com`.
 
 - O adaptador depende do DOM visível do ChatGPT, inclusive do campo de seleção de arquivos e da prévia de anexos. Mudanças na interface podem exigir atualização dos seletores.
 - O pacote do modelo é gerado no build por `npm run agent:train`; carregar a pasta fonte sem executar o treino deixa o modelo indisponível.
