@@ -191,12 +191,12 @@ async function attachGeneratedFileInMainWorld(message, sender) {
             )].filter((candidate) => !candidate.disabled);
             const scored = candidates.map((candidate) => {
               const accept = String(candidate.accept || "").toLowerCase();
-              if (accept && !/\\.md|\\.txt|text\\/|\\*\\//.test(accept)) {
+              if (accept && !/\.md|\.txt|text\/|\*\//.test(accept)) {
                 return { candidate, score: -1 };
               }
-              const score = /\\.md/.test(accept) ? 12 :
-                /\\.txt/.test(accept) ? 11 :
-                /text\\//.test(accept) ? 10 :
+              const score = /\.md/.test(accept) ? 12 :
+                /\.txt/.test(accept) ? 11 :
+                /text\//.test(accept) ? 10 :
                 accept.includes("*/*") ? 8 : accept ? 2 : 5;
               return { candidate, score };
             }).filter((item) => item.score >= 0)
