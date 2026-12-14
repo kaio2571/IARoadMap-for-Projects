@@ -11,10 +11,24 @@ class AgentSkillRegistryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.registry=AgentSkillRegistry()
 
-    def test_exactly_fifty_validate(self):
+    def test_manifest_count_and_specialist_skills_validate(self):
         result=self.registry.validate()
         self.assertEqual(result["status"],"PASS")
-        self.assertEqual(result["skill_count"],50)
+        self.assertEqual(result["skill_count"],len(self.registry.skills))
+        names={x.name for x in self.registry.list_skills()}
+        self.assertTrue({
+            "security-assurance-review",
+            "quality-assurance-validation",
+            "visual-experience-polish",
+        }.issubset(names))
+
+    def test_specialist_skill_routing(self):
+        security={x.name for x in self.registry.discover(["cybersecurity"],["security-review"],limit=50)}
+        quality={x.name for x in self.registry.discover(["software_engineering"],["quality-assurance"],limit=50)}
+        visual={x.name for x in self.registry.discover(["graphic_design"],["ui-polish"],limit=50)}
+        self.assertIn("security-assurance-review",security)
+        self.assertIn("quality-assurance-validation",quality)
+        self.assertIn("visual-experience-polish",visual)
 
     def test_frontmatter_and_body_contract(self):
         for item in self.registry.list_skills():

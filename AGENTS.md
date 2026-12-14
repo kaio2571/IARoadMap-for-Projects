@@ -187,7 +187,7 @@ Este procedimento direciona para as propostas de engenharia frontend/backend; n�
 ### Skills reutilizáveis para modelos e agentes
 - [Arquitetura do catálogo de Agent Skills](architecture/agent-skills-catalog.md)
 - [Integração experimental do runtime de Agent Skills](architecture/agent-skills-runtime-integration.md)
-- [Catálogo das 50 skills](.agents/skills/README.md)
+- [Catálogo de Agent Skills](.agents/skills/README.md)
 
 ### Planejamento, domínio e especialização
 - [Domain Intelligence & Specialization System](architecture/domain-intelligence-and-specialization.md)

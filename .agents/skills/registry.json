@@ -7,7 +7,7 @@
   "format": "Agent Skills",
   "format_specification": "https://agentskills.io/specification",
   "repository_license_status": "UNDECLARED",
-  "skill_count": 50,
+  "skill_count": 53,
   "selection_policy": {
     "progressive_disclosure": true,
     "metadata_before_body": true,
@@ -1925,6 +1925,136 @@
       "human_review_required": true,
       "lifecycle_status": "EXPERIMENTAL_SEED",
       "sha256": "894782fb66800814a1038a7fce1ea639f38e58c87b7de14a705ee1ec75c975ee"
+    },
+    {
+      "name": "security-assurance-review",
+      "path": "security-assurance-review/SKILL.md",
+      "version": "0.1.0",
+      "description": "Audita riscos de segurança, fronteiras de confiança, controles e evidências em software e agentes.",
+      "category": "Segurança e gestão",
+      "domain_ids": [
+        "cybersecurity",
+        "software_engineering",
+        "backend",
+        "frontend",
+        "devops",
+        "llm_agents",
+        "law_compliance"
+      ],
+      "tags": [
+        "security",
+        "security-review",
+        "owasp",
+        "threat-model",
+        "secure-design",
+        "agent-security"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "high",
+      "current_evidence_required": true,
+      "human_review_required": true,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "64f08160e3abfb7a6f0a8d25c0d3730a0d420f93ee90530ee0936a6a309432ac"
+    },
+    {
+      "name": "quality-assurance-validation",
+      "path": "quality-assurance-validation/SKILL.md",
+      "version": "0.1.0",
+      "description": "Planeja e executa garantia de qualidade independente, testes de aceitação e análise de regressões.",
+      "category": "Engenharia de software",
+      "domain_ids": [
+        "software_engineering",
+        "frontend",
+        "backend",
+        "databases",
+        "devops",
+        "llm_agents"
+      ],
+      "tags": [
+        "quality-assurance",
+        "qa",
+        "testing",
+        "acceptance",
+        "regression",
+        "test-evidence",
+        "ci"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data",
+        "image"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "7405046a468b61d22840eeba2d0c45285cc6e98b726633e6eeed6f1f23ff233a"
+    },
+    {
+      "name": "visual-experience-polish",
+      "path": "visual-experience-polish/SKILL.md",
+      "version": "0.1.0",
+      "description": "Refina hierarquia, consistência, responsividade e aproveitamento visual de interfaces existentes.",
+      "category": "Multimodal e gráficos",
+      "domain_ids": [
+        "frontend",
+        "graphic_design",
+        "computer_graphics"
+      ],
+      "tags": [
+        "visual-design",
+        "ui-polish",
+        "ux",
+        "responsive",
+        "design-system",
+        "visual-regression"
+      ],
+      "input_modalities": [
+        "text",
+        "structured_data",
+        "image"
+      ],
+      "output_modalities": [
+        "text",
+        "structured_data"
+      ],
+      "required_model_capabilities": [
+        "text"
+      ],
+      "required_host_capabilities": [
+        "research.search"
+      ],
+      "capability_requirements_are_permissions": false,
+      "risk_level": "medium",
+      "current_evidence_required": true,
+      "human_review_required": false,
+      "lifecycle_status": "EXPERIMENTAL_SEED",
+      "sha256": "a40ada73d04878d0b0bf8a4d313f2b9e3a7c9a99a272e49baaa9010e33754aa4"
     }
   ]
 }

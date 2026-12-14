@@ -212,8 +212,7 @@ class AgentSkillRegistry:
         return SkillBundle(status,tuple(selected),tuple(omitted),total,max_characters,self.manifest_sha256)
 
     def validate(self)->dict[str,Any]:
-        if len(self.skills)!=50:
-            raise SkillRegistryError(f"expected 50 skills, got {len(self.skills)}")
+        # Catalog size is manifest-driven; directory parity below prevents hidden or missing skills.
         expected={f"{name}/SKILL.md" for name in self.skills}
         actual={x.relative_to(self.skills_root).as_posix() for x in self.skills_root.glob("*/SKILL.md")}
         if expected!=actual:
