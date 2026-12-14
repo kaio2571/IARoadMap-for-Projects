@@ -91,6 +91,7 @@ A extensão entrega o material como arquivo anexado à mensagem do usuário. O a
 - storage: persistir catálogo, cache e preferências locais.
 - activeTab: limitar ações iniciadas pelo usuário à aba atual.
 - alarms: agendar verificação de `main` em segundo plano a cada cinco minutos enquanto o Firefox está ativo.
+- scripting: executar somente a atribuição do arquivo no contexto `MAIN` da aba ChatGPT autorizada, após validar o remetente, o host permitido, o tamanho e o digest no background.
 - Hosts do GitHub: consultar revisão, catálogo e Markdown.
 - Hosts do ChatGPT: disponibilizar o adaptador somente nas duas origens declaradas.
 
