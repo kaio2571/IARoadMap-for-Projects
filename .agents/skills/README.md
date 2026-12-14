@@ -1,4 +1,4 @@
-# Catálogo de 50 Agent Skills
+# Catálogo de 53 Agent Skills
 
 **Versão:** 0.1.0 · **Estado:** semente experimental · **Formato:** Agent Skills aberto.
 
@@ -25,6 +25,7 @@ Resolver intenção e domínios com DISS, filtrar por domínio/tags/capacidades 
 - [`code-review`](./code-review/SKILL.md) — Revisão de código; domínio(s): software_engineering, cybersecurity.
 - [`root-cause-debugging`](./root-cause-debugging/SKILL.md) — Diagnóstico de causa-raiz; domínio(s): software_engineering, devops.
 - [`test-strategy-design`](./test-strategy-design/SKILL.md) — Estratégia de testes; domínio(s): software_engineering.
+- [`quality-assurance-validation`](./quality-assurance-validation/SKILL.md) — Garantia de qualidade independente, aceitação e regressões; domínio(s): software_engineering, frontend, backend, databases, devops, llm_agents.
 - [`api-contract-design`](./api-contract-design/SKILL.md) — Projeto de contratos de API; domínio(s): backend, software_engineering.
 - [`database-design-migrations`](./database-design-migrations/SKILL.md) — Modelagem e migrações de banco; domínio(s): databases, backend.
 - [`frontend-engineering`](./frontend-engineering/SKILL.md) — Engenharia frontend; domínio(s): frontend, graphic_design.
@@ -58,6 +59,7 @@ Resolver intenção e domínios com DISS, filtrar por domínio/tags/capacidades 
 - [`video-understanding-production`](./video-understanding-production/SKILL.md) — Compreensão e produção de vídeo; domínio(s): computer_vision, audio_ai, computer_graphics.
 - [`three-d-generation-pipeline`](./three-d-generation-pipeline/SKILL.md) — Geração e validação 3D; domínio(s): three_d_generation, computer_graphics.
 - [`graphics-rendering-optimization`](./graphics-rendering-optimization/SKILL.md) — Otimização de renderização; domínio(s): computer_graphics, gpu_compute.
+- [`visual-experience-polish`](./visual-experience-polish/SKILL.md) — Refinamento visual, responsividade e aproveitamento de interface; domínio(s): frontend, graphic_design, computer_graphics.
 
 ### Hardware, ciência e dados
 
@@ -73,6 +75,7 @@ Resolver intenção e domínios com DISS, filtrar por domínio/tags/capacidades 
 ### Segurança e gestão
 
 - [`security-threat-modeling`](./security-threat-modeling/SKILL.md) — Modelagem de ameaças; domínio(s): cybersecurity, software_engineering, law_compliance.
+- [`security-assurance-review`](./security-assurance-review/SKILL.md) — Auditoria de controles, riscos e evidências de segurança; domínio(s): cybersecurity, software_engineering, backend, frontend, devops, llm_agents.
 - [`privacy-data-governance`](./privacy-data-governance/SKILL.md) — Privacidade e governança de dados; domínio(s): law_compliance, cybersecurity, backend.
 - [`accessibility-ux-audit`](./accessibility-ux-audit/SKILL.md) — Auditoria UX e acessibilidade; domínio(s): frontend, graphic_design, education.
 - [`product-discovery-strategy`](./product-discovery-strategy/SKILL.md) — Discovery e estratégia de produto; domínio(s): marketing, software_engineering.
