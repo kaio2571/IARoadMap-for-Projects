@@ -38,19 +38,19 @@ test("opening the popup does not read or attach a file to the composer before ex
 });
 
 test("adapter delegates File construction to the ChatGPT page realm and preserves the typed prompt", () => {
-  assert.match(adapter, /input\\[type="file"\\]/);
+  assert.match(adapter, /input\[type="file"\]/);
   assert.match(adapter, /IA_ROADMAP_SET_FILE_IN_PAGE/);
-  assert.match(adapter, /readText\\(composer\\) !== expectedDraft/);
-  assert.match(adapter, /waitForAttachmentPreview\\(fileName\\)/);
+  assert.match(adapter, /readText\(composer\) !== expectedDraft/);
+  assert.match(adapter, /waitForAttachmentPreview\(fileName\)/);
   assert.match(adapter, /function showLiveDownloadFallback/);
-  assert.doesNotMatch(adapter, /new DataTransfer\\(\\)/);
+  assert.doesNotMatch(adapter, /new DataTransfer\(\)/);
 });
 
 test("background validates and assigns the context File in Firefox MAIN world", () => {
   assert.match(background, /IA_ROADMAP_SET_FILE_IN_PAGE/);
-  assert.match(background, /browser\\.scripting\\.executeScript/);
-  assert.match(background, /world:\\s*"MAIN"/);
-  assert.match(background, /sender\\.id !== browser\\.runtime\\.id/);
+  assert.match(background, /browser\.scripting\.executeScript/);
+  assert.match(background, /world:\s*"MAIN"/);
+  assert.match(background, /sender\.id !== browser\.runtime\.id/);
   assert.match(background, /actualDigest !== digest/);
   assert.match(background, /selectedBeforeEvents/);
 });
