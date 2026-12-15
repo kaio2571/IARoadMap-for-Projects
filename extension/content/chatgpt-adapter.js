@@ -581,8 +581,11 @@
         if (result.ok === true && result.verified === true) {
           lastProcessedTask = taskText;
           hideLiveDownloadFallback();
+          const contextDescription = reply.contextMode === "GENERAL_FALLBACK"
+            ? "resumo geral v" + (reply.policyVersion || "1.0.0")
+            : "contexto especializado";
           showLiveStatus(
-            "Arquivo " + reply.fileName + " anexado e verificado. Sua solicitação continua no campo de mensagem.",
+            "Arquivo " + reply.fileName + " anexado e verificado (" + contextDescription + "). Sua solicitação continua no campo de mensagem.",
             "success"
           );
         } else {
@@ -634,7 +637,7 @@
     const taskText = extractTaskTextFromDraft(draft);
     const requestId = ++liveRequestId;
 
-    if (taskText.length < MIN_TASK_CHARACTERS) {
+    if (!taskText.trim()) {
       if (getManagedAttachmentNames().length) {
         liveCompletionTimer = setTimeout(() => {
           liveCompletionTimer = null;
@@ -642,8 +645,8 @@
           void removeAllManagedAttachments().then((removed) => {
             showLiveStatus(
               removed
-                ? "A solicitação foi removida ou está curta demais; anexos automáticos anteriores foram retirados."
-                : "A solicitação está curta demais. Remova manualmente os anexos automáticos anteriores.",
+                ? "A solicitação foi apagada; anexos automáticos anteriores foram retirados."
+                : "Remova manualmente os anexos automáticos anteriores porque a solicitação está vazia.",
               removed ? "info" : "warning"
             );
           });
