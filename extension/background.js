@@ -5,7 +5,7 @@ import {
   loadRoadmapAgent,
   scoreRoadmapTask
 } from "./agent/agent-runtime.js";
-import { assembleRoadmapAgentContext } from "./agent/prompt-assembler.js";
+import {\n  assembleRoadmapAgentContext,\n  assembleGeneralFallbackContext,\n  GENERAL_FALLBACK_POLICY_VERSION\n} from "./agent/prompt-assembler.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
 import { createContextAttachment } from "./lib/context-attachment.js";
 
@@ -70,6 +70,34 @@ async function initializeBackground(force = false) {
   }
 }
 
+async function buildGeneralFallback(taskText, reason) {
+  const policyUrl = browser.runtime.getURL("agent/general-fallback-policy.md");
+  const response = await fetch(policyUrl, { cache: "no-store" });
+  if (!response || !response.ok) {
+    throw new Error("O resumo geral local do IA Roadmap não pôde ser carregado.");
+  }
+
+  const policyText = await response.text();
+  const prompt = assembleGeneralFallbackContext(taskText, policyText, reason);
+  const attachment = await createContextAttachment(prompt, taskText);
+  return {
+    ok: true,
+    status: "READY",
+    contextMode: "GENERAL_FALLBACK",
+    fallbackReason: reason,
+    policyVersion: GENERAL_FALLBACK_POLICY_VERSION,
+    fileName: attachment.fileName,
+    fileContent: attachment.content,
+    digest: attachment.digest,
+    byteLength: attachment.byteLength,
+    characterCount: attachment.characterCount,
+    taskText,
+    selectedLabels: [],
+    mainRevision: null,
+    mainDocumentCount: 0
+  };
+}
+
 async function buildLiveCompletion(draft, sender) {
   if (!sender || sender.id !== browser.runtime.id ||
       !sender.tab || !isSupportedChatGptUrl(sender.tab.url)) {
@@ -87,58 +115,70 @@ async function buildLiveCompletion(draft, sender) {
   }
 
   const taskText = extractTaskText(draft);
+  if (!taskText.trim()) return { ok: true, status: "TOO_SHORT", taskText };
+
+  // A short pause can happen while the user is still composing the request.
+  // Never skip policy delivery solely because the draft has fewer than 12 chars.
   if (taskText.length < 12) {
-    return { ok: true, status: "TOO_SHORT", taskText };
+    return buildGeneralFallback(taskText, "INCOMPLETE_PROMPT");
   }
 
-  const agentBundle = await loadRoadmapAgent(browser);
-  const decision = scoreRoadmapTask(taskText, agentBundle.model);
-  if (decision.status === "OUT_OF_SCOPE" || !decision.selected.length) {
+  let agentBundle;
+  let decision;
+  try {
+    agentBundle = await loadRoadmapAgent(browser);
+    decision = scoreRoadmapTask(taskText, agentBundle.model);
+  } catch {
+    return buildGeneralFallback(taskText, "MODEL_UNAVAILABLE");
+  }
+
+  if (!decision || decision.status === "OUT_OF_SCOPE" ||
+      decision.status === "NO_MATCH" || !Array.isArray(decision.selected) ||
+      decision.selected.length === 0) {
+    return buildGeneralFallback(taskText, "CLASSIFIER_ABSTAIN");
+  }
+
+  try {
+    const synchronized = await syncCatalog(false);
+    if (!synchronized || synchronized.warning || !synchronized.snapshot) {
+      throw new Error("A revisão atual da main não pôde ser confirmada.");
+    }
+
+    // Normal path: all indexed main documents plus task-specific documents.
+    const mainContext = await loadMainContext(
+      browser,
+      synchronized.snapshot,
+      taskText,
+      decision.selected.map((item) => item.label),
+      { includeAllIndexedDocuments: true }
+    );
+
+    const assembled = await assembleRoadmapAgentContext(
+      taskText,
+      decision,
+      agentBundle.knowledgeBase,
+      { maxChars: LIVE_MAX_CHARACTERS, mainContext }
+    );
+    const attachment = await createContextAttachment(assembled.prompt, taskText);
     return {
       ok: true,
-      status: "ABSTAIN",
+      status: "READY",
+      contextMode: "SPECIALIZED",
+      fileName: attachment.fileName,
+      fileContent: attachment.content,
+      digest: attachment.digest,
+      byteLength: attachment.byteLength,
+      characterCount: attachment.characterCount,
       taskText,
-      decisionStatus: decision.status
+      selectedLabels: assembled.selectedLabels,
+      mainRevision: assembled.mainRevision,
+      mainDocumentCount: assembled.mainDocumentCount
     };
+  } catch {
+    // If the specialized current-main package cannot be built, use the
+    // self-contained bundled general summary rather than sending no rules.
+    return buildGeneralFallback(taskText, "MAIN_CONTEXT_UNAVAILABLE");
   }
-
-  const synchronized = await syncCatalog(false);
-  if (!synchronized || synchronized.warning || !synchronized.snapshot) {
-    throw new Error(
-      "A revisão atual da main não pôde ser confirmada. A complementação foi suspensa para não inserir regras desatualizadas."
-    );
-  }
-
-  // The complete indexed Markdown policy set is attached as one file. The
-  // composer keeps only the user's original task, avoiding its text limit.
-  const mainContext = await loadMainContext(
-    browser,
-    synchronized.snapshot,
-    taskText,
-    decision.selected.map((item) => item.label),
-    { includeAllIndexedDocuments: true }
-  );
-
-  const assembled = await assembleRoadmapAgentContext(
-    taskText,
-    decision,
-    agentBundle.knowledgeBase,
-    { maxChars: LIVE_MAX_CHARACTERS, mainContext }
-  );
-  const attachment = await createContextAttachment(assembled.prompt, taskText);
-  return {
-    ok: true,
-    status: "READY",
-    fileName: attachment.fileName,
-    fileContent: attachment.content,
-    digest: attachment.digest,
-    byteLength: attachment.byteLength,
-    characterCount: attachment.characterCount,
-    taskText,
-    selectedLabels: assembled.selectedLabels,
-    mainRevision: assembled.mainRevision,
-    mainDocumentCount: assembled.mainDocumentCount
-  };
 }
 
 
