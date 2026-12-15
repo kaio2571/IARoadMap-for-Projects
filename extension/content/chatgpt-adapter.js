@@ -12,7 +12,6 @@
   const TASK_BEGIN_MARKER = "[[IA_ROADMAP_USER_TASK_BEGIN]]";
   const TASK_END_MARKER = "[[IA_ROADMAP_USER_TASK_END]]";
   const LIVE_DEBOUNCE_MS = 2200;
-  const MIN_TASK_CHARACTERS = 12;
 
   let liveCompletionEnabled = false;
   let liveSettingsLoaded = false;
