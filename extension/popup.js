@@ -7,7 +7,11 @@ import {
   scoreRoadmapTask,
   retrieveRoadmapRules
 } from "./agent/agent-runtime.js";
-import { assembleRoadmapAgentContext } from "./agent/prompt-assembler.js";
+import {
+  assembleRoadmapAgentContext,
+  assembleGeneralFallbackContext,
+  GENERAL_FALLBACK_POLICY_VERSION
+} from "./agent/prompt-assembler.js";
 import { searchEntries } from "./lib/search.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
 import { createContextAttachment } from "./lib/context-attachment.js";
@@ -386,6 +390,59 @@ function exposeAttachmentFallback(attachment) {
   link.hidden = false;
 }
 
+async function attachGeneralFallbackInPopup(taskText, expectedDraft, tabId, reason, requestToken) {
+  const response = await fetch(browser.runtime.getURL("agent/general-fallback-policy.md"), {
+    cache: "no-store"
+  });
+  if (!response || !response.ok) {
+    throw new Error("O resumo geral local do IA Roadmap não pôde ser carregado.");
+  }
+  const policyText = await response.text();
+  const prompt = assembleGeneralFallbackContext(taskText, policyText, reason);
+  const attachment = await createContextAttachment(prompt, taskText);
+
+  if (requestToken !== state.requestToken) return false;
+  $("preview").value = attachment.content;
+  $("package-count").textContent = attachment.characterCount.toLocaleString("pt-BR") + " caracteres";
+  $("package-meta").textContent =
+    "Resumo geral v" + GENERAL_FALLBACK_POLICY_VERSION +
+    " · contingência: " + reason +
+    " · SHA-256 " + attachment.digest.slice(0, 16);
+  setAutoInjectionStatus("Anexando o resumo geral de regras do IA Roadmap…");
+
+  const attached = await browser.tabs.sendMessage(tabId, {
+    type: "IA_ROADMAP_ATTACH_CONTEXT_FILE",
+    expectedDraft,
+    cleanDraft: taskText,
+    fileName: attachment.fileName,
+    fileContent: attachment.content,
+    digest: attachment.digest
+  });
+  if (requestToken !== state.requestToken) return false;
+
+  if (!attached || attached.ok !== true || attached.verified !== true) {
+    const detail = attached && attached.reason
+      ? attached.reason
+      : "O ChatGPT não confirmou a anexação do resumo geral.";
+    exposeAttachmentFallback(attachment);
+    setAutoInjectionStatus(
+      detail + " O texto original permaneceu no composer. Use o link para anexar o resumo manualmente.",
+      "warning"
+    );
+    setActionStatus("Resumo geral gerado; anexação automática não confirmada. Download manual disponível.", "warning");
+    return false;
+  }
+
+  $("download-context-file").hidden = true;
+  setAutoInjectionStatus(
+    "Resumo geral v" + GENERAL_FALLBACK_POLICY_VERSION +
+    " anexado e verificado. Sua solicitação original continua no composer.",
+    "success"
+  );
+  setActionStatus("Contingência aplicada; revise o anexo e envie manualmente quando estiver pronto.", "success");
+  return true;
+}
+
 async function autoAnalyzeAndInject() {
   if (state.building) return false;
   const requestToken = ++state.requestToken;
@@ -403,30 +460,18 @@ async function autoAnalyzeAndInject() {
   updatePrimaryAction();
   renderAutoRules([]);
   setActionStatus("");
-  setAutoInjectionStatus("Analisando a solicitação e selecionando as referências automaticamente…");
+  setAutoInjectionStatus("Lendo a solicitação e preparando as regras aplicáveis…");
 
   try {
     await renderTarget();
     if (!state.targetSupported) {
       throw new Error("Abra uma conversa em chatgpt.com ou chat.openai.com antes de iniciar.");
     }
-    if (!state.agentBundle && !(await loadAgentBundle())) {
-      throw new Error("O agente local não pôde ser carregado e validado.");
-    }
 
     const tabs = await browser.tabs.query({ active: true, currentWindow: true });
     const tab = tabs && tabs[0];
     if (!tab || typeof tab.id !== "number" || !isSupportedChatGptUrl(tab.url)) {
       throw new Error("A aba ativa deixou de ser uma plataforma suportada.");
-    }
-
-    setAutoInjectionStatus("Conferindo agora o HEAD da main e sincronizando o catálogo…");
-    const synchronized = await refreshCatalog(true);
-    if (!synchronized || synchronized.warning || !state.snapshot) {
-      throw new Error("Não foi possível confirmar o estado atual da main. A anexação foi bloqueada para evitar contexto desatualizado.");
-    }
-    if (hasInvalidSelection()) {
-      throw new Error("A main mudou e a seleção complementar não existe mais no snapshot atual. Revise a seleção.");
     }
 
     setAutoInjectionStatus("Lendo somente o texto atual do campo de mensagem…");
@@ -443,28 +488,47 @@ async function autoAnalyzeAndInject() {
       throw new Error("Escreva sua solicitação no campo de mensagem antes de acionar o agente.");
     }
 
-    const { model, knowledgeBase, report } = state.agentBundle;
-    const decision = scoreRoadmapTask(taskText, model);
-    if (decision.status === "OUT_OF_SCOPE") {
-      $("package-count").textContent = "Não gerado";
-      $("package-meta").textContent = "A solicitação foi preservada sem alteração.";
-      setAutoInjectionStatus(
-        "A solicitação foi classificada fora do escopo do IA Roadmap (score bruto " +
-        decision.outOfScopeScore.toFixed(3) + "). Nenhum arquivo foi anexado; o texto original foi preservado.",
-        "warning"
+    if (taskText.length < 12) {
+      return await attachGeneralFallbackInPopup(
+        taskText, draft.text, tab.id, "INCOMPLETE_PROMPT", requestToken
       );
-      setActionStatus("Abstenção correta: o composer não foi alterado.", "success");
-      return false;
     }
-    if (!decision.selected.length) {
-      $("package-count").textContent = "Não gerado";
-      $("package-meta").textContent = "A solicitação foi preservada sem alteração.";
-      setAutoInjectionStatus(
-        "Não há facetas com evidência suficiente. O agente se absteve e preservou o texto original.",
-        "warning"
+
+    if (!state.agentBundle && !(await loadAgentBundle())) {
+      return await attachGeneralFallbackInPopup(
+        taskText, draft.text, tab.id, "MODEL_UNAVAILABLE", requestToken
       );
-      setActionStatus("Nenhum arquivo foi anexado; o prompt permanece intacto.", "warning");
-      return false;
+    }
+
+    const { model, knowledgeBase, report } = state.agentBundle;
+    let decision;
+    try {
+      decision = scoreRoadmapTask(taskText, model);
+    } catch {
+      return await attachGeneralFallbackInPopup(
+        taskText, draft.text, tab.id, "MODEL_UNAVAILABLE", requestToken
+      );
+    }
+
+    if (!decision || decision.status === "OUT_OF_SCOPE" ||
+        decision.status === "NO_MATCH" || !Array.isArray(decision.selected) ||
+        decision.selected.length === 0) {
+      return await attachGeneralFallbackInPopup(
+        taskText, draft.text, tab.id, "CLASSIFIER_ABSTAIN", requestToken
+      );
+    }
+
+    setAutoInjectionStatus("Conferindo agora o HEAD da main e sincronizando o catálogo…");
+    let synchronized;
+    try {
+      synchronized = await refreshCatalog(true);
+    } catch {
+      synchronized = null;
+    }
+    if (!synchronized || synchronized.warning || !state.snapshot || hasInvalidSelection()) {
+      return await attachGeneralFallbackInPopup(
+        taskText, draft.text, tab.id, "MAIN_CONTEXT_UNAVAILABLE", requestToken
+      );
     }
 
     const retrieved = retrieveRoadmapRules(decision, knowledgeBase);
@@ -477,19 +541,23 @@ async function autoAnalyzeAndInject() {
     renderAutoRules(matches);
 
     setAutoInjectionStatus("Carregando os documentos técnicos integrais da revisão atual da main…");
-    const mainContext = await loadMainContext(
-      browser,
-      state.snapshot,
-      taskText,
-      decision.selected.map((item) => item.label),
-      { maxChars: actionSettings.maxChars }
-    );
+    let mainContext;
+    try {
+      mainContext = await loadMainContext(
+        browser,
+        state.snapshot,
+        taskText,
+        decision.selected.map((item) => item.label),
+        { maxChars: actionSettings.maxChars }
+      );
+    } catch {
+      return await attachGeneralFallbackInPopup(
+        taskText, draft.text, tab.id, "MAIN_CONTEXT_UNAVAILABLE", requestToken
+      );
+    }
 
     let additionalKnowledge = null;
     if (actionSettings.selectedIds.length) {
-      if (!state.snapshot) {
-        throw new Error("O catálogo não está disponível para validar os complementos selecionados.");
-      }
       const supplemental = await composeSelectedContext(state.snapshot, {
         selectedIds: actionSettings.selectedIds,
         includeDrafts: actionSettings.includeDrafts,
@@ -510,11 +578,18 @@ async function autoAnalyzeAndInject() {
       retrieved.cards.length + " referências do agente. Montando o pacote verificável…"
     );
 
-    const result = await assembleRoadmapAgentContext(taskText, decision, knowledgeBase, {
-      maxChars: actionSettings.maxChars,
-      additionalKnowledge,
-      mainContext
-    });
+    let result;
+    try {
+      result = await assembleRoadmapAgentContext(taskText, decision, knowledgeBase, {
+        maxChars: actionSettings.maxChars,
+        additionalKnowledge,
+        mainContext
+      });
+    } catch {
+      return await attachGeneralFallbackInPopup(
+        taskText, draft.text, tab.id, "MAIN_CONTEXT_UNAVAILABLE", requestToken
+      );
+    }
     if (requestToken !== state.requestToken) return false;
     showPackage(result);
 
@@ -571,7 +646,6 @@ async function autoAnalyzeAndInject() {
     }
   }
 }
-
 async function initialize() {
   try {
     const stored = await browser.storage.local.get(SETTINGS_KEY);

@@ -1,6 +1,6 @@
 # IA Roadmap — Firefox Prompt Injector
 
-**Versão:** 0.9.1  
+**Versão:** 0.9.2  
 **Estado:** MVP funcional em código; geração e anexação progressiva de arquivos Markdown de contexto implementadas. Homologação física prolongada no Firefox/ChatGPT ainda pendente.  
 **Plataforma inicial:** Firefox Desktop 128+  
 **Integração inicial:** chatgpt.com e chat.openai.com
@@ -11,8 +11,9 @@ Esta é uma WebExtension Manifest V3 nativa, sem etapa de compilação e sem dep
 
 - O composer possui **anexação automática de contexto durante a digitação**, ativada por padrão e controlável no popup. Após 2,2 s sem edição, o roteador local classifica o rascunho, monta um arquivo Markdown com o conjunto integral de documentos indexados da `main` e uma cópia da solicitação, e anexa esse arquivo à conversa. O campo de mensagem permanece com o texto digitado pelo usuário. O popup mantém um único botão para o mesmo fluxo manual; abrir o popup não lê nem altera o composer.
 - O **IA Roadmap Agent** executa um MLP local com nove saídas: oito facetas multilabel do Roadmap e uma cabeça `out_of_scope` para abstenção. A rede usa 1024 características de palavras, bigramas e subpalavras, com 32 unidades ocultas.
+- **Fallback geral de regras:** resumo transversal empacotado em `agent/general-fallback-policy.md` (v1.0.0), entregue apenas quando o classificador/modelo não consegue selecionar regras confiáveis, o rascunho é muito curto para classificação ou o contexto especializado não pode ser montado. Esse caminho não substitui o contexto especializado quando ele funciona.
 - O runtime do agente é JavaScript local no Firefox: classifica facetas, recupera cartões de regras com proveniência e monta o contexto. Nenhum serviço externo recebe o prompt para classificação.
-- A solicitação original é preservada em uma seção delimitada dentro do arquivo anexado e continua no composer como texto normal. Antes de anexar, a extensão verifica se o texto não mudou durante a composição e confere o digest SHA-256 do arquivo. Se a classificação for fora do escopo, abstém-se e remove apenas anexos automáticos anteriores do IA Roadmap.
+- A solicitação original é preservada em uma seção delimitada dentro do arquivo anexado e continua no composer como texto normal. Antes de anexar, a extensão verifica se o texto não mudou durante a composição e confere o digest SHA-256 do arquivo. Quando o roteador se abstém, o modelo local não carrega/valida, o rascunho ainda tem menos de 12 caracteres após a pausa de digitação ou o contexto especializado não pode ser montado, a extensão anexa o resumo geral local de regras em vez de deixar a conversa sem contexto.
 - O painel informa facetas, regras escolhidas, status das fontes, revisão e métricas do agente. A seleção manual do catálogo permanece recolhida e serve apenas para acrescentar referências complementares.
 - Popup com pesquisa manual por título, descrição, tags e palavras-chave.
 - Filtros por categoria e tipo.
@@ -75,7 +76,7 @@ Os cartões são referências de orientação. As fontes propostas ou especifica
 - O commit SHA e o Git tree SHA identificam um snapshot imutável. Todos os documentos de um pacote vêm da mesma revisão.
 - Cada documento é conferido pelo Git blob SHA-1 da árvore e por SHA-256 calculado localmente antes de entrar no pacote.
 - O snapshot do roteador treinado permanece separado dos documentos técnicos vivos; atualizar a `main` atualiza o conhecimento recuperado, não retreina automaticamente os pesos do MLP.
-- Falha ao confirmar o HEAD atual bloqueia a anexação automática em vez de anexar silenciosamente contexto antigo. O último catálogo íntegro permanece em cache para diagnóstico.
+- Falha ao confirmar o HEAD atual impede usar contexto especializado possivelmente desatualizado. Nessa situação, a extensão usa o resumo geral empacotado localmente; não rebaixa silenciosamente para documentos antigos.
 - Preferências, filtros, IDs selecionados e cache verificado são mantidos em `browser.storage.local`.
 - O background verifica a revisão na instalação/inicialização e por alarme de cinco minutos enquanto o Firefox está ativo; alarmes são recriados a cada sessão.
 - A prévia integral é criada durante a ação manual; no modo automático, a extensão compõe e anexa o arquivo diretamente após o debounce.
@@ -117,6 +118,7 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 - A homologação com navegador real, teclado, leitor de tela, instalação permanente e publicação AMO ainda não foi executada.
 - O catálogo atual tem cinco rascunhos e nenhuma entrada aprovada. Rascunhos ficam ocultos na seleção complementar por padrão; podem ser incluídos somente após opt-in explícito e permanecem identificados como não aprovados. Eles não alteram nem promovem a base de regras do agente.
 - O MLP é um roteador multilabel para oito famílias de regras, com uma cabeça de abstenção fora do escopo. Não implementa todo o DISS, não faz calibração de confiança e seus scores sigmoid são brutos, não probabilidades.
+- O resumo geral de contingência cobre as regras transversais do IA Roadmap, mas não substitui o texto integral de contratos especializados web, backend, segurança, AIVP, DISS ou ADRs. Ele é versionado junto à extensão; alterações futuras nessas normas podem exigir atualização do resumo.
 - O agente é um roteador especializado, não um LLM generativo: não produz respostas livres, não executa ferramentas, não altera pesos durante a utilização e não realiza fine-tuning do modelo remoto.
 - O modo automático observa somente eventos de edição do campo de mensagem nos hosts permitidos e processa localmente o rascunho atual após debounce de 2,2 s; não lê o histórico nem mensagens anteriores. Para evitar deslocar o cursor, a anexação progressiva ocorre quando a seleção/cursor está no final do composer.
 - Antes da anexação e novamente após a prévia aparecer, compara o texto atual ao snapshot lido. Se o prompt foi editado durante a análise ou upload, a versão recém-criada é descartada, sem sobrescrever a edição.
@@ -137,7 +139,7 @@ A CI adicional executa web-ext lint e cria um pacote de distribuição não assi
 ## Agente interno — arquitetura e validação
 
 - **Policy Router:** MLP local com 1024 características hash de palavras, bigramas e subpalavras de 3–5 caracteres, 32 unidades ocultas e nove saídas (oito facetas + abstenção).
-- **Policy Context Retriever:** seleciona automaticamente cartões das famílias identificadas; `out_of_scope` não anexa um arquivo de regras e preserva o texto original. Entradas manuais, quando escolhidas, são adicionadas como referências complementares com proveniência.
+- **Policy Context Retriever:** no fluxo normal, seleciona automaticamente as famílias identificadas e anexa o conjunto integral de documentos da `main`. Em abstenção, falha do modelo ou impossibilidade de montar o contexto especializado, usa o resumo geral local v1.0.0; o texto original continua preservado. Entradas manuais, quando escolhidas, são adicionadas como referências complementares com proveniência.
 - **Prompt Assembler:** produz um arquivo Markdown com tarefa original, regras, documentos da `main`, referências opcionais do catálogo, caminhos de fonte, status, commits, IDs e digests. O fluxo verifica a integridade, anexa o arquivo e preserva o prompt no composer; não envia a mensagem.
 - **Treinamento:** 100.000 atualizações Adam, com refinamento a cada 100 passos (1.000 ciclos). O refinamento alterna entre dez componentes: representação compartilhada e nove cabeças. Usa hard-example mining, label smoothing de 0,04, weight decay de 0,0001, cosine decay e backtracking.
 - **Critério de qualidade:** pelo menos 80% dos ciclos precisam demonstrar redução de perda no minibatch focado. A validação e o teste permanecem separados; o threshold é escolhido somente com o split de validação.

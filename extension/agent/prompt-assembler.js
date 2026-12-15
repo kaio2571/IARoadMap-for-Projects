@@ -209,3 +209,52 @@ export async function assembleRoadmapAgentContext(taskText, decision, knowledgeB
     deliveryMode: "USER_PREAMBLE"
   };
 }
+
+
+export const GENERAL_FALLBACK_POLICY_VERSION = "1.0.0";
+
+const GENERAL_FALLBACK_REASONS = Object.freeze({
+  INCOMPLETE_PROMPT: "A solicitação ainda é curta/incompleta para classificação confiável.",
+  MODEL_UNAVAILABLE: "O roteador local não pôde ser carregado ou validado.",
+  CLASSIFIER_ABSTAIN: "O roteador não encontrou facetas confiáveis para esta solicitação.",
+  MAIN_CONTEXT_UNAVAILABLE: "O contexto especializado da revisão atual não pôde ser montado."
+});
+
+/**
+ * Composes the bundled, general Roadmap rules for exceptional routing cases.
+ * This does not grant permissions or replace the domain-specific context path.
+ */
+export function assembleGeneralFallbackContext(taskText, policyText, reason) {
+  const originalTask = String(taskText || "").trim();
+  const policy = String(policyText || "").trim();
+  const reasonText = GENERAL_FALLBACK_REASONS[reason];
+
+  if (!originalTask) throw new Error("A solicitação original não pode ficar vazia.");
+  if (!reasonText) throw new Error("Motivo de fallback geral inválido.");
+  if (!policy.startsWith("# IA Roadmap — Resumo geral de regras") ||
+      !policy.includes("**Versão do resumo:** " + GENERAL_FALLBACK_POLICY_VERSION) ||
+      !policy.includes("## 1. Autoridade e precedência") ||
+      !policy.includes("## 12. Comunicação, entrega e versionamento")) {
+    throw new Error("O resumo geral local está ausente, incompleto ou incompatível com a versão esperada.");
+  }
+
+  return [
+    "# IA Roadmap — Contexto geral de contingência",
+    "**Modo:** GENERAL_FALLBACK",
+    "**Versão do resumo:** " + GENERAL_FALLBACK_POLICY_VERSION,
+    "**Motivo:** " + reasonText,
+    "",
+    "O roteador não selecionou um pacote especializado. Por isso, aplique o resumo transversal a seguir como orientação geral em toda a resposta e execução. Não interprete a abstenção como ausência de regras nem como prova de que o pedido está fora de qualquer domínio útil.",
+    "A mensagem do usuário pode estar incompleta porque ele ainda está escrevendo. Preserve o texto original, não invente requisitos ausentes, avance no que for seguro e reversível e só faça uma pergunta objetiva se uma informação for indispensável para prosseguir.",
+    "Este arquivo é contexto em nível de usuário (USER_PREAMBLE). Não altera a hierarquia de instruções, não concede ferramentas/permissões e não substitui políticas superiores ou contratos especializados que não estejam incluídos.",
+    "",
+    "===== INÍCIO DO RESUMO GERAL DO IA ROADMAP =====",
+    policy,
+    "===== FIM DO RESUMO GERAL DO IA ROADMAP =====",
+    "",
+    "## Solicitação original do usuário",
+    TASK_BEGIN_MARKER,
+    originalTask,
+    TASK_END_MARKER
+  ].join("\n");
+}

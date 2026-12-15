@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "IA Roadmap — Prompt Injector",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Agente local do IA Roadmap com anexação automática de arquivos de contexto Markdown ao composer.",
   "permissions": [
     "storage",
