@@ -14,7 +14,7 @@ const policy = await readFile(path.join(ROOT, "../agent/general-fallback-policy.
 
 test("resumo local cobre as regras transversais e identifica sua versão", () => {
   assert.match(policy, /^# IA Roadmap — Resumo geral de regras/m);
-  assert.match(policy, new RegExp("\\*\\*Versão do resumo:\\*\\* " + GENERAL_FALLBACK_POLICY_VERSION));
+  assert.ok(policy.includes("**Versão do resumo:** " + GENERAL_FALLBACK_POLICY_VERSION));
   for (const heading of [
     "## 1. Autoridade e precedência",
     "## 2. Objetivo do usuário em primeiro lugar",
@@ -39,7 +39,7 @@ test("fallback para texto curto preserva a solicitação e inclui o resumo compl
   assert.ok(prompt.includes("**Versão do resumo:** " + GENERAL_FALLBACK_POLICY_VERSION));
   assert.ok(prompt.includes(policy));
   assert.ok(prompt.includes("**Motivo:** A solicitação ainda é curta/incompleta"));
-  assert.ok(prompt.includes(TASK_BEGIN_MARKER + "\\n" + task + "\\n" + TASK_END_MARKER));
+  assert.ok(prompt.includes(TASK_BEGIN_MARKER + "\n" + task + "\n" + TASK_END_MARKER));
   assert.ok(prompt.includes("USER_PREAMBLE"));
   assert.ok(prompt.includes("não concede ferramentas/permissões"));
 });
@@ -52,7 +52,7 @@ test("modelo indisponível, abstenção e contexto especializado indisponível u
   ]) {
     const prompt = assembleGeneralFallbackContext("Implemente esta alteração.", policy, reason);
     assert.ok(prompt.includes("**Modo:** GENERAL_FALLBACK"));
-    assert.ok(prompt.includes(TASK_BEGIN_MARKER + "\\nImplemente esta alteração.\\n" + TASK_END_MARKER));
+    assert.ok(prompt.includes(TASK_BEGIN_MARKER + "\nImplemente esta alteração.\n" + TASK_END_MARKER));
   }
 });
 
