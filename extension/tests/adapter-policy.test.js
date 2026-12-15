@@ -102,3 +102,25 @@ test("remote content is fetched only from GitHub origins declared in the manifes
   assert.ok(manifest.host_permissions.includes("https://raw.githubusercontent.com/*"));
   assert.ok(!manifest.host_permissions.some((host) => host.includes("*://*")));
 });
+
+
+test("general fallback covers short drafts, model failures, classifier abstention, and unavailable main context", async () => {
+  const policy = await readFile(new URL("../agent/general-fallback-policy.md", import.meta.url), "utf8");
+  assert.match(policy, /Versão do resumo:\\*\\* 1\\.0\\.0/);
+  assert.match(background, /agent\\/general-fallback-policy\\.md/);
+  assert.match(background, /taskText\\.length < 12[\\s\\S]*INCOMPLETE_PROMPT/);
+  assert.match(background, /MODEL_UNAVAILABLE/);
+  assert.match(background, /CLASSIFIER_ABSTAIN/);
+  assert.match(background, /MAIN_CONTEXT_UNAVAILABLE/);
+  assert.match(background, /contextMode: "GENERAL_FALLBACK"/);
+  assert.doesNotMatch(background, /status: "ABSTAIN"/);
+  assert.match(background, /assembleRoadmapAgentContext\\([\\s\\S]*includeAllIndexedDocuments: true/);
+});
+
+test("every nonempty draft reaches the debounced flow, including short or incomplete text", () => {
+  assert.doesNotMatch(adapter, /MIN_TASK_CHARACTERS/);
+  assert.match(adapter, /if \\(!taskText\\.trim\\(\\)\\)/);
+  assert.match(adapter, /LIVE_DEBOUNCE_MS = 2200/);
+  assert.match(adapter, /IA_ROADMAP_LIVE_COMPLETE/);
+  assert.match(adapter, /reply\\.contextMode === "GENERAL_FALLBACK"/);
+});
