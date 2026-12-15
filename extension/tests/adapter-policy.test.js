@@ -124,3 +124,15 @@ test("remote content is fetched only from GitHub origins declared in the manifes
   assert.ok(manifest.host_permissions.includes("https://raw.githubusercontent.com/*"));
   assert.ok(!manifest.host_permissions.some((host) => host.includes("*://*")));
 });
+
+
+test("manual popup path uses the same fallback for incomplete prompts, model failure, abstention, and unavailable main context", () => {
+  assert.ok(popupScript.includes("attachGeneralFallbackInPopup"));
+  assert.ok(popupScript.includes("assembleGeneralFallbackContext"));
+  assert.ok(popupScript.includes('taskText, draft.text, tab.id, "INCOMPLETE_PROMPT"'));
+  assert.ok(popupScript.includes('taskText, draft.text, tab.id, "MODEL_UNAVAILABLE"'));
+  assert.ok(popupScript.includes('taskText, draft.text, tab.id, "CLASSIFIER_ABSTAIN"'));
+  assert.ok(popupScript.includes('taskText, draft.text, tab.id, "MAIN_CONTEXT_UNAVAILABLE"'));
+  assert.ok(popupScript.includes('browser.runtime.getURL("agent/general-fallback-policy.md")'));
+  assert.ok(popupScript.includes('type: "IA_ROADMAP_ATTACH_CONTEXT_FILE"'));
+});
