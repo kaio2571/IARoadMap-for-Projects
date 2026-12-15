@@ -5,7 +5,11 @@ import {
   loadRoadmapAgent,
   scoreRoadmapTask
 } from "./agent/agent-runtime.js";
-import {\n  assembleRoadmapAgentContext,\n  assembleGeneralFallbackContext,\n  GENERAL_FALLBACK_POLICY_VERSION\n} from "./agent/prompt-assembler.js";
+import {
+  assembleRoadmapAgentContext,
+  assembleGeneralFallbackContext,
+  GENERAL_FALLBACK_POLICY_VERSION
+} from "./agent/prompt-assembler.js";
 import { isSupportedChatGptUrl } from "./lib/platform.js";
 import { createContextAttachment } from "./lib/context-attachment.js";
 
