@@ -97,6 +97,28 @@ test("attachment budgets stay below ChatGPT's documented text-file token ceiling
   assert.match(assembler, /maximum > 2000000/);
 });
 
+
+test("general fallback covers short drafts, model failures, classifier abstention, and unavailable main context", async () => {
+  const policy = await readFile(new URL("../agent/general-fallback-policy.md", import.meta.url), "utf8");
+  assert.ok(policy.includes("**Versão do resumo:** 1.0.0"));
+  assert.ok(background.includes('browser.runtime.getURL("agent/general-fallback-policy.md")'));
+  assert.ok(background.includes('return buildGeneralFallback(taskText, "INCOMPLETE_PROMPT");'));
+  assert.ok(background.includes('return buildGeneralFallback(taskText, "MODEL_UNAVAILABLE");'));
+  assert.ok(background.includes('return buildGeneralFallback(taskText, "CLASSIFIER_ABSTAIN");'));
+  assert.ok(background.includes('return buildGeneralFallback(taskText, "MAIN_CONTEXT_UNAVAILABLE");'));
+  assert.ok(background.includes('contextMode: "GENERAL_FALLBACK"'));
+  assert.ok(!background.includes('status: "ABSTAIN"'));
+  assert.ok(background.includes("{ includeAllIndexedDocuments: true }"));
+});
+
+test("every nonempty draft reaches the debounced flow, including short or incomplete text", () => {
+  assert.ok(!adapter.includes("MIN_TASK_CHARACTERS"));
+  assert.ok(adapter.includes("if (!taskText.trim())"));
+  assert.ok(adapter.includes("LIVE_DEBOUNCE_MS = 2200"));
+  assert.ok(adapter.includes("IA_ROADMAP_LIVE_COMPLETE"));
+  assert.ok(adapter.includes('reply.contextMode === "GENERAL_FALLBACK"'));
+});
+
 test("remote content is fetched only from GitHub origins declared in the manifest", () => {
   assert.ok(manifest.host_permissions.includes("https://api.github.com/*"));
   assert.ok(manifest.host_permissions.includes("https://raw.githubusercontent.com/*"));
