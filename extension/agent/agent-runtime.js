@@ -85,7 +85,8 @@ function validateModel(model) {
   if (!model ||
       model.agent_id !== EXPECTED_AGENT_ID ||
       model.model_id !== EXPECTED_MODEL_ID ||
-      model.model_version !== "2.1.0" ||
+      model.model_version !== "2.4.0" ||
+      model.dataset_version !== "0.3.0" ||
       model.training_steps !== 100000 ||
       model.refinement_interval !== 100 ||
       model.refinement_cycles !== 1000 ||
@@ -207,12 +208,34 @@ export async function loadRoadmapAgent(api) {
         knowledgeBase.agent_id !== model.agent_id ||
         knowledgeBase.policy_router_model_id !== model.model_id ||
         knowledgeBase.source_commit !== model.source_commit ||
-        report.report_version !== "2.1.0" ||
+        report.report_version !== "2.4.0" ||
         report.agent_id !== model.agent_id ||
         report.model_id !== model.model_id ||
         report.model_version !== model.model_version ||
+        report.dataset_version !== model.dataset_version ||
         report.source_commit !== model.source_commit ||
         report.optimizer_steps !== 100000 ||
+        model.input_dropout_rate !== 0.12 ||
+        report.input_dropout_rate !== model.input_dropout_rate ||
+        report.generated_case_count !== 1000 ||
+        report.generated_seed_count !== 250 ||
+        !Number.isInteger(model.selected_optimizer_step) ||
+        model.selected_optimizer_step < 5000 ||
+        model.selected_optimizer_step > 100000 ||
+        model.selected_optimizer_step % 5000 !== 0 ||
+        !Number.isFinite(model.best_validation_macro_f1) ||
+        model.best_validation_macro_f1 < 0 ||
+        model.best_validation_macro_f1 > 1 ||
+        report.selected_optimizer_step !== model.selected_optimizer_step ||
+        report.best_validation_macro_f1 !== model.best_validation_macro_f1 ||
+        !Array.isArray(report.validation_checkpoints) ||
+        report.validation_checkpoints.length !== 20 ||
+        report.generated_split_counts?.train !== 700 ||
+        report.generated_seed_split_counts?.train !== 175 ||
+        report.generated_seed_split_counts?.validation !== 37 ||
+        report.generated_seed_split_counts?.test !== 38 ||
+        report.generated_split_counts?.validation !== 148 ||
+        report.generated_split_counts?.test !== 152 ||
         report.refinement_interval !== 100 ||
         report.refinement_cycles !== 1000 ||
         !Array.isArray(report.cycle_history) ||

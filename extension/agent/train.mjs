@@ -2,9 +2,11 @@ import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
+import { buildTrainingCorpus } from "./training-corpus.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATASET_PATH = path.join(ROOT, "training-data.json");
+const GENERATED_DATASET_PATH = path.join(ROOT, "training-corpus.generated.json");
 const KNOWLEDGE_PATH = path.join(ROOT, "knowledge-base.json");
 const MODEL_PATH = path.join(ROOT, "model.json");
 const REPORT_PATH = path.join(ROOT, "training-report.json");
@@ -21,6 +23,7 @@ const LEARNING_RATE = 0.0035;
 const MIN_LEARNING_RATE = 0.00035;
 const WEIGHT_DECAY = 0.0001;
 const LABEL_SMOOTHING = 0.04;
+const INPUT_DROPOUT_RATE = 0.12;
 const REFINEMENT_RATES = [2, 1, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625, 0.001953125, 0.0009765625, 0.00048828125, 0.000244140625, 0.0001220703125, 0.00006103515625];
 const SOURCE_COMMIT = "8a186159fd84537224e14602595cf66b5486eacb";
 
@@ -65,6 +68,20 @@ function features(text) {
   norm = Math.sqrt(norm) || 1;
   for (let i = 0; i < vector.length; i += 1) vector[i] /= norm;
   return vector;
+}
+
+function dropoutVector(vector, rng, rate) {
+  const output = new Float64Array(vector.length);
+  let squaredNorm = 0;
+  for (let i = 0; i < vector.length; i += 1) {
+    if (vector[i] !== 0 && rng() >= rate) {
+      output[i] = vector[i];
+      squaredNorm += vector[i] * vector[i];
+    }
+  }
+  const norm = Math.sqrt(squaredNorm) || 1;
+  for (let i = 0; i < output.length; i += 1) output[i] /= norm;
+  return output;
 }
 
 function makeRng(seed) {
@@ -417,6 +434,21 @@ function tryRefinement(batch, model, component, gradients) {
   };
 }
 
+function cloneTrainableWeights(model) {
+  return {
+    w1: [...model.w1],
+    b1: [...model.b1],
+    w2: [...model.w2],
+    b2: [...model.b2]
+  };
+}
+
+function restoreTrainableWeights(model, snapshot) {
+  for (const key of ["w1", "b1", "w2", "b2"]) {
+    model[key] = [...snapshot[key]];
+  }
+}
+
 function train(dataset, knowledgeBase) {
   const labelIds = dataset.labels;
   if (labelIds.length !== 9 ||
@@ -459,10 +491,11 @@ function train(dataset, knowledgeBase) {
   const preparedTest = testCases.map((item) => ({ ...item, vector: features(item.prompt) }));
 
   const rng = makeRng(0x1A202612);
+  const dropoutRng = makeRng(0x1D09A712);
   const model = {
     agent_id: knowledgeBase.agent_id,
     model_id: knowledgeBase.policy_router_model_id,
-    model_version: "2.1.0",
+    model_version: "2.4.0",
     source_commit: SOURCE_COMMIT,
     dataset_version: dataset.dataset_version,
     feature_size: FEATURE_SIZE,
@@ -476,6 +509,7 @@ function train(dataset, knowledgeBase) {
     learning_rate: LEARNING_RATE,
     batch_size: BATCH_SIZE,
     label_smoothing: LABEL_SMOOTHING,
+    input_dropout_rate: INPUT_DROPOUT_RATE,
     weight_decay: WEIGHT_DECAY,
     minimum_learning_rate: MIN_LEARNING_RATE,
     learning_rate_schedule: "cosine_decay",
@@ -502,13 +536,22 @@ function train(dataset, knowledgeBase) {
   let acceptedRefinements = 0;
   const cycleHistory = [];
   const stepsPerEpoch = Math.ceil(augmented.length / BATCH_SIZE);
+  const validationCheckpointInterval = 5000;
+  let bestValidationMacroF1 = evaluate(preparedValidation, model).macro_f1;
+  let selectedOptimizerStep = 0;
+  let bestWeights = cloneTrainableWeights(model);
+  const validationCheckpoints = [];
 
   for (let step = 1; step <= STEPS; step += 1) {
     if ((step - 1) % stepsPerEpoch === 0) order = shuffle(augmented, rng);
     const batchStart = ((step - 1) * BATCH_SIZE) % order.length;
     const batch = [];
     for (let j = 0; j < BATCH_SIZE; j += 1) {
-      batch.push(order[(batchStart + j) % order.length]);
+      const sample = order[(batchStart + j) % order.length];
+      batch.push({
+        ...sample,
+        vector: dropoutVector(sample.vector, dropoutRng, INPUT_DROPOUT_RATE)
+      });
     }
 
     const gradients = computeGradients(batch, model);
@@ -562,6 +605,27 @@ function train(dataset, knowledgeBase) {
       );
     }
 
+    if (step % validationCheckpointInterval === 0) {
+      const checkpointValidation = evaluate(preparedValidation, model);
+      validationCheckpoints.push({
+        optimizer_step: step,
+        macro_f1: checkpointValidation.macro_f1,
+        micro_f1: checkpointValidation.micro_f1,
+        exact_match_accuracy: checkpointValidation.exact_match_accuracy
+      });
+      if (checkpointValidation.macro_f1 > bestValidationMacroF1 + 1e-8) {
+        bestValidationMacroF1 = checkpointValidation.macro_f1;
+        selectedOptimizerStep = step;
+        bestWeights = cloneTrainableWeights(model);
+      }
+      process.stdout.write(
+        "VALIDATION_CHECKPOINT step=" + step +
+        " macro_f1=" + checkpointValidation.macro_f1.toFixed(4) +
+        " selected_step=" + selectedOptimizerStep +
+        " selected_macro_f1=" + bestValidationMacroF1.toFixed(4) + "\n"
+      );
+    }
+
     if (step % 10000 === 0) {
       process.stdout.write(
         "TRAIN_PROGRESS " + step + "/" + STEPS +
@@ -575,10 +639,23 @@ function train(dataset, knowledgeBase) {
   if (refinementAcceptanceRate < 0.8) {
     throw new Error("Taxa de refinamento aceito abaixo de 80%: " + (refinementAcceptanceRate * 100).toFixed(1) + "%.");
   }
+  restoreTrainableWeights(model, bestWeights);
+  model.selected_optimizer_step = selectedOptimizerStep;
+  model.best_validation_macro_f1 = bestValidationMacroF1;
+  process.stdout.write(
+    "SELECTED_CHECKPOINT optimizer_step=" + selectedOptimizerStep +
+    " validation_macro_f1=" + bestValidationMacroF1.toFixed(4) + "\n"
+  );
+  if (selectedOptimizerStep === 0) {
+    throw new Error("Nenhum checkpoint após treinamento superou a inicialização na validação.");
+  }
   const thresholdSelection = chooseThreshold(preparedValidation, model);
+  const training = evaluate(augmented, model);
   const validation = evaluate(preparedValidation, model);
   const test = evaluate(preparedTest, model);
   model.training_metrics = {
+    training_macro_f1: training.macro_f1,
+    training_micro_f1: training.micro_f1,
     validation_macro_f1: validation.macro_f1,
     validation_micro_f1: validation.micro_f1,
     test_macro_f1: test.macro_f1,
@@ -597,19 +674,33 @@ function train(dataset, knowledgeBase) {
     validation_count: validationCases.length,
     test_count: testCases.length,
     last_loss: lastLoss,
+    training,
     validation,
     test,
     thresholdSelection,
     cycleHistory,
-    acceptedRefinements
+    acceptedRefinements,
+    selectedOptimizerStep,
+    bestValidationMacroF1,
+    validationCheckpoints
   };
 }
 
-const [datasetText, knowledgeText] = await Promise.all([
+const [baseDatasetText, knowledgeText] = await Promise.all([
   readFile(DATASET_PATH, "utf8"),
   readFile(KNOWLEDGE_PATH, "utf8")
 ]);
-const dataset = JSON.parse(datasetText);
+const baseDataset = JSON.parse(baseDatasetText);
+const dataset = buildTrainingCorpus(baseDataset);
+const datasetText = JSON.stringify(dataset, null, 2) + "\n";
+await writeFile(GENERATED_DATASET_PATH, datasetText, "utf8");
+process.stdout.write(
+  "CORPUS generated=" + dataset.generated_case_count +
+  " semantic_seeds=" + dataset.generated_seed_count +
+  " train=" + dataset.generated_split_counts.train +
+  " validation=" + dataset.generated_split_counts.validation +
+  " test=" + dataset.generated_split_counts.test + "\n"
+);
 const knowledgeBase = JSON.parse(knowledgeText);
 const trained = train(dataset, knowledgeBase);
 
@@ -618,17 +709,22 @@ const datasetHash = createHash("sha256").update(datasetText).digest("hex");
 const knowledgeBaseHash = createHash("sha256").update(knowledgeText).digest("hex");
 const modelHash = createHash("sha256").update(modelText).digest("hex");
 const report = {
-  report_version: "2.1.0",
+  report_version: "2.4.0",
   agent_id: trained.model.agent_id,
   model_id: trained.model.model_id,
   model_version: trained.model.model_version,
+  selected_optimizer_step: trained.model.selected_optimizer_step,
+  best_validation_macro_f1: trained.model.best_validation_macro_f1,
+  validation_checkpoints: trained.validationCheckpoints,
   source_commit: trained.model.source_commit,
   dataset_version: trained.model.dataset_version,
   dataset_sha256: datasetHash,
+  base_dataset_sha256: createHash("sha256").update(baseDatasetText).digest("hex"),
   knowledge_base_sha256: knowledgeBaseHash,
   model_sha256: modelHash,
   optimizer: trained.model.optimizer,
   model_label_smoothing: trained.model.label_smoothing,
+  input_dropout_rate: trained.model.input_dropout_rate,
   model_weight_decay: trained.model.weight_decay,
   optimizer_steps: STEPS,
   refinement_interval: REFINEMENT_INTERVAL,
@@ -648,7 +744,12 @@ const report = {
   augmented_train_cases: trained.augmented_count,
   validation_cases: trained.validation_count,
   test_cases: trained.test_count,
+  generated_case_count: dataset.generated_case_count,
+  generated_seed_count: dataset.generated_seed_count,
+  generated_split_counts: dataset.generated_split_counts,
+  generated_seed_split_counts: dataset.generated_seed_split_counts,
   final_training_batch_loss: trained.last_loss,
+  training: trained.training,
   validation: trained.validation,
   test: trained.test,
   threshold: trained.model.threshold,
@@ -659,9 +760,11 @@ const report = {
   },
   trained_at: new Date().toISOString(),
   limitations: [
-    "Corpus pequeno, curado e sintético a partir dos contratos declarados; não representa tráfego real.",
+    "O corpus contém 1.000 variações determinísticas de 250 solicitações-base curadas (180 monofaceta e 70 multidomínio), com quatro enunciados por grupo; todos os enunciados de um grupo permanecem no mesmo split. Os dados são sintéticos e não representam tráfego real.",
+    "São executadas 100.000 atualizações Adam e 1.000 refinamentos; os pesos entregues são selecionados entre checkpoints de 5.000 passos pelo macro-F1 de validação, sem consultar o split de teste.",
     "As saídas sigmoid são scores brutos, não probabilidades calibradas.",
     "Os refinamentos por ciclo são atualizações supervisionadas de subcomponentes, com backtracking no mesmo minibatch; não são reescritas autônomas do código-fonte.",
+    "O treinamento aplica input dropout determinístico de 12% e renormalização das características para reduzir dependência excessiva de palavras específicas.",
     "O modelo roteia famílias de políticas; não gera texto livre nem substitui um LLM.",
     "As regras incluídas são resumos de documentos pinados, não um manifesto de políticas aprovado por trust store."
   ]
@@ -694,9 +797,18 @@ process.stdout.write("THRESHOLD selected=" + trained.model.threshold.toFixed(3) 
   " method=" + trained.model.threshold_method + "\n");
 process.stdout.write("VALIDATION macro_f1=" + trained.validation.macro_f1.toFixed(4) +
   " micro_f1=" + trained.validation.micro_f1.toFixed(4) + "\n");
+process.stdout.write("TRAINING macro_f1=" + trained.training.macro_f1.toFixed(4) +
+  " micro_f1=" + trained.training.micro_f1.toFixed(4) + "\n");
 process.stdout.write("TEST macro_f1=" + trained.test.macro_f1.toFixed(4) +
   " micro_f1=" + trained.test.micro_f1.toFixed(4) +
   " exact_match=" + trained.test.exact_match_accuracy.toFixed(4) + "\n");
+for (const [label, counts] of Object.entries(trained.test.per_label)) {
+  const precision = counts.tp + counts.fp ? counts.tp / (counts.tp + counts.fp) : 0;
+  const recall = counts.tp + counts.fn ? counts.tp / (counts.tp + counts.fn) : 0;
+  const f1 = precision + recall ? 2 * precision * recall / (precision + recall) : 0;
+  process.stdout.write("TEST_LABEL " + label + " f1=" + f1.toFixed(4) +
+    " tp=" + counts.tp + " fp=" + counts.fp + " fn=" + counts.fn + "\n");
+}
 process.stdout.write("TARGET_PROMPT_SELECTED " + targetSelection.join(",") + "\n");
 process.stdout.write("TARGET_PROMPT_SCORES " + JSON.stringify(Object.fromEntries(targetScores.map((item) => [item.label, Number(item.score.toFixed(4))]))) + "\n");
 process.stdout.write("TARGET_PROMPT_OOD_SCORE " + targetOutOfScope.score.toFixed(4) + "\n");
