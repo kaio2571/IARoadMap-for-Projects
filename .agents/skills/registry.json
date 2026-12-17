@@ -291,7 +291,7 @@
       "current_evidence_required": true,
       "human_review_required": false,
       "lifecycle_status": "EXPERIMENTAL_SEED",
-      "sha256": "2ea7dd862b3af47750554364997423c4925ab24ea6f1285a11f74c54f06a10ea"
+      "sha256": "5616dfdfc25fb56553322d2bfa89e8e77824b7244960b48c1e4b6b7756eabb76"
     },
     {
       "name": "api-contract-design",
@@ -2013,7 +2013,7 @@
       "current_evidence_required": true,
       "human_review_required": false,
       "lifecycle_status": "EXPERIMENTAL_SEED",
-      "sha256": "7405046a468b61d22840eeba2d0c45285cc6e98b726633e6eeed6f1f23ff233a"
+      "sha256": "677f2e0597f47f39321d6f0e9870902053d4c338beb97aa3a40a4297fe89d591"
     },
     {
       "name": "visual-experience-polish",

@@ -18,11 +18,13 @@ Use only when the requested outcome materially matches this workflow. A domain m
 - Evidence needed to distinguish facts, assumptions, and unknowns.
 
 ## Workflow
-1. Mapear critérios, invariantes e consequências de falha.
-2. Selecionar níveis de teste por fronteira e custo.
-3. Cobrir sucesso, erro, vazio, limites e cancelamento.
-4. Definir fixtures, oráculos, isolamento e timeouts.
-5. Relacionar cada teste ao requisito e declarar lacunas.
+1. Mapear critérios, invariantes, baseline, consumidores e consequências de falha.
+2. Selecionar níveis de teste por fronteira, risco e custo.
+3. Definir os testes e oráculos antes da implementação; para defeito reproduzível, criar primeiro um teste de regressão e demonstrar a falha no baseline quando viável.
+4. Cobrir sucesso, erro, vazio, limites, cancelamento, recuperação e fallback aplicáveis.
+5. Preferir assertions sobre comportamento e contratos observáveis; inspecionar estrutura privada apenas quando ela própria for um contrato arquitetural deliberado.
+6. Definir fixtures, oráculos, isolamento, timeouts e evidências vinculadas ao snapshot.
+7. Relacionar cada teste ao requisito e declarar lacunas.
 
 ## Deliverable
 Provide an appropriate analysis, specification, plan, patch, configuration, benchmark, or report. Include assumptions, source revisions, decisions, tests, evidence, exclusions, and unresolved questions.
@@ -50,6 +52,7 @@ Provide an appropriate analysis, specification, plan, patch, configuration, benc
 
 ## IA Roadmap references
 - [AGENTS.md](../../../AGENTS.md)
+- [Norma do Ciclo de Engenharia de Mudanças e Gates de Merge](../../../architecture/software-change-lifecycle.md)
 - [architecture/domain-intelligence-and-specialization.md](../../../architecture/domain-intelligence-and-specialization.md)
 - [architecture/retrieval-policy.md](../../../architecture/retrieval-policy.md)
 - [architecture/artifact-intelligence-verification-protocol.md](../../../architecture/artifact-intelligence-verification-protocol.md)

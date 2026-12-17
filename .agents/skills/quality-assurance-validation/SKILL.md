@@ -43,6 +43,19 @@ Sem baseline ou oráculo confiável, declarar a limitação; não inventar o com
 7. **Falha é dado:** preservar logs e contexto; classificar falha de produto, teste, ambiente, dependência ou runner.
 8. **Sem prova por maioria:** vários agentes concordando não substituem um teste adequado nem evidência independente.
 
+## Integração com o ciclo de mudanças
+
+Aplicar a [Norma do Ciclo de Engenharia de Mudanças e Gates de Merge](../../../architecture/software-change-lifecycle.md) como contrato de QA:
+
+- Participar da definição dos testes antes da implementação e manter a rastreabilidade requisito → comportamento → cenário → evidência.
+- Para defeito reproduzível, preparar a regressão antes da correção quando viável; demonstrar a falha no baseline e a aprovação após o patch.
+- Ao encontrar mudança arquitetural, verificar se o teste protege um contrato público/estável ou se está acoplado a nome, função ou detalhe privado. Não remover a verificação automaticamente: atualizar o contrato somente quando a responsabilidade realmente tiver mudado.
+- Testar fluxos integrados além dos componentes isolados e cobrir teardown, fallback, cancelamento e recuperação quando fizerem parte do comportamento.
+- Classificar cada falha como produto, teste/contrato, ambiente, dependência ou runner; preservar logs e evidência da causa.
+- Associar os resultados ao SHA exato avaliado. Checks de revisão anterior não aprovam o HEAD atual nem autorizam merge.
+
+A aprovação do QA deve permanecer independente do executor e não pode ser obtida por redução silenciosa de cobertura, assertions ou critérios.
+
 ## Workflow
 
 ### 1. Baseline e entendimento do produto
@@ -225,6 +238,7 @@ Interromper quando testes puderem atingir dados reais, serviços externos, conta
 ## IA Roadmap references
 
 - [AGENTS.md](../../../AGENTS.md)
+- [Norma do Ciclo de Engenharia de Mudanças e Gates de Merge](../../../architecture/software-change-lifecycle.md)
 - [AIVP](../../../architecture/artifact-intelligence-verification-protocol.md)
 - [Padrão de engenharia backend](../../../architecture/backend-engineering-standard.md)
 - [Padrão de engenharia frontend](../../../architecture/frontend-engineering-standard.md)

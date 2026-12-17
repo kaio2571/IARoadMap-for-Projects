@@ -36,12 +36,15 @@ O ponto de entrada operacional é o [Contrato Operacional Mestre para Agentes](A
 
 O contrato mestre encaminha para as normas específicas; não as substitui. Em conflito, aplicar a hierarquia de autoridade documentada em `AGENTS.md`, preservar o estado e solicitar decisão humana quando não houver resolução segura. Instruções de segurança, limites de autorização e aprovações necessárias nunca podem ser contornados.
 
+Toda mudança abrangida pelo Roadmap segue a [Norma do Ciclo de Engenharia de Mudanças e Gates de Merge](architecture/software-change-lifecycle.md): Auditoria, Arquitetura, Testes, Implementação, Integração, CI e Merge. Ela exige teste planejado antes do patch, validação integrada e checks aprovados no SHA exato que será integrado.
+
 ## Estrutura
 
 - `research/repositories.md` — repositórios e mecanismos a investigar.
 - `research/discussions.md` — evidências e hipóteses extraídas de discussões comunitárias.
 - `research/benchmarks.md` — benchmarks e metodologia de avaliação.
 - `architecture/initial-architecture.md` — arquitetura inicial proposta.
+- `architecture/software-change-lifecycle.md` — norma transversal de sete etapas para mudanças de software e gates de merge.
 - `decisions/ADR-0001-research-direction.md` — decisão inicial e premissas.
 
 ## Exemplos de interfaces web
