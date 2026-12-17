@@ -53,6 +53,20 @@ Estas regras são obrigatórias em toda tarefa. Elas protegem o pedido do usuár
 
 ## 3. Ciclo operacional obrigatório
 
+Toda mudança de software, teste, documentação, configuração, schema, dado, infraestrutura ou integração deve seguir a [Norma do Ciclo de Engenharia de Mudanças e Gates de Merge](architecture/software-change-lifecycle.md). As sete etapas são gates de saída; as Fases A–F abaixo detalham a execução e não dispensam nenhum gate aplicável.
+
+| Etapa | Critério obrigatório |
+|---|---|
+| **Auditoria** | Mapear arquivos, responsabilidades, dependências, consumidores, contratos, testes, configuração, workflows e baseline. |
+| **Arquitetura** | Identificar responsabilidades, interfaces, estados, invariantes, compatibilidade e impactos antes do patch. |
+| **Testes** | Definir critérios e verificações antes de modificar; criar regressões antes da correção quando reproduzível. |
+| **Implementação** | Fazer alterações pequenas, isoladas, reversíveis e rastreáveis aos critérios. |
+| **Integração** | Testar os fluxos completos entre componentes, incluindo falhas e recuperação aplicáveis. |
+| **CI** | Aprovar os checks obrigatórios em todos os ambientes relevantes, vinculados ao SHA exato. |
+| **Merge** | Integrar somente após os gates obrigatórios, revisão final e autorização apropriada. |
+
+Etapas ou testes não aplicáveis exigem justificativa proporcional ao risco. `NOT_RUN`, `BLOCKED`, `UNKNOWN` ou `INCONCLUSIVE` não equivalem a aprovação. A existência de um check verde em SHA anterior não valida a revisão atual.
+
 ### Fase A — Entender e classificar
 
 1. Reformular internamente o objetivo em resultado observável, sem ampliar o escopo por iniciativa própria.
@@ -198,6 +212,7 @@ Este procedimento direciona para as propostas de engenharia frontend/backend; n�
 - [Norma de Execução Autônoma, Evidência e Comunicação](architecture/autonomous-execution-and-communication-standard.md)
 - [AIVP — Artifact Intelligence & Verification Protocol](architecture/artifact-intelligence-verification-protocol.md)
 - [Norma de Manipulação Inteligente de Código](architecture/intelligent-code-manipulation.md)
+- [Norma do Ciclo de Engenharia de Mudanças e Gates de Merge](architecture/software-change-lifecycle.md)
 - [Norma de Eficiência de Geração](architecture/generation-efficiency-standard.md)
 - [Política de Recuperação e Autoridade de Fontes](architecture/retrieval-policy.md)
 - [Full Context Ingestion](architecture/full-context-ingestion.md)
