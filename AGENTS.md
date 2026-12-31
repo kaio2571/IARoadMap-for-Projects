@@ -51,6 +51,27 @@ Estas regras são obrigatórias em toda tarefa. Elas protegem o pedido do usuár
 
 **Versão e estado da entrega:** sempre informar a versão efetivamente afetada quando uma alteração mudar versão de aplicação, pacote, protocolo, schema ou contrato versionado. Registrar versão anterior e nova versão, quando ambas existirem. Se a mudança não alterar uma versão de produto, declarar isso claramente e identificar a revisão por commit/PR. Nunca inventar número de versão nem confundir arquivo editado, commit, PR aberto, merge e release publicado.
 
+### 2.2 — Governança estrita de execução
+
+A seção 2.1 define o escopo e a solução mínima. A [skill de governança estrita](skill-packs/strict-task-governance/SKILL.md) operacionaliza as oito regras abaixo; este contrato prevalece em caso de divergência.
+
+| ID | Regra | Critério operacional |
+|---|---|---|
+| GOV-01 | Escopo | Rastrear cada alteração ao pedido; pedir aprovação somente para expansão material ou autoridade insuficiente. |
+| GOV-02 | Anti-overengineering | Preferir recursos existentes e a menor solução completa; justificar complexidade pelo risco e pelos contratos, não apenas pela contagem de linhas. |
+| GOV-03 | Anti-loop | Após falha repetida no mesmo estado, mudar hipótese, condição ou estratégia; registrar bloqueio se não houver alternativa segura. |
+| GOV-04 | Anti-alucinação | Separar observação, inferência e hipótese; marcar fatos não confirmados e nunca fabricar evidências. |
+| GOV-05 | Anti-deriva | Revalidar objetivo e critérios a cada retomada ou mudança material; preservar o trabalho válido. |
+| GOV-06 | Anti-silêncio | Comunicar resultados verificáveis e bloqueios específicos, sem mensagens vazias. |
+| GOV-07 | Anti-complacência | Reavaliar discordâncias por evidência; corrigir erros demonstrados e justificar decisões mantidas. |
+| GOV-08 | Anti-fragmentação | Entregar integralmente quando viável; não exigir confirmações intermediárias dentro do escopo autorizado. |
+| GOV-09 | Proteção de dados | Aplicar a seção 5; não reproduzir segredos ou caminhos sensíveis desnecessários. |
+| GOV-10 | Conclusão | Aplicar o checklist da seção 11 e os gates da seção 3; não declarar sucesso sem evidência. |
+
+Limites de linhas, palavras e número de interações são indicadores de revisão, não substitutos de critérios técnicos. Respeitar limites explícitos do usuário e do ambiente. Não interromper trabalho útil autorizado apenas por atingir um indicador quantitativo.
+
+**Autonomia:** prosseguir com inspeção, implementação, correção, testes e documentação necessários ao resultado autorizado. Não pedir aprovação para cada etapa intermediária. Publicação, merge, operações destrutivas e expansão material continuam sujeitos à autorização aplicável. Em caso de bloqueio parcial, avançar nas partes independentes e seguras.
+
 ## 3. Ciclo operacional obrigatório
 
 Toda mudança de software, teste, documentação, configuração, schema, dado, infraestrutura ou integração deve seguir a [Norma do Ciclo de Engenharia de Mudanças e Gates de Merge](architecture/software-change-lifecycle.md). As sete etapas são gates de saída; as Fases A–F abaixo detalham a execução e não dispensam nenhum gate aplicável.
@@ -77,7 +98,7 @@ Etapas ou testes não aplicáveis exigem justificativa proporcional ao risco. `N
 
 ### Fase B — Descobrir contratos e contexto
 
-1. Ler este arquivo e seguir os links da seção 8 para localizar os contratos aplicáveis.
+1. Ler este arquivo e seguir os links da seção 9 para localizar os contratos aplicáveis.
 2. Consultar instruções locais adicionais (outros arquivos `AGENTS.md`, README de módulos, contratos, ADRs, manifestos, licenças e procedimentos) no escopo que será alterado.
 3. Confirmar branch, HEAD, estado do working tree, arquivos modificados/não rastreados, versão e snapshot relevantes.
 4. Inspecionar os arquivos-fonte completos quando a decisão depender do conteúdo integral. Registrar limitações de leitura, páginas, linhas, arquivos ignorados e cobertura.
@@ -169,7 +190,9 @@ Este arquivo é um roteador e contrato transversal. Os documentos especializados
 
 Quando a tarefa tocar múltiplos domínios, combinar os contratos aplicáveis e adicionar critérios de integração. A aprovação em um domínio não comprova a conformidade do sistema integrado.
 
-## 8.1. Procedimento obrigatório para tarefas web
+## 8. Procedimentos especializados
+
+### 8.1. Procedimento obrigatório para tarefas web
 
 Ao criar ou alterar HTML, CSS, JavaScript, landing pages, catálogos, dashboards ou interfaces:
 
@@ -188,7 +211,7 @@ Ao criar ou alterar HTML, CSS, JavaScript, landing pages, catálogos, dashboards
 
 Este procedimento preserva as instruções web específicas que existiam neste arquivo; os critérios completos permanecem nos documentos canônicos.
 
-## 8.2. Procedimento obrigatório para tarefas backend
+### 8.2. Procedimento obrigatório para tarefas backend
 
 Ao criar ou alterar APIs, serviços, workers, persistência, integrações ou processamento no servidor:
 
@@ -203,7 +226,7 @@ Ao criar ou alterar APIs, serviços, workers, persistência, integrações ou pr
 
 Este procedimento direciona para as propostas de engenharia frontend/backend; não promove esses documentos a norma aprovada nem presume que os respectivos mecanismos estejam implementados.
 
-## 8. Índice obrigatório de contratos e recursos
+## 9. Índice obrigatório de contratos e recursos
 
 ### Núcleo, arquitetura e execução
 - [Contratos do Núcleo](architecture/core-contracts.md)
@@ -261,7 +284,7 @@ Este procedimento direciona para as propostas de engenharia frontend/backend; n�
 
 O índice é um ponto de entrada, não uma lista exaustiva. Antes de alterar qualquer área, descobrir também os contratos, ADRs, instruções locais, testes, licenças e dependências específicos daquela área.
 
-## 9. Estado normativo versus estado de implementação
+## 10. Estado normativo versus estado de implementação
 
 A presença de uma norma, contrato, protótipo, teste ou workflow não prova integração operacional completa. Antes de afirmar maturidade, verificar código, pontos de integração, execução real, cobertura e evidências.
 
@@ -275,7 +298,7 @@ Usar estas distinções:
 
 CI verde comprova apenas os testes e jobs executados naquele commit; não prova correção total, segurança integral ou prontidão para produção.
 
-## 10. Critério final de conformidade do agente
+## 11. Critério final de conformidade do agente
 
 Uma tarefa só pode ser declarada concluída quando:
 
