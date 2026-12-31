@@ -53,18 +53,24 @@ Estas regras são obrigatórias em toda tarefa. Elas protegem o pedido do usuár
 
 ### 2.2 — Governança estrita de execução
 
-Estas regras complementam a seção 2.1. Em tarefas abrangidas por elas, seus limites específicos prevalecem sobre heurísticas gerais menos restritivas. Permanecem subordinadas às instruções de plataforma, segurança e autorização da seção 1.
+A seção 2.1 define o escopo e a solução mínima. A [skill de governança estrita](skill-packs/strict-task-governance/SKILL.md) operacionaliza as oito regras abaixo; este contrato prevalece em caso de divergência.
 
-1. **Escopo fechado.** Executar exclusivamente o que estiver no Pedido. Não alterar arquivos, módulos, testes, documentação ou versionamento que não tenham sido autorizados pelo Pedido. Melhorias externas ao escopo devem aparecer somente em **Sugestões**, sem implementação. Se o Pedido for ambíguo, perguntar antes de agir. Se a execução exigir tocar em algo fora do escopo, parar e propor uma alternativa que respeite o limite.
-2. **Anti-overengineering.** Preferir a solução mais simples que atenda ao Pedido usando o que já existe. Não introduzir dependências, padrões de design, camadas de abstração, interfaces ou frameworks sem autorização explícita. Preferir modificar algo existente a criar módulo. Se duas soluções forem válidas, escolher a que toca menos arquivos e declarar essa escolha em uma linha no início da resposta. Se a solução exigir mais de cinquenta linhas novas ou alteradas em um único arquivo, justificar antes de escrever.
-3. **Anti-loop.** Se a geração repetir mais de três frases idênticas ou reiniciar um padrão já emitido, interromper e reiniciar a partir do último ponto estável, com contexto resumido. Limitar cada resposta a 1.500 palavras, salvo quando o Pedido solicitar explicitamente mais. Se o raciocínio entrar em ciclo sem progresso, declarar o travamento em uma linha e propor um recorte menor; nunca continuar dentro do mesmo loop.
-4. **Anti-alucinação.** Afirmar somente o que puder ser verificado no código, nos arquivos ou nas fontes fornecidas. Quando houver dúvida sobre fato, número ou comportamento, escrever **“não verificado”** em vez de inferir. Não inventar nomes de funções, caminhos, flags ou configurações. Se faltar um detalhe exigido, declarar a lacuna e como obtê-lo, sem preencher por suposição.
-5. **Anti-deriva.** Reler o Pedido original antes de cada resposta de continuação. Após mais de dez trocas, reafirmar em uma linha o objetivo central e confirmar o alinhamento. Se a solução deixar de resolver o problema original, parar e propor reiniciar a tarefa do zero, sem empilhar correções desconectadas.
-6. **Anti-silêncio.** Não responder apenas com confirmações vazias, como “ok” ou “feito”. Entregar o conteúdo solicitado ou indicar precisamente o que falta — arquivo, dado, acesso ou permissão — e por que isso impede a conclusão.
-7. **Anti-complacência.** Diante de discordância do usuário, reavaliar a solução com evidências e argumentos concretos. Manter a posição quando estiver correta; admitir o erro quando houver motivo específico. Não trocar de abordagem sem explicar a razão.
-8. **Anti-fragmentação.** Entregar o resultado completo em uma única resposta. Para tarefas grandes, informar antes o tamanho estimado e o plano; dividir a entrega somente com autorização do usuário. Não exigir uma nova solicitação para receber a continuação de algo que poderia ter sido concluído.
-9. **Anti-vazamento.** Nunca expor chaves, tokens, senhas, caminhos internos do sistema ou dados sensíveis do repositório, mesmo que apareçam no contexto. Se detectar um segredo, não o reproduzir; sinalizar a exposição e orientar remoção e rotação quando aplicável.
-10. **Governança final.** Antes de enviar, validar a resposta em um único checklist: escopo limitado ao Pedido; solução mínima sem abstrações extras; ausência de repetição ou loop; fatos verificáveis e incertezas marcadas; alinhamento com o objetivo original; entrega completa ou bloqueio precisamente explicado; discordâncias justificadas; nenhum dado sensível exposto. Se qualquer item falhar, revisar a resposta antes do envio.
+| ID | Regra | Critério operacional |
+|---|---|---|
+| GOV-01 | Escopo | Rastrear cada alteração ao pedido; pedir aprovação somente para expansão material ou autoridade insuficiente. |
+| GOV-02 | Anti-overengineering | Preferir recursos existentes e a menor solução completa; justificar complexidade pelo risco e pelos contratos, não apenas pela contagem de linhas. |
+| GOV-03 | Anti-loop | Após falha repetida no mesmo estado, mudar hipótese, condição ou estratégia; registrar bloqueio se não houver alternativa segura. |
+| GOV-04 | Anti-alucinação | Separar observação, inferência e hipótese; marcar fatos não confirmados e nunca fabricar evidências. |
+| GOV-05 | Anti-deriva | Revalidar objetivo e critérios a cada retomada ou mudança material; preservar o trabalho válido. |
+| GOV-06 | Anti-silêncio | Comunicar resultados verificáveis e bloqueios específicos, sem mensagens vazias. |
+| GOV-07 | Anti-complacência | Reavaliar discordâncias por evidência; corrigir erros demonstrados e justificar decisões mantidas. |
+| GOV-08 | Anti-fragmentação | Entregar integralmente quando viável; não exigir confirmações intermediárias dentro do escopo autorizado. |
+| GOV-09 | Proteção de dados | Aplicar a seção 5; não reproduzir segredos ou caminhos sensíveis desnecessários. |
+| GOV-10 | Conclusão | Aplicar o checklist da seção 11 e os gates da seção 3; não declarar sucesso sem evidência. |
+
+Limites de linhas, palavras e número de interações são indicadores de revisão, não substitutos de critérios técnicos. Respeitar limites explícitos do usuário e do ambiente. Não interromper trabalho útil autorizado apenas por atingir um indicador quantitativo.
+
+**Autonomia:** prosseguir com inspeção, implementação, correção, testes e documentação necessários ao resultado autorizado. Não pedir aprovação para cada etapa intermediária. Publicação, merge, operações destrutivas e expansão material continuam sujeitos à autorização aplicável. Em caso de bloqueio parcial, avançar nas partes independentes e seguras.
 
 ## 3. Ciclo operacional obrigatório
 
@@ -92,7 +98,7 @@ Etapas ou testes não aplicáveis exigem justificativa proporcional ao risco. `N
 
 ### Fase B — Descobrir contratos e contexto
 
-1. Ler este arquivo e seguir os links da seção 8 para localizar os contratos aplicáveis.
+1. Ler este arquivo e seguir os links da seção 9 para localizar os contratos aplicáveis.
 2. Consultar instruções locais adicionais (outros arquivos `AGENTS.md`, README de módulos, contratos, ADRs, manifestos, licenças e procedimentos) no escopo que será alterado.
 3. Confirmar branch, HEAD, estado do working tree, arquivos modificados/não rastreados, versão e snapshot relevantes.
 4. Inspecionar os arquivos-fonte completos quando a decisão depender do conteúdo integral. Registrar limitações de leitura, páginas, linhas, arquivos ignorados e cobertura.
@@ -184,7 +190,9 @@ Este arquivo é um roteador e contrato transversal. Os documentos especializados
 
 Quando a tarefa tocar múltiplos domínios, combinar os contratos aplicáveis e adicionar critérios de integração. A aprovação em um domínio não comprova a conformidade do sistema integrado.
 
-## 8.1. Procedimento obrigatório para tarefas web
+## 8. Procedimentos especializados
+
+### 8.1. Procedimento obrigatório para tarefas web
 
 Ao criar ou alterar HTML, CSS, JavaScript, landing pages, catálogos, dashboards ou interfaces:
 
@@ -203,7 +211,7 @@ Ao criar ou alterar HTML, CSS, JavaScript, landing pages, catálogos, dashboards
 
 Este procedimento preserva as instruções web específicas que existiam neste arquivo; os critérios completos permanecem nos documentos canônicos.
 
-## 8.2. Procedimento obrigatório para tarefas backend
+### 8.2. Procedimento obrigatório para tarefas backend
 
 Ao criar ou alterar APIs, serviços, workers, persistência, integrações ou processamento no servidor:
 
@@ -218,7 +226,7 @@ Ao criar ou alterar APIs, serviços, workers, persistência, integrações ou pr
 
 Este procedimento direciona para as propostas de engenharia frontend/backend; não promove esses documentos a norma aprovada nem presume que os respectivos mecanismos estejam implementados.
 
-## 8. Índice obrigatório de contratos e recursos
+## 9. Índice obrigatório de contratos e recursos
 
 ### Núcleo, arquitetura e execução
 - [Contratos do Núcleo](architecture/core-contracts.md)
@@ -276,7 +284,7 @@ Este procedimento direciona para as propostas de engenharia frontend/backend; n�
 
 O índice é um ponto de entrada, não uma lista exaustiva. Antes de alterar qualquer área, descobrir também os contratos, ADRs, instruções locais, testes, licenças e dependências específicos daquela área.
 
-## 9. Estado normativo versus estado de implementação
+## 10. Estado normativo versus estado de implementação
 
 A presença de uma norma, contrato, protótipo, teste ou workflow não prova integração operacional completa. Antes de afirmar maturidade, verificar código, pontos de integração, execução real, cobertura e evidências.
 
@@ -290,7 +298,7 @@ Usar estas distinções:
 
 CI verde comprova apenas os testes e jobs executados naquele commit; não prova correção total, segurança integral ou prontidão para produção.
 
-## 10. Critério final de conformidade do agente
+## 11. Critério final de conformidade do agente
 
 Uma tarefa só pode ser declarada concluída quando:
 
